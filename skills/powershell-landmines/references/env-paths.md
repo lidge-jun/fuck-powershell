@@ -2622,6 +2622,10 @@ the input.
 `path.win32.delimiter` exists and is the honest fix, but the bare import is what
 editors autocomplete and what reads as "correct, cross-platform" in review.
 
+GOAT's changed-test selector handles Git repository-relative paths as POSIX-style strings. Its source comment notes that Node's host-default `join` emits backslashes on Windows; the fix uses `path.posix.dirname`, `basename`, and `join` for those strings, while retaining host `path.join` for filesystem access under the checkout root. This is the same host-versus-data mismatch as the WSL fixture above. The commit describes the intended cross-platform behavior; it does not record a failing Windows run.
+
+OpenCodex also built macOS bundle candidates with host `path.join`; the commit reports that Windows CI produced backslash paths and failed. It changed the candidate construction to `path.posix.join`, another instance of the host-versus-destination path separator mismatch.
+
 ## Workaround
 
 - Split a Windows PATH on a literal `";"`, or use `path.win32.delimiter`
@@ -3807,6 +3811,15 @@ fails even for endpoints only lingering state occupies.
 
 So the honest summary is that Windows gives you a choice between a security hole
 and your current problem, and your runtime already chose for you.
+
+GOAT's Windows host code explicitly guards
+against overlapping binds by setting `SO_EXCLUSIVEADDRUSE` on its loopback socket
+before binding. It first probes the IPv4 wildcard and closes that probe; the probe
+and final bind are separate operations and can race. This is a design response to
+the Winsock behavior described in the source, not a recorded Windows reproduction
+of a hijack. Its cited two-server incident occurred on macOS, not Windows. Exclusive
+binding protects the endpoint while held, with the retained-TCP-state tradeoff
+already described in this case.
 
 ## Workaround
 

@@ -129,3 +129,6 @@ whole name is redirected to a device.
 - <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>
 - <https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats>
 - <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew>
+- <https://github.com/goat-si/goat/commit/0701f7b0f3a7d86da29afe3bd90782d85e9ee34a>
+- <https://github.com/goat-si/goat/commit/073b42e5c0f5b01d752fb3476fade050b01801c3>
+- <https://github.com/goat-si/goat/commit/8170cac3a9c7c479ae004d9931608ec1b1dd5f45>

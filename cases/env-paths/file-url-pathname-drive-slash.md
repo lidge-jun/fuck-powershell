@@ -11,6 +11,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/actions/runs/33590540220
   - https://github.com/lidge-jun/opencodex/actions/runs/33941712300
   - https://github.com/lidge-jun/opencodex/pull/3610
+  - https://github.com/lidge-ai/ima2-gen/commit/76fd5277d49e80e00298a1a5de240814feeb7339
 ontology:
   affects: [env-windows, runtime-node, runtime-bun]
   manifests_as: [error-enoent, error-exit-code-leak]

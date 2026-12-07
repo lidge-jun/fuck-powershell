@@ -92,3 +92,4 @@ form names a different file or none.
 - <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-host-terminal/src/terminal/service.rs#L807>
 - <https://doc.rust-lang.org/std/fs/fn.canonicalize.html>
 - <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>
+- <https://github.com/lidge-jun/opencodex/commit/d9faa0203036392441fdbb331c08ea713de95831>

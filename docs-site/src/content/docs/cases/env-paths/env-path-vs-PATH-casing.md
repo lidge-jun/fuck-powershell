@@ -77,3 +77,5 @@ name up exactly, then, on Windows, as the first key equal to it ignoring ASCII c
 - <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L398-L411>
 - <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L66>
 - <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81>
+- <https://github.com/goat-si/goat/commit/d8798dd7e9ae0de05a8b152ccfaca8d7bf2a503d>
+- <https://github.com/lidge-jun/opencodex/commit/51d9c56210f73c4c3069f7e5c5fa7ef308900144>

@@ -42,3 +42,4 @@ equivalent to prepending that repository to PATH.
 ## Refs
 
 - <https://github.com/lidge-jun/opencodex/commit/79f923dc5d3751054a0ca59838289409b2520622>
+- <https://github.com/lidge-jun/opencodex/commit/0cb977666e5cd138b1ac13bc5dd9abc0315bf0f4>

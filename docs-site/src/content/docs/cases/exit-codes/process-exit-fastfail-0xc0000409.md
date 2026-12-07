@@ -98,3 +98,5 @@ report success is what makes the process report corruption.
 - <https://github.com/lidge-jun/ima2-gen/commit/fdc875930>
 - <https://github.com/lidge-jun/ima2-gen/commit/35a703b0d>
 - <https://github.com/lidge-jun/ima2-gen/commit/d066ab30d>
+- <https://github.com/lidge-ai/ima2-gen/commit/778336c959ed478c845c24eec59407096f766453>
+- <https://github.com/lidge-ai/ima2-gen/commit/89ffbc8547e02ebca07c5061b9f093124e51c0a7>

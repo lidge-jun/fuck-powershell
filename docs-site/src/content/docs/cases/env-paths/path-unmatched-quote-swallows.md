@@ -121,3 +121,4 @@ the looser ones carry on.
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/42>
 - <https://github.com/openai/codex/issues/38421>
+- <https://github.com/goat-si/goat/commit/12fe2d6d03062c5d7fc3beff168f8c4af1235b50>

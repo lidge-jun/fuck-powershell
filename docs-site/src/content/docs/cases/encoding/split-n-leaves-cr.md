@@ -92,3 +92,5 @@ fine, the file is valid, and one invisible byte per line breaks equality.
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/20>
 - <https://github.com/lidge-jun/codexclaw/commit/2c3801a1bf2a72aa83cdbf15a71fd0fbf224de25>
+- <https://github.com/lidge-ai/ima2-gen/commit/51503f4b9b01eb46e70ffb506a456c96cae9ce02>
+- <https://github.com/lidge-jun/opencodex/commit/8427efe6e80a5ce9488eab7b80b2b1663ab20579>

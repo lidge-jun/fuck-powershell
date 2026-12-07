@@ -11,6 +11,7 @@ refs:
   - https://github.com/PowerShell/PowerShell/pull/14692
   - https://github.com/lidge-jun/cli-jaw/commit/77153112420acaadd961defc6a2b9a170ee70d43
   - https://github.com/PowerShell/PowerShell/pull/15408
+  - https://github.com/lidge-jun/opencodex/commit/9534c0c94bbdb337a738704989cf7e8f813db47c
 ontology:
   affects: [runtime-node, shell-powershell-51, shell-pwsh-7, env-windows]
   invokes: [command-node]

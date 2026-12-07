@@ -141,3 +141,12 @@ child. As of 2026-12-07 that fix had not landed.
 - <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32>
 - <https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects>
 - <https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags>
+- <https://github.com/lidge-ai/ima2-gen/commit/e93c81b4d836641ecebb30f3ba400b2d9f4e8110>
+- <https://github.com/goat-si/goat/commit/22fd2015276073b82c0ad1ee1cd2f3aae4575421>
+- <https://github.com/goat-si/goat/commit/b6629dcd68dd26a98250e34087c594592ea55a46>
+- <https://github.com/lidge-jun/opencodex/commit/1da366eaef483b0f2266ca3c69a6347688c99d20>
+- <https://github.com/lidge-jun/opencodex/commit/2a2c01a7102eef506155e6daf4b372ff53fc8d08>
+- <https://github.com/lidge-jun/opencodex/commit/48b77eecc039576d576c8becc18ac46398cdc457>
+- <https://github.com/LilMGenius/show-me-the-env/commit/09f69dd8ec58c5de3b8085eb2574eb716db25cb7>
+- <https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b>
+- <https://github.com/lidge-jun/opencodex/commit/3a5658952bcf77e1d8236695ae01b17e5d197a79>

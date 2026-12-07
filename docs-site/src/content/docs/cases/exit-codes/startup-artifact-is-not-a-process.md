@@ -98,3 +98,5 @@ supervisor to ask, so any code that assumes one invents an answer.
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/25>
 - <https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93>
+- <https://github.com/lidge-jun/opencodex/commit/a3169db770ea44054175ba8578cb35b418ae9324>
+- <https://github.com/lidge-jun/opencodex/commit/bb95d8c8877f12b262515d755e93e863641be552>

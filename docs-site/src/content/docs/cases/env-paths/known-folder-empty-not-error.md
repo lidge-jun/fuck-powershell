@@ -128,3 +128,4 @@ that the folder being absent does. `repro: historical`; no Windows host was used
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/35>
 - <https://github.com/lidge-jun/opencodex/commit/9122d5ebee7e0d1521cdf8bbb86654fd14d7faa9>
+- <https://github.com/LilMGenius/show-me-the-env/commit/5da6238a743448072cc646482e7684f194d9459b>

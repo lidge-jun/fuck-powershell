@@ -11,6 +11,11 @@ refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/5
   - https://github.com/lidge-jun/cli-jaw/commit/80b3d4ab039b9fc9e6d7029734c7cdd573e335e8
   - https://github.com/lidge-jun/opencodex/pull/5634
+  - https://github.com/lidge-jun/opencodex/commit/8f499a45f70c0da351935e4d1169ef7b2fe3aa72
+  - https://github.com/goat-si/goat/commit/d26917c34dc175c4afa29337ebd419fabc5e4434
+  - https://github.com/goat-si/goat/blob/d26917c34dc175c4afa29337ebd419fabc5e4434/scripts/lib/changed-tests.ts#L56-L78
+  - https://github.com/lidge-jun/opencodex/commit/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0
+  - https://github.com/lidge-jun/opencodex/blob/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0/src/chatgpt/app-server-shim/launcher.ts#L29-L37
 ontology:
   affects: [runtime-node, env-windows, env-actions-runner]
   caused_by: [mechanism-path-delimiter, mechanism-host-path-separator]
@@ -51,6 +56,10 @@ the input.
 
 `path.win32.delimiter` exists and is the honest fix, but the bare import is what
 editors autocomplete and what reads as "correct, cross-platform" in review.
+
+GOAT's changed-test selector handles Git repository-relative paths as POSIX-style strings. Its source comment notes that Node's host-default `join` emits backslashes on Windows; the fix uses `path.posix.dirname`, `basename`, and `join` for those strings, while retaining host `path.join` for filesystem access under the checkout root. This is the same host-versus-data mismatch as the WSL fixture above. The commit describes the intended cross-platform behavior; it does not record a failing Windows run.
+
+OpenCodex also built macOS bundle candidates with host `path.join`; the commit reports that Windows CI produced backslash paths and failed. It changed the candidate construction to `path.posix.join`, another instance of the host-versus-destination path separator mismatch.
 
 ## Workaround
 

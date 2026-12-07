@@ -9,7 +9,8 @@ source: first-party
 repro: historical
 refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/37
-  - https://github.com/lidge-jun/opencodex/commit/b1713b574fea949300ff477dd3ea48fda0ada814
+  - https://github.com/goat-si/goat/commit/6df50a6d0f504535a9e3a93e7a956b9e58f7b394
+  - https://github.com/goat-si/goat/blob/6df50a6d0f504535a9e3a93e7a956b9e58f7b394/crates/goat2-host/src/server.rs#L221-L249
 ontology:
   affects: [env-windows, runtime-node, env-win32-api]
   manifests_as: [error-eaddrinuse]
@@ -69,6 +70,15 @@ fails even for endpoints only lingering state occupies.
 
 So the honest summary is that Windows gives you a choice between a security hole
 and your current problem, and your runtime already chose for you.
+
+GOAT's Windows host code explicitly guards
+against overlapping binds by setting `SO_EXCLUSIVEADDRUSE` on its loopback socket
+before binding. It first probes the IPv4 wildcard and closes that probe; the probe
+and final bind are separate operations and can race. This is a design response to
+the Winsock behavior described in the source, not a recorded Windows reproduction
+of a hijack. Its cited two-server incident occurred on macOS, not Windows. Exclusive
+binding protects the endpoint while held, with the retained-TCP-state tradeoff
+already described in this case.
 
 ## Workaround
 

@@ -112,3 +112,4 @@ separator, `pathext-bare-name-enoent` is extension resolution. This one is about
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/19>
 - <https://github.com/lidge-jun/codexclaw/commit/319371421bb9034756f68f99a406f85cd2694dda>
+- <https://github.com/LilMGenius/paperthin/commit/2ce613c4210de570c3d8d33a9adb64b76ea7f9e6>

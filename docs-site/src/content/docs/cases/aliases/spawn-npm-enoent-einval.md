@@ -106,3 +106,16 @@ expects NotFound before the fix. The GOAT lane reported that this PC1 run failed
 - <https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L57>
 - <https://doc.rust-lang.org/std/process/struct.Command.html>
 - <https://blog.rust-lang.org/2024/04/09/cve-2024-24576/>
+- <https://github.com/lidge-ai/ima2-gen/commit/fa2f2d3e2148a7f7337c93c7cb808c7662ccdd77>
+- <https://github.com/goat-si/goat/commit/52fe185dda518c3a235b233bbaca762c73f32012>
+- <https://github.com/goat-si/goat/commit/a523b0036eb383faff1d7775ccd2e61f65dd43cd>
+- <https://github.com/goat-si/goat/commit/b7f954a9041ee4524552ad0993e8b7711c86ff8a>
+- <https://github.com/lidge-ai/ima2-gen/commit/0d2b78f558072927459bd383162b88664c0cd6ef>
+- <https://github.com/lidge-ai/ima2-gen/commit/0db9ee3a3dfcf0cfaa28966a1cab874e926ba19d>
+- <https://github.com/lidge-ai/ima2-gen/commit/160b27b5ff9d7cd8d767951fd7080023acfbb79f>
+- <https://github.com/lidge-ai/ima2-gen/commit/d4e9068ea350b912457200cdab02c2a63620d156>
+- <https://github.com/lidge-jun/opencodex/commit/0af17fbfdee0ce74ffa6dbdec2b6413b05b6ec89>
+- <https://github.com/lidge-jun/opencodex/commit/1e3cd678e4f90c962ad9e738e79fd4e90250f5da>
+- <https://github.com/lidge-jun/opencodex/commit/29849bb00a844728d874a8c02e1a159cbd7386f0>
+- <https://github.com/lidge-jun/opencodex/commit/3569242637389d79635889b051be49bb6a666b8e>
+- <https://github.com/lidge-jun/opencodex/commit/bc774699b1d3d31f8e0f6517a336acac1c4bb3b1>

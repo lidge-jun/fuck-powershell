@@ -39,3 +39,6 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 - <https://github.com/lidge-jun/opencodex/blob/a6de95a679b5b515bf9ed294ae812001730ac450/tests/responses-state.test.ts#L58-L78>
 - <https://github.com/goat-si/goat/commit/086348793ea0ea8f6c79bfd349642a8f6a16c671>
 - <https://github.com/goat-si/goat/blob/086348793ea0ea8f6c79bfd349642a8f6a16c671/crates/goat2-engine-acp/src/agents/antigravity_user_files.rs#L147-L150>
+- <https://github.com/lidge-jun/opencodex/commit/c3882214f48fb99a53ed10644ef3756ac688f893>
+- <https://github.com/lidge-jun/opencodex/commit/cac1192506a4d2e3a1aafe0a7764ab8d65789abc>
+- <https://github.com/lidge-jun/opencodex/commit/51857c9f0363d87b0a12360ffc03091517325e06>

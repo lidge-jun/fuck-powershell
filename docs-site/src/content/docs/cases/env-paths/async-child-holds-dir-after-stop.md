@@ -107,3 +107,5 @@ parent leaves without either.
 - <https://github.com/lidge-jun/opencodex/actions/runs/33590540220>
 - <https://github.com/lidge-jun/opencodex/actions/runs/33290817128>
 - <https://github.com/lidge-jun/opencodex/commit/e5d588669>
+- <https://github.com/goat-si/goat/commit/895354e9fbf5be90cda4fdcd710dac96496181c4>
+- <https://github.com/goat-si/goat/commit/9af5139f5974281a59f5cd62c11d918d62126313>

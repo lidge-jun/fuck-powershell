@@ -80,3 +80,4 @@ you need both facts at the same time.
 
 - <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
 - <https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf>
+- <https://github.com/goat-si/goat/commit/cf758e9a1b10e12481d19520b8ae2559adf63f63>
