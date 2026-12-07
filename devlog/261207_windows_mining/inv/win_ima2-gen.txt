@@ -1,0 +1,587 @@
+00235fb5599e3d24dba35e6813a147e711c5d0bf	2026-04-24	feat(cli): prompt for GitHub star on serve
+00555a562b133751abb80ff0ad3f3fc383dca2fa	2026-09-05	test(agy): expose bounded native fixture failure diagnostics
+008715cef191a9b0ad8600d3cc60fdf54c430f8b	2026-04-24	docs: refresh multilingual readmes
+01b534068e1b8804d5cba417da558921fac72cf8	2026-09-25	Brand refresh: new mark, desktop loading, onboarding, star prompt, Mac app guide (#287)
+022660a765f7b2d35505409bf32c5844065055dd	2026-09-25	fix(desktop): release the hidden tray popup so quit-on-close still quits
+0269b08ae2a09608d54e01980f55096c0f45c41f	2026-09-02	docs(studio-surfaces): diff-level roadmap for NAI dual prompt, builder backend, canvas vectorize, docs, release
+02c8f7799f29902a5abe2c224da63ec2bbc8a3a8	2026-11-26	feat(logos): official symbol marks for 13 makers, so small slots show their mark
+03cfb73b598d2f76d80ceabd49e60aa53773c540	2026-10-02	docs: sync structure and test inventory for desktop handoff hardening
+03d7d51185123c05c6344e2ad2a5f2aeab4951cc	2026-07-26	feat: 최신 모델 선택 UX와 공개 문서를 동기화
+054c729f61165aaa4ecefbd337802a4bb89893c8	2026-08-19	fix(grok): make GUI login revive the progrok proxy without a server restart
+055f9cd0e6ceb839d51ce4179922c667a6ef0969	2026-10-03	fix(deps): patch image parser and verify unreachable glob advisory
+0606bc10594d09c68de73632b438be1b99a69bce	2026-08-12	fix(grok): retry transient upstream failures on idempotent calls
+0636e9e2c96d083b57b8efac1ec3f81922065cbf	2026-08-25	feat(gen): restate --size in the prompt and show what actually came back
+0653bd844fbe9121d3bbe6cc1b68806a01ce0a1e	2026-11-21	feat(quota): add Grok weekly sources and Codex auto redemption
+075a8ccc23baaefd6a45408a4e012733b573af65	2026-07-26	ui: replace pencil and check dingbats with shared SVG icons (WP-B)
+08796ac1b3fae5133ccf35b79ae91453b71865fb	2026-07-26	feat: structured filename format for generated images
+0a18d552a55fce4b96ab6a9b68eb5ca756716948	2026-04-30	fix(tests): use pathToFileURL for dynamic import on Windows
+0a52f8f4e33b5a1504a7ea126545ccc1669d284d	2026-08-31	test(ui): harden color contract per audit round 2
+0a59597c12e60e281c5d39011167f90c5accc940	2026-09-05	test(providers): prove execution parity and actionable key errors
+0b5f8ea03f953f2ea48a425f52f92c4bdd93115e	2026-04-29	docs(devlog): archive app weight reduction closeout
+0b9a6c810477fb4d57f3ca10058229dd531a6b56	2026-11-27	fix(tests): the process guard also expands the opened path, not only the temp root
+0d2b78f558072927459bd383162b88664c0cd6ef	2026-07-26	test: make audit-gate e2e and glyph policy Windows-safe
+0d45bcdc4bdac1399d81d0820efa269a666a6a4f	2026-09-23	Wait up to 15 minutes for npm to expose a published release (#266)
+0d57687d2f830908bfffa1fb02714066448c9d94	2026-04-23	test(history): tombstone delete/restore + pagination dedupe + session groupBy
+0db9ee3a3dfcf0cfaa28966a1cab874e926ba19d	2026-07-10	[agent] fix: harden npm matrix subprocesses
+0ef588757fdda2c88495de41e6d5d4c7471615c4	2026-09-30	docs(devlog): fold audit round 1 into the auto-update plan
+0f09761fc69edec27ba3a9bbbc877981178a870b	2026-09-06	fix(ui): suppress composing submit and disambiguate mention shortcuts
+0f5d03747546f152d6a91d62119cecddd424a66a	2026-11-26	fix(workflows): check allowed folders before the file lookup, on every platform
+1029e2ea435a2091c661e54eb11bb8fcfcfa89ea	2026-11-21	fix: fence reset dispatch and preserve provider outcomes
+106878d3d2b9beb87aa3230231641cdf9e49f728	2026-09-05	docs(wp05): lock Grok parity download policy and isolated verification
+1091713091f4d48404507f1e5b908d2b4455cc6a	2026-09-06	docs(production): close verified installation and runtime documentation phase
+10ede1046d104f6c30be64d95c45c8f7ab886884	2026-09-07	feat: protect LAN studio sessions media and explicit CLI targets
+11c383613a341ff5c8c156b4ace1ef8c52fff778	2026-07-26	devlog: zero-backlog closeout — issues 0, PRs 0, lanes archived (WP11)
+11c5542b7985ce99f03eee6abc23e3faf02929e0	2026-05-31	chore: remove devlog/ from git (already in .gitignore, keep local only)
+11f2bf7a3fb53b39973e8ea39ad1427ecbde1924	2026-09-25	desktop: Windows/Linux tray popup (opencodex-style), ICO icons, update badge, XDG autostart (#290)
+137d800bede5d558446b0b08553138f78534e280	2026-05-31	fix(node-mode): spinner not visible during image generation
+1442bd1fa555ebda0db9b2a4a86f48ab504fd122	2026-04-26	feat(pages): add FAQ detail page + one-click install scripts
+1473b7027d092c91de80797a5399bf8d28c15861	2026-06-02	feat: add Grok billing to /api/quota + QuotaCard bar
+14cbe4f58b028018a139f184a8c03d02e3dbf914	2026-06-02	docs: add Computer Use QA plan for v2.0.0 audit
+14ed54eafe0ed87334c0db109c4d4ce15a64a632	2026-11-26	fix(studios): format fake server, hand-written catalog and workflow fixtures, 0-1 progress
+14f268dffa19a2e8b6cceeb178c7e27f519ee43e	2026-11-26	Merge pull request #451 from lidge-ai/fix/workflows-allowed-roots-windows
+15e47967d1003211e0e5b9f15b0731fd75d00973	2026-09-23	feat(nodes): export and import node templates as portable files (#269)
+160b27b5ff9d7cd8d767951fd7080023acfbb79f	2026-04-23	0.09.2: cross-platform (Windows/Linux) support
+170f29efa66a39e75980573fbbd7cc8366c6f9e6	2026-04-24	feat(0.09.12): centralize runtime config in config.js
+172adf41a5ec7bee6b3b11ac7d43306a8de1f96b	2026-09-08	feat(ui): add the missing video-edit button
+175daed1bd93bf2de5fb5c90bfda49d1c17c76b0	2026-11-21	test: cover reset credit snapshot and count fences
+177a932639920f1621e308767310d09a2a9a492a	2026-06-02	feat: cross-platform install scripts + CI graceful shutdown test
+17c4fe447c591f493ea49564e5373387e973002d	2026-09-24	fix(oauth-proxy): stop serving a cached token; follow the session file (#274)
+17f31d8c793fe23b26b23221b47a64fc7ea4673a	2026-06-27	docs: add Agent API reference and sync localized README P0
+19a68d98b5de4fe72184a3c5b64449332e219d6e	2026-09-02	docs(studio-surfaces): v3.13.0 release evidence
+19c7335b23af3d8de8ebae96c1577e0a085a7153	2026-06-02	fix: graceful shutdown releases file handles on Windows (EBUSY fix)
+1a42f70be1382b7eeb2e10e2bfd87545534dda4a	2026-11-23	build(deps): carry root production updates
+1a7e6ccbe95ce40db2751bd2c435fcd39c358840	2026-06-02	fix: cross-platform audit — 5 issues patched
+1a9a395f97cbe323e192d67dadb8148ca4e409b7	2026-07-13	chore: sync test inventory after install-windows-contract addition
+1af851a3f2a2aef64cc61e2b32c0f36f43b38b91	2026-11-21	test: reproduce stale credit and billing fallback regressions
+1b394cb55a975220e36cd562b0b2dbf502fbcec6	2026-06-08	docs: add SSE multiplexing section, CHANGELOG, and homepage link
+1bb9dd5ead7e0d99b5a8979b89538f199f52fbe5	2026-04-22	feat: Phase 0 - README, CLI commands, devlog, tests
+1beca772450fd605f5edeeb7a40f46bd2a5aae84	2026-04-25	fix(storage): recover legacy generated assets
+1c4345a3d7092f2af47659b1b231a7a2c620c605	2026-11-28	test: host conditions on Windows: unreadable PATH entries, a shared temp file, fs.constants in a module mock
+1c6483ae5fddc5b07a35b1088fc5244baa045702	2026-09-06	feat(comfy): share observed catalog state and guard workflow selection
+1cfdbcd7cf25c91669e37bb81d8f8e486a866f9f	2026-07-23	docs(devlog): release-train-3.0.0 plan + result evidence (v3.0.0 published at bf67a5b)
+1d204ce2362af2e8eea4c75e5e1b39f5334aa159	2026-05-26	docs: record phase 4 validation
+1d3f44e5116c767247735169bad2c1985f8da86e	2026-11-30	fix(meta-aggregator): resolve all 10 post-merge review findings
+1dafb7405c4d78bd09f279f4496462141b0052ff	2026-09-05	feat(google): preserve node references and await Agy cancellation cleanup
+1e5286902f34e1f16a36ccc6d9d83138778e90d5	2026-10-01	desktop: disarm stop drain force-timer on early exit, propagate update drain failures
+1e581d9a9bdc53f9f38eb3d0dee2c726c7d0eaf3	2026-11-27	test(web): close SQLite before removing temp config folders, and let the workflow run finish (Windows EBUSY)
+1e761b6bc702e54099cb68f971facc5b663d0f2c	2026-06-02	feat: image/video thumbnails + history sidebar cards
+1e785cb456d074a2add4f98b2276b8ce65302cba	2026-06-02	feat: provider plumbing, CLI parity, prompt studio + contract tests
+1f25ecd71db2179f89307245dc4e222b5a15a111	2026-09-25	chore: move repository references to lidge-ai/ima2-gen (#298)
+1f7409518e294038dd36b4e534d124668e1e7f9f	2026-09-06	docs(wp08c): pin stale-value admission and selector callback oracle
+200b65301d3d53b443c532ecd8221d98139d6ece	2026-11-27	feat(media): routes declare task inputs and options; price jobs billed by input length
+203fa69d0cad38c9f1d18dfc9b546e48524a14c0	2026-09-22	Require verified macOS signing and notarization (#258)
+204d43bbe821176b323263bbcb3dbaf117623523	2026-05-30	docs: plan grok video i2v support
+208f75900f9c9a1693622281cf9b0f3fae8f951e	2026-04-26	fix(pages): render inline code in FAQ answers
+21255530d24f6a5aaf04b900724b8fcd0ad4f7cd	2026-09-27	fix(desktop): bundle production node_modules again and fail packaging when they are missing (#332)
+219824ff05bf3c33c626182ae5f55e1d0ff80474	2026-09-30	feat(desktop): update state machine, menu bar dot, update menus and post-update notice
+21c2831929eb5f7e036532ed3e6e7f577befec34	2026-05-31	fix(windows): remove device-code auto-fallback that invalidates user's code
+22506690e37efdccf3dfc0d9e72089c8ec20ff00	2026-07-16	feat(mcp-ui): 010 media-kind lane — dual image/video model catalog in MCP selector
+2292f092cf2e0a0107a746f00ce409e8663842e0	2026-09-26	fix(desktop): allow about:blank popups so MCP OAuth connect works, and scheme-gate external opens (#307)
+22a58d0e0be9d46c37e56b70c075a750ba15f520	2026-09-08	docs: archive 260908 post-3.14.0 cleanup unit with the v3.15.0 release receipt
+22dfa8110d9930d2673d9bfeeacbd95ec1d4570f	2026-09-06	docs(wp08): record verified composer and visual closure
+237754c5e9384a57767abcbf1c8d38f21366c36c	2026-09-10	chore(deps): bump @openai/codex in the production-npm group
+239c74387b588bf7a9a655732f45a7cd6c95701a	2026-07-11	chore: sync all pending changes to main
+23c421cbf3f64989faf24f9644204d26e98dd0c0	2026-09-23	Stop passing --publish twice to signed desktop builds (#264)
+246696d7b5f6af8e28263f3dc5c831e15c85f7b8	2026-04-30	fix(persistence): align registry keys to live localStorage values (#43)
+2507b6f92afefc8092a228bb6ef2a07f7c428aa2	2026-09-30	Changelog: cut 3.24.1 and 3.25.0, record the issue/PR train (#352)
+2598a1cfcecbc60e021bcea194145f5ea3bca82a	2026-11-26	test(L8): isolate studio opener and validate short nonsecret extras
+25c4454dea5da9beb70428bc8afc6e4a578dec72	2026-10-02	Changelog: cut 3.26.1 with the desktop background-mode fixes
+2632fbd3640b750dd704497bad5793fc44eb25f6	2026-09-24	feat(auth): native ChatGPT OAuth login with an ima2-owned session store (#272)
+2643ecb056e622fe4a6f55cd77b0aebeb275bdfd	2026-05-31	Revert "revert(planner): rollback to original prompts, keep visible text language rule"
+279ac2a3103d18b7f199787deec33d520df3bd75	2026-08-25	docs(nai): record wp1-wp2 landing and re-verify the wp3 line map
+27a72bdfb0c3c627e014b0cdbce86d86879c2e74	2026-11-28	docs: list the new test file in the inventory
+28386b948bc9cc4f475d375fc63aa1a11b4b1884	2026-09-26	fix(desktop): route Windows/Linux Edit menu shortcuts to the focused view (#312)
+2891a87ead2a979eff7e315f2ce423ea0955ec45	2026-08-31	test(ui): add gradient manifest contract for wp5
+28e278f936c44e10ea2b8e84b93484e78785a9e2	2026-09-30	docs: document update notices, ima2 update and desktop update states
+2a022a264cde71d5310c651f213ac28fdcf4f165	2026-06-24	fix(agy): warn and fall back when IMA2_AGY_BIN points to missing file
+2b2945c2ac47c2cf599fa715c1d4f9f8936968bc	2026-11-19	build(deps-dev): bump the development-npm group across 1 directory with 4 updates
+2b32f9a1de2f95ec16dacd746b91196024cfd971	2026-04-27	fix(openDirectory): Windows explorer.exe folder open (v1.1.5)
+2c6d080c7f5e10ddcde26863a7f142c020333d8a	2026-11-27	Merge remote-tracking branch 'origin/fix/l8-studio-open-windows' into feat/sume-parity-mcp
+2d052cef79df37addbb2d445b3ad0de9d9f21f29	2026-05-31	revert(planner): rollback to original prompts, keep visible text language rule
+2d3f28e3897fc5d43f8ec9a52390b7986265c6f7	2026-08-19	docs(devlog): release-speed outcome (stable lane 806s to 252s)
+2dc758c90cd59607ea10074329bbf07a25f2d42b	2026-10-04	docs: record verified 3.26.2 release and archive train
+2e914f802547288915653463ff8323486952e29f	2026-08-13	refactor(build): untrack 18 generated .js/.ts drift pairs with regression guard
+2edf52d544a3f2b9aa5ee0afeb7b13511c5a8407	2026-07-16	feat(ui): replace provider grid + status strip with Variant D grouped dropdown
+2f1cecd312857ac4a4fb5e1509c3196eb30942a1	2026-06-01	Fix Grok proxy auth restart loop
+30190da8d61b07c857ab421ce53c262669e8cf70	2026-09-04	fix(ui): stop a stranded comfy selection from blanking the model label
+303f74a28ceec6c39c0c5b8fb32dce9b1ff7d6d5	2026-05-30	feat: add grok planned image pipeline
+3142491291f113c0d3f879430c49af98159fb79f	2026-09-06	fix(api): match protected routes consistently and bound request admission
+316b285bf0783a9ea5244f020ea06b12c110ac85	2026-11-29	feat(cli,mcp): add MCP provider, native action, and OAuth session parity
+31ec3b499426270ed3c184073842c19f448d1c15	2026-11-27	Merge pull request #452 from lidge-ai/fix/web-tests-windows-ebusy
+32e5b0abc0fb9dadf41cd5f6ed62412bcced5b5d	2026-08-13	docs(devlog): plan backend type hardening and governance, and close the roadmap
+33004aa6cf9da11bf060ea58c0c936a8947a92d2	2026-09-06	test(readiness): correlate lifecycle recovery and exact candidate CI
+3491ddc5f675bc9102084143a0330029bd09a753	2026-11-27	test: fail a test file that exits with the database in use or opened outside temp
+34e672013c6c79b50209e7491a11e3d15cd6f599	2026-09-06	docs(wp11): freeze installer scope and reuse release verification
+35a703b0d0fafc5d42db6c4e7c0bb516c8a305a6	2026-07-19	fix(cli): connection close on CLI fetches — process.exit raced undici keep-alive on Windows (libuv UV_HANDLE_CLOSING assert 0xC0000409)
+3620caad645d598d516aa362389f722487c977d1	2026-04-22	0.09.1(cli): ls/show/ps/ping commands
+362b9ba5e7a084de9897f8548f7bf6bf541e7a3d	2026-04-23	test(health): skip external-kill cleanup assertion on windows
+3638a0e44c9e48133ef3f6a2f551ff6e0556633d	2026-09-06	docs(production): finish installer scope and retain MCP recovery release blockers
+36909972dda88ff2d01bc1eb2a31bb3fd67cf7ad	2026-09-25	ci: drop dead diagnostic workflows, skip PR jobs on docs-only changes (#291)
+3697cba2eb56fbff9bdef3b628a1c01713cf0dd5	2026-04-28	feat: add canvas mode (Phase 1)
+370cc0b8a666ae1edd43dc57cc46c39bfe37fe51	2026-09-05	docs(agy): revalidate artifact confinement and platform gates
+379f111413911be67a2c8ba16d41bf0379e4810c	2026-07-18	docs(assetgen): 020/030 acceptance evidence package (NEEDS_HUMAN pending)
+37a9e79f81accf74a74b00fa5861caa9f60026fb	2026-09-30	test(update): resolve the default config dir with os.homedir()
+383752f7a85deedcb8c3a98bea32990b92da703c	2026-07-10	[agent] fix: harden OIDC release pipeline
+3875f74079bbc02693090aad5f3537f2198a12a9	2026-04-22	0.09.1(server): /api/health + port advertisement + X-ima2-client tag
+388ff0074f35aa2c66025411467440b3ae20d544	2026-05-30	feat: enable grok in node and agent modes
+38c37ee691c1563882d88bd2d8268571fb94580d	2026-11-26	feat(studios): OpenRouter logo, manifest aliases for adapter ids and key vocabularies
+391d9e7aca03ef067a14b70857cf5c8128ecabec	2026-04-24	feat(0.09.10): Direct prompt mode + revised_prompt capture
+39bc586069520eb476c33175f69b76931eceda25	2026-06-05	refactor: extract shared route helpers and storyboard prefix
+3a4b17761a2493a9c9c8af4690b58b4ccc9e622c	2026-06-01	feat(video): add duration pacing prompt guidance
+3a91dd4c3b99196c5b261d3407fe238b5df57aa1	2026-07-11	feat(skills): add ima2-front and ima2-uiux production-grade agent skills
+3aeabcfcd46ecb047ec633e0aabb98d040cce719	2026-08-14	feat(i18n): add Traditional and Simplified Chinese (supersedes #133) (#139)
+3c930bf67f6304bbc651860893438eabc9abfc50	2026-06-01	docs: replace npx with npm install -g as primary install method
+3d857bd3a629d4b1e53c96b65454dd1055719dc3	2026-07-16	feat(mcp): 010 spike — OAuth capture of Runway(14)+Higgsfield(73) sanitized tool contracts
+3d8f85d145445c7356d0815a6e67420851ba4464	2026-04-29	feat(ts): phase  migrate lib/ to TypeScript2
+3e09dcf9d95d5d30cffaa22e3d16dec4ad556853	2026-05-15	feat: harden CLI discovery and UX flows
+3eb2e78cffa4fe40553673468030fbcfa6f16efc	2026-07-11	feat(skills): add cutout asset background strategy (FE-ASSET-BG-01)
+3f46aa057b4742cbcb820ab1e7fbdfb34a49bc34	2026-06-21	chore(devlog): move 6 completed plans to _fin, add issue95 impl plan
+4120860379bfaeb8711ff91c6150c1f18cdb0133	2026-11-26	Test studio fake and handle split SSE line endings
+4319697ca41e3a14ee0003ccc0d7fc493ee9ab9a	2026-08-13	docs(devlog): retire 126MB incident backup tarballs with README record
+43a935f9bc9b785dcde31390eaf27b6990e0d8cd	2026-08-14	fix(ci): pin the dispatched-SHA assertion to bash
+43bf44159757ecb39eb0fea41ca4b7167d2a6882	2026-08-31	feat(vectorize): add raster-to-vector tracing core
+44409f56cc962f2c9e8dadbcee3fb86edd95b9ae	2026-06-01	Rename OAuth to GPT OAuth in all user-facing text
+446fff58a0501ab692bb69c20b8609326f159f98	2026-05-19	fix(agent): preserve leading numbers in /question text, isolate one-shot test
+448561c2509745faccd80d95e88b81c971ede01b	2026-07-12	feat(skills): add dev-frontend + dev-uiux-design from codexclaw
+449a473856cf5e8f2f6297704888b58c433a088d	2026-06-02	docs: strengthen i2v skill guide — composition, decision tree, storyboard
+46bdb61d883d855c165c2f226e87bfbf884025ca	2026-05-07	docs(devlog): record gallery scale plans
+46de6ba49b7fe5fcffe7e855235f17412ba303b6	2026-11-28	fix(kit): the fake server never listens on a port fetch refuses
+47da643394a63ca63a16bb0e5e5103ea644b7497	2026-04-25	docs: update card news and node planning docs
+481fe66bf70959983c628cbb14c25501cebd9fa8	2026-11-26	test(L8): expand media CLI parity and safety contracts
+487c86d2ef70dc1076e0c7c603166972e092dc01	2026-05-31	chore: remove devlog-map from tracked files
+48a110cdf0029fab14a7d26c2daa8c5e650f54d9	2026-07-12	refactor(ui): merge usage quota into provider cards
+49cc5d0be5987c9cdaaec069af7066c8f24def15	2026-09-23	Merge dev into main to unblock the release train
+4a8a5fb56df833a0fc641d7ac8ef756eb3624ff4	2026-07-19	fix(node): 120-integration regressions — dot-grid CSS order, handle contracts, i18n registry, API docs
+4aa1b7d69af742dd40ff2a1cf4e85c02dbef8713	2026-11-26	Add verified first-party vendor marks
+4af855526197005fd84235cce3f1eed43e2cfc27	2026-07-20	feat(cli): ima2 gen/video --character — fail-closed envelope codes + MCP body plumbing (wp4 046)
+4b09f90f7b13e0ce524df6231c27c6320bdea927	2026-05-31	ci: limit package-install smoke to ubuntu (prepack needs unix shell)
+4b33192fa4d29afb0196c595e1318e2fb8f24206	2026-11-27	test(comfy): the fake server closes each connection so a reused port cannot inherit a stale socket
+4b39d5536811cab0c8c4d5b4cbf9d178b4326894	2026-06-02	security: cap sharp input pixels to prevent decompression bombs
+4b5d8579283da1fa2a899a7f77e6834ea372ded5	2026-09-05	fix(video): bound streamed artifact bodies before allocation and persistence
+4beb9e02466e9950b866f18e63335bd0f2693fe0	2026-09-24	ci(pr): add screenshot-gate for UI-surface changes + pr-assets convention (#284)
+4ceae93f2722432c5809fce95407f64d0f3914f2	2026-08-15	ci: split a fast PR gate from the full matrix (#148)
+4cf51ba68d893b2324012b81cb18e63b70a3b1c3	2026-07-19	docs(structure): output.ts line count
+4da399c03b488a177b0598876b9d5c4d27ecf46a	2026-09-25	site: new desktop release banner + platform-aware download links (#305)
+4de13c53d49a567bc9e36d645149ab57284e747c	2026-09-24	ci: move cross-platform evidence to dev pushes, keep PRs minimal (#285)
+4e4d67d3cd8c38322f2665d121222f37aa911906	2026-07-11	[agent] feat: chromatic maximalist site redesign (liquid glass + full-page motion)
+4eabd03651f59c53a83375765bde490d16bce04b	2026-09-09	docs(grok): docs-first roadmap for native xAI OAuth, replacing the progrok proxy
+4eb50cc8ef4f9c0fc2f7c54d818fafd473063c34	2026-06-03	feat: drop-in/auth flow overhaul (codex bundle, onboarding, agy status)
+4ee969fb81bf837a83418f6d0cb5f967fc7e2690	2026-04-28	feat: extend prompt library imports
+4f46ccc23c2ffef983f5d872095ae02c5f4c6bdf	2026-10-08	chore(88api): add live smoke demo script with masked request logs
+4f7fb582e9774fd93e4ab2be66945a06c24cffd8	2026-11-27	test: the process guard knows the temp directory by either of its names
+4ff25ebd8b19ff707ca881056162ddb3d522de2b	2026-04-27	fix(ui): stabilize node handles and i2i references
+505a4656bdd61aa2dbc86f6f6d8dc99296b7c8d8	2026-04-29	fix(ts): inject tsx loader into config.test.js spawnSync child
+506a689fb8f0b8e90ec2353934b0b1cca68c04c8	2026-09-26	fix(mcp): higgsfield media inputs follow provider-declared contract (#318)
+50e2009e3d58927d2d4c7b859bc1e0dd8886ca80	2026-09-23	Scope desktop release to Apple Silicon with an approval gate (#260)
+50ea2d1c0d1d4d643de789ae8e0877de53ad0dda	2026-05-31	feat(video): restore grokv1.5 with auto-fallback to v1.0 on failure
+510e804bc9e5d6af35e42becffb9d46c9f278cea	2026-08-14	docs(devlog): reconcile stale release records with the v3.0.7 reality
+513eab41eed463844cb099bc61c9f230a710a630	2026-06-02	fix: Windows SIGBREAK handler + exclude .ts from npm package
+51503f4b9b01eb46e70ffb506a456c96cae9ce02	2026-06-03	Fix AGY Windows pipe + artifact cleanup + prompt structuring
+51eb2bcbf9e3615c22f1644eadfe706c272e034c	2026-04-28	feat(prompt-import): GitHub discovery flow for prompt library
+52f6667eed0f4768bdf5319dc2ed45878029f5bb	2026-09-27	ci: faster PR gate and a shorter release pipeline (#334)
+52fe86fb2def44c022fa8eb9371cec5f52ed73bb	2026-09-06	test(ui): add hosted composer geometry and pre-fix input activation oracles
+5376a6739633d98397384ce88f745b7e6dbb7b21	2026-05-06	docs(devlog): plan issue 52 split
+538cf65c084f8780cd2224f6c3811f86d4d3ab4c	2026-09-25	fix: GPT-6 follow-ups for the API lane, legacy default and e2e; tray popup quit-on-close (#301)
+541dbbd19207e2eca72d5daaa372f21c3c06158a	2026-05-29	docs(devlog): organize issue planning lanes
+55d26981d91acab9eb2e545fa425140034509d2f	2026-09-26	test: convert the remaining .test.js/.test.mjs files to TypeScript (#315)
+56880ffa154bb285c16a270e1cd3d481c4273790	2026-11-21	test(quota): pin the Codex quota, reset-credit and ledger contracts (failing first)
+5690d505cb6db58f500ead4dfd6c3e756f9e8f66	2026-08-14	feat(deps)!: take the production majors and require Node 22 (supersedes #135) (#142)
+5803ff4aa709d5541ef68b8f049b2daa78468ce8	2026-09-17	test: model astra on both GPT lanes and assert the real bare-alias outcome
+588f5a7d2b68045a3c6217a06510c57d486c2625	2026-08-14	fix(ci): unblock release gates for Windows paths, E2E, Playwright
+58fc9baacf7c7180a434137d50bc1382056e47f5	2026-08-16	fix(agent): retry failed image tool calls and stop stranding the failed-run banner
+59576a2de1482386a9a9d4b98e6259ce65bab2e5	2026-05-25	docs: add empty response diagnostics lane
+5971c2846cbf269b6b8f2be4c101a6e53c4c8a4b	2026-09-17	docs(devlog): plan the open issue/PR triage and 3.16.1 release
+5a1a0395b20204d0b8eab01ea5f69d03778c3f48	2026-07-17	fix(mcp): harden OAuth lifecycle ownership
+5a46e36e675e268f99837cb3a878bce1200c9d75	2026-07-17	fix(i18n): resolve raw-key leaks + hardcoded copy with global dictionary contract (010/wp1)
+5ba208c1f1751546ee97f3040c4be68c676921e0	2026-06-02	feat(ui): gallery skeleton shimmer + fix F5 refresh bug (#93)
+5c1e02897a7803b15b3c396d343bc4ecb085cf29	2026-09-06	docs: close WP12 and revalidate LAN security integration
+5cb648ec6e04566e49d109b23b310db6a1d2af21	2026-11-26	feat(logos): official symbol marks for 13 makers, so small slots show their mark
+5cfb9cbbf5e981a59b862f0014ff79f40e5e800e	2026-04-23	fix(ci,pkg): ship lib/ in npm, cross-platform test runner, rollup optional deps
+5d53222949e28e5a702327f4071b54ea41266334	2026-08-13	fix(errors): classify by status, decorate the top-level code, scan the whole tree
+5d70cad9c59f307106e55745dacaf303eed242c1	2026-04-23	[agent] feat: update UI components, store, and dev scripts
+5dd39c7304e0be88a298a86cb498bf7124fac7cc	2026-09-07	fix(build): select patched node-gyp downloader for source installs
+5e05704a76c8916a3d151e459f1b95d9a4f515a6	2026-07-18	feat(composer-tray): 080 star controls — result/Assets shared favorite surface
+5e2194eb62e99cb5016298252a8274ebad55cc6d	2026-04-25	feat(card-news): add dev MVP workspace
+5e44511ebe9199bd0500bf501bbbfb7471b6803d	2026-07-13	chore: bump version to 2.0.17
+5e569ae05cd894a5c727bed817a06947b9970cfe	2026-07-20	docs(devlog): close higgsfield-recover-guard lane — recover 409 guard + unlock preconditions verified, _fin
+5efa04f959cf1d785f2185038c2cbde3fc69210b	2026-11-21	fix: migrate legacy ComfyUI model selections
+5fdf9e4690be818b18dea74800ac82114146ab9f	2026-11-26	test(L8): cover media CLI contracts and safe help
+60e6f874b7d9a5aade3083c2871edbb889d71473	2026-06-02	security: atomic config.json writes in keys routes
+6155408c9a615f43f403e080651fc22bbb6f7581	2026-08-25	feat(nai): NovelAI adapter with ZIP decode and NAI_ error mapping
+61a6dd2ebc6a6b9865867d8cf596f93d72171905	2026-07-13	fix(installer): Windows npm handling — PS 5.1 Join-Path + ErrorActionPreference (#111)
+61a72e7aa61aeda22616ff36041108c95dd59992	2026-08-13	docs(devlog): plan the release-determinism phases 010, 020, and 030
+62aa648b0a82dffecb59d9b87f24dec71838fdcb	2026-10-02	Merge pull request #365 from lidge-ai/devin/1790865725-background-mode
+62df0dfce66f3b021c3d6e3e5777092be52116cb	2026-09-09	test(grok): assert the 0600 credential mode only on POSIX
+635723d77a8e323db996aa8381c49ff4f744eedc	2026-08-31	docs: add DESIGN.md with token reference, scales, and policies
+6373bbeed86256943298d49148e4e5f5911bcf58	2026-09-05	feat(grok): honor search policy and pin bounded image downloads
+64328565e450b9e0fc2abb822e7bfb83b7bdedb4	2026-09-25	fix(desktop,oauth): menubar icons in every package, OAuth false logout, auto-update UI (#283)
+649c83520d4c4035b8acb819e9401aff76860870	2026-09-26	desktop: drop in-page titlebar strip; split browser and macOS shell chrome
+65a8b8229553b8b7b7a0880d4a9ba83317ccb2f3	2026-11-26	test(L8): cover MCP media server contracts
+65cca6ef2f50fe4a1410e3511c84c88ed9ee4f31	2026-09-05	docs(video): resolve whole-work and fixture cleanup audit gaps
+65cdb95ad3007c265d9d81d65bb633da0746b054	2026-09-25	fix: make empty catch intent explicit; warn on hidden config/settings failures (#292)
+6637f56240b6619b7fd1d301b685606be6bd673a	2026-06-21	chore(devlog): finalize plan triage — batch matrix to _future, close 8 issues
+665c4ed2a1de43da435f31f6893f49d75112aaf8	2026-08-25	docs(nai): fold round-2 audit findings
+66cca90014a9de8c97c6a8216cb312d6ac464285	2026-09-09	docs(release): record the v3.16.0 release receipt for the grok native OAuth unit
+67ed9221bd9344c3bcd7c6e40091642fb8eba7a2	2026-10-04	docs: record verified sound intent landing
+67fd7bf48b71455a977095c484399580f479f6f1	2026-09-06	fix(github): identify pinned folder requests with an application user agent
+6818d06d0e2f7712a900da11f5d64a0641e32b46	2026-04-23	ci: fix windows hang + drop node 18 (unsupported by deps)
+684af45084a00de3d0f19bfac09479e4b41aaf09	2026-09-04	fix(ui): name a model selection this lane no longer lists
+6918dabe5c8a7e350a9da5224ff6e9fc67faf36e	2026-11-26	feat(workflows): open-pipeline Remix presets on commercial models
+6afe84015b81a4f9e32d5f9ba52c761bdc8b1721	2026-04-30	docs: archive completed planning notes
+6c0de807e63d0d799d242de8d726cac010033873	2026-10-02	desktop: keep a live child on a kill error and make restart total
+6c127c95d56215055460b1a718e049c1ad17b6e5	2026-07-12	Revert "feat(skills): add dev-frontend + dev-uiux-design from codexclaw"
+6c387d72c57abf891a2c31b0209352f4fe1475e2	2026-04-24	refactor(0.09.12.1): split server routes and oauth helpers
+6cf1bb5b52993af5ddc4bd296623cc2e81cca4c1	2026-09-25	refactor: remove explicit any from production source (#294)
+6d2e236d91f24ab8e362263a08587d09d782ee97	2026-07-12	feat(ui): phase 020 — unified control kit (Segmented/Select/Toggle/Chip)
+6d3c7609d3460d6a55675cc6d6e96f0bbb864bba	2026-05-31	feat: 4-way setup wizard (GPT/Grok/Both/API) + grok-imagine-video-1.5-preview
+6e1ba16fad82691652f43ed8420ee08c9bc173bd	2026-11-27	fix(tests): the process guard recognises the Windows temp directory by its long path
+6e92b638e4d5b146f152308da521be14469ec4d1	2026-09-25	README: OpenCodex-grade header, fresh screenshots, aligned translations (#288)
+6e95d81241fe9f02dc6a536a577664434e627cf2	2026-08-25	docs(nai): sync the source-of-truth docs to the NovelAI lane
+6efdec6e16127a2b79c038ba345b2b85541acdea	2026-07-10	[agent] fix(pkg): bundle openai-oauth so the published tarball resolves its file:vendor dependency
+6f0705698e217c9ed05b122dfcb9910684fe7b68	2026-06-28	docs: ja/zh README P2 parity with English README
+6f15e5744d658db1f21d6d83c69ecf76b1ba10a2	2026-09-24	fix(auth): web GPT login uses the native flow and reloads the OAuth proxy (#273)
+6f1d6344add69e7ae6e4b6946117d72fc4813188	2026-05-27	fix: keep long prompt previews visible
+6fe382243d088115bfe1ee0fda348a0cbc314ebe	2026-07-21	feat(mcp): upscale parameter exposure — adapter params, route allowlist, ima2 upscale CLI, ResultActions popover (wp5 054)
+71b72dd7f61b59dca9b26f06c6cc8ab57e2024ac	2026-09-05	test(grok): cover sparse identity and isolated pinned transport boundaries
+720073ed2a1cb316b016b3d6b60e09584b6e532f	2026-07-26	devlog: archival sweep — 8 completed units to _fin (260718_runway, 260719_node22, 260719_windows, 260722_higgsfield, 260723_docker, 260723_release-train, 260724_node-mode, 260725_structured_filename)
+7235055090a11103a81e36be3ee663ac9b95fac5	2026-04-22	0.08 C12: server inflight registry + cross-tab sync + mobile drawer + a11y
+736733319f52ad383c1a24235f2dfb889a2af16f	2026-05-05	TypeScript strict + test infra follow-up (issue #24) (#50)
+73abf91252b1c278ab8aded7cf845dc4e05ab33c	2026-11-27	Merge pull request #456 from lidge-ai/fix/l8-studio-open-windows
+742d996fe40bce9209daa044630a7780455758c5	2026-11-28	test: test servers on port 0 ask again when given a port fetch refuses
+743061986f8a6be187181e68299e6b92e77377ae	2026-09-09	docs(grok): describe the native xAI OAuth lane everywhere the proxy used to be
+749808c95c9d6d9e92b7953541919c221800a3d7	2026-07-20	docs(cli-entry-routing): wp4/wp5 roadmap expansion for 7/16-7/20 feature delta — 001 inventory + 041/051 amendments (Sol A-gate GO-WITH-FIXES 3 folded)
+74a310a4bcc099285cff941c2b78aa7b9f7913f7	2026-10-29	build(deps): bump the production-npm group across 1 directory with 8 updates
+7569fb0c249dc6a25888539638a48676fadd3fdb	2026-08-31	test(ui): harden gradient contract per audit round 1
+7694e4fc00617235b08ff96f1542407bd5160179	2026-06-02	chore: sync bin/ima2.js — process tree kill, error handling, SIGBREAK
+76fc97bf16d347d5795354d6ea1b67196a7095dd	2026-06-02	docs(site): add collapsible one-click install to hero section
+76fd5277d49e80e00298a1a5de240814feeb7339	2026-05-07	fix(test): resolve recovery contract paths on Windows
+778336c959ed478c845c24eec59407096f766453	2026-07-19	fix(ci): Windows matrix repair — flush-before-exit CLI, POSIX/path test guards
+781d25aa2041ab46305e8e6020ff2cf56449c9ca	2026-05-02	ci: simplify matrix to ubuntu+windows, Node 22 only
+78ee640a040154274f064906d347ce127c385ca4	2026-08-24	docs(nai): phase-0 roadmap for the NovelAI provider lane
+792f9f1049e53f39e8317a39d379670ca3247abd	2026-11-21	test: fix post-merge dev CI (smoke reads the codex client floor; Windows path separators)
+79386b33f287c95c8b74a30229979cbc8ac90592	2026-06-02	fix: resolve all audit findings — storyboard payload, dead code, CLI flag
+79e56d7c4e8afae779a724d7b017cedf4d0c4137	2026-08-12	ci(release): move the release cut into CI and retire release.sh
+7a389ca2cf6e4733a04de3183f352ee4831ce397	2026-04-29	chore(devlog): stop tracking local planning notes
+7b181d57977148325b87c3c385bf126da933f577	2026-06-02	feat: storyboard mode — UI toggle + prompt injection for image and video
+7b3121641c54847c52cc890bed62f548136f389b	2026-05-30	feat: bundle progrok for grok provider
+7bbc122ea1a0dda0f6760be808b9614c39c77189	2026-04-26	chore(scripts): restore ima2 install scripts to ima2-gen repo
+7bbc35733793befa3cbb4201eebc6fa11e178f91	2026-08-23	feat(comfy): workflow manager, selector integration and four dictionaries
+7d02fd4abfd184297e27e8ff027deec1c2ccb445	2026-08-25	fix(nai): pin the new NovelAI copy and wire its settings CTA
+7d06c7b3868ec325feb661587b5ac33c46d281c8	2026-09-08	docs(plan): post-3.14.0 cleanup roadmap (wp0)
+7d3f8d01b803b00017179d8ba541c0b2eeb2719e	2026-09-07	fix(release): settle scoped jobs and align sparse output and model readiness
+7d94b04198daba53721538d7c39cfd199b74e8cd	2026-06-01	Standardize Grok login manual paste flow
+7e504f32634f3a8117d589d085f696bcf8345c8f	2026-08-25	fix(release): give the tarball install the same budget as the baseline install
+7ef68258e763597031b6bde17de0c01714be7905	2026-08-26	feat(nai): give every request-driven lane one NovelAI option contract
+7f8e90ff3be0d81a62869db4eba0b43d523d83da	2026-11-28	test: time the Windows exit from the spawn, not from the call
+7fcbb5b73699b5751ef18fa4ee34ff8b14601fb6	2026-04-25	docs: add community FAQ hub
+8005a92dc8ea94e11a090a236737ddd2dc74c574	2026-09-07	fix(lan): preserve final idle observation and literal token compatibility
+807b5ef05e5732f97a271f316fffaeb48eb84d13	2026-09-04	fix(ci): clear the fast-uri advisory and the Windows action-pin sweep
+810f569a74257dc0af5fab251de22054d6e0758a	2026-11-21	feat(quota-ui): Grok coupons, Grok weekly sources and Codex auto-redeem setting
+82949bc0b3fa8317a557975c26f73f6977b80908	2026-11-30	feat(cli,mcp): add meta-aggregator policy, custom provider/MCP commands, and 20-tool MCP parity
+82f4844e787b0877d86a95b5bceb5713cc229225	2026-09-30	Tests: retry temp cleanup on Windows locks and give media events 30 s (#350)
+8327306599e30a754dc5b397079c8907616b0ceb	2026-04-26	feat(card-news): improve prompt quality and template registry
+841056118b2365bc2bfdd5c9cbf85d95b0d09226	2026-09-06	fix(assets): refuse directory trash and validate restore paths before moving files
+84f871f29f173b241264702576830a93af0c40ca	2026-09-05	test(agy): add exact-head cross-platform artifact gate
+857a41939274af31a1850ca9fdeec9a3f25f337c	2026-04-22	d2(client): reconcile graph pending + cancel inflight on delete
+85a365a0f5c19535227945a1982a5b51f598ce22	2026-09-17	docs(devlog): archive the shipped grok unit and record the triage outcomes
+85ab1a4223352a8511728dff62c8e48411a61d55	2026-08-27	docs(release): plan v3.12.0 preview and main deployment
+85f28c323c55a512c56bfa1e43b861ade6b0f82e	2026-04-29	feat(delete): use OS trash for soft-deleted assets
+863ec72b9c635ad1d909790a7f5438e6139b3563	2026-04-27	feat(ui): add directional node handles
+864963eaea8d412dc76ea67f178f43552c6e31e2	2026-06-08	feat: replace SSE with single multiplexed WebSocket for generation events
+873d4c94021376d48dca2434467ae27ce1905f08	2026-04-22	0.09.1(cli): gen + edit commands wired
+877653093eb110342a4358080b674393bd069a40	2026-04-22	feat: update server, CLI, and add new UI directory
+88f89b68a408ae86ffce3697a876afc59011ae33	2026-09-29	fix: pass the runtime tests on Windows and reap a timed-out bundled CLI (#336)
+89ffbc8547e02ebca07c5061b9f093124e51c0a7	2026-06-01	test: allow Windows Node 24 video CLI fatal exit
+8a4987ac11b5b604d9869eb0eca70292b6a0dd78	2026-09-05	fix(ci): resolve artifact output path in step context
+8a6dca86a297f1ad26d03a9006938abb99a18ed9	2026-09-25	chore(deps): bump the production-npm group across 1 directory with 5 updates (#280)
+8abd67fd086682c77b15740d1d8d6bfed21bef47	2026-11-21	docs(devlog): plan the quota, reset-credit and reset-coupon port
+8ae70bd3a077bc64ac605b19ff2d7b323e9acfcb	2026-06-02	ci: skip SIGINT graceful shutdown test on Windows
+8b3a46beb27434bda854361b9a85a5034195f487	2026-11-26	test(media): close the SQLite handle before removing the temp config folder
+8bc7f98d0e9ef327d39e43aa0a66a0fabf4ca624	2026-09-29	Release: resume an untagged cut and give npm 35 minutes to show a publish (#344)
+8cc599afcb1e1cda9adc26faca77dd42022b82ac	2026-09-07	chore(deps): bump the production-npm group across 1 directory with 4 updates
+8df680efd8b1abc830725489a5a77e6c59387328	2026-08-31	Merge pull request #188 from lidge-jun/codex/ui-polish-wp5-gradient-budget
+8e440eddcfd0c8a30082765ef901341e3e0e064f	2026-07-16	feat(mcp): WP4 — snapshot lifecycle: canonical hashing, bundle pipeline, drift detection
+8e6a375b4b6c3c54e52c874eae3c118f96c241e0	2026-07-23	chore(deps): sharp 0.35.3 + fast-uri 3.1.4 — resolve high-severity audit findings (libvips CVEs, host confusion) blocking CI audit gate
+8e9c99ee1b3d418358bcc2688cf893c834c75ac6	2026-04-26	docs: update runtime and CLI guidance
+8eba9de30f715bdb13c44b371bdb747cbd47fc94	2026-06-03	build: rebuild grokVideoPlannerPrompt.js from updated .ts source
+8f141d2fd517cf1ce4c0294c9f24b69d11490a28	2026-09-30	feat(cli): ima2 update with owned-service restart proof and start notices
+8f4cdabcafc32d4faf0ddd365aa65d0b250da606	2026-05-16	[agent] docs: close completed devlog plans
+8f76b2b54af685bd0e025180b4fa239ed3c55cca	2026-09-25	GPT OAuth: call ChatGPT in process and keep only GPT-6 (luna, sol, astra) (#299)
+8fd4a06ea5cfa20044bb05f83a8f307330915add	2026-05-31	feat(planner): rewrite system prompts with Grok Imagine best practices
+904028a80d68b067fd7bc050c8a1f8744d204ef1	2026-07-18	feat(video): cancel-aware ffmpeg frame extraction with typed error codes
+909290748ce9e6b1320cb2f85a2aba0567cd3641	2026-06-02	fix: harden provider paths and CLI metadata
+916038872eafbdcbaed88d7d546e5f9c7e7f2641	2026-06-03	docs: make Pages and dev docs feature-centric
+92bb04b81e300046b24f6af7dd3e72f768b7a024	2026-05-31	fix: Windows grokProxyLauncher rootDir + test regex alignment
+92fae36b45c11cab48910509c73662be4b17cb66	2026-09-05	test(agy): verify confined reads with adversarial filesystem fixtures
+932ef4e6542bbc683e31271a921d66fa6e3d1b1f	2026-08-19	ci(release): stop re-running the Windows matrix on the stable lane
+93ae36112e6f669810e3c0473924d3e7e498e935	2026-10-02	docs(devlog): record the v3.26.1 background hardening release outcome
+93c2cdc0ef3347156ff98e9a843ee08181b1a29d	2026-09-01	docs(issue-192): record the v3.12.3 promotion and release evidence
+94f42fde68e6a949f2640239af197f621fd151f5	2026-09-05	fix(test): bind pinned npm and separate concat allocation evidence
+959d28d72e224a76874be9996a320eae9cd96eef	2026-04-22	docs(0.09.1): CLI integration PRD v2 (blockers resolved)
+95cdc3dfbaaf996300873a7dabd2f39b511db5b3	2026-08-15	ci(release): gate stable publishing behind an approval environment (#146)
+964afcf8a7299a7cd841b52dc04a6dd69a3abfd1	2026-07-26	ci: separate audit findings from registry outages (WP-A)
+9698fc1038118713565259beef4c40b80a0ecfc3	2026-04-29	feat(cli): full feature parity with server API (#45)
+973da1bd0b501fe317e1957aadb368fd6f3ad6ce	2026-08-16	fix: restore ima2 exec bit on build and unblock the mobile agent send button
+9830cdde139adcfbcf2f0ae7b6c1dfa4696c58ba	2026-08-16	ci: take Windows off the release path and survive transient gate lookups
+985080492c789cacc7388204bf964856dc2fe220	2026-10-08	build(deps): bump the production-npm group with 4 updates
+98c23ebde9d3bafefc19a87dc5b20c3174c05609	2026-11-27	test(comfy): live progress, targeted cancel, readable rejections and an allow list for remote servers
+9908d10bfc320da57010b856540bcce76f87e09e	2026-09-06	docs(jobs): close cursor-zero and busy undo audit boundaries
+9935db546bb8c873ce7b874a2155bf572d3e46c4	2026-04-24	docs: archive node streaming plan
+9967e2b62a580e37ab22fb8ff6bf527ec045c7a1	2026-06-05	refactor: extract shared route helpers and storyboard prefix
+99ea029a8eb9e77401506767f59b3030ab87a669	2026-10-01	build(deps): bump the production-npm group with 5 updates
+9a1c62d8eca8113fcbdb1fe74c6fcce829bc8478	2026-08-14	fix(release): run provider-registry tests after the server build
+9b2e288bf8cadffa8c1445e3d99fd1cb998d8ac8	2026-09-26	fix(grok-login): tolerate transient device-poll failures, report a gone session (#311)
+9b4302d080676927a8f141e93256ffff0d9bec95	2026-10-01	docs(devlog): record the v3.26.0 auto-update release outcome
+9b663856d90b9b01d251b6b28d5db5858d96ad27	2026-06-03	Grok planner: professional context frame + dialogue language preservation
+9c0e70a2832752022e8b3a22a02bb8f34c3a77c1	2026-08-13	docs(devlog): plan the doctor extension and frontend E2E phases
+9c308034541a3e93b43687fb3fe7ca7f9143a932	2026-10-15	build(deps): bump the production-npm group with 7 updates
+9d4383dcbd4f999dc8aae78c193793e7fac5f3d7	2026-09-23	feat(nodes): support ordered image parents and CLI graph roundtrips (#259)
+9d535e28919231dfc184aa0b5d695ebada8df48b	2026-06-02	feat(ui): add skeleton shimmer to SidebarHistory (prompt studio layout)
+9da23de94b53d1e6c7f6e67e8345adb45c0c66f2	2026-08-13	feat(providers): central capability registry drives ids, models, and limits
+9e91d09ae4cd3fb89350adbe45495ba8213c749c	2026-09-06	docs(wp08c): fold catalog boundary and mock-wiring audit findings
+9f15e6a410943e64871263aa3517c7d03b687904	2026-09-06	test(ui): close native error oracle blind spot after independent review
+9f2913e6e0a786ac932984bb4d0ab905a7e4dd58	2026-08-14	chore(deps-dev): bump dev types and tsx (supersedes #140, #143) (#144)
+9f3a54947c50d6ebcdde3fa14b0096534ffaed6d	2026-07-19	test(ci): surface child stderr in Windows-failing CLI assertions; realpath both sides of temp-ref compare
+9fa06ec0207fbf9f62f6903337a87c0cb9a5cee8	2026-04-28	docs: update planning lanes for canvas and ComfyUI
+9feac1a32686920a07db709194ff56cfa29b849c	2026-06-02	ci: add install script sync check + pages trigger for scripts/
+a00812e14c69b4a2d1a43924b32705beff33a07d	2026-08-15	feat(providers): add ProviderAdapter v1 with MiniMax as reference (#150)
+a013f8f5960eb5b1ae867b062e6a21c544317f19	2026-11-14	test(i18n): match agent progress labels on Windows paths
+a14cdd7f49d543fb244ff37f3cde4233a38ab1bf	2026-05-31	fix(windows): use shell:true for OAuth proxy spawn (same fix as grok)
+a1d1ef83d501d62330b84913c7fde231c85aca93	2026-10-08	fix(88api): record video submits in a durable ledger so a request id is never submitted twice and task ids survive reaping
+a22eef6b65e61a4fab994b76a4802b42e9eda7f3	2026-11-27	fix(L8): media studio open --no-open keeps the CLI contract test off powershell on Windows
+a23e99fc67852d5e287066b1509a7a30bf6de431	2026-10-08	docs(88api): lock provider lane roadmap and diff-level phase plans
+a286b48c7cd28a6336308a8ad500e396dba477c8	2026-09-05	docs(google): revalidate reference parity and bound native lifetime plan
+a2e6803925bcc1672f1fa066f084675ab0f43e9e	2026-05-25	docs: add empty response support bundle
+a301602c79eb5b036862cca15664fef676240365	2026-07-16	feat(quota): read Grok weekly credits
+a3d9e562d8e437a2f433b8a016753f906b05a74d	2026-07-10	[agent] test: align stale contract assertions with current Grok video/planner prompt strings
+a4d9652b1be32f7800a53712f7ce95cef73d2a74	2026-09-30	fix(update): retry version.json renames on Windows and make update tests path-portable
+a574e4f85d1c20a00df0abdceb840796f019f6df	2026-09-06	fix(windows): resolve native fixture boundaries without weakening guards
+a5812b0d71de9266b98e0f029362a6a67a6fe1da	2026-09-06	fix(storage): confine existing canvas and node reads to canonical storage
+a5bbaf61c5d25f969763ef2fd9a2618f8d0f526b	2026-09-08	docs(xai): re-measure the Grok Imagine spec and plan the resync
+a5c1638c8e305a0a61ad6c118c89fe8147cb9af5	2026-07-14	Revert "feat(ui): chrome-text logo + outline IMA2 wordmark + sidebar logo gradient"
+a66306d303ef2de21a78a8411d33d71f6eb5e089	2026-11-21	refactor(quota): split quota providers out of the route
+a67eea6eb145565afcb8938cb709d48afa1bcbe9	2026-09-05	docs(google): close cleanup barriers and artifact verification plan gaps
+a6aa487f29b13c5cb25ecd6ecc48a36ee82e1c04	2026-09-05	docs(video): revalidate bounded streaming and isolated caller verification
+a83852d1a72e3d0dcb0d7d0a108fb389f690e13e	2026-09-06	fix(nodes): validate output formats before provider work and persistence
+a852692617cb6e77ceb97fbcf8bf01f968853271	2026-05-31	fix(grok): default to --manual-paste for login (most reliable cross-platform)
+a9be0310eba5e6bd938f5524750e941bee6489c5	2026-08-23	feat(comfy): CLI workflow subcommands
+a9ee73fe4cc71ac83b8a48a7b90df919642487be	2026-04-23	feat(cli): centralized codex auth detection with keyring + WSL awareness
+aa4543393ad1c4f5d366c930179a9e6217b2e243	2026-05-06	docs: refresh structure/ + README for v1.1.10 features (#51)
+aa958fbddbea0ed226f02096218eacddc5452685	2026-12-03	chore(deps): bump the production-npm group across 1 directory with 4 updates
+aac3829b862e115739a823397b626c5e93fa83a6	2026-09-07	docs(release): revalidate merge and published artifact delivery plan
+aaf2e9121667465d1cd2d91d5156ab5efaf7db01	2026-08-13	feat(errors): preserve provider error codes through server normalization
+ab2c591658cad766823f0dc2e271b37e23e9896e	2026-08-25	docs(nai): fold A-phase audit blockers into the roadmap
+ab8ad21c231c21ddbecd709e34147fcf89b6582e	2026-09-25	Ship Windows and Linux desktop releases alongside macOS (#306)
+abd5c99575dff111d45951224be5ab0fd065c93d	2026-10-02	desktop: per-window renderer recovery, reload killed renderers
+abe7d52b51c2e16fa833e49c36b53f816c318c02	2026-09-06	docs(jobs): fold lifecycle and native stream audit blockers
+ac5ebc2e08ae403f7eaac32366024feac1e3206c	2026-08-23	feat(comfy): adapter runtime that submits, polls, downloads and cancels
+aca964e0d184990a5b1d6d6b1cb2e3fc45152e27	2026-09-06	test(agent): stop the owned queue worker before database teardown
+accf7970627054e1080b87c41b406ab1dfd88e76	2026-04-29	feat(ts): phase 0+ tsconfig overlays, ts toolchain, express.d.ts1
+ad2e0a14f7febed80660fe161507509e14c94b94	2026-08-27	fix(ci): align nested publish timeout budgets
+adcc4a15a0bc714ef81335a08be006d09b08ad85	2026-06-02	feat: strengthen storyboard prompts with production-grade rules
+adce33b613052692d3124f9e9fa6dc63df577028	2026-07-17	docs(devlog): archive completed work units
+adf53618d1bb5cff756b3662069f8f24d79a6199	2026-06-03	fix(site): copy install scripts from the hero one-click dropdown
+ae22f7e0ef035e62dbf4e77f602ea682920402d3	2026-06-02	feat(ui): video settings — planner model + reasoning effort + stronger storyboard
+ae27add0398aa8c99b49bed9119ff9c0b98de441	2026-04-30	docs: refresh active planning index
+af0d30d42e4c3188e66df93e154dd95726091a90	2026-04-24	fix(storage): migrate legacy generated assets safely
+af2282de6ffd56fef368265698599951cc28b0c0	2026-11-28	Merge pull request #540 from lidge-ai/test/open-directory-exit-timing
+afa871bb955bbd2514e60cbca47d5bd5e5b9a156	2026-04-28	feat: add multimode sequence generation
+b010ec53f3fd49f41d0e3bf969b9c55aa1cd7ad7	2026-10-09	[agent] docs(site): move Pages to custom domain ima2gen.com
+b05f34bdee5542c5e021c2e0f27b377811122a1d	2026-09-23	Skip the release shell simulation without a POSIX shell (#263)
+b06098f0c78fb981f93eff8115b528fb738e6136	2026-09-30	feat(update): cached npm registry check, update routes and server scheduler
+b0ea15ff0dfa2da1885f3cd8eee4e1f83ddd3958	2026-06-24	fix(agy): harden artifact fallback — symlink guard + test coverage
+b160e372cd45370ae4565bc31b0c0f884b7f1c2f	2026-09-06	test(windows): observe MCP boundaries in its failing suite context
+b16abc9397fd72499d3be88ff3bf874322b9b7d6	2026-09-06	feat(testing): isolate emitted app fixtures and own their lifecycle
+b1b9b46c8bc63df45f4263b8e8ac35986689a33a	2026-09-30	test(edit): retry the masked-edit temp cleanup on Windows locks
+b1e2b285ea49604a5bc8b3298fc7b7ed1fab1bf8	2026-04-23	feat(dev): VITE_IMA2_DEV build flag + scripts/dev.mjs runner
+b210f105b8865ccfbd57cba9b4ba32b2df47b03d	2026-04-25	test: harden windows CI smoke paths
+b248b333c0f97cb6de8c2958ee284a7d1358f2f3	2026-04-26	fix(pages): connect FAQ from header + render code blocks properly
+b355a4ee49f3534988b7d5f64b1be13f54786c4d	2026-11-21	test: expose reset and billing final review regressions
+b36e83b00e9ac80111d4fc71c35f6d952e8abb1d	2026-06-02	build: recompile server JS with Grok billing support
+b4570ad850fed6a145fab498b2c0735ea24082f4	2026-06-02	fix: respect last-saved Gemini auth mode (apikey vs vertex)
+b57b88ffd9e1589ede853a7aa0e9e82ca74925d2	2026-09-07	fix(lan): retain accepted extension tracking and CLI error contracts
+b5c8c2717ead56030315533d475b846c2ddaab78	2026-06-02	docs(site): update GitHub Pages for v1.1.22
+b670c66308b2c2cede31f593d96a0ef5b9888783	2026-07-10	feat(video): research-backed planner prompt rewrite — shot architecture, motion-first, anti-slop, model-aware
+b6f85d403554e07b1b9c4dd5e864aa8e42358d37	2026-11-27	test(comfy): the fake server never listens on a port fetch refuses
+b7310f0708b627cf2149824e96279e237bc8840e	2026-06-03	docs: RCA — gallery focus → white-screen (no load) investigation
+b7d597a22aeb080228150facc5e62299d94b7fe0	2026-09-05	docs(release): v3.13.1 audit synthesis and deployment evidence
+b8cba34e4f40f9a74bdb196907483ce5e5ebdf28	2026-09-06	test(security): distinguish canonical video rejection from container errors
+b968cc58a2f5c97c3e0aff2db5c04d948ed03188	2026-05-31	fix(windows): use absolute path to progrok binary instead of PATH lookup
+b9e87372582d7aa1d54da5ac41d74864dfa43793	2026-07-28	feat(cli): make the star prompt an explicit Yes/No choice
+ba44b1ba6ea071af1874e8f1c398266579c62fa8	2026-04-25	docs: refresh readme and api guide
+ba5b1c7334ff5626488d5399948a6838c5ab57f7	2026-09-07	fix(release): preserve provider auth and verify installed artifact UI
+bb85ab80123238065bdeaff11c9a83e80df26b94	2026-07-26	ci: fail closed when the audit tally is unreadable (WP-A audit fixes)
+bb92793bdc337f3eeb915d6efc7bb0c8fb7ae094	2026-06-01	fix: validate video subcommand timeouts early
+bb9c40bd847039cc47f3a7635f90011b727896ba	2026-09-05	fix(agy): consume trusted receipts and verify native lifecycle
+bbec5486545a3edd6075b6248b5ef4058d4f2edd	2026-07-13	docs: massive diff-level expansion of all phase docs (010-080) — 7857 lines total
+bc38aead6489774dca2e7b163558acb7c6ad245b	2026-11-26	Merge pull request #445 from lidge-ai/fix/sume-parity-windows-cleanup
+bc573d7edde0a02e9951fbe3489c27d5b3c5a272	2026-05-29	feat(site): add developer docs site shell + English pages
+bc8631ffbb5be620729468a6e5aa72dccf70b3d1	2026-05-26	docs: note SecretDNS Windows network interference
+bca5aa8edae9e202ab9de07a0c0296e0ee09e218	2026-04-22	chore: gitignore ui/dist and tsbuildinfo
+bca893e888ae3539a6a86eed1ca0403737e90e1b	2026-09-05	test(selection): preserve append-only registry indices without freezing its tail
+bcba13c938e5e8ca8717aefec6bfacd7fed57e99	2026-07-14	feat(ui): chrome-text logo + outline IMA2 wordmark + sidebar logo gradient
+bcd047656fd7349edebf27e1acd1f81b432c1d3c	2026-09-06	fix(inputs): confine metadata reads and preserve URL data boundaries
+bcd765dc4bc04687e1e8968acfcd53b6b831f7b4	2026-09-06	docs: require private atomic config migration before credential writes
+bd9e093d919ca6dba407bb86391866fb18abeaa9	2026-09-09	docs(grok): grokAuthHomeDir lives on RuntimeContext, not the derived route type
+bef2deb55ec1200d48c86498b128d6743fbee50f	2026-06-25	fix(ci): write clean .npmrc for OIDC trusted publish
+bf04185762b008d75698d8412129c08267638b49	2026-08-31	test: bound local-action discovery with a realpath containment check
+c00d393fb4b9c1705471aa1c69b6d10e1dac0147	2026-04-25	test: add package smoke manifest check
+c062e5caba23c20755eb718408df1b3dab0ff7a7	2026-06-02	fix: add agy error codes to frontend error display
+c138e5cc7f6dc7832751b7012dceb56ee99c8c18	2026-10-02	desktop: recover update handoff failures without losing the updater
+c1b9a5a6dee522a45e2a4fef16edcad7998be851	2026-09-17	fix(cli): answer --help in grok subcommands before any side effect
+c1e5620ec8a1e7ed1c13a1a240dcb109213304c4	2026-09-26	fix(quota): resolve codex usage through the shared session store + lane-scope the sidebar model list (#314)
+c1fb1b5d138eb11ef0cbe25a88fea5667f1346b4	2026-11-28	fix(ui/e2e): fixtures for the reads destinations make after mounting; a refused read is named
+c2566e4e886f6c42591a47eefdc0967ff7d9bb07	2026-09-30	docs(devlog): plan auto-update and update indicators
+c39da88eae585d174fabe3cefe1f455480d0992f	2026-09-05	docs: lock production-readiness roadmap and stacked delivery contracts
+c3fa674e2d3aab8d957ed3dbe8dfff306077c77e	2026-07-26	test: MCP Tier 1 golden harness (WP10)
+c425e8f7ec6dd4ed52120647f5091998b9f9d90f	2026-09-09	feat(grok): remove the progrok proxy, its supervisor, config, and vendored tarball
+c481e8e2b07232fd06942ad4c4886ca03c168171	2026-06-04	[agent] docs(ima2): 9-panel storyboard workflow with black Panel 1 lead-in
+c4851eb4b34f3bc289345b63577c9c930d5324e5	2026-08-13	docs(devlog): plan the core contract phases 040, 050, and 060
+c5784b86c598ba4f8e13e975bf79dd6a3fadd208	2026-08-19	ci(release): create-github-release must tolerate the skipped Windows matrix
+c5d6a858f2fec803d3635564b86feef53d33d03a	2026-11-21	test: cover quota source and reset fence regressions
+c619f530cb6d6555f49fed54df216fcbb312e8b5	2026-09-08	docs: archive 260905 production-readiness unit and cut CHANGELOG 3.14.0
+c74bba753d4474cef5610d83d456c9e809841fa6	2026-08-31	test: accept manifests with nothing external to pin
+c7cb07bc64f62a4a7be846f936ec1f347d78ea5e	2026-04-26	feat(pages): add GitHub Pages deployment workflow and Astro site
+c92cec16df66cb42b865e70e65823a7039f27abf	2026-11-26	feat(workflows): add ffmpeg probe, frame, audio mux and concat ops
+c9987a65f225455fc95c42779019d7765419d105	2026-09-08	feat(nai): expose V5 battery quota lane and split 402 into usage-exhausted (#193)
+c9c61d1ddc1244a61fd5d830d00905cea673712a	2026-11-26	Test studio fake and handle split SSE line endings
+c9e32aaf3c6383bfd094f589ab4aa5c2c4060dc9	2026-07-18	feat(ui): Extend via sourceVideoId + SSE lifecycle + videoLineage history (higgsfield 100)
+c9efb74578d837b50bb89e4b114d857e8aba3777	2026-09-26	docs(devlog): roadmap for PR #325 polish, merge, and v3.23.0 release
+ca18d28d7f874d27abc22e245bfccd2aa2364f75	2026-09-29	feat(oauth): back off and retry per-minute rate limits on the GPT OAuth image lane
+ca695f8170df481e58d204d944b9ec4ab01e8970	2026-08-26	docs: archive 17 completed devlog units to _fin
+cb1fdf8df01d8cdc3c090099961fa30f4984163a	2026-05-29	fix(metadata): persist elapsed + reasoningEffort across reload (#79)
+cb6d862993df2b3d973fb334f281226915ea9ff2	2026-08-18	feat(providers): put Atlas Cloud behind ProviderAdapterV1 (#150 phase 2)
+cbbf5ba16947385c0113ace2d7b1dd2ab17db964	2026-05-31	docs: video provider expansion research + rebuild grok.js
+cc304e8025b4477c092589b9e6f07d594be79a52	2026-09-06	docs(wp12): record scoped implementation and asynchronous verification
+ccee62c9669421ddbf9032ca51ef91892478c952	2026-11-27	test(kit): check vendor SVG logos in Node, without Python
+ce0cf8c0982c62f9dd6fa0002624e63d0a202acd	2026-09-17	docs(devlog): record the v3.16.1 release receipt
+cefd6d3b44b566d0bf4c04d77290e9bee2155040	2026-09-06	fix(cli): reject unknown generation options before execution
+cf152b8434c4fc3f03998c07cd63a7db69b09553	2026-05-31	fix: video phase persisted server-side + Windows grok login quoting fix
+cf40b2dd2b0048ae4b95557ae425ba175af7f352	2026-07-10	fix(test): update video adapter assertions for rewritten planner prompt
+cf6de6d6014cc2be67bf8b87b8ac452c0582c698	2026-09-29	Release: survive a moving dev, push the desktop tag from release.mjs, add resume (#341)
+d066ab30df5e53451b8d8b1103f7356bb059f06a	2026-07-19	fix(cli): manual abort timers cleared after fetch — lingering AbortSignal.timeout handle raced process.exit on Windows Node 24; temp-ref test uses async realpath both sides
+d093eeafc8e600015dcc2288c39712eeb352984f	2026-11-26	feat(studios): add higgs studio shell, video and image screens
+d0bb6daeb4a537a30eb643733ca859b304ad98b8	2026-05-31	fix(grok): auto-fallback to device-code flow when browser login fails
+d1195b0ba4d1b27a6b29694c14f59ef4772d90a6	2026-05-29	feat(site): add Korean developer docs pages
+d170a720d747b275b476ceae3797babe20afa25b	2026-09-05	docs(agy): fold Windows and fixture graph audit blockers
+d1f16e9303b0566451edb09e96c377a3285e735d	2026-10-04	fix(oauth): bound image jobs with one shared deadline
+d2114cfc3c1ea08bd08e1a1570a20565d201d0c5	2026-11-30	chore: wire resolveMediaRegistry into media routes and sync docs/inventory
+d222cc3d6cf529d15ca9b5d2447b346f7bdfc6d4	2026-07-25	devlog: 260725_structured_filename roadmap (v3, 4-round Sol audit PASS)
+d22c0a19d161f4a5001d5f8a3aada531920b0396	2026-09-06	test(windows): correct portable contracts and isolate remaining CI failures
+d271bab9f7e320d75275581dc20245e80bf22430	2026-09-05	fix(test): honor Node22 mock exports and Windows rename barriers
+d2dfbe4a34163a8b0b43d8e037f31ae9995c582f	2026-06-01	docs: define video continuity workflow spec
+d2fe420cd616b80c22d9fe04f387a17ba299db1e	2026-08-13	docs(devlog): archive the closed issue/PR unit and open the maturity roadmap
+d3ce914eefe59d45d2cae02627274fddcce732dc	2026-09-06	feat(testing): bind fixture UI builds to source and output receipts
+d3f5a499863900519cd43bca1793b3f1b0d8c241	2026-11-27	feat(comfyui): media nodes for image, video and audio with a budget check, progress and cancel; Registry packaging
+d447a21ad5d78250df4c463b4102b5f4dc41e5d0	2026-11-26	Add sourced studio vendor logo assets
+d4876da99e40aeb1dbe1f231da79277647424911	2026-08-31	docs(wp10): record stable release v3.12.2 evidence
+d4e9068ea350b912457200cdab02c2a63620d156	2026-04-23	fix: handle Windows npx spawn EINVAL
+d5a8454cc43fd86ffcbea3a54111429839d79640	2026-06-21	chore(devlog): move 19 completed plans to _fin, clean empty groups
+d6312524f5ce8b28e882a7f2a2e88f85e6130fa3	2026-06-02	fix: avoid injection-like agy pipeline prompt
+d68aa0cf8fb5c0e502ab6431e1a3b556abd927e8	2026-07-14	Bundle zod in global installs
+d6ea1ccc5fef65c901b8cb973b654da082594904	2026-04-27	test: support windows line endings in controls contract
+d7879e337551c1b84c2d75fd74a9bfbe29d36856	2026-07-16	feat(mcp): WP3 — MCP runtime: OAuth 2.1 connection manager + routes
+d821d51e8b795e28c46bc525c82ddfc265135050	2026-08-13	docs(devlog): add the maturity-roadmap research docs with a verified claim ledger
+d891d65260906ec52aadd89927d8fe32db39582a	2026-10-02	desktop: share one bounded stop per server child
+d8c43c11c59c293d521c3ccd0ded64dfbfdc459f	2026-04-29	test(canvas): make cleanup contract windows-safe
+d91a2ee207acc76933f87c6ccdff0ed5401f70f2	2026-06-02	feat: add Gemini (agy) provider via Antigravity CLI
+d9670b302a2545db532dccbc1d92405fad37e2b1	2026-08-23	docs(structure): record the ComfyUI provider lane in the SoT and close the unit
+d98d8450d165104740411a90dfc8fa02d4f0fd3e	2026-08-16	feat(grok): upgrade to grok-imagine-image-2.0 and grok-4.6 planner
+d9af084ed064f58241bd8f204956770bf69edede	2026-11-27	docs(comfyui): sending a workflow to ima2; contract for the menu entry and its route
+d9da188d8a2ad6f729be9209bac4837a0b1a819f	2026-09-24	feat(auth): OpenCodex-style login status across CLI, doctor, and API (#275)
+da1ab0510c72462faf4f805d9a9301d4b1bb4543	2026-05-31	ci: run package-install smoke + CLI smoke on all OS/node matrix
+da830b7d5e524d075fde810168bd6f94a043d61d	2026-06-02	docs(site): add one-click install guide to quickstart and homepage
+dbb028ac9ab684241e93714ec7cc6941f2822c2f	2026-10-08	feat(88api): add 88API provider lane registry, keys, base URL and image transport
+dbd92c4266416ad1f9639cc04e6b85a7afc9624b	2026-09-26	docs(devlog): record PR #325 review outcome and polish dispositions
+dbf4b588cb3137222c1097e197982d77057c940b	2026-08-23	feat(comfy): register the comfy provider lane and its workflow store
+dd2b8b220dbcf3bf97f3c2ec5306e3e1358cee9f	2026-09-25	chore(lint): add ESLint flat config with type-aware typescript-eslint (#293)
+de67510c09a4f7f313e109032e45e440898c0447	2026-08-21	docs(devlog): roadmap for ima2 stop + ima2 service commands
+def2b7733d7c65aaf9d208c8f6454004f0406aad	2026-07-14	fix(release): create GitHub Releases from OIDC publish
+df970ccf60c9eb2b6cc87c5708dbaa7b34ac7ad1	2026-06-02	feat(ui): add Codex quota bars and Grok usage link to settings
+dfdb03ea6671ada72a8c91c76312d0325d079b02	2026-07-22	feat(mcp): unlock Higgsfield adapter for execution — generate_image/generate_video via job_status poll, registry defaults soul_2/cinematic_studio_3_0, lockReason removed (260721 unlock, committed pre-hardening)
+dff48e6a5008cc63d195d79873789047037c68b5	2026-05-31	docs: add Contributors section — credit @aorying and all contributors
+e1828b434857ddf87c700489053be92dd89deef3	2026-06-03	docs: AGY Windows cross-platform research and inventory
+e1b1735be64404290ab868c53abbdbc33ca4ea0f	2026-06-25	fix(ci): remove registry-url from publish workflow for OIDC auth
+e1b437625653ffae54d739e3230a08ca6e33fd31	2026-05-31	feat: add grok video adapter with contract tests
+e234080248df8aedc562e8d7ddccac5fc931d923	2026-05-25	fix: harden responses empty diagnostics
+e2d63fca5aa7ddcaa562f316684fd6f79156031a	2026-06-21	chore: repo housekeeping — branch cleanup, devlog sync, future work triage
+e2db76cf4d7386445fb59c7840e5365d185c35d7	2026-10-04	docs: preserve canonical job timeout across retry consumers
+e31e30bfa910a6c1a8615989f799d14a0637b078	2026-09-06	docs(wp09): fold nine independent audit blockers
+e32242e7493b4e065bb666aaa769dde0cca983c9	2026-06-03	docs: drop version-listing What's New section from README
+e38e67734a4e65aec8843e6a99807ceff74d03ea	2026-08-14	chore(deps-dev): bump the development-npm group across 1 directory with 3 updates (#141)
+e4c89c6bf9a4df1ec80ab4c8480d2f664efd61b0	2026-06-25	fix(ci): restore registry-url, clear NODE_AUTH_TOKEN for OIDC publish
+e565ce8ac86bd19467196cc0bc7b4c3d1418a5b9	2026-08-21	feat(cli): ima2 service — launchd/systemd background service management
+e593529e907dc121ea8235d99b020b3a3769b3f0	2026-11-21	feat(quota): Codex windows, credits, reset credits and a fenced redeem ledger
+e59b6549485be89d6c4c665b48a5d9f98f4b994d	2026-04-23	0.09.2: address codex audit follow-ups (W2/L1/T1)
+e62fd89d3f5c511055dc73b0ee14d3d98b9360dd	2026-08-13	feat(release): per-step subprocess deadlines with tree-owning async runner
+e66751d074984eaf0867881445876aaed5bec48e	2026-05-31	fix(grok): sync grok.js with grok.ts (bin/ excluded from tsc build)
+e67f0d6b662d8225f8e5f1fee24c30ec0d818cd0	2026-04-24	fix(storage): broaden legacy generated path discovery
+e711121aff76d03d82fdba7c08837a795fe927fe	2026-09-05	fix(agy): confine artifact reads and bind cleanup to file identity
+e8240ff3503310e93d5bc14a095214fe9887212c	2026-06-01	test: make grok proxy auth fixture windows-safe
+e835a5f7ff21198c24386d274f592ba41cf4ba93	2026-09-06	docs(jobs): close verified lifecycle phase and record remaining gates
+e83e6b46df32eef43f3a8f61dfa7ed23543eb13c	2026-07-18	fix(video): extend audit round 2/3 — tombstone opt-in, admission meta, fail-closed sidecar, stream module split
+e8d58da3b8a1ad9e19dafe02d7bd1286d7cebd02	2026-04-29	feat(ts): phase 6 test infra, package files, gitignore, structure docs
+e93c81b4d836641ecebb30f3ba400b2d9f4e8110	2026-10-01	desktop: repair background mode and update-install handoff on Windows
+e9564d1ac8e5d3085d0f3661c7e81bc4129c0bf7	2026-08-21	harden(stop/service): honor the kill doctrine everywhere the review found it bypassed
+e9747cc4567f0ad65b86e3c61198ffedcaf09444	2026-09-29	Site: add a desktop app section with one-click download right after the hero (#342)
+e9cd2c58175a0f8f5ba5b95278778237822cdce7	2026-09-06	docs(wp12): bound integrated delivery to product fixes and required proof
+e9cd7a7dc321936f333bdc78d3151bacd27889d6	2026-09-08	docs(plan): fold audit round 1 blockers into 010-050
+eb3b20c3cc3bf0ba97b31b0bb125153420e4d482	2026-09-06	docs(jobs): record recovery ownership and build evidence
+eba67ec48328b54d2efa3fc7c4b253354a99d2c0	2026-09-26	desktop: integrated title bar + collapsible sidebar (Codex-style) (#325)
+ebdffc2de5f48891ac14cda91105f223e73661ee	2026-11-27	fix(kit): a job read back after it succeeded reports progress 1 (Windows-timing flake in fake.test)
+ec57af70c13834f68b5ce1518cdd5996754f4735	2026-08-14	fix(tests): stop the clock deciding the MCP job ordering cases
+ec683127917fac4127a3442413fdb69a63a0a67d	2026-04-26	docs(release): clarify closeout readiness
+ec74c67fd7fb9556c31db5ecbd9a5fdd0b6691d5	2026-10-02	server: run the shutdown routine directly from /api/admin/stop
+ec8ed9d14df24c8ee99c06bcfb696801c9cd058d	2026-04-22	feat: compact option buttons and add phone-friendly size presets
+eca4221249c8f91137e4db0823155c07eef72c70	2026-11-27	test: quote the path for cmd
+ecb1203212f0eb2788af96b4122001602aad6ea7	2026-09-06	test(windows): measure MCP cold-process failure rate with required build
+ecf2632d4db8f7486d178494da6ce593fd751792	2026-06-02	docs(ko): add one-click install and update sections to Korean README
+ed05621f77ed37fba801e4f549f877256a2c804d	2026-08-23	docs(devlog): ComfyUI provider lane roadmap with live protocol evidence
+ed1e7d1abd2ee161120293887bfd1bf5b7559c1a	2026-08-25	feat(nai): register the NovelAI provider lane and its key plumbing
+f0132efaf35407d18a6426dd6d25bf728c50eeea	2026-09-05	fix(agy): preserve rejected-path precedence and document read boundary
+f051f25e412053e088208e591977149a3fe05f29	2026-06-21	chore(devlog): organize _plan — orphan files, completed→_fin, topic groups
+f07542bbbf1541a42def16bf451686d0db8c2007	2026-06-02	docs: production-ready v1.1.22 release notes + feature documentation
+f0990feab4ec16077a7b360354ae44abe01be812	2026-09-29	feat: background runtime, runtime status/stop contracts and desktop takeover (#335)
+f15114ff3f1a93b11130483f25252b4f0a6f13c7	2026-11-21	feat(quota-ui): Codex credits, reset credits and redeem confirmation
+f1baeea8f65abca5b3d1d586061d431fe1e9e0f8	2026-09-20	Add Electron desktop shell with signed/notarizable macOS packaging (#255)
+f1c0dc198f538e5b7677acd46eda1c034d9065b1	2026-11-26	feat(studios): add studio kit typed client
+f1e815bd1323e72882310341dc71880f4327680b	2026-10-03	docs: plan issue and PR release train
+f2b60b647640ebbd8c35ded16e55d700ef1c806e	2026-09-05	test(agy): preserve Windows SystemRoot and require startup control
+f300fa56cc88ea0fd1d5d5b6b7e261996dc9e0bf	2026-10-02	docs(devlog): plan background-mode hardening review fixes for #365
+f327f9c9670c3d3e9d46b985e1b59b2c67e6866a	2026-09-06	fix(install): preserve user processes and verify offline runtime before launch
+f33ecda39e8449a4e1c34931c4e0361918e498d0	2026-11-28	test: an unreadable PATH entry is not a test failure
+f385a5a03d003af11c0f0309c9189afc85d8c396	2026-08-31	fix(ui): consolidate shimmer gradient, prune decorative gradients, use paper tokens
+f43fe67a0f0799a035bc611ece77b8f2bad1a267	2026-09-06	docs(install): map runtime inventory proof to the existing pack manifest
+f44e1bb0e0fa940689565b116a61b74b1faf2985	2026-11-26	feat(media): add media registry, runner, /api/media, workflows, studio mount and adapter-derived keys
+f490a80b3b4eee35f97d78b0a46ed6958507311a	2026-06-24	Fix agy binary resolution for server PATH
+f499fc7d73c08f19be76fd5b111d163bfaf3c226	2026-09-05	docs(release): record v3.13.1 close-out outcomes
+f4eff444648e69e439ee14ff13d90dbd10fa88d5	2026-04-27	fix: surface upstream validation errors
+f4f2c5e89fac292498023e5f6537da36fec44188	2026-11-14	Merge pull request #423 from lidge-ai/codex/261114-i18n-test-windows-paths
+f4fd0f4aa2717f1bda36711484d95e1cc67bce02	2026-06-21	chore(devlog): remove stale _plan entries already moved to _fin
+f55906630dfcf5cde10e4092e0a583e82623786d	2026-09-06	test(wp09): gate app journeys behind owned native isolation probes
+f57db7c47b98d824168e2cb69446343f0fc7dd5a	2026-08-27	chore(deps): bump the production-npm group across 1 directory with 2 updates
+f5a3f340b292df8fa96bb87432f536999a04d38a	2026-05-15	fix(gallery): restore viewer focus after delete
+f6cdb8bca62bd9f0769b4fdaa07b21626abcf3c0	2026-08-14	fix(tests): give MCP job recovery room on slow Windows runners
+f6e4ee58ca4d30a9906aadcb355d3fc33e306038	2026-09-06	docs(wp11): reconcile lean scope and Pages metadata contract
+f71095843d378d47d606030559f7f3c75d14ca11	2026-04-24	fix(0.09.7): propagate REF_* codes from route prechecks and map to toast
+f72e10e1c7a264b66057f1a34f41c2ea6dc2b7ab	2026-09-27	fix(desktop): integrate the top bar on Windows via titleBarOverlay (#331)
+f732653022fffee9bf30dcdb8a1290b179de0a72	2026-08-19	docs(devlog): record the live v2.17.6 measurement of the tree-identity fast path
+f736cbd3b490877b1766b21a8ded281131281adc	2026-09-06	fix(ci): isolate PR UI checks while preserving the required aggregate gate
+f7a0c9d8fdb625921b5d03255479ea2941c8d9f4	2026-04-26	chore(scripts): drop duplicate installers from image_gen
+f83db0bff6e969b18c2830858fb7cb9a16c6558f	2026-10-29	build(deps): bump the production-npm group across 1 directory with 8 updates
+f844bf9569d50ea8f456a90766b4df0be0659c90	2026-09-30	Merge pull request #357 from lidge-ai/codex/260930-update-windows
+f894de7d667c61668cad632411a87e29d0bb2b1e	2026-11-28	Merge pull request #522 from lidge-ai/test/windows-host-failures
+f8b787dc3ceafe7d54ac671179b221448eb45eb4	2026-06-03	Fix image metadata fallback leakage
+f9088c3a68480a3eac59bff0c0af2cba83d13480	2026-11-21	test: pin the GPT-6.x lineup and legacy migration (failing first)
+f914990934c77c7a657a842577e47611461547b5	2026-08-31	docs(vectorize): diff-level roadmap for raster-to-vector asset export
+f97c209a078c6b81a6450403527b0e5e12dfcd4b	2026-11-13	ci(release): trigger stable releases from dev
+fa2f2d3e2148a7f7337c93c7cb808c7662ccdd77	2026-07-10	[agent] fix: restore Windows OAuth after global updates
+fae494f94eda4259d13e6da3114a83a3fd1c0d2e	2026-09-06	test(wp12): retain isolated history checks and record path repair evidence
+fb31dbb7b6e377796d3da551889234b79b4577ef	2026-05-06	fix(storage): open windows gallery folder path
+fc3057b683943eb364a1d7ec211a7656b9a2114c	2026-08-25	feat(nai): make the NovelAI lane selectable end-to-end in the UI
+fd24adf6bd66ac599d3049a33c12642ff2bdcf4e	2026-09-06	feat(install): bind Windows and Pages verification to release source
+fdc875930eeac67a9c745ca04bb6c6fc810bbd2e	2026-07-19	fix(cli): exit via exitCode + marker unwind instead of process.exit — Windows Node 24 libuv UV_HANDLE_CLOSING fastfail after undici activity
+feece5940138284730d655045b188fad2552be3c	2026-09-06	test(windows): trace the isolated MCP timeout without widening diagnostics
+ff1920ed96749ded19a41fb635f294f04e55a3ce	2026-09-05	docs(wp03): lock audited execution and verification contracts
+ff1c446e4036b9c83c6da6779d6edcca550e98c9	2026-04-25	test: add package install smoke
+ff89f30cb6b258fcab02a9147fe04afc202ef1bf	2026-08-25	feat(nai): route the NovelAI lane through the server pipelines

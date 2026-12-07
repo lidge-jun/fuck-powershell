@@ -212,3 +212,8 @@ Housekeeping: two commit URLs from an earlier round returned 404 on GitHub (open
 icacls-inheritance-r-empty-dacl, b1713b5 in tcp-tcb-survives-listener; dev-branch commits that were squashed
 away). Both cases keep other live commit citations; the dead URLs are removed.
 
+
+## Coverage
+
+The per-source ledgers and the index are in [coverage.md](coverage.md): 11,771 candidate commits and 857
+Windows-titled PRs/issues, every one with a disposition; `check-coverage.mjs` passes for all five sources.

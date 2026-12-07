@@ -1,0 +1,243 @@
+00ff3287e78bdc18f3573e8594a9a03fc4532430	2026-09-18	feat(re0-tutorial): add three-level learning that grades submissions
+01a5fddc11e44fa565443e9f9b1ffe23623ca7da	2026-09-28	feat(skills): pair macrothink with multithink in place of prism
+01d1abc6e2a30ca1ba06d1bd41cb3921f91cbb2e	2026-10-29	feat(skills): find middle dots and check reorders with scripts
+02032fcaf7e3ae0c4cc5bd66cb9efa1d56d1e507	2026-11-15	fix(re0-release): land by branch rules and ask before each public write
+02079183f5f42f9cc4772239d632d194ac9a373f	2026-11-15	fix(re0-release): show the notes before the commit and stop at approval
+05c92e8326b6e1cfec02b09bbddbaeef1a50670a	2026-07-21	feat: add debloat, a reflex that compresses a bloated artifact
+06ad08d677c6a171bae5be9e65c287e5dff12edd	2026-11-15	fix(re0-workflow): run the closing sip on any covered write
+09182abb1a9e63a5319facb7a3f32fd6f1997b05	2026-11-15	fix(re0-release): make the notes check runnable from the skill alone
+0a6d516df1c6bdd7f010ddda4273d1c0dba956b3	2026-11-15	fix(skills): leave the junction test rule to the agent guide
+0b762febd6eaa0791ea967a4c75885bef65f34b5	2026-12-02	feat(re0-readme): redraft every run and add the audit gate
+0bb77991c61b163ded2da90a73b4abeae5764f83	2026-12-02	feat(re0-git): move tags onto rebuilt commits after a drop (#48)
+0bf9b0684e25c04e516a7e552734f129d007a5f4	2026-12-02	fix(dedot): close cold-read gaps in names, modes and dots (#60)
+0e7f4a10d0d1d24829651d53c9778f90b7acc66a	2026-12-02	feat(re0-git): fold a fixup into the commit it fixes (#63)
+1009f42a62bd661d41bee31606cbe7b214336020	2026-12-02	feat(re0-git): fold a fixup into the commit it fixes
+11b70648cb25f07ff79c671d765c3d2fe974c39a	2026-12-04	fix(re0-readme): hold every manifest to one keyword set and the promise
+13e63121175a1a348102042c8dd691f52fef8cc9	2026-10-29	feat(re0-tutorial): compute the resume state with a script
+142f45053cbf12069136bfc9e49537b1af26fbd4	2026-09-18	feat(ssotize-local): add kernel-linked ssotize with a reverse path
+15b1a9fc723c5d469cc1bc281a449142b598b53e	2026-12-04	docs(agents): read a hand-resolved carry onto the release branch
+16a98c30902c161fa9c1f7d67cd8016953137d0d	2026-07-07	docs: normalize README language switchers
+17158013f710028a939674482e7d53842ec9aa7c	2026-11-13	chore(release): ship paperthin 1.0.1 without llms-full.txt (#26)
+19a317321104bdfd462e09875b0cf975b3f386a9	2026-10-27	docs(agents): mark each machine-checked rule and keep its reason only
+19ef5ba389f58af0f6aadd87f3d2a89796a821c4	2026-11-15	fix(re0-workflow): say not installed first and stop calls at a verdict
+1b7a96b01cde81a8196a09a28312a4b514a7de51	2026-11-02	refactor(ssotize-local): rewrite the body around one ssotize audit
+1d1d6414bb8d21452246de809add9784a350d6f6	2026-11-01	feat(re0-upgrade): keep skills.sh installs current with a daily os job
+1d557a10056431a85fab04fe02d017a1d551c0c1	2026-11-02	docs(readme): say what each skill does in the index alone
+1e7294b41845658e8ef3fa75229f62144ebeb5de	2026-11-01	docs(install): give each agent one self-updating install route
+1f6fefd1333202dc9d77181ddf71d4b483478777	2026-11-01	feat(dedot): upgrade the body through a blind-judged gauntlet
+21681a2720415809a9fe8f7f31b696da15ceaeda	2026-10-30	feat(gates): fail a script entry check that compares argv as typed
+229e5dab5fb69de6ac668b85b464a9e8275648e8	2026-11-15	fix(re0-release): make the notes check runnable from the skill alone
+22eb5a86c3a652a6cf3348e5cce3779d1c512d1f	2026-11-15	fix(re0-release): draft from the whole range and only credit after it
+23187844c103262a02d03a236451c8123087c744	2026-12-04	feat(re0-readme): lead a readme with what a shipped tool shows first
+2447ee3dead6d280228b84817fe4955d15f34717	2026-10-29	feat(dedash): find candidate dashes with a bundled script
+25f8059be701b1d545fed84bee57d97e34cc3897	2026-10-27	docs(agents): mark each machine-checked rule and keep its reason only
+280003081efe7b6e40a9fe3248e138e9527f6a53	2026-07-08	feat: turn the shipping and releasing checklist into a skill - add depth/ppt-release: a user-invoked orchestrator that walks the checklist end to end, running `sip` and `re0-git` when installed, gating commit and tag+push behind separate confirmations; wired into `plugin.json`, the README and its translations, `ppt-upgrade`'s current catalog, and CLAUDE.md's orchestrator list - add a major-bump case (a skill removed with no replacement path) to CLAUDE.md's version-bump rule, alongside the existing minor/patch cases
+2a564bcb7c521112b3a5dab5d253ec0b3f66b03e	2026-11-02	docs(install): join each install route into one line
+2ab13554e813318e8d50768b68c77962d16e8b67	2026-12-02	feat(re0-readme): fail an agent guide larger than a host loads (#55)
+2ac77056f941e636148dc7ddd3d795482a9f3026	2026-10-28	docs(agents): readme serves the user and agents.md the agent
+2b8f5b3714ed070d73ba931eb3c168e5aeedc39b	2026-12-02	feat(recap0): rename catchup to recap0 and rewrite the body
+2ce613c4210de570c3d8d33a9adb64b76ea7f9e6	2026-10-10	feat(re0-watch): re-arm a thread goal through a scripted supersede
+2da45b28efbcda4a628198aed8e6e5400f05e0b9	2026-12-02	feat(recap0): rename catchup to recap0 and rewrite the body (#54)
+2e1748c43bbbd9069745bf397b08f5f4f31efe31	2026-10-27	refactor(skills): restart renamed skills' bodies from their contracts
+2f0bb37ed8715155527834607051ad3c303d7987	2026-12-05	feat(plugin): add the agent plugins manifest kiro reads at the root
+317b6c383ff8891a8b6b466e7c6d3d40704e0cf9	2026-10-27	feat(skills): promote re0-readme, re0-import, re0-squash and re0-decide
+3359c370da15399cc7f6ee0c15e2f3023dd7990f	2026-11-15	fix(re0-release): cut on the release branch and land the whole range
+33b57ab0f2996fe3f6c6fe1688d99a700d65afa6	2026-09-28	docs(agents): fold the upstream contributor guide into AGENTS.md
+33e419a871b36ac9edba725f6e595bb7780b9759	2026-10-29	feat(re0-git): rebuild and verify history with a bundled script
+356954272f12949d562fff2dced16c5c004ce81c	2026-09-18	refactor(readback): rename readchk to readback
+358cf2e035ac97ffa56e4d33fc75789304e7931f	2026-11-15	feat(re0-workflow): check the plan the router writes before it runs
+359c18bb348f6ef7e211b3e253885081665d6437	2026-12-03	fix(re0-merge): check a hand-resolved rebase kept the base gains
+366f27fe289fe09476b6067f1a3fb69b4344f31a	2026-10-29	docs(skills): name scripts by input and output in two bodies
+37c6d4e9ad874db2ea0368a58c532a7084addade	2026-11-15	fix(re0-workflow): scale the closing sip and read contracts once
+388050281e00ef16180b877a54dd3691ef3f0a2c	2026-12-02	feat(re0-upgrade): retire re0-decide and point its job elsewhere
+39eb3a519efa9a8218bf64a734c0c015243c01b0	2026-10-27	feat(skills): promote re0-readme, re0-import, re0-squash and re0-decide
+3bc72ef7472df7c6eefc92c97d271f04c60111d8	2026-11-02	ci(ssotize-local): measure the link rungs on ubuntu, macos and windows
+3bfa5c15466b0e130aa569450123a147a255e6ed	2026-11-02	docs(agents): rebuild the vendored contracts on mattpocock's wording
+3ccbd388360231b22c9ff4e5a240306c1df62d6d	2026-11-09	feat(readme): open the 1.0 README with the About, builder and paper
+3d235739394e19c83413a576d82b4dd46d073c8d	2026-11-15	fix(re0-work): say what a span run without its harness gets next
+3dafe50bc6d068fc24e7864635794997c25b1ee2	2026-11-15	fix(re0-release): cut on the release branch and land the whole range
+3e212c188baffec00135a4b85c8eec1618b9fb3f	2026-09-28	chore(agents): link CLAUDE.md to AGENTS.md
+3e678bb85f046c979674cd12f87497d1911f7fcc	2026-11-09	feat(brand): render every brand image from one layout
+41985e522843aa55cb59a50da71d8a7216b64749	2026-06-20	feat: add verification skills (shower, tasting); group skills by artifact perspective
+4228a886bf6ff3584cb173a17166cfa5aa81ac63	2026-11-15	fix(re0-release): find the repository root and read anchors as anchors
+42c396898514f6808334ea27513c6799f22647da	2026-12-02	feat(re0-readme): fetch every llms.txt entry, one-line installs
+43845fef92bca9d1260bdeb7ff4378491092ad62	2026-11-26	chore(release): ship paperthin 1.2.0 with verbatim revisions (#37)
+443829df5dfd0baaa757143f275a21767c736a29	2026-12-04	fix(re0-readme): repoint each file naming a section the guide moves
+4451730b157eba46873cb51f72d0e3b30d47d071	2026-09-28	feat(install): keep one install block that hands updates to re0-upgrade
+483a566835da9ae7f33fc91ab42baa6c855fd320	2026-10-27	refactor(skills): restart renamed skills' bodies from their contracts
+485e043d82747a7f88435fb487e995c0d21bc064	2026-12-03	feat(labelchk): judge labels by the place's own vocabulary
+49ce299f74b9e9dcf22bc55d4a30343d2d39ed61	2026-06-20	feat: add SSOT skills (ssotchk, ssotize) and scaffold the repo
+4ba222b2e731f0363257643a8992b8774a8261df	2026-12-03	fix(re0-release): close the gaps its cold read and gauntlet found
+4cf320bc257542f675eaa00dcccf0a2d1f613769	2026-12-02	feat(re0-readme): redraft every run and add the audit gate (#56)
+4d140f87000c5d621e948e6a68b473043c905261	2026-11-15	fix(re0-workflow): run the closing sip on any covered write
+4d3878af275f6a0ff9ce6e4a13683b5f42ae9f2f	2026-09-18	docs(skills): state the de- family boundaries in each body
+4e1c4976304f2bfdd01089a4a6fc6d8d97e14929	2026-11-01	docs(install): give each agent one self-updating install route
+4f7f1215310d8691dbbdfbbd5444d7116f271754	2026-10-30	docs(re0-work): rebuild every commit made while the harness was down
+516015a71c511e66e54881eaa24564d6e3a22620	2026-11-01	feat(llms): ship llms.txt and llms-full.txt for web chats
+532a0eda947c0c906f6e4741d9f2f02173d7d2f5	2026-10-29	feat(re0-upgrade): classify installs and walk releases with a script
+53b581eb945222b27d55a6019e8312fd9e489b8b	2026-10-29	feat(re0-import): check write paths and hash files with a script
+54f7dc738fe2a11e0d4a29cc350810e5437d33af	2026-11-15	feat(re0-release): check release notes against one house style
+55f357154cbfd49d15913ad4f63d89ca040f7608	2026-12-03	feat(deid): find a needle in a path and move the file by decision
+56c15697521520dc3483a884e31dc22bf67f69d7	2026-11-15	fix(re0-workflow): say not installed first and stop calls at a verdict
+57703723b1a6f95e03be1fa3b3a27aa088421154	2026-12-03	fix(re0-upgrade): close the gaps its cold read and gauntlet found
+5aa4d1a66b6781b5fae7440ed7a282ee8b2e48f0	2026-10-29	chore(skills): call four bundled scripts through a junction in tests
+5ba3590756ea4f1900dcd98bba292abceb70a3fa	2026-10-29	refactor(ssotize-local): run ssotize first and keep only the link work
+5e027da505878db91d87e576f083a6dbe2d6b4da	2026-11-15	fix(re0-work): say what a span run without its harness gets next
+5e9979b908fe9618bad0094b833bf41472e06748	2026-10-29	feat(re0-decide): render the decision page from a decisions file
+5f53cc38c7fa661eacaa9cd7ca601ed7a8525dbb	2026-10-30	feat(gates): fail a script entry check that compares argv as typed
+60c1fa9322081f3049285f8b87b5497a1ec4a8b3	2026-12-03	fix(re0-work): close the gaps the cold read and gauntlet found
+65f9cd6c8a36254280422caeae975bc464bf7bea	2026-10-29	feat(re0): find and join hard-wrapped lines with a script
+699b40e4d99b075f790233425427708852f502c5	2026-11-15	fix(re0-workflow): scale the closing sip and read contracts once
+6a794b52cabe0ae32f2bda5ca583709fed6ce944	2026-11-01	feat(deid): find one owner's leaked data and replace it by role
+6b23a268f55ad7c4e658ec2bee46bbe28721ed36	2026-12-04	fix(re0-upgrade): status reports the skills the daily job holds back
+6c7f48962fd16a5694f501dab6aa31536fd03912	2026-10-29	docs(readme): keep dashes only where they separate a label
+6d6f71a48c5458f0e608e9041af9548de860b738	2026-12-03	fix(re0-workflow): let a reviewer stand in for an unrunnable check
+6f2619d7bbd70ea1f9448138415251b5547101fd	2026-12-02	feat(re0-readme): fetch every llms.txt entry and keep installs one line
+6fa908463c9fbed50111a765a31fdf907eb47a88	2026-10-27	refactor(gates): run every repository rule from one node gate
+6fe239a8c234c9cf559f89f6f1e15f968146f7c2	2026-12-07	docs(readme): clarified install and release guidance
+70562805557d13af63ff4e8e6fd0155d2fbedaac	2026-12-03	feat(re0-readme): ask each non-skills repo for an llms-full.txt
+705d6445d18d231efc6774036772b3300ba91ea6	2026-11-08	feat(elon): check the item table and read the add-back rate
+70619c642b1bbff5274e011da57439f2f358f10a	2026-10-29	feat(re0-upgrade): classify installs and walk releases with a script
+726d91507526a158e48a097ba8d28c1d534a02a6	2026-11-01	feat(deid): find one owner's leaked data and replace it by role
+72acd9cbcb22aacb3a1856a81120aa1e7e6c5b1d	2026-11-15	fix(re0-release): copy a re-cut's message and write nothing unapproved
+73e31353836817c5b175739b7012a9760208bfd4	2026-11-15	fix(skills): leave the junction test rule to the agent guide (#30)
+75bceb37f2238f02debd898a75b49ac4d3927319	2026-09-28	chore(scripts): keep em-dashes out of skills, contracts and scripts
+791042c0b9b420a644e673a3534d137aa7df6899	2026-12-03	fix(re0-upgrade): keep declined skills out of the daily job
+7a96008781bdb04280cc92de741e910b45303dfa	2026-10-29	feat(re0-git): rebuild and verify history with a bundled script
+7aa3dd00dda13ca09b2589c2f87cc3256174b551	2026-11-15	fix(re0-release): read fenced code as code and find notes from the root
+7dbb82e05b73e7c21bad37b8e263497cbcde15f3	2026-11-08	feat(elon): check the item table and read the add-back rate
+7ece642789d6bd590ca327369e63e672733ca6c8	2026-09-21	refactor(skills): rewrite eighteen bodies to their clean v0
+7f4c7b947d49a5bad1d6d755fdeb797d3267b1c3	2026-11-15	fix(re0-release): land by branch rules and ask before each public write
+823bbdb3efb7dfa7b6458e3d74652574881b0a9b	2026-07-04	fix: harden the release workflow
+824348f32f65ae2382bb7b2167dc086b868725a1	2026-10-29	feat(re0-watch): decide each wake's outcome with a script
+83b71aec833b8b5b0627accecaf86007b0be8672	2026-09-21	chore(git): keep every tracked file at LF in the working tree
+85ec4a2efeb22ef52a3c6a8cc82a63c947a75c38	2026-11-15	fix(re0-workflow): apply readback's method instead of invoking it
+8721f868a963918482886d3261a59546856658ba	2026-10-29	feat(skills): find middle dots and check reorders with scripts
+87406d9b43cc96bd60abab41d6c43a7f4a31d8c8	2026-11-15	fix(re0-release): copy a re-cut's message and write nothing unapproved
+88a074b3759c7c2d29be9425ae568100d2398081	2026-11-26	chore(release): ship paperthin 1.2.0 with verbatim revisions (#37)
+88bc7fac32fb089b5eb806679e2b0136eeeed7fe	2026-09-28	feat(install): keep one install block that hands updates to re0-upgrade
+8b04e9082672e534b2878aceb024d5a39d283410	2026-12-03	docs(agents): keep local state in the dev worktree
+8cee42ff708c9d19e47b31b86ea7a488293ab531	2026-09-28	chore(scripts): retire the link and list helpers
+8d058854a8b2f23674ce4bf808e0389b3ba134e2	2026-07-15	feat: add five new skills and rename ppt- to re0-
+8d833a083d1b0a0a5ce36be2d307ab6110b2934e	2026-09-18	feat(dedot): add the middle-dot enumeration reflex
+8f074ffb2b8f25ef4e6f6046cff5cdad6fe00964	2026-10-30	docs(re0-work): rebuild every commit made while the harness was down
+8faee5a4fb22b5f99335cad0c57c85596ee3b405	2026-11-09	docs(install): trim the install block and lead every list with Codex
+92444d949d53217aa46b4d9088ba11077fbf92ca	2026-09-25	fix(scripts): skip gitignored files in the skill reference check
+924ac52e6ef77504beef5296569841cedaa0547a	2026-10-25	feat(re0-work): scope a restart per layer and take over a live system
+927f64b28c3f6fe0233d6494fbf39a616460f383	2026-11-02	ci(ssotize-local): measure the link rungs on ubuntu, macos and windows
+938c67613fc4c5248a6902db52f9b6f9727dd4b7	2026-11-15	feat(re0-release): check release notes against one house style
+93e242814a24acba94d0f02e2e5e1947de3a049b	2026-12-04	fix(re0-release): read a hand-resolved rebase and range each note claim
+9400af1a42dc9c107d12f5540daa8acd1e365adc	2026-11-02	feat(re0-readme): audit grouped and status tables
+9439eed6e84f21a98c894788b6ff8635c91ecfb5	2026-09-18	feat(multithink): add read-only aggregation of independent views
+9452f6c3dae3cada2f73ef0a4f49050fff21228a	2026-10-29	feat(multithink): pack and verify round-0 segments with a script
+96a17bbf3eeff54bc8e01bd627aaad4d1a17af11	2026-09-25	fix(scripts): skip gitignored files in the skill reference check
+981742aabb573361bf6cb0166de9f5ee679d9c99	2026-09-18	refactor(readback): rename readchk to readback
+986321c19af0e136ed4e57ec76e268d88b3ceee5	2026-12-04	feat(re0-release): lift the cap of three releases a day
+9a6ea5a54b1ef070ef8a3053c07638ded127cf6c	2026-12-03	fix(re0-git): give every ref move a check that can fail
+9b3529024e59d8cc6870c8f6e34bd766edbcd512	2026-09-18	feat(dedot): add the middle-dot enumeration reflex
+9bec598328558c009430ffe7d11b5850ac5f4660	2026-11-15	fix(re0-work): keep a span that ran without its harness and pass over it
+9cb552f11cd5e2290c4a26903324ea6b19756c85	2026-07-10	fix(autobahn): harden the carve against shared-state leakage and disputed calls
+9d1e60e4a0b9cc2be5156c17ce5eb337a16dc121	2026-11-09	feat(brand): render every brand image from one layout
+9d3994a6f5623e1cbacab4f000f0e46147af68ff	2026-11-09	docs(install): trim the install block and lead every list with Codex
+9d5c8f84613439295b2d7fbcf5780fb9159e4c9b	2026-09-21	chore(git): keep every tracked file at LF in the working tree
+9ee682dfc8881fdc667d5d535cfcc4da221f650e	2026-12-03	fix(re0-workflow): aim history reads, mark unverified steps
+9f039c646493b0023a23a69d51d643e6d4d3be81	2026-11-02	fix(re0-upgrade): read the latest release from the github.com redirect
+a0e0365c51ab5db8ea4f19bf8233b8698ba7be44	2026-12-02	feat(re0-upgrade): retire re0-decide and point its job elsewhere (#61)
+a2e136635a01949bcc8b588ee4c3596668259ec4	2026-10-29	docs(readme): keep dashes only where they separate a label
+a4c43f70b4097ddc1d107aee23d112dc8efd1181	2026-07-15	feat: add re0-plan, a cycle-planning skill paired with re0-release
+a574b7a385f8a17ec9b218e4e5f8030a5c7e974d	2026-12-02	fix(dedot): close cold-read gaps in names, modes and dots
+a5b23c4059f8df6b14acd44dbbd7b145c0ff33ab	2026-11-13	chore(release): ship paperthin 1.0.1 without llms-full.txt (#26)
+a6a186282e2eafd7905d5e74f05c60d8ff0f3909	2026-09-23	fix(dedot): propose spacing for visual label rows
+a80b5a2a2fe4dbcc9d0dc08adfa309909e8f33d6	2026-11-01	feat(re0-upgrade): keep skills.sh installs current with a daily os job
+a858d4ecddb8e32bd84014ffb5d07deefbc83ff2	2026-10-27	refactor(gates): run every repository rule from one node gate
+a88ae476a5045240f3b0049d838be886dd36a062	2026-10-29	feat(re0-tutorial): compute the resume state with a script
+a9ca3f2aad40ad1f152a35b2a194de1972cd390f	2026-11-02	refactor(ssotize-local): rewrite the body around one ssotize audit
+ab8480d9a9d705a122908ddc5cd1750967c5901e	2026-11-02	fix(re0-upgrade): read the latest release from the github.com redirect
+ac9b8bbddc3058c1110976ac554ebc6789143ea0	2026-11-15	fix(re0-release): re-cut only the tag, and verify a tag before any push
+acfdd1af4c4dae3ec516938ca88f58a935047f74	2026-11-15	fix(re0-release): re-cut only the tag, and verify a tag before any push
+ae03c7376c75dedf968034968fcf2c888cd3528f	2026-11-09	docs(agents): open the agent guide with its owners and cut it to rules
+ae94b70e74938309a5e588b47f9c74f545fa6a9b	2026-07-05	feat: add the autobahn and dedash skills
+b081d3d0a41999bdb3d8a6d2abe599be0cab69c9	2026-09-18	feat(re0-tutorial): add three-level learning that grades submissions
+b0edba8d7fb29d4175ffdb0b61c72289c130d09a	2026-10-10	feat(re0-watch): re-arm a thread goal through a scripted supersede
+b11b5f5546dd77d30cf6f50d8aa27e804df2d821	2026-11-13	chore(release): ship paperthin 1.0.2 with the OpenAI directory ZIP (#28)
+b3049749df22f091b694f5b908711af06d895e71	2026-11-02	ci(schedule-e2e): run the daily job under each OS scheduler
+b445549d08f9923421a79ff8fd633e774a10e21d	2026-11-01	feat(llms): ship llms.txt and llms-full.txt for web chats
+b4da8bf91514191c8996fc8c2dd607727055e4b9	2026-09-28	chore(scripts): retire the link and list helpers
+b4fb47d1c492a7682e1caf924d2dfcf3764457f2	2026-12-02	feat(recap0): rename catchup to recap0 and rewrite the body
+b52518c319c52ad27678bddfa27ec239f29dd88e	2026-11-15	fix(re0-workflow): apply readback's method instead of invoking it
+b7762a0c196bc1b6fbd95d20be797ffc68c30cde	2026-11-15	fix(re0-workflow): drop the later routing rules and fix four plan checks
+b80fc9dee6e3c5ef041592df1fb95638d56eff35	2026-10-29	feat(re0-style): list a change's excluded files with a script
+b82b2c2a8be04267edd9e457b86b780d5616a557	2026-09-23	fix(dedot): propose spacing for visual label rows
+ba9ae6ee6365c598effbb8a00aa29139abd32f2d	2026-07-07	feat: add localized READMEs
+bb32e364f25dc968fa89d156503e4efad4e95d73	2026-11-15	fix(re0-workflow): give the report as a merged plan and state rules once
+bbf96820fe5a53276540bc05d11ee161ac15908f	2026-07-08	fix: correct ppt-upgrade and consolidate release docs - call the real GitHub REST endpoint for the optional star step, since `gh repo star` doesn't exist - lead the description with the safe one-command upgrade it runs, not just the renames it retires, synced across every localized README - give CLAUDE.md a Releasing section with the release flow, house style, and human/CI boundary, leaving only the one-time secret setup in the gitignored local doc - give CLAUDE.md a Local provenance section documenting `.ppt/` as the repo's own gitignored home for iteration casebooks and the release rail, alongside `.omo/`
+bc20df00c724123b4090a18ad5549168f86cbb77	2026-12-03	fix(re0-work): close the gaps its reread and the loop review found
+bd7aba989311480de19d32505ba44742b77e9f94	2026-09-28	docs(agents): fold the upstream contributor guide into AGENTS.md
+bf732260430a877d02083e57bce359f2ceb20f06	2026-11-15	fix(re0-release): draft from the whole range and only credit after it
+c139b7ae8b20d4737c78745c2490113a9d477f8f	2026-11-15	fix(re0-workflow): state each rule once and keep readback fileless
+c2ee8762b12a9954bddaa3530c0afad62a7ea5aa	2026-11-13	chore(release): ship paperthin 1.0.2 with the OpenAI directory ZIP (#28)
+c317d468d24c374248175ca87a88993e650e24ec	2026-11-23	feat(re0-decide): preserve revisions and show conflicting choices (#36)
+c43af8bce3dbdeb6d1aa4ec04709c688bea975ee	2026-11-15	fix(re0-workflow): state each rule once and keep readback fileless
+c446380a8abbe071e11afb017ed260304c59c4f5	2026-11-15	fix(skills): land pull requests by a fast-forward of their numbered head
+c515a5637567194235670e085c51b1f2a310b2ec	2026-07-06	feat: run autobahn's safe scope in a fresh subagent
+c5e6fcc26de116f4f97761f846ecde99206b61eb	2026-10-25	feat(re0-work): scope a restart per layer and take over a live system
+c5ea8348e34271e947aa21fba176dc3b3ac8536f	2026-10-29	docs(skills): name scripts by input and output in two bodies
+c5ef418195fac4251af9531f16ad6a029a32e0b3	2026-11-02	docs(readme): say what each skill does in the index alone
+c683bc96fc99a76292f7b08391b1c9736f5acb16	2026-10-29	feat(re0): find and join hard-wrapped lines with a script
+c6ccc8bf51537f1acf466db1e24982b875fd3afd	2026-11-02	ci(schedule-e2e): run the daily job under each OS scheduler
+c73214277df23f56766d2934c8bfea7e129b009d	2026-12-04	feat(re0-release): lifted the cap of three releases a day
+c734c00dd3f8e5c77192e776de452e2072152e66	2026-09-18	feat(multithink): add read-only aggregation of independent views
+c8b28706b684d90f0385701a08ebc5464fe97b97	2026-09-18	feat(ssotize-local): add kernel-linked ssotize with a reverse path
+ca32a85077f9f2da6c42e284e8b64543d8856788	2026-11-15	fix(skills): land pull requests by a fast-forward of their numbered head
+ca5045c58be016855a64b1d5e013c443a169b29e	2026-11-02	docs(install): join each install route into one line
+ca55ada9ba463afb38237d4cde8292e9defd21d3	2026-10-29	feat(re0-watch): decide each wake's outcome with a script
+cb7a8fb323eed142a1c8aec38b610afea934958a	2026-11-15	fix(re0-workflow): drop the later routing rules and fix four plan checks
+cc5608668e858ca8ecd4fb9fce56b92a3b4d6e7c	2026-06-21	feat: rebrand to PaperThin and tighten the skills to the canon
+cd16a6527d036fdc60b9503b6fce708aafe4c571	2026-10-29	feat(dedash): label each dash by slot and replace only in-sentence ones
+cd23450433fd298af0247357e057a934ecafbcda	2026-11-15	fix(re0-release): find the repository root and read anchors as anchors
+cd813cf85c1f01decb7a8d2e7a4555d4f7985627	2026-06-20	feat: add re0-git and rework the README + authoring guide
+cdeb8b1922ec63fbbe4436684c7863df300ff400	2026-12-04	fix(re0-release): hold each note claim to its line and rerun late review
+d03674c0a80ec89ab2a67aa30eb3c9eb11897261	2026-10-29	feat(re0-decide): render the decision page from a decisions file
+d19f5dce6632814fb4bf21c016f866d292083df0	2026-10-29	feat(skills): add demock for fakes on the real code path
+d1ccac7be9dc7810d242dac7bd71eb8a06d4d3fa	2026-11-15	fix(re0-release): show the notes before the commit and stop at approval
+d1e15f9138405036520901274f76fcee5445456a	2026-12-03	feat(labelchk): judge an item's labels by the place's own vocabulary
+d49a477d67769e38fa344f794efc65dbb89db8f0	2026-10-01	fix: re-cut a broken tag instead of rolling the version forward (#22)
+d4ced4491ba5f2f631e531cba1775ac788f53b2e	2026-10-29	feat(re0-import): check write paths and hash files with a script
+d52687c9394bd5678a2fcba1f69b35bace8308c0	2026-12-03	fix(re0-workflow): pipe checks through node, read commits from git
+d84ad1bf397db15e3f5ac7fb26bf1075d66a8d6a	2026-10-29	feat(dedash): label each dash by slot and replace only in-sentence ones
+daf975091b9145a2cc95e32a15543465621f73de	2026-10-29	chore(skills): call four bundled scripts through a junction in tests
+db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd	2026-12-03	fix(re0-readme): close the gaps its reread found
+db6e6778f34e257acf9ccb6fcf6d6da14e170290	2026-10-29	feat(re0-style): list a change's excluded files with a script
+dcf2a8329e1542dbcbc23a6fced69b7215092c25	2026-11-15	feat(re0-workflow): check the plan the router writes before it runs
+df62bcbf7cd40c96a57454f9cd159f66b07c6a39	2026-09-21	refactor(skills): rewrite eighteen bodies to their clean v0
+e03028b47cbaa681ac47d2160565ba128a0e2de0	2026-09-28	chore(agents): link CLAUDE.md to AGENTS.md
+e08e41874fbf573a7c17ba4bc406c776d2d39b9e	2026-11-23	feat(re0-decide): preserve revisions and show conflicting choices
+e0e4d03680d243a7de04e2fcad6b75fc483fed35	2026-12-03	chore(re0-readme): give the readme fixtures a made-up product
+e15af9008097ac117dd61ca927292b16a8ff394d	2026-12-03	fix(re0-release): close the gaps its cold read and gauntlet found
+e161188a73e60e1ecac14c0486887dae11647d1b	2026-11-02	docs(agents): rebuild the vendored contracts on mattpocock's wording
+e2f7b699e96b8e8f47acc86ae3c9734fdfc21604	2026-10-29	refactor(ssotize-local): run ssotize first and keep only the link work
+e334dc3180ec11394997670104e56cf03277096d	2026-09-07	fix: share contributor guidance through AGENTS.md
+e3b6a74ba94863fcfb1ff716ea7cdc1edc6f4b2e	2026-09-28	chore(scripts): keep em-dashes out of skills, contracts and scripts
+e4f8d8fdc69358408119c9530ecd281511d4a713	2026-10-29	feat(skills): add demock for fakes on the real code path
+e5e11134eafffcf65bb9eea1175047a88ad55f8a	2026-11-09	docs(agents): open the agent guide with its owners and cut it to rules
+e7212a9ca0d100ac18d11f35bee0aae36e6c5986	2026-12-03	fix(re0-work): close the gaps its second reread found
+e7be4148c11b3f7927d4f57fdab7a8db63d5c7a9	2026-11-15	fix(re0-release): read fenced code as code and find notes from the root
+e7eb717e897869fc33f619d2a3d607905c7cb86a	2026-10-28	docs(agents): readme serves the user and agents.md the agent
+e8233cdaf6e1680fa575d9c997bc0a102645cc67	2026-11-01	feat(dedot): upgrade the body through a blind-judged gauntlet
+e8ca88473f4c255c380c0948abc94c6aa28b0d24	2026-10-29	feat(dedash): find candidate dashes with a bundled script
+ea3f3e424c8e45d742271a3622fec79b8fa01c78	2026-12-03	feat(re0-work): account for every old record in a checked ledger
+eb420974cdde8eb6ce41973918e6a5e2e529f9ec	2026-12-02	feat(re0-git): move tags onto rebuilt commits after a drop
+ec73fc32fbade3695cb5a3292c6883899f69524a	2026-12-02	feat(re0-readme): fail an agent guide larger than a host loads
+edec167096ca2106d4ab1b86fc145b118860e9e1	2026-09-18	docs(skills): state the de- family boundaries in each body
+f04420e353e996f055c44d6be08ac6c89fdd272f	2026-11-02	feat(re0-readme): audit grouped and status tables
+f1e4b4c8869f52b5d04eff87eea07d2241a7c57f	2026-11-09	feat(readme): open the 1.0 README with the About, builder and paper
+f257588bb0287fe750c168ecc498f3706882bedc	2026-12-02	feat(re0-readme): redraft from the repository every run and add the gate
+f3f847a9fe5194188cb80950e26fe8218be70745	2026-12-01	feat(cursor): declare the nested skill roster
+f4092a108f5a65b1a322de6b6f4be5a9d2e08302	2026-11-15	fix(re0-workflow): give the report as a merged plan and state rules once
+f47d8f5c618e6f6cf233744a00856209e78f9273	2026-11-15	fix(re0-work): keep a span that ran without its harness and pass over it
+fb011d54cd84be8580f08f8c85da2a126d3f2bb2	2026-10-29	feat(multithink): pack and verify round-0 segments with a script
+fccafd583540d525b3657bdbdafdbbefcb70ac85	2026-12-01	feat(cursor): declare the nested skill roster
+fe973d827571ca656db838d8a500eb2479cc1e30	2026-10-01	fix: re-cut a broken tag instead of rolling the version forward
+fea79d6e48aa0299366ad7738619571c1c7aaefa	2026-12-03	feat(re0-git): split a commit and plan a rewrite's ref moves
+ff89ee8323298dc7b5079ac69c35ed9ade55c565	2026-12-04	fix(skills): say when to use a skill in its first 150 characters
+ffc815eee8807c2f8a7f3d7d0091c71303225309	2026-09-28	feat(skills): pair macrothink with multithink in place of prism
