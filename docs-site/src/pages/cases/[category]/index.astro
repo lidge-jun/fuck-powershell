@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 const { cat, cases } = Astro.props as { cat: { id: string; label: string; desc: string; count: number }; cases: Case[] };
 const osCount = countBy(cases, (c) => c.os);
 ---
-<StarlightPage frontmatter={{ title: cat.label, description: cat.desc || cat.label + " landmines.", tableOfContents: false, pagefind: false }}>
+<StarlightPage frontmatter={{ title: cat.label, description: cat.desc || cat.label + " landmines.", tableOfContents: false, pagefind: false, prev: false, next: false }}>
   <p class="fp-lede">{cat.desc} {cases.length} {cases.length === 1 ? "case" : "cases"}.</p>
   <p class="fp-filters-inline">
     <span class="fp-muted">Narrow to</span>

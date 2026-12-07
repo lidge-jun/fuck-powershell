@@ -7,7 +7,7 @@ const cats = categoriesIn(cases);
 const osCount = countBy(cases, (c) => c.os);
 const failCount = countBy(cases, (c) => c.failure ?? "");
 ---
-<StarlightPage frontmatter={{ title: "Cases", description: "Search and filter every documented landmine by text, OS, category and failure mode.", tableOfContents: false, pagefind: false }}>
+<StarlightPage frontmatter={{ title: "Cases", description: "Search and filter every documented landmine by text, OS, category and failure mode.", tableOfContents: false, pagefind: false, prev: false, next: false }}>
   <form class="fp-filter" id="fp-filter" role="search" aria-label="Filter cases" action="">
     <div class="fp-field fp-field-q">
       <label for="fp-q">Search titles, symptoms, commands and errors</label>

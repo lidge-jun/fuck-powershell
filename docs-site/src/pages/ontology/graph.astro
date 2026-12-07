@@ -3,7 +3,7 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { link } from "../../lib/site";
 const TYPES = [["Case", "Case"], ["Mechanism", "Cause"], ["ErrorSignature", "Error"], ["Workaround", "Fix"], ["Command", "Command"], ["Environment", "Environment"], ["Runtime", "Runtime"], ["Shell", "Shell"]];
 ---
-<StarlightPage frontmatter={{ title: "Graph explorer", description: "Walk the landmine ontology: from a cause, an error or a command to every case it connects to.", template: "splash", tableOfContents: false, pagefind: false }}>
+<StarlightPage frontmatter={{ title: "Graph explorer", description: "Walk the landmine ontology: from a cause, an error or a command to every case it connects to.", template: "splash", tableOfContents: false, pagefind: false, prev: false, next: false }}>
   <div class="fp-graph" id="fp-graph">
     <p class="fp-lede">Each case links to the environment it affects, the commands it runs, its cause, how it fails and how to fix it. Pick a node to see everything one step away.</p>
     <form class="fp-graph-find" role="search" aria-label="Find a node">

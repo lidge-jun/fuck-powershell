@@ -64,3 +64,28 @@ axe (WCAG 2.2 A/AA tags) per route, `scrollWidth <= clientWidth` at 390, design 
 (`ui-lint.mjs --render`, `copy-lint.mjs`) on the built pages, lychee-style internal link
 check over `dist/`.
 
+
+## Audit ledger (FE-VISUAL-AUDIT-01)
+
+Before: `shots/before/` at main f054b8a. After: `shots/after/` on the PR head. Matrix:
+home, search, browse, category, OS, case (Windows and macOS), graph × 1440/390 × light/dark.
+
+| V-id | Violation (before) | Verifier | Pass rule | Status |
+|---|---|---|---|---|
+| V-1 | Home has no search; tiles open an arbitrary first case | behaviour | typing "spawn npm enoent" on / lists matching cases | verified |
+| V-2 | No OS facet anywhere | behaviour | /cases/?os=macos shows only macOS cases; /os/<os>/ exists | verified |
+| V-3 | Decorative hue on tiles, chips and primary CTA (FE-COLOR-RESTRAINT-01) | visual judgment | controls neutral; hue only on links, focus, data dots | verified |
+| V-4 | Home dark-only | visual judgment | home renders in light and dark | verified |
+| V-5 | Every page links /favicon.svg, which did not exist | link check over dist/ | 0 missing targets | verified |
+| V-6 | Mechanism links used id slugs that miss label-slugged headings | link check over dist/ | 0 broken anchors | verified (now link to the graph explorer) |
+| V-7 | 222-link sidebar on every page | visual judgment | sidebar lists OS and category entries, not cases | verified |
+| V-8 | Starlight search button name "Search" while it shows "Search Ctrl K" (WCAG 2.5.3) | axe label-content-name-mismatch | 0 | verified |
+| V-9 | Home install snippet scrolls without keyboard focus | axe scrollable-region-focusable | 0 | verified |
+| V-10 | ui-lint render: overlapping text boxes at 390 on pages with an on-page TOC | visual judgment of after captures | no visible overlap | verified false positive: stock Starlight /skill/ and /schema/ report the same (fixed mobile TOC bar) |
+
+Final axe (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) over 11 routes × 2 widths × 2
+themes: 0 violations, no horizontal overflow at 390 px. Internal link check over dist/:
+0 broken. ui-lint static: one WARN, FE-COLOR-RESTRAINT-01 counting the failure-dot and
+graph-type tokens, which the rule exempts as data encodings. copy-lint: em-dash and one
+hype-word WARN, all inside case summaries quoted from the corpus (case text is Lane FPM's).
+

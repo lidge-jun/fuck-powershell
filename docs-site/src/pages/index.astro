@@ -6,7 +6,7 @@ const osCount = countBy(cases, (c) => c.os);
 const cats = categoriesIn(cases);
 const perCatOs = (cat: string, os: string) => cases.filter((c) => c.category === cat && c.os.includes(os)).length;
 ---
-<StarlightPage frontmatter={{ title: "Find the landmine behind a broken command", description: cases.length + " reproducible Windows, macOS and Linux landmines for developers and coding agents. Each case gives the symptom, the cause, a fix and public evidence.", template: "splash", tableOfContents: false, pagefind: false }}>
+<StarlightPage frontmatter={{ title: "Find the landmine behind a broken command", description: cases.length + " reproducible Windows, macOS and Linux landmines for developers and coding agents. Each case gives the symptom, the cause, a fix and public evidence.", template: "splash", tableOfContents: false, pagefind: false, prev: false, next: false }}>
   <div class="fp-home">
     <p class="fp-home-sub">
       {cases.length} reproducible cases from Windows, macOS and Linux. Each one gives the symptom,
