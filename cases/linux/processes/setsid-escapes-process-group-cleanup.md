@@ -13,6 +13,7 @@ refs:
   - https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b
   - https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/test/runtime.test.mjs#L137-L167
   - https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/src/runtime.mjs#L157-L190
+  - https://github.com/goat-si/goat/commit/e1457e545b695673a158d2b9cd60ebe255cbe745
 ontology:
   affects: [env-linux]
   caused_by: [mechanism-detached-descendant-group]

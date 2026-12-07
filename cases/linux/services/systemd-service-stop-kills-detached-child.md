@@ -15,6 +15,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/issues/5750
   - https://github.com/lidge-jun/opencodex/commit/b97a392e5a469d2310252ed85c2eb4d7e9df349a
   - https://github.com/lidge-jun/opencodex/blob/b97a392e5a469d2310252ed85c2eb4d7e9df349a/src/update/worker-launch.ts#L5-L14
+  - https://github.com/lidge-jun/opencodex/issues/7967
 ontology:
   affects: [env-linux]
   manifests_as: [error-child-harness-failure]

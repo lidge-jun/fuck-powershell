@@ -14,6 +14,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/pull/892
   - https://github.com/lidge-jun/opencodex/commit/89ae572f2d406e705272381a71e99cfca06343c3
   - https://github.com/lidge-jun/opencodex/blob/89ae572f2d406e705272381a71e99cfca06343c3/src/config.ts#L144-L167
+  - https://github.com/goat-si/goat/commit/3edd9a1ce4b571c5fdf86cc30bd22d1296dafe3a
 ontology:
   affects: [env-macos, env-linux]
   caused_by: [mechanism-symlink-parent-resolution]

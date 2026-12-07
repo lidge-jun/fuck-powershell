@@ -14,6 +14,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/pull/6680
   - https://github.com/lidge-jun/opencodex/commit/0033ede1cf3a6dffd6264b8bd05dd2beee58597c
   - https://github.com/lidge-jun/opencodex/blob/0033ede1cf3a6dffd6264b8bd05dd2beee58597c/docs-site/src/content/docs/reference/cli/lifecycle.md#L882-L886
+  - https://github.com/lidge-jun/opencodex/issues/6668
 ontology:
   affects: [env-linux, env-macos]
   manifests_as: [error-access-denied]

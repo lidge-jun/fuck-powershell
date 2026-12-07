@@ -12,6 +12,7 @@ verified_on:
 refs:
   - https://github.com/LilMGenius/show-me-the-env/commit/1c88e22fd32df78e980cc2bafdd798c55a77b244
   - https://github.com/LilMGenius/show-me-the-env/blob/1c88e22fd32df78e980cc2bafdd798c55a77b244/test/runtime.test.mjs#L117-L127
+  - https://github.com/goat-si/goat/issues/617
 ontology:
   affects: [env-linux]
   caused_by: [mechanism-zombie-signal-zero]

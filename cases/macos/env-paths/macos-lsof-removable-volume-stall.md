@@ -13,6 +13,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/pull/9319
   - https://github.com/lidge-jun/opencodex/commit/85b9c58e33d182ac62d7f4c2ff3846fac2ce65b7
   - https://github.com/lidge-jun/opencodex/blob/85b9c58e33d182ac62d7f4c2ff3846fac2ce65b7/src/server/port-reclaim.ts#L450-L459
+  - https://github.com/lidge-jun/opencodex/issues/9272
 ontology:
   affects: [env-macos]
   manifests_as: [error-process-timeout]

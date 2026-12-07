@@ -14,6 +14,11 @@ verified_on:
 refs:
   - https://github.com/LilMGenius/show-me-the-env/commit/af97e42a7b61ea7c0c285ad41f52a43cb38c0902
   - https://github.com/LilMGenius/show-me-the-env/blob/af97e42a7b61ea7c0c285ad41f52a43cb38c0902/src/platform/posix-path.mjs#L36-L43
+  - https://github.com/goat-si/goat/commit/765c1dc9e418f4ce0dbeb42c154d7ecb65a09fb6
+  - https://github.com/goat-si/goat/commit/1baf99195a552572e24f907cd7f72ce01c6c81c8
+  - https://github.com/goat-si/goat/commit/2e42f3fdf624adb24a14cf6d2f31875014ebf914
+  - https://github.com/goat-si/goat/commit/32c1f98a02d5cf8e42d70dbd65822f9b08151024
+  - https://github.com/goat-si/goat/issues/3067
 ontology:
   affects: [env-linux]
   caused_by: [mechanism-service-environment-separate]
