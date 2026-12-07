@@ -141,6 +141,12 @@ A finalizer changes a cached synchronous spawn loop poll count, preventing later
 
 Cases: [bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux)
 
+## Bun tee and pull rewrite stall
+
+A Bun stream path combining tee with a JavaScript pull-based rewrite can stall before forwarding response events on the observed Darwin configuration.
+
+Cases: [bun-darwin-tee-stream-rewrite-stalls](/fuck-powershell/cases/streams/bun-darwin-tee-stream-rewrite-stalls/) (macos)
+
 ## Reported Bun Windows child exit status truncation
 
 A Windows child exit status reported by Bun is observed as a smaller number consistent with retaining only its low eight bits; broader version and status coverage is unconfirmed.
@@ -266,6 +272,12 @@ Cases: [culture-comma-decimal-cast](/fuck-powershell/cases/parsing/culture-comma
 Windows holds a process's current directory as an open handle without FILE_SHARE_DELETE for as long as it is the cwd, so the directory cannot be unlinked until some process chdir()s away. POSIX keeps only an inode reference, so the name can go while the process stays inside.
 
 Cases: [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-cannot-unlink/)
+
+## A printf format that escapes double quotes produces invalid JSON under dash
+
+Single-quoted shell strings pass the backslash to printf. Dash retains this unsupported escape in the format, while Bash drops it; the stray backslash makes the generated JSON invalid.
+
+Cases: [dash-printf-backslash-double-quote](/fuck-powershell/cases/parsing/dash-printf-backslash-double-quote/) (linux)
 
 ## default encoding
 
@@ -435,6 +447,12 @@ Git checkout can convert LF text to CRLF, changing the bytes hashed on different
 
 Cases: [autocrlf-invalid-pnpm-patch](/fuck-powershell/cases/encoding/autocrlf-invalid-pnpm-patch/)
 
+## A freshly copied Git index can miss a same-tick same-size edit
+
+Git uses the index mtime to identify potentially racy entries requiring content checks. A fresh copy can make an entry look safely older, so the unchanged stat data is trusted.
+
+Cases: [git-index-copy-mtime-racy-clean](/fuck-powershell/cases/env-paths/git-index-copy-mtime-racy-clean/) (linux)
+
 ## Git parses GIT_SSH_COMMAND as a shell command
 
 Git interprets GIT_SSH_COMMAND as a shell command string, so unquoted spaces and shell escapes in an interpolated argument change the arguments received by the SSH program.
@@ -597,6 +615,12 @@ A Linux executable dynamically linked to a shared library needs that library ava
 
 Cases: [ubuntu-cloud-node-missing-libatomic](/fuck-powershell/cases/versions/ubuntu-cloud-node-missing-libatomic/) (linux)
 
+## Sourcing os-release overwrites a release script VERSION
+
+Sourcing executes assignments in the current shell, so the distribution file and caller share the VERSION variable.
+
+Cases: [linux-os-release-sourced-clobbers-vars](/fuck-powershell/cases/env-paths/linux-os-release-sourced-clobbers-vars/) (linux)
+
 ## listen event tap tcc
 
 Creating any CGEvent tap, even listen-only and pointer-only, makes WindowServer ask tccd for kTCCServiceListenEvent (Input Monitoring), which prompts when no grant exists. Polling CGEventSource idle times does not prompt.
@@ -645,11 +669,23 @@ A macOS path may canonicalize to a /System/Volumes/Data spelling for the same ro
 
 Cases: [macos-data-volume-canonical-root](/fuck-powershell/cases/env-paths/macos-data-volume-canonical-root/) (macos)
 
+## Opening a macOS DMG does not replace the installed application
+
+INFERRED: opening a disk image exposes its contents but is not itself a bundle replacement or a relaunch. The updater treated a successful open as a completed installer launch.
+
+Cases: [macos-dmg-open-does-not-install](/fuck-powershell/cases/versions/macos-dmg-open-does-not-install/) (macos)
+
 ## macOS dynamic proxy store
 
 Effective session proxy settings can differ from per-network-service proxy preferences.
 
 Cases: [macos-dynamic-system-proxy-not-networksetup](/fuck-powershell/cases/env-paths/macos-dynamic-system-proxy-not-networksetup/) (macos)
+
+## A macOS login PATH without sbin can hide lsof
+
+Command lookup searches PATH; the recorded login environment did not include the directory containing lsof. This listener probe also could not use Linux `/proc`.
+
+Cases: [macos-lsof-missing-from-path](/fuck-powershell/cases/env-paths/macos-lsof-missing-from-path/) (macos)
 
 ## mandatory file locking
 
@@ -765,6 +801,12 @@ When a platform does not expose Node's O_NOFOLLOW constant, JavaScript bitwise c
 
 Cases: [node-windows-no-nofollow-flag](/fuck-powershell/cases/env-paths/node-windows-no-nofollow-flag/)
 
+## open file soft limit
+
+The current per-process RLIMIT_NOFILE soft limit restricts available file descriptors even when the hard limit is higher.
+
+Cases: [open-file-soft-limit-emfile](/fuck-powershell/cases/processes/open-file-soft-limit-emfile/) (macos)
+
 ## nonspace prefix kills label
 
 A batch label is recognised when its colon is the first non-whitespace character of the line. Spaces and tabs are tolerated; a BOM is not whitespace, so it turns the label into a command cmd.exe must parse.
@@ -848,6 +890,12 @@ Cases: [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
 An executable path available on one platform may be absent on another.
 
 Cases: [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos)
+
+## Playwright platform table
+
+A pinned Playwright release selects browser builds from a platform table that may not recognize a newer distribution.
+
+Cases: [playwright-ubuntu-unsupported-distro](/fuck-powershell/cases/versions/playwright-ubuntu-unsupported-distro/) (linux)
 
 ## port probe race
 
@@ -1250,6 +1298,12 @@ Cases: [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtas
 A user namespace exposes a file owner outside its UID mapping as an overflow UID rather than its host UID.
 
 Cases: [systemd-user-namespace-root-overflow-uid](/fuck-powershell/cases/permissions/systemd-user-namespace-root-overflow-uid/) (linux)
+
+## Host root ownership can appear unmapped inside a user namespace
+
+Host uid 0 is not mapped into this unprivileged user namespace; the kernel exposes an overflow uid for the unmapped owner. The application’s root-or-current-user ownership check therefore rejects the ancestor.
+
+Cases: [user-namespace-unmapped-root-ownership](/fuck-powershell/cases/permissions/user-namespace-unmapped-root-ownership/) (linux)
 
 ## user registry is independent of redirected home
 

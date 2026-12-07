@@ -35,6 +35,31 @@ The source commit states the exit and dialog behavior, but the checked Windows t
 ---
 
 
+# Opening a macOS DMG does not replace the installed application
+
+Applies: macos
+Seen on: macos arm64 version-unrecorded · goat-si/goat#4105
+
+## Symptom
+
+OBSERVED: four update attempts logged that a verified installer had launched and quit the app; the installed bundle remained on the old version. After the first attempt the host stayed down until a manual relaunch. The report identifies the artifact as a DMG; the logs do not independently establish that the image mounted.
+
+## Repro
+
+Not run here: with an app distributed in a DMG, open the image and inspect the version of the existing application in `/Applications`; opening alone does not copy the app into place.
+
+## Cause
+
+Opening a disk image mounts or exposes its contents; it does not itself replace an installed bundle or relaunch the application. INFERRED for this incident: the open call did not complete an install. The updater treated a successful open as a completed installer launch.
+
+## Workaround
+
+A follow-up says the machine was manually moved to the target version; it does not specify the procedure. An updater should perform or guide the actual install, verify the installed version, and arrange a relaunch; opening a DMG alone does not prove success.
+
+
+---
+
+
 # A newer macOS SDK can fail to build with an older Swift compiler
 
 Applies: macos · arch arm64
@@ -102,6 +127,31 @@ Check that the selected script engine is available and permitted. Where JScript 
 ## Verification note
 
 The source describes the image condition and includes simulated tests, not a standalone observed Windows failure. This reproduction is a historical sketch, untested here.
+
+
+---
+
+
+# A newer Ubuntu runner can be unrecognized by the pinned Playwright release
+
+Applies: linux · distro ubuntu · arch x64
+Seen on: linux ubuntu 26.04 x64 · goat-si/goat#371
+
+## Symptom
+
+OBSERVED: on Ubuntu 26.04 x64 CI runners, Playwright 1.60's Chromium installation failed with `Playwright does not support chromium-headless-shell on ubuntu26.04-x64`. Browser test jobs failed before their tests could run.
+
+## Repro
+
+On the affected runner with Playwright 1.60 installed, run its Chromium headless-shell installation (`playwright install --only-shell chromium`). The original CI jobs failed; this draft did not rerun them.
+
+## Cause
+
+The runner's detected platform was not supported by that Playwright release's platform selection. A newer distribution can arrive before an older pinned tool knows its platform identifier; this does not by itself prove a browser binary cannot run there.
+
+## Workaround
+
+The cited change sets `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` consistently for install and test steps. It also retains an `ldd` check for missing system libraries; a platform override is not proof that the selected binary is compatible. Upgrade Playwright when an appropriately tested release supports the host.
 
 
 ---

@@ -1811,6 +1811,31 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 ---
 
 
+# A freshly copied Git index can miss a same-tick same-size edit
+
+Applies: linux
+Seen on: linux not-observed · racy-index failure inferred from code review; goat-si/goat@b18adb24c6
+
+## Symptom
+
+INFERRED from the commit’s code review: a snapshot could retain old content despite a same-tick same-size edit. The reported Linux fail-before suite covers multiple changes and does not identify this failure.
+
+## Repro
+
+Not run here: create and index a file, change it to equal-length content in the same filesystem timestamp tick, copy the index without preserving mtime, and run `git add -A` with `GIT_INDEX_FILE` set to the copy. Compare the staged blob against the working file. Timing and filesystem resolution matter.
+
+## Cause
+
+INFERRED from the code comment: Git uses the index mtime to identify potentially racy entries requiring content checks. A fresh copy can make an entry look safely older, so the unchanged stat data is trusted.
+
+## Workaround
+
+The implementation copies the index while preserving its original modification time, making Git recheck racy entries.
+
+
+---
+
+
 # Git can check out a symbolic link as a plain file containing its target
 
 ## Symptom
@@ -2440,6 +2465,31 @@ that the folder being absent does. `repro: historical`; no Windows host was used
 ---
 
 
+# Sourcing os-release overwrites a release script VERSION
+
+Applies: linux
+Seen on: linux Ubuntu 22.04 · goat-si/goat@8eb63cf47f
+
+## Symptom
+
+OBSERVED: Ubuntu 22.04 nightly smoke run 47399931931 overwrote the release VERSION with the distribution VERSION.
+
+## Repro
+
+Not run here: set `VERSION=release`, then source `/etc/os-release` in the same shell and print `$VERSION` on a system whose file defines it.
+
+## Cause
+
+Sourcing executes assignments in the current shell, so the distribution file and caller share the VERSION variable.
+
+## Workaround
+
+The workflow sources the file inside command substitution and captures only ID and VERSION_ID; the caller’s release VERSION stays intact.
+
+
+---
+
+
 # A canonical Data volume alias bypasses a lexical forbidden-root check
 
 Applies: macos
@@ -2593,6 +2643,31 @@ INFERRED: the `setsid` executable is a separate utility, distinct from the opera
 ## Workaround
 
 Check `command -v setsid` before using it. The cited script falls back to `nohup`, redirected standard streams, backgrounding and shell disown; that fallback does not create a new session and is not equivalent process-group isolation.
+
+
+---
+
+
+# A macOS login PATH without sbin can hide lsof
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#656
+
+## Symptom
+
+OBSERVED: a Mac login PATH omitted `/usr/sbin`; a remote upgrade failed with “this host needs /proc or lsof” and stopped the old server, although `/usr/sbin/lsof` existed.
+
+## Repro
+
+Not run here: on a Mac where `/usr/sbin/lsof` exists, run `PATH=/usr/bin:/bin command -v lsof` in a shell and compare with `test -x /usr/sbin/lsof`.
+
+## Cause
+
+Command lookup searches PATH; the recorded login environment did not include the directory containing lsof. This listener probe also could not use Linux `/proc`.
+
+## Workaround
+
+The fix adds sbin directories, tries explicit lsof paths, and checks probe availability before stopping the old service.
 
 
 ---
