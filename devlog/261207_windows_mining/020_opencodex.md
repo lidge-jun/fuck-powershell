@@ -5130,7 +5130,7 @@ Every PR and issue whose title matches the Windows token set or carries a window
 
 | item | state | disposition | case / note | decided-by | title |
 |---|---|---|---|---|---|
-| pr #9400 | MERGED | SEE | 321c411967 | gh lane | fix(service,windows,link): carry O3 Windows / Update / Link / Service wave |
+| pr #9400 | MERGED | SEE jun/wave-d-o3-windows-link-service | squash merged 08:13 UTC, after the 08:05 UTC mirror snapshot; its branch commits are rows above (038 | coordinator | fix(service,windows,link): carry O3 Windows / Update / Link / Service wave |
 | pr #9376 | OPEN | SEE | #9400 | gh lane | fix(resolve): apply Windows loopback bind proof and add recovery guidance |
 | pr #9347 | OPEN | SEE | #9400 | gh lane | fix(windows): allow a slower process snapshot before package updates |
 | pr #9346 | MERGED | SEE 49a023147e | REF atomic-rename-loses-to-scanner #68 | merge commit | fix(service): retry a lock directory rename Windows refuses for a moment |

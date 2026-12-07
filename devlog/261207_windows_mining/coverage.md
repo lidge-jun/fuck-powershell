@@ -1,9 +1,15 @@
 # Coverage — 2026-12-07 Windows mining round
 
 Every candidate commit and every Windows-titled pull request or issue in the owner's repositories has a
-recorded disposition. Nothing is undecided: `build-ledger.mjs` and `gh-ledger.mjs` exit non-zero on any
-missing or TBD row, and `bun scripts/check-coverage.mjs <repo> 261207_windows_mining` re-checks every
-inventory SHA against its ledger (all five pass).
+recorded disposition. The row-level guarantee comes from the ledger builders: \`build-ledger.mjs\` writes one
+row per inventory SHA and \`gh-ledger.mjs\` one row per listed PR/issue, and both exit non-zero on any missing,
+TBD or unverified NEW row. \`bun scripts/check-coverage.mjs <repo> 261207_windows_mining\` is a weaker
+cross-check (every inventory SHA appears somewhere in its ledger; it does not parse dispositions); it passes
+for all five sources.
+
+Snapshot: the mirrors were cloned on 2026-12-07 between 08:05 and 08:20 UTC. Commits pushed later are outside
+the inventory; the one Windows-titled PR merged after the snapshot (opencodex #9400, a squash of the O3 wave
+branch whose commits are in the ledger) points at those branch rows.
 
 ## How candidates were selected
 
