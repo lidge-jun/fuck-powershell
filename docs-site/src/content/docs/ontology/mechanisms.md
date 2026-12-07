@@ -375,11 +375,23 @@ A descriptor duplication minimum at or above the open-file soft limit cannot be 
 
 Cases: [macos-fd-duplication-floor-soft-limit](/fuck-powershell/cases/processes/macos-fd-duplication-floor-soft-limit/) (macos)
 
+## Electron execPath is the app binary
+
+In an Electron app process.execPath is the app's main executable. It runs as Node only while ELECTRON_RUN_AS_NODE is set and the runAsNode fuse is on; otherwise a spawn of it starts another copy of the GUI app, which on macOS registers as a Foreground app and quits as a second instance.
+
+Cases: [electron-execpath-child-launches-gui-app](/fuck-powershell/cases/processes/electron-execpath-child-launches-gui-app/) (macos)
+
 ## GUI Electron CLI missing console stdin
 
 A Windows GUI-subsystem Electron executable used as a CLI can have console output while its standard input descriptor is absent.
 
 Cases: [electron-gui-cli-missing-console-stdin](/fuck-powershell/cases/streams/electron-gui-cli-missing-console-stdin/)
+
+## ELECTRON_RUN_AS_NODE inherited
+
+ELECTRON_RUN_AS_NODE set on an Electron app's Node-mode backend is inherited by every process spawned below it unless removed, so any Electron app later launched from that tree starts as plain Node.
+
+Cases: [electron-run-as-node-leaks-into-electron-apps](/fuck-powershell/cases/env-paths/electron-run-as-node-leaks-into-electron-apps/) (macos, linux)
 
 ## electron sandbox helper permissions
 
@@ -722,6 +734,12 @@ Cases: [launchd-unload-terminates-own-handler](/fuck-powershell/cases/services/l
 open (LaunchServices) activates the app it launches unless asked not to (-g), and an app that shows and focuses its first window activates itself as well.
 
 Cases: [open-n-relaunch-takes-focus](/fuck-powershell/cases/processes/open-n-relaunch-takes-focus/) (macos)
+
+## libuv process title checks in with LaunchServices
+
+On macOS libuv sets process.title by checking the process in with LaunchServices using the main bundle's Info.plist; inside an app bundle without LSUIElement the process becomes a Foreground app with a Dock tile.
+
+Cases: [macos-electron-node-process-title-dock-icon](/fuck-powershell/cases/processes/macos-electron-node-process-title-dock-icon/) (macos)
 
 ## Linux dynamic library prerequisite
 
