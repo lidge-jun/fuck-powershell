@@ -53,6 +53,12 @@ bun $FP_HOME/scripts/fp.mjs preflight --runtime powershell --operation encoding
 ```
 
 operations: spawn | env-path | encoding | redirect | exit-code | quoting | install | ci.
+The corpus also holds macOS and Linux cases. Scope any lookup to the machine with
+`--os windows|macos|linux` and `--platform "<facts>"` (e.g. `"15.4 arm64 zsh"`,
+`"ubuntu 24.04 systemd 255 wayland"`); the MCP tools take the same `os` and
+`platform`. Cases the machine contradicts are left out; a case marked
+`[unknown: <facet>]` depends on a fact you did not state, so check it before relying
+on the case.
 Read the top cases it returns (`fp case <id>`) and apply their constraints.
 After generating a diff, postflight risky tokens: `fp search "<tokens from diff>"`
 and `fp errors <enoent|einval|eperm|...>` when an error signature appears.

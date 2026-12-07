@@ -12,6 +12,11 @@ export function parseFrontmatter(text) {
     const line = raw.trim();
     if (!line || line.startsWith("#")) continue;
     const item = line.match(/^-\s+(.+)$/);
+    // An empty top-level key opened an object block; a dash item as its first child
+    // means it is a list (refs:, verified_on:), not an object.
+    if (item && !listKey && ctxKey && ctx === root[ctxKey] && Object.keys(ctx).length === 0) {
+      root[ctxKey] = []; ctx = root; listKey = ctxKey;
+    }
     if (item && listKey) {
       (Array.isArray(ctx[listKey]) ? ctx[listKey] : (ctx[listKey] = [])).push(strip(item[1]));
       continue;

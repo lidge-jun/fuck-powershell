@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { resolveRoot, loadSnapshot, search, preflight, errors, getCase, parseCaseMarkdown } from "./lib/fp-core.mjs";
 import { createUpdater } from "./lib/auto-update.mjs";
+import { createScope, excludedLine, summarizeApplicability, PlatformConflict } from "./lib/platform.mjs";
 
-const SERVER_INFO = { name: "fuck-powershell", version: "0.2.0" };
+const SERVER_INFO = { name: "fuck-powershell", version: "0.3.0" };
 const MODERN = ["2026-07-28"];
 const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SUPPORTED = [...MODERN, ...LEGACY];
@@ -24,6 +25,11 @@ const tool = (name, title, description, inputSchema) => Object.freeze({
   name, title, description, inputSchema,
   annotations: { readOnlyHint: true, openWorldHint: false },
 });
+// Optional scope shared by all four tools: the corpus also holds macOS and Linux cases.
+const SCOPE = {
+  os: { type: "string", enum: ["windows", "macos", "linux"], description: "OS the code will run on; cases for other OSes are left out." },
+  platform: str(1, 120, "Optional facts about that machine, e.g. \"15.4 arm64 zsh\" or \"ubuntu 24.04 systemd 255 musl wayland\"; cases that contradict them are left out."),
+};
 const TOOLS = Object.freeze([
   tool("fp_preflight", "Windows preflight (call first)",
     "REQUIRED before writing, editing or running any code, script or command that will run on Windows or in Windows CI and spawns processes, uses PowerShell or cmd, touches PATH/env, encodings, redirects, exit codes or argument quoting, or installs tools. Returns the reproduced Windows failures for that combination, ranked, with the constraints to follow. Then read the top results with fp_case. Filesystem and process-lifecycle work is not in the operation list: use fp_search for it.",
@@ -33,18 +39,20 @@ const TOOLS = Object.freeze([
         description: "Kind of work. Filesystem and process-lifecycle work is not listed: use fp_search." },
       target: str(1, 64, "Command or tool being invoked, e.g. npm, git, curl, python."),
       shell: { type: "string", enum: ["5.1", "7"], description: "Windows PowerShell 5.1 or PowerShell 7, if a PowerShell is involved." },
+      ...SCOPE,
     })),
   tool("fp_search", "Search Windows failures",
     "REQUIRED for Windows filesystem and process-lifecycle work, and for any Windows-specific API or command in your plan or diff: search by API, command and error names, e.g. \"fsync EPERM\", \"rename EPERM\", \"cwd delete EBUSY\", \"npm spawn\". Call it before coding, not after the failure.",
-    schema({ query: str(1, 200, "API, command, error or symptom words, e.g. fsync EPERM.") }, ["query"])),
+    schema({ query: str(1, 200, "API, command, error or symptom words, e.g. fsync EPERM."), ...SCOPE }, ["query"])),
   tool("fp_errors", "Explain a Windows error",
     "Call this FIRST whenever an error appears on Windows, before debugging it: pass the error code (eperm, ebusy, enoent, einval, eaddrinuse...) and get the reproduced cases that produce it; then read the relevant ones with fp_case for the workaround.",
-    schema({ signature: { type: "string", pattern: "^[a-z0-9-]{1,64}$", description: "Error code, lowercase, with or without the error- prefix, e.g. eperm." } }, ["signature"])),
+    schema({ signature: { type: "string", pattern: "^[a-z0-9-]{1,64}$", description: "Error code, lowercase, with or without the error- prefix, e.g. eperm." }, ...SCOPE }, ["signature"])),
   tool("fp_case", "Read a Windows failure case",
     "Read a case returned by fp_preflight, fp_search or fp_errors before writing the code it warns about on Windows: symptom, cause, the tested workaround and its references. full:true returns the whole case markdown, including the reproduction.",
     schema({
       id: { type: "string", pattern: "^[a-z0-9-]{1,120}$", description: "Case id returned by fp_preflight, fp_search or fp_errors." },
       full: { type: "boolean", description: "true returns the whole case markdown, including the reproduction." },
+      ...SCOPE,
     }, ["id"])),
 ]);
 
@@ -83,27 +91,40 @@ function freshness(snapshot) {
   if (snapshot.warning) result.warning = snapshot.warning;
   return result;
 }
-function header(snapshot) {
+function header(snapshot, scope) {
   const head = snapshot.head || "no-git";
   let line = `corpus ${head}${snapshot.dirty ? "+dirty" : ""}`;
   if (snapshot.checkoutHead !== snapshot.head) line += ` (checkout ${snapshot.checkoutHead || "no-git"}, rebuild pending)`;
   line += ` · ${snapshot.caseCount} cases`;
+  if (scope) line += ` · scope ${scope.label()}`;
   if (process.env.FP_AUTO_UPDATE === "1") line += ` · update: ${updater.status() || "pending"}`;
   if (snapshot.warning) line += `\nwarning: ${snapshot.warning}`;
   return line;
 }
-function render(name, data, args) {
+const tag = (item) => item.applies?.verdict === "unknown" ? ` [unknown: ${item.applies.unknown.join(", ")}]` : "";
+function applicabilityLine(a, scope) {
+  if (a.verdict === "mismatch") return `does not apply to ${scope.label()}: ${a.mismatch.join(", ")}`;
+  return `applies to ${scope.label()}: ${a.verdict}${a.unknown.length ? ` (unknown: ${a.unknown.join(", ")})` : ""}`;
+}
+function render(name, data, args, scope) {
+  const filtered = scope ? excludedLine(scope.summary()) : null;
+  const withFilter = (text) => filtered ? `${text}\n${filtered}` : text;
   if (name === "fp_preflight") {
     const lines = [`risk: ${data.risk}`];
-    for (const item of data.cases) lines.push(`${item.score} ${item.id} — ${item.title} [${item.reason.join(", ")}]`);
+    for (const item of data.cases) lines.push(`${item.score} ${item.id} — ${item.title} [${item.reason.join(", ")}]${tag(item)}`);
     if (data.constraints.length) lines.push("constraints:", ...data.constraints.map((item) => `- ${item}`));
     if (data.cases.length) lines.push(`next: fp_case {"id":"${data.cases[0].id}"}`);
-    return lines.join("\n");
+    return withFilter(lines.join("\n"));
   }
-  if (name === "fp_search") return data.length ? data.map((item) => `${item.score} ${item.id} — ${item.title}`).join("\n") : "no matches";
-  if (name === "fp_errors") return data.cases.length ? data.cases.map((item) => `${item.id} — ${item.title} (${item.category}, ${item.failure})`).join("\n") : `no cases manifest ${data.signature}`;
-  if (args.full) return data.markdown;
-  const lines = [`# ${data.title}`, `${data.category} · versions ${data.versions ?? "unknown"} · ${data.failure}`];
+  if (name === "fp_search") return withFilter(data.length ? data.map((item) => `${item.score} ${item.id} — ${item.title}${tag(item)}`).join("\n") : "no matches");
+  if (name === "fp_errors") return withFilter(data.cases.length ? data.cases.map((item) => `${item.id} — ${item.title} (${item.category}, ${item.failure})${tag(item)}`).join("\n") : `no cases manifest ${data.signature}`);
+  const scopeLine = data.applicability ? [applicabilityLine(data.applicability, scope)] : [];
+  if (args.full) return [...scopeLine, data.markdown].join("\n");
+  const summary = summarizeApplicability({ os: data.os, applies: data.applies });
+  const lines = [...scopeLine, `# ${data.title}`, summary
+    ? `${data.category} · ${summary} · ${data.failure}`
+    : `${data.category} · versions ${data.versions ?? "unknown"} · ${data.failure}`];
+  if (data.verifiedOn.length) lines.push(`verified on: ${data.verifiedOn.join("; ")}`);
   for (const section of ["Symptom", "Cause", "Workaround"]) {
     if (data.sections[section]) lines.push(`## ${section}`, data.sections[section]);
   }
@@ -119,21 +140,29 @@ function callTool(params) {
   catch (cause) { return { content: [{ type: "text", text: cause.message }], isError: true }; }
 }
 function executeTool(name, args) {
+  let scope;
+  try { scope = createScope({ os: args.os, platform: args.platform }); }
+  catch (cause) {
+    if (cause instanceof PlatformConflict) return { content: [{ type: "text", text: cause.message }], isError: true };
+    throw cause;
+  }
   const snapshot = corpus();
   let data;
-  if (name === "fp_preflight") data = preflight(snapshot.ix, args);
-  else if (name === "fp_search") data = search(snapshot.ix, args.query);
-  else if (name === "fp_errors") data = errors(snapshot.ix, args.signature);
+  if (name === "fp_preflight") data = preflight(snapshot.ix, args, scope);
+  else if (name === "fp_search") data = search(snapshot.ix, args.query, scope);
+  else if (name === "fp_errors") data = errors(snapshot.ix, args.signature, scope);
   else {
-    const found = getCase(snapshot.ix, ROOT, args.id);
+    const found = getCase(snapshot.ix, ROOT, args.id, scope);
     if (!found) return { content: [{ type: "text", text: `unknown case ${args.id}; try fp_search` }], isError: true };
     const parsed = parseCaseMarkdown(found.markdown);
     data = { id: found.id, title: parsed.title, file: found.file, category: found.category,
-      failure: found.failure, versions: parsed.versions, refs: parsed.refs,
+      failure: found.failure, versions: parsed.versions, os: parsed.os, applies: parsed.applies, verifiedOn: parsed.verifiedOn,
+      refs: parsed.refs, ...(found.applicability ? { applicability: found.applicability } : {}),
       ...(args.full ? { markdown: found.markdown } : { sections: parsed.sections }) };
   }
-  const structuredContent = { freshness: freshness(snapshot), ...(name === "fp_case" ? { case: data } : name === "fp_search" ? { cases: data } : data) };
-  return { content: [{ type: "text", text: `${header(snapshot)}\n${render(name, data, args)}` }], structuredContent, isError: false };
+  const filter = scope && name !== "fp_case" ? { filter: scope.summary() } : {};
+  const structuredContent = { freshness: freshness(snapshot), ...(name === "fp_case" ? { case: data } : name === "fp_search" ? { cases: data } : data), ...filter };
+  return { content: [{ type: "text", text: `${header(snapshot, scope)}\n${render(name, data, args, scope)}` }], structuredContent, isError: false };
 }
 
 function dispatch(message) {

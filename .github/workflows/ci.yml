@@ -16,12 +16,14 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Graph build, validation and case lint
         run: bun scripts/build-graph.mjs && bun scripts/validate-graph.mjs && bun scripts/lint-cases.mjs
+      - name: Skill references match the cases
+        run: bun scripts/build-skill.mjs && git diff --exit-code -- skills
 
   mcp-node:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         node: [18, 22]
     runs-on: ${{ matrix.os }}
     steps:
@@ -30,13 +32,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Tests under Node
-        run: node --test tests/core.test.mjs tests/mcp.test.mjs tests/auto-update.test.mjs tests/cli.test.mjs
+        run: node --test tests/core.test.mjs tests/mcp.test.mjs tests/auto-update.test.mjs tests/cli.test.mjs tests/platform.test.mjs tests/schema.test.mjs
 
   mcp-bun:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +47,6 @@ jobs:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
       - name: Tests with the server and CLI under Bun
-        run: node --test tests/core.test.mjs tests/mcp.test.mjs tests/auto-update.test.mjs tests/cli.test.mjs
+        run: node --test tests/core.test.mjs tests/mcp.test.mjs tests/auto-update.test.mjs tests/cli.test.mjs tests/platform.test.mjs tests/schema.test.mjs
         env:
           FP_MCP_RUNTIME: bun

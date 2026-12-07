@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ROOT, git, startServer } from "./helpers.mjs";
+import { ROOT, git, startServer, MAC_CASE } from "./helpers.mjs";
+import { mkdirSync } from "node:fs";
 
 async function withServer(fn, options) {
   const server = startServer(options);
@@ -184,8 +185,55 @@ test("advertised text makes the tools mandatory for Windows work", async () => w
   assert.match(byName.fp_search.description, /filesystem and process-lifecycle/);
   const discover = (await s.request("server/discover")).result;
   assert.match(discover.instructions, /^MANDATORY /);
-  assert.equal(discover._meta["io.modelcontextprotocol/serverInfo"].version, "0.2.0");
+  assert.equal(discover._meta["io.modelcontextprotocol/serverInfo"].version, "0.3.0");
   const init = (await s.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } }, { modern: false })).result;
   assert.match(init.instructions, /^MANDATORY /);
-  assert.equal(init.serverInfo.version, "0.2.0");
+  assert.equal(init.serverInfo.version, "0.3.0");
 }));
+
+test("os and platform scope all four tools without adding tools", async () => {
+  const root = tempCorpus();
+  mkdirSync(join(root, "cases", "processes"), { recursive: true });
+  writeFileSync(join(root, "cases", "processes", "fixture-macos-spawn.md"), MAC_CASE);
+  await withServer(async (s) => {
+    const list = (await s.request("tools/list")).result.tools;
+    assert.deepEqual(list.map((item) => item.name), ["fp_preflight", "fp_search", "fp_errors", "fp_case"]);
+    for (const item of list) {
+      assert.deepEqual(item.inputSchema.properties.os.enum, ["windows", "macos", "linux"], item.name);
+      assert.equal(item.inputSchema.properties.platform.type, "string", item.name);
+    }
+    const unscoped = (await call(s, "fp_search", { query: "spawn" })).result;
+    assert.ok(unscoped.structuredContent.cases.some((c) => c.os[0] === "windows"));
+    assert.equal(unscoped.structuredContent.filter, undefined);
+    const search = (await call(s, "fp_search", { query: "spawn", os: "macos" })).result;
+    assert.ok(Array.isArray(search.structuredContent.cases));
+    assert.deepEqual(search.structuredContent.cases.map((c) => c.id), ["fixture-macos-spawn"]);
+    assert.ok(search.structuredContent.filter.excluded.total > 0);
+    assert.match(search.content[0].text, /^corpus .* · scope macos$/m);
+    assert.match(search.content[0].text, /fixture-macos-spawn — .*\[unknown: macos, arch\]/);
+    assert.match(search.content[0].text, /^filtered: \d+ outside scope \(os \d+\)$/m);
+    const preflight = (await call(s, "fp_preflight", { runtime: "node", operation: "spawn", os: "macos", platform: "15.4 arm64" })).result;
+    assert.deepEqual(preflight.structuredContent.cases.map((c) => c.id), ["fixture-macos-spawn"]);
+    const errs = (await call(s, "fp_errors", { signature: "enoent", platform: "macos 26.1" })).result;
+    assert.ok(!errs.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
+    assert.equal(errs.structuredContent.filter.excluded.byFacet.macos, 1);
+    const kase = (await call(s, "fp_case", { id: "fixture-macos-spawn", platform: "macos 26.1" })).result;
+    assert.equal(kase.isError, false);
+    assert.match(kase.content[0].text.split("\n")[1], /^does not apply to macos 26\.1: macos$/);
+    assert.match(kase.content[0].text, /^processes · macos >=15 <26 · arch arm64 · hard-error$/m);
+    assert.match(kase.content[0].text, /^verified on: macos 15\.4 arm64 · first-party probe 2026-12-07$/m);
+    assert.deepEqual(kase.structuredContent.case.verifiedOn, ["macos 15.4 arm64 · first-party probe 2026-12-07"]);
+    assert.equal(kase.structuredContent.case.applicability.verdict, "mismatch");
+    const full = (await call(s, "fp_case", { id: "fixture-macos-spawn", full: true, platform: "macos 26.1" })).result;
+    assert.match(full.content[0].text, /^corpus .*\ndoes not apply to macos 26\.1: macos\n---\n/);
+    const plainFull = (await call(s, "fp_case", { id: "curl-alias", full: true })).result;
+    assert.equal(plainFull.content[0].text.split("\n").slice(1).join("\n"), readFileSync(join(root, "cases", "aliases", "curl-alias.md"), "utf8"));
+    const winCase = (await call(s, "fp_case", { id: "curl-alias" })).result;
+    assert.match(winCase.content[0].text, /^aliases · versions 5\.1 · misleading-error$/m);
+    assert.deepEqual(winCase.structuredContent.case.os, ["windows"]);
+    assert.equal((await call(s, "fp_search", { query: "spawn", os: "beos" })).error.code, -32602);
+    const conflict = (await call(s, "fp_search", { query: "spawn", os: "linux", platform: "macos" })).result;
+    assert.equal(conflict.isError, true);
+    assert.match(conflict.content[0].text, /conflict/);
+  }, { root });
+});

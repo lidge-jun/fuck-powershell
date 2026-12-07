@@ -9,8 +9,9 @@ One markdown file per case at `cases/<category>/<id>.md`, validated by
 ```yaml
 id: curl-alias                 # equals filename stem, unique
 title: curl silently becomes Invoke-WebRequest
-category: aliases              # 10 buckets incl collections, parsing
-versions: "5.1"                # "5.1"|"7.x"|"both" — quoted (5.1 is a YAML float trap)
+category: aliases              # 13 buckets incl permissions, processes, services
+os: [windows]                  # optional; absent means [windows]
+versions: "5.1"                # only when os includes windows: "5.1"|"7.x"|"both" — quoted (5.1 is a YAML float trap)
 failure: misleading-error      # silent|hard-error|misleading-error
 context: [agent, ci]           # subset of interactive|script|ci|agent
 source: first-party            # first-party|third-party
@@ -20,6 +21,23 @@ refs:                          # public URLs; third-party requires commit/PR
 ```
 
 Body must contain `## Symptom`, `## Repro`, `## Cause`, `## Workaround`.
+
+A macOS or Linux case names its OS, where it applies, and where it was seen:
+
+```yaml
+os: [macos, linux]
+applies:                       # every key optional
+  macos: ">=15"                # macOS product version range
+  distro: [ubuntu >=22.04]     # Linux: kernel, distro, init, libc, lsm
+  session: [gui]               # any OS: arch, shell, session, env
+verified_on:                   # one per non-Windows OS: "<os> <facts> · <provenance>"
+  - "macos 26.1 arm64 · goat-si/goat#4135"
+  - "linux not-observed · same systemd mechanism, docs only"
+```
+
+Provenance is `owner/repo#n` or `owner/repo@sha` (which must also be in `refs`), an
+https URL, or `first-party probe YYYY-MM-DD`. `not-observed` is allowed only for a
+historical case or when another OS of the case was observed.
 
 Yes, the schema's own `versions` field is a PowerShell-grade landmine: unquoted
 `5.1` parses as a float in YAML. The linter rejects it. We eat our own cooking.
