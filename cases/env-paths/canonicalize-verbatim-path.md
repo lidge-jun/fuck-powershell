@@ -13,8 +13,8 @@ refs:
   - https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L517
   - https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/task.rs#L434-L440
   - https://github.com/goat-si/goat/pull/4158
-  - https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/crates/goat2-engine-api/src/verbatim.rs#L1-L18
-  - https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/crates/goat2-host-terminal/src/terminal/service.rs#L807
+  - https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/verbatim.rs#L1-L18
+  - https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-host-terminal/src/terminal/service.rs#L807
   - https://doc.rust-lang.org/std/fs/fn.canonicalize.html
   - https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file
 ontology:
@@ -46,7 +46,7 @@ One call, `std::fs::canonicalize`, produced three unrelated-looking failures in 
 3. **A terminal opened in a project showed**
    `PS Microsoft.PowerShell.Core\FileSystem::\\?\C:\Users\me\repo>` as its prompt,
    because the canonical path had been passed to the shell as its working directory
-   (owner report on PC1; GOAT's open PR #4158 passes the plain form at the terminal
+   (owner report on PC1; PR #4158 now passes the plain form at the terminal
    boundary).
 
 ## Repro

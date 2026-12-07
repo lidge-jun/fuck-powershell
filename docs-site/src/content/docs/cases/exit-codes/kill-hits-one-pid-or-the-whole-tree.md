@@ -103,7 +103,8 @@ minutes. The supervisor ended only the direct child, which is the orphan half of
 this case. A Windows regression test reproduced it: with the ready pipe dropped, the
 child outlived its owner and the wait ended in `WAIT_TIMEOUT`.
 
-Open PR #4158 applies the Job Object fix. Three details are worth copying:
+PR #4158 (merged as `e10fda6b05`) applies the Job Object fix. Three details are worth
+copying:
 
 - **Assign before the child runs.** The first version assigned the job after spawn,
   and review found that the child could execute, and start children of its own,
@@ -124,7 +125,7 @@ Open PR #4158 applies the Job Object fix. Three details are worth copying:
 
 The audit that found this (goat-si/goat #4159, WA-3) found the same gap in GOAT's
 provider and package-installer children, where Stop and timeouts end only the direct
-child. That fix is still pending.
+child. As of 2026-12-07 that fix had not landed.
 
 ## Refs
 
@@ -134,9 +135,9 @@ child. That fix is still pending.
 - <https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill>
 - <https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information>
 - <https://github.com/goat-si/goat/pull/4158>
-- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/crates/goat2-engine-api/src/windows_job.rs#L1-L60>
-- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L16>
-- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L28>
-- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32>
+- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/windows_job.rs#L1-L60>
+- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L16>
+- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L28>
+- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32>
 - <https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects>
 - <https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags>

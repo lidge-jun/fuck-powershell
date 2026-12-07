@@ -111,7 +111,20 @@ did run.
 than `USERDOMAIN\USERNAME`. This case is about WHEN: the identity can be perfectly
 correct and the order still locks every consumer out.
 
+## GOAT 2 occurrence (2026-12-07)
+
+GOAT 2's staging code ran `/inheritance:r` and `/grant:r` in one `icacls` call with a
+principal taken from the environment. When the grant failed, the inheritance could
+already be gone, leaving a folder with no entry. PR #4167 (merged as `15171dec31`)
+avoids the ordering question altogether: it replaces the whole descriptor (owner,
+protected DACL, one entry for the token's SID) in a single `SetSecurityInfo` call and
+reads it back. An atomic descriptor write is the other way out besides
+grant-before-restrict when you can call the Win32 API directly. NOT RUN: the PR's PC1
+check is still listed as pending in its public record.
+
 ## Refs
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/36>
 - <https://github.com/lidge-jun/opencodex/commit/0e78e4d59b3df0d06e44def819d6842fe3c2515c>
+- <https://github.com/goat-si/goat/pull/4167>
+- <https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35>

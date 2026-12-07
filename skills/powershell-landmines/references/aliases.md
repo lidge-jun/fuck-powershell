@@ -494,8 +494,9 @@ goat-si/goat #4159).
 Rust has no EINVAL half. Since Rust 1.77.2 (CVE-2024-24576), std quotes arguments for a
 `.cmd` or `.bat` target and refuses arguments that cmd.exe would reinterpret. The fix
 is the resolver above with a simpler last step: resolve the name by PATHEXT over
-absolute PATH entries and spawn the resolved `npm.cmd` path directly. Open PR #4165
-does this; NOT RUN: its Windows failing-first run on PC1.
+absolute PATH entries and spawn the resolved `npm.cmd` path directly. PR #4165 (merged
+as `90fe4a41e4`) does this, and its ignored Windows test `bare_npm_runs_on_windows`
+expects NotFound before the fix. The GOAT lane reported that this PC1 run failed before the fix and passed after it; that result is not yet in the PR's public record.
 
 
 ---

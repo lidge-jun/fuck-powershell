@@ -365,7 +365,7 @@ One call, `std::fs::canonicalize`, produced three unrelated-looking failures in 
 3. **A terminal opened in a project showed**
    `PS Microsoft.PowerShell.Core\FileSystem::\\?\C:\Users\me\repo>` as its prompt,
    because the canonical path had been passed to the shell as its working directory
-   (owner report on PC1; GOAT's open PR #4158 passes the plain form at the terminal
+   (owner report on PC1; PR #4158 now passes the plain form at the terminal
    boundary).
 
 ## Repro
@@ -791,6 +791,21 @@ icacls secret.txt /grant "*${sid}:(R)"
 
 The referenced production fix replaced the env-derived principal with the current
 token's SID for exactly the failure modes above.
+
+## GOAT 2 occurrence (2026-12-07)
+
+GOAT 2's host made its private staging folders (client tokens, keys) owner-only with
+`icacls <dir> /inheritance:r /grant:r %USERDOMAIN%\%USERNAME%:(OI)(CI)F`. Where that
+name maps to no SID (a renamed account, some Microsoft or Entra accounts, a
+scheduled-task environment), staging failed. Because the grant ran after the
+inheritance was removed, a failed grant could also leave the folder with no entry at
+all (`icacls-inheritance-r-empty-dacl`).
+
+PR #4167 (merged as `15171dec31`) drops both the environment lookup and `icacls`. It
+writes the owner-only descriptor in one `SetSecurityInfo` call (the token's SID as
+owner, a protected DACL, one OI|CI full-access entry) and reads it back before
+trusting it. NOT RUN: the PR's PC1 check with `USERDOMAIN=NO-SUCH-DOMAIN` (fail
+before, pass after) is still listed as pending in its public record.
 
 
 ---
@@ -1260,10 +1275,10 @@ for read access only.
 GOAT 2's phone pairing store (`phones::write_atomic`) and UI receipts
 (`persist_ui_locked`) did this; 24 other folder syncs in the tree were already
 Unix-only or best-effort. A source audit against this corpus found them
-(goat-si/goat #4159). Open PR #4163 runs the folder sync on Unix only and adds a
-ratchet (`windows-readonly-sync`, max 0) that rejects a new unguarded
-`File::open(..).sync_all()` outside `cfg(unix)`. Its evidence so far is Linux tests
-and the ratchet's failing-first run; NOT RUN: the Windows failing-first run on PC1.
+(goat-si/goat #4159). PR #4163 (merged as `6910655fb7`) runs the folder sync on Unix
+only and adds a ratchet (`windows-readonly-sync`, max 0) that rejects a new unguarded
+`File::open(..).sync_all()` outside `cfg(unix)`. On Linux the ratchet failed first (2
+hits, `phones.rs:1343` and `remote_dispatch.rs:1355`) and passed after the fix. The GOAT lane reported that this PC1 run failed before the fix and passed after it; that result is not yet in the PR's public record.
 
 ```rust
 #[cfg(unix)]
@@ -1467,6 +1482,17 @@ did run.
 `env-domain-principal` covers WHO to name in the grant — the token SID rather
 than `USERDOMAIN\USERNAME`. This case is about WHEN: the identity can be perfectly
 correct and the order still locks every consumer out.
+
+## GOAT 2 occurrence (2026-12-07)
+
+GOAT 2's staging code ran `/inheritance:r` and `/grant:r` in one `icacls` call with a
+principal taken from the environment. When the grant failed, the inheritance could
+already be gone, leaving a folder with no entry. PR #4167 (merged as `15171dec31`)
+avoids the ordering question altogether: it replaces the whole descriptor (owner,
+protected DACL, one entry for the token's SID) in a single `SetSecurityInfo` call and
+reads it back. An atomic descriptor write is the other way out besides
+grant-before-restrict when you can call the Win32 API directly. NOT RUN: the PR's PC1
+check is still listed as pending in its public record.
 
 
 ---
@@ -2354,9 +2380,9 @@ npm puts an extensionless sh script next to every `.cmd` shim
 (`npm-global-install-is-only-shims`). A hand-written resolver that tries the bare name
 before PATHEXT's extensions finds that script and hands it to CreateProcess, which
 cannot run it. GOAT 2's device toolchain resolved `npm` to npm's sh script this way,
-and could also take `.\node.exe` from a relative `.` PATH entry (source audit). Open
-PR #4165 changes the Windows lookup to absolute PATH entries only, with PATHEXT's
-extensions in order and never the bare name.
+and could also take `.\node.exe` from a relative `.` PATH entry (source audit). PR #4165
+(merged as `90fe4a41e4`) changes the Windows lookup to absolute PATH entries only,
+with PATHEXT's extensions in order and never the bare name.
 
 The opposite mistake is reading an unset or empty PATHEXT as "no extensions", which
 finds nothing. Windows' default is `.COM;.EXE;.BAT;.CMD`, and the resolvers added in
@@ -2931,8 +2957,9 @@ this the default outcome rather than an edge case.
   stop with a clear "needs elevation" message instead of staging, failing and rolling
   back. GOAT's rollback restored `.2` correctly; keep that path even after the fix.
 
-GOAT's fix is in progress (open PR #4158 and its backlog entry). This case records the
-failure and the direction, not a landed patch.
+PR #4158 (merged) recorded this failure as a P1 backlog entry. As of 2026-12-07 no fix
+for the task action has landed, so this case records the failure and the direction,
+not a landed patch.
 
 
 ---

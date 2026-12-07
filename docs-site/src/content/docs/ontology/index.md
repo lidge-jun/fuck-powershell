@@ -18,6 +18,6 @@ safe or tempting-but-unsafe. The graph powers the [fp lookup engine](/fuck-power
 | Workaround | 133 |
 | Case | 117 |
 
-Total: 418 nodes, 880 edges. Generated from case
+Total: 418 nodes, 881 edges. Generated from case
 frontmatter — see [Mechanisms](/fuck-powershell/ontology/mechanisms/) and
 [Error signatures](/fuck-powershell/ontology/errors/).
