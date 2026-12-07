@@ -125,6 +125,6 @@ check is still listed as pending in its public record.
 ## Refs
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/36>
-- <https://github.com/lidge-jun/opencodex/commit/0e78e4d59b3df0d06e44def819d6842fe3c2515c>
 - <https://github.com/goat-si/goat/pull/4167>
 - <https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35>
+- <https://github.com/lidge-jun/opencodex/commit/d482086bf361c84d3107b057f9ba9cc6897f0ee3>

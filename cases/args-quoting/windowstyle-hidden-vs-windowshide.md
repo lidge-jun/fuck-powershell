@@ -10,6 +10,8 @@ repro: verified
 refs:
   - https://github.com/lidge-jun/opencodex/commit/93a083d1fc0a28853dc3eb385bf55e16af9e5b7f
   - https://github.com/lidge-jun/opencodex/commit/26dc5aa2b78bf902b8b27a122d6ada1bd2184906
+  - https://github.com/lidge-jun/opencodex/commit/0757b10e8f6cb96587e18a515758b9181948a674
+  - https://github.com/lidge-jun/opencodex/commit/2435836dd0460ab33394a80b1c29777ddfbfdee6
 ontology:
   affects: [shell-powershell-51, shell-pwsh-7, env-windows, env-win32-api]
   invokes: [command-powershell]

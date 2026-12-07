@@ -146,3 +146,5 @@ refer to one file while your data structure insists they are two.
 - <https://github.com/lidge-jun/opencodex/blob/525274485777a10da5ad73ff58239d1d704bf1e2/src/codex/log-guard/path-safety.ts#L43-L87>
 - <https://github.com/lidge-ai/ima2-gen/commit/6e1ba16fad82691652f43ed8420ee08c9bc173bd>
 - <https://github.com/lidge-ai/ima2-gen/commit/9f3a54947c50d6ebcdde3fa14b0096534ffaed6d>
+- <https://github.com/goat-si/goat/commit/f8951d2d24b8071229d9b6812b671e681cbbd1b0>
+- <https://github.com/lidge-ai/ima2-gen/commit/0f5d03747546f152d6a91d62119cecddd424a66a>

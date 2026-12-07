@@ -12,6 +12,15 @@ refs:
   - https://github.com/lidge-jun/opencodex/commit/1d9e196e7
   - https://github.com/lidge-jun/opencodex/commit/cdc16e5a7
   - https://github.com/lidge-jun/opencodex/commit/438b8dcf4
+  - https://github.com/goat-si/goat/commit/b0b7b38da1dc4b19833d13f84eb907b1e2adfb63
+  - https://github.com/lidge-jun/opencodex/commit/2cc403756e99e59b979a47ac3363645bb48c683b
+  - https://github.com/lidge-jun/opencodex/commit/3c0ed3bc680a62257eb1cdaf4f4e6e1c399f7fb9
+  - https://github.com/lidge-jun/opencodex/commit/6556b7650344413a295f8de4a486624e2ec45ea1
+  - https://github.com/lidge-jun/opencodex/commit/aaccef7381d3f74ea688e43bd9507be3063a011d
+  - https://github.com/lidge-jun/opencodex/commit/cc139c06bddcc460181f6371119d1c4ec5c32ed9
+  - https://github.com/lidge-jun/opencodex/commit/cdc16e5a789ba772cd072b0aaa6f66ae6a2c37d3
+  - https://github.com/lidge-jun/opencodex/commit/fbb0f9b7cc41e7e20f61809ae4f271b6ef9c8c67
+  - https://github.com/lidge-jun/opencodex/commit/fbd96c12f338daa4c21bd961c18e5a017844dc50
 ontology:
   affects: [env-windows, shell-cmd, env-korean-codepage]
   invokes: [command-schtasks]

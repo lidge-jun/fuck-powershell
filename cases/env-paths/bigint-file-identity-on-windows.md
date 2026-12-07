@@ -9,6 +9,8 @@ source: first-party
 repro: historical
 refs:
   - https://github.com/lidge-jun/opencodex/pull/5656
+  - https://github.com/lidge-jun/opencodex/commit/4a5b0c697ad07c98d99285efe41b179beba35c2a
+  - https://github.com/lidge-jun/opencodex/commit/ade27f4ebdf30466878eee3234ee15d57e4b39a6
 ontology:
   affects: [runtime-bun, env-windows, env-actions-runner]
   manifests_as: [error-assertion-mismatch]

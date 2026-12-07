@@ -69,3 +69,5 @@ before, pass after) is still listed as pending in its public record.
 - <https://github.com/lidge-jun/opencodex/blob/main/src/lib/windows-secret-acl.ts>
 - <https://github.com/goat-si/goat/pull/4167>
 - <https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35>
+- <https://github.com/lidge-jun/opencodex/commit/972ed0ed38242d4275c6f9e1a1af676143bd79b3>
+- <https://github.com/lidge-jun/opencodex/commit/fca2cd71277fef1af373881692823b4f496da6c4>

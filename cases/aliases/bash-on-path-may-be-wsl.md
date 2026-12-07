@@ -10,6 +10,7 @@ repro: historical
 refs:
   - https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27
   - https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run.mjs
+  - https://github.com/goat-si/goat/commit/f4d94ea111e7e1969bcf010692ae52630806a9f8
 ontology:
   affects: [env-windows, shell-cmd]
   invokes: [command-where]

@@ -9,6 +9,8 @@ source: first-party
 repro: verified
 refs:
   - https://github.com/lidge-jun/ima2-gen/commit/1442bd1fa555ebda0db9b2a4a86f48ab504fd122
+  - https://github.com/LilMGenius/show-me-the-env/commit/70f90fb225797a1c79a925f10d24bfc18ded87d5
+  - https://github.com/LilMGenius/show-me-the-env/commit/1afbf83ec072af0656f7d16bfa5d8b72a775c499
 ontology:
   affects: [runtime-node, shell-powershell-51, shell-pwsh-7, env-windows]
   invokes: [command-winget, command-node]

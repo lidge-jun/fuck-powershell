@@ -13,6 +13,12 @@ refs:
   - https://github.com/lidge-jun/ima2-gen/commit/513eab41e
   - https://github.com/lidge-jun/opencodex/actions/runs/35816090505
   - https://github.com/lidge-jun/opencodex/pull/5634
+  - https://github.com/goat-si/goat/commit/0844ac9e26ce5dd4f87b0280f68563772596d59c
+  - https://github.com/goat-si/goat/commit/41a8239849d7e6523c08edb363efdeccfb150be5
+  - https://github.com/goat-si/goat/commit/45f5ca03f6139e52965f132b9ce5d0324495dd6a
+  - https://github.com/goat-si/goat/commit/a917a4c88b3fc0b7580f62f549528ece528634f8
+  - https://github.com/lidge-jun/opencodex/commit/000abfce0f2a56057fc036cd4e87b411c445d4fa
+  - https://github.com/LilMGenius/show-me-the-env/commit/043480c4686595f6c8dc2ed2f7f5ea5117833f70
 ontology:
   affects: [env-windows, runtime-node, env-win32-api]
   manifests_as: [error-ebusy, error-eperm]

@@ -119,3 +119,14 @@ than cleanup.
 - <https://github.com/goat-si/goat/blob/40a1384379b654cac8211679fddbefe0c52fcf69/packages/ssh/src/runtimeInstallScripts.ts#L53-L66>
 - <https://github.com/lidge-jun/opencodex/commit/49a023147efc7a58db578770239fec80a313bdd8>
 - <https://github.com/lidge-jun/opencodex/blob/49a023147efc7a58db578770239fec80a313bdd8/src/lib/owner-directory.mjs#L74-L85>
+- <https://github.com/goat-si/goat/commit/ffa012e601ee8b5411e8002f541cc1e058a1ca7c>
+- <https://github.com/lidge-ai/ima2-gen/commit/d271bab9f7e320d75275581dc20245e80bf22430>
+- <https://github.com/goat-si/goat/commit/4b66ebee5675f38e097484cf6bec3dda93a91c8c>
+- <https://github.com/goat-si/goat/commit/56e4fa107cf2a00032417e39cb2d36cbe061c3fd>
+- <https://github.com/goat-si/goat/commit/79fa2654fb9a0236f68b7ada84d5f3d8bbc0b461>
+- <https://github.com/goat-si/goat/commit/9494dbaff62e99f810259e154ceda612cf52e1ea>
+- <https://github.com/goat-si/goat/commit/bd565bd1794f49f176ad137555faa46224716138>
+- <https://github.com/goat-si/goat/commit/eb0bfe46a940832e0cd89d962edaa6ca1bc144c5>
+- <https://github.com/lidge-ai/ima2-gen/commit/a4d9652b1be32f7800a53712f7ce95cef73d2a74>
+- <https://github.com/lidge-jun/opencodex/commit/21e58b09e100e884b6508d7e25d2275b4f773434>
+- <https://github.com/lidge-jun/opencodex/commit/fcc9e50226184c4c69895e0fadb9ed7ef41617f7>

@@ -14,6 +14,7 @@ refs:
   - https://github.com/goat-si/goat/pull/4150
   - https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L184-L207
   - https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L429-L434
+  - https://github.com/lidge-ai/ima2-gen/commit/f490a80b3b4eee35f97d78b0a46ed6958507311a
 ontology:
   affects: [runtime-node, runtime-rust, env-windows, env-win32-api]
   manifests_as: [error-enoent]

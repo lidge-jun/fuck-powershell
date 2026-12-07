@@ -110,3 +110,4 @@ becomes inconsistent.
 - <https://github.com/lidge-jun/fuck-powershell/issues/30>
 - <https://github.com/lidge-jun/opencodex/commit/22561a4598bb75e7b254474c1f998f025dda7a58>
 - <https://github.com/lidge-jun/opencodex/commit/b394b035b>
+- <https://github.com/lidge-jun/opencodex/commit/b394b035bfac14b0aac2b9ca439cd7f51b75dea2>

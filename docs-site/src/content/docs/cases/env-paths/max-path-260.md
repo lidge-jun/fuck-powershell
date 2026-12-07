@@ -146,3 +146,10 @@ than the create.
 - <https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation>
 - <https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests>
 - <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew>
+- <https://github.com/goat-si/goat/commit/2a01f2594dca6c3c62835f37e520e39671a31b9a>
+- <https://github.com/goat-si/goat/commit/4ce6a51a4c4bbc9a2fc9e371ecb446851f953482>
+- <https://github.com/goat-si/goat/commit/ac871e6f1b1383183b33e43868596b1cc980decd>
+- <https://github.com/goat-si/goat/commit/e0dc21a4a0d1e5a8e6e5fecb206fd91ee346e91c>
+- <https://github.com/goat-si/goat/commit/f3cb2a1fee65a55a4083c4cfe9317ca0d1e7c1d5>
+- <https://github.com/lidge-jun/opencodex/commit/5b65e8e92c0be85ce5ca9de97218895df1285f2b>
+- <https://github.com/lidge-jun/opencodex/commit/95cfa30ec72f201818b1c80ff9b03fe70c7a8a0e>

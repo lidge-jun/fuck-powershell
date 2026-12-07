@@ -10,6 +10,9 @@ repro: verified
 refs:
   - https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md
   - https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf
+  - https://github.com/goat-si/goat/commit/d28077e585d5123b9a562f4ebef257969c81aa31
+  - https://github.com/lidge-jun/opencodex/commit/9f50bddfe841dde9773b14afdd8d34ba09c0ff06
+  - https://github.com/LilMGenius/show-me-the-env/commit/214265b5b0276d50ad0c64370aab2f876d47a189
 ontology:
   affects: [shell-powershell-51, shell-pwsh-7, shell-cmd, env-windows]
   invokes: [command-cmd, command-powershell]

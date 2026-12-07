@@ -102,3 +102,4 @@ it dies.
 - <https://github.com/lidge-jun/opencodex/commit/f642a7b1f>
 - <https://github.com/lidge-jun/opencodex/commit/85a5706a6a1a3f6b87660f622e49a34135411120>
 - <https://github.com/lidge-jun/opencodex/blob/85a5706a6a1a3f6b87660f622e49a34135411120/src/tray/windows.ts#L121-L145>
+- <https://github.com/goat-si/goat/commit/1ceff031ce46ad9a50918649dc0d59344da99182>

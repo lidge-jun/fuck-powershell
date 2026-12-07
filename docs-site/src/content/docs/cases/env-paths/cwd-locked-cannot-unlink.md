@@ -79,3 +79,4 @@ that injects the throw directly.
 
 - <https://github.com/lidge-jun/opencodex/actions/runs/33920624827>
 - <https://github.com/lidge-jun/opencodex/commit/9e6656641>
+- <https://github.com/lidge-jun/opencodex/commit/2849da26d683e0d80d09118542512be0aa9db480>

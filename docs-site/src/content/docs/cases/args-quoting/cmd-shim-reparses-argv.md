@@ -48,3 +48,4 @@ ComSpec re-open it.
 
 - <https://github.com/lidge-jun/cli-jaw/commit/e8c9c53ca118cd6ef7eb43a8a672a9588581aa2d>
 - <https://github.com/lidge-jun/cli-jaw/commit/f363a71c043c5dc986081968e3f138a1c94203d0>
+- <https://github.com/goat-si/goat/commit/bd2346eda2e2c380d1844869c7fd16c279d2190f>

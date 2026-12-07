@@ -96,3 +96,6 @@ with none.
 - <https://github.com/lidge-jun/fuck-powershell/issues/44>
 - <https://github.com/openai/codex/issues/38985>
 - <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw>
+- <https://github.com/goat-si/goat/commit/2f653dffee87ba707f1af86fbbf416c7aeb70d4f>
+- <https://github.com/goat-si/goat/commit/f3a69c70c6a5bc624e1b5eb80901d8b7c901ad6f>
+- <https://github.com/lidge-jun/opencodex/commit/ac87703657a18087ad7080b47a4528550d52d34f>

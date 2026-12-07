@@ -54,3 +54,4 @@ For an internal stop, call a shared shutdown coordinator directly, as ima2-gen d
 - <https://github.com/lidge-ai/ima2-gen/blob/ec74c67fd7fb9556c31db5ecbd9a5fdd0b6691d5/bin/lib/platform.ts#L97-L140>
 - <https://nodejs.org/api/child_process.html#subprocesskillsignal>
 - <https://nodejs.org/api/process.html#signal-events>
+- <https://github.com/lidge-jun/opencodex/commit/772fc666f980a182ee116014a44b3b0c02af8170>

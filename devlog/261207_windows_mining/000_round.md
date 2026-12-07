@@ -198,4 +198,17 @@ mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
 
 Dropped after verification: opencodex PR 9002 / issue 9001 (Bun 1.4.4 fetch ECONNRESET against one Azure
 endpoint): a runtime-version regression with no evidence that it is Windows-specific.
+### Citations — verified REF rows and folds (108 citations, 41 cases)
+
+Every analyst REF row (163, including audit changes) was re-verified by two read-only lanes against the case
+text and the commit diff: 99 KEEP, 8 RETARGET to another existing case, 56 DROP (the commit does not show the
+case's mechanism; recorded in the ledger as COVERED-NOT-CITED or COVERED). The 107 kept or retargeted commits,
+plus opencodex 51857c9 (file-symlink-needs-privilege) and 772fc66 (windows-sigterm-skips-handler) from the
+REJECT audit, are appended as commit URLs; one was already cited. Three folds add a paragraph and refs:
+node-path-host-delimiter += goat d26917c, opencodex 5ea6375; tcp-tcb-survives-listener += goat 6df50a6
+(SO_EXCLUSIVEADDRUSE guard).
+
+Housekeeping: two commit URLs from an earlier round returned 404 on GitHub (opencodex 0e78e4d in
+icacls-inheritance-r-empty-dacl, b1713b5 in tcp-tcb-survives-listener; dev-branch commits that were squashed
+away). Both cases keep other live commit citations; the dead URLs are removed.
 
