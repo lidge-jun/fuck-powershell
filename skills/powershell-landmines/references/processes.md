@@ -24,6 +24,132 @@ Upgrade the test runner to Bun 1.4.3, which includes upstream fix #44581 for #34
 ---
 
 
+# process.execPath in an Electron child is the app binary, so spawning it without ELECTRON_RUN_AS_NODE starts the GUI app instead of Node
+
+Applies: macos
+Seen on: macos 27 · goat-si/goat#4288; macos 27.0 arm64 · first-party probe 2026-12-07
+
+## Symptom
+
+OBSERVED in GOAT 2 (Nightly) `goat2-v0.1.0-nightly.20261207.4` on macOS 27 (goat-si/goat#4288): a
+GOAT 2 icon appears and disappears at the end of the Dock every few seconds, idle or busy.
+`lsappinfo` showed short-lived `GOAT 2 (Nightly)` instances registered as `type="Foreground"`,
+living well under a second, whose parent was the app's own forge helper process.
+
+It is not only a Dock flash. The fix lane's comment on the same issue reports that through the
+helper's process port `git --version` timed out after 20 s, against 51 ms with the helper under
+plain `node`: forge `git`/`gh` commands fail in the packaged app. Dev and test runs use a real
+`node` binary, so no test saw any of it.
+
+## Repro
+
+Detection, read-only. It prints pids, the LaunchServices type, whether the LaunchServices display
+name equals the app binary's own name, and the parent's executable path. It never prints argv,
+environment, or the display name itself, which a child can set to any string through
+`process.title`. Point `APP` at the suspect app's main binary and run it while the app spawns
+children:
+
+```sh
+APP='/Applications/GOAT 2 (Nightly).app/Contents/MacOS/GOAT 2 (Nightly)'   # the app's main binary
+end=$((SECONDS + 30))
+while [ $SECONDS -lt $end ]; do
+  lsappinfo list | awk -v exe="executable path=\"$APP\"" '
+    /^ *[0-9]+\) "/ { n = $0; sub(/^ *[0-9]+\) "/, "", n); sub(/" ASN:.*/, "", n) }
+    index($0, exe) { hit = 1; next }
+    hit && /pid = [0-9]+/ {
+      match($0, /pid = [0-9]+/); p = substr($0, RSTART + 6, RLENGTH - 6)
+      t = match($0, /type="[^"]*"/) ? substr($0, RSTART, RLENGTH) : "type=?"
+      print p "\t" t "\t" n; hit = 0 }' |
+  while IFS="$(printf '\t')" read -r pid type name; do
+    ppid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+    pexe=$(lsof -a -p "$ppid" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)
+    if [ "$name" = "$(basename "$APP")" ]; then which=app-name; else which=other-name; fi
+    echo "pid=$pid $type name=$which parent=$ppid parent_exe=$pexe"
+  done
+  sleep 0.1
+done | sort -u
+```
+
+The parent's executable comes from its `txt` mapping in `lsof`; `ps -o comm=` is not used
+because it reports the process's argv[0], which the spawner chooses.
+
+A healthy app prints its own long-lived main pid and nothing else. An additional
+`type="Foreground"` pid whose parent is one of the app's own processes is a candidate, not a
+verdict. Two known explanations produce it: a GUI launch of the app binary, and a Node-mode child
+that set `process.title` (`macos-electron-node-process-title-dock-icon`). Name and lifetime are
+hints only: a GUI launch usually shows `name=app-name` and a titled child `other-name`, and a
+single-instance GUI launch quits quickly, but a short-lived titled child or an app without a
+single-instance lock breaks either hint. Confirm with independent evidence of what the child did:
+whether the work it was spawned for completed, and how the spawner builds the child's command and
+environment. In GOAT 2 the fix lane's timing showed the commands never ran, and the source showed
+`process.execPath` spawned with `env: {}`.
+
+The spawn shape, inside a process that itself was started as `ELECTRON_RUN_AS_NODE=1 <app binary> helper.js`:
+
+```js
+delete process.env.ELECTRON_RUN_AS_NODE;              // keep it away from git and gh
+spawn("/bin/sh", ["-c", wrapper, "w", process.execPath, "--no-warnings", "-e", script], { env: {} });
+// the -e script never runs; LaunchServices registers a new Foreground instance of the app
+```
+
+Not rerun here as written, because it starts a second copy of an installed app. A first-party
+probe on macOS 27.0 arm64 (2026-12-07) hit the same outcome through the other door:
+`ELECTRON_RUN_AS_NODE=1 /Applications/Obsidian.app/Contents/MacOS/Obsidian -e '...'` opened the
+full Obsidian app (window, update check) instead of running the script, because Obsidian ships
+with the `runAsNode` fuse off (fuse wire `00000001`) and ignores the variable.
+
+## Cause
+
+`process.execPath` is the executable of the current process. In a Node-mode child of an Electron
+app that is the app's main binary (`Contents/MacOS/<App>`), not a `node` binary. That binary
+behaves as Node only while `ELECTRON_RUN_AS_NODE` is set and the app's `runAsNode` fuse is on;
+otherwise it starts the Electron app.
+
+In GOAT 2 the host starts the forge helper as `ELECTRON_RUN_AS_NODE=1 <app binary>`
+(`forgeHelperEnv.ts`). The helper then deletes the variable from its own environment
+(`apps/forge-helper/src/main.ts:9`), so that `git` and `gh` never inherit it, and on macOS and
+Linux runs every command through `/bin/sh -c <wrapper> forge-wrapper process.execPath --no-warnings
+-e <script>` with `env: {}` (`apps/forge-helper/src/host/process.ts:196`). The wrapper is therefore
+the GUI app. LaunchServices registers it as a Foreground app (the Dock tile), the single-instance
+check makes it quit, and the Node script that should run the command never starts, so the caller
+waits until its timeout. Nothing in the error says that a GUI app was launched.
+
+Electron's own `child_process.fork()` shows what a Node-mode child needs: it sets
+`ELECTRON_RUN_AS_NODE=1` on the child and, on macOS, replaces `execPath` with
+`process.helperExecPath`, the Helper bundle whose Info.plist sets `LSUIElement`
+(`lib/node/init.ts`). Its source comment states the failure directly: without Node mode "the child
+would start another copy of the app instead". A hand-built `spawn(process.execPath, ...)` gets
+neither the variable nor the Helper.
+
+The same mechanism elsewhere: OmniRoute #7941, where a Helper-path lookup failed and fell back to
+`process.execPath`, leaving a second Dock icon; OpenWiki #1013, where the MCP SDK's default
+environment allowlist dropped the variable, the bridge child started as VS Code, handed off to the
+running instance and exited (`MCP error -32000: Connection closed`).
+
+Linux: not observed. The same spawn starts the Linux app binary without Node mode, and the issue
+asks for the same check on Linux packaged builds.
+
+## Workaround
+
+- Set `ELECTRON_RUN_AS_NODE=1` on the Node-mode child only, when the parent runs inside Electron
+  (`process.versions.electron` is set), and keep it out of the environment of the real command that
+  child runs (`git`, `gh`, a shell). This is the fix direction in goat-si/goat#4288; OpenWiki PR
+  #1016 forwards the variable to its bridge the same way.
+- On macOS, spawn Node-mode children with `process.helperExecPath` (the `LSUIElement` Helper) rather
+  than `process.execPath`, or use `utilityProcess.fork()` or a real `node` binary. With the
+  `runAsNode` fuse off, no Electron binary can run as Node: `fork()` throws and the variable is
+  ignored, so use `utilityProcess.fork()` or a real `node` binary.
+- Test the packaged path. A test that runs the process port with an `execPath` that needs
+  `ELECTRON_RUN_AS_NODE` fails before the fix; a dev run with real `node` cannot.
+- Exporting `ELECTRON_RUN_AS_NODE=1` for the whole helper or host environment is unsafe: every child,
+  including shells and agent sessions, inherits it, and an Electron app they start with the
+  `runAsNode` fuse on (the default) then runs as Node
+  (`electron-run-as-node-leaks-into-electron-apps`).
+
+
+---
+
+
 # An inherited file description can keep a flock after close
 
 Applies: linux · macos
@@ -262,6 +388,99 @@ INFERRED: `::1` is the IPv6 loopback address; `127.0.0.1` is IPv4 loopback. An I
 ## Workaround
 
 Use the server's advertised `localhost` URL when the client resolves it successfully, or explicitly connect to `[::1]`. If IPv4 clients must work, configure a separate IPv4 listener and test both address families.
+
+
+---
+
+
+# On macOS, setting process.title in a Node-mode child of an Electron app's main binary registers it as a Foreground app with its own Dock tile
+
+Applies: macos
+Seen on: macos 27.0 arm64 · first-party probe 2026-12-07; macos 27.2 arm64 · https://github.com/deepseek-ai/deepseek-harness/discussions/12396
+
+## Symptom
+
+A helper that an Electron app runs as Node (`ELECTRON_RUN_AS_NODE=1` on the app's main binary)
+works correctly, yet adds a generic black "exec" tile to the Dock for as long as it lives. Nothing
+fails and nothing is logged; people read the row of blank icons as malware.
+
+OBSERVED in DeepSeek Harness Desktop on macOS 27.2 (deepseek-harness discussion #12396): one tile
+per live session. Each was a `chrome-devtools-mcp` server spawned with `command: process.execPath`
+and `ELECTRON_RUN_AS_NODE=1`; that package sets `process.title = 'chrome-devtools-mcp'` in its
+bin. `lsappinfo list` showed each child as its own app instance, `type="Foreground"`,
+`flavor=[ NULL ]`, with the app's bundle ID. The Node-mode host process itself had no entry.
+
+## Repro
+
+First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1, libuv 1.52.1) and Node
+v26.14.0 (libuv 1.52.1). Each child sleeps 3 s; its type is read from `lsappinfo list` by pid
+after 1.5 s. Every Electron row needs the app's `runAsNode` fuse on; with it off the binary
+ignores `ELECTRON_RUN_AS_NODE` and launches the GUI app. Check it without executing the app and
+run the probe only if this prints `on in every slice` (a universal binary carries one fuse wire per
+architecture):
+
+```sh
+python3 - "/Applications/Visual Studio Code - Insiders.app" <<'EOF'   # reads the fuse wire; executes nothing
+import sys
+d = open(sys.argv[1] + "/Contents/Frameworks/Electron Framework.framework/Electron Framework", "rb").read()
+S = b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX"   # the sentinel @electron/fuses looks for; one per architecture slice
+states, i = [], d.find(S)
+while i >= 0:
+    v, n = d[i + 32], d[i + 33]                  # wire version, wire length, then one byte per fuse
+    w = d[i + 34 : i + 34 + n]
+    states.append(chr(w[0]) if v == 1 and n > 0 and len(w) == n else "?")
+    i = d.find(S, i + 1)
+ok = states and all(s == "1" for s in states)
+print("runAsNode fuse:", "on in every slice" if ok else "NOT on in every slice " + repr(states) + "; do not run the probe")
+EOF
+```
+
+| child | LaunchServices type |
+|---|---|
+| main binary, `ELECTRON_RUN_AS_NODE=1`, `process.title = "x"` | `Foreground` (Dock tile) |
+| main binary, `ELECTRON_RUN_AS_NODE=1`, no title | no entry |
+| `Code - Insiders Helper` (`LSUIElement`), `ELECTRON_RUN_AS_NODE=1`, title set | `UIElement` (no tile) |
+| real `node`, title set | `BackgroundOnly` (no tile) |
+| main binary as Node, title set, `UV_PROCESS_TITLE_USE_LAUNCH_SERVICES=0` | `Foreground` |
+
+```sh
+B="/Applications/Visual Studio Code - Insiders.app/Contents/MacOS/Code - Insiders"
+ELECTRON_RUN_AS_NODE=1 "$B" -e 'process.title="fp-probe"; setTimeout(()=>{},3000)' & p=$!
+sleep 1.5
+lsappinfo list | awk -v P="pid = $p " 'index($0,P){ match($0,/type="[^"]*"/); print substr($0,RSTART,RLENGTH) }'
+wait $p
+```
+
+The loop in `electron-execpath-child-launches-gui-app` lists every Foreground instance of an app
+binary with its parent, which tells this case apart from a GUI launch: here the child keeps
+running and does its work.
+
+## Cause
+
+Assigning `process.title` calls libuv's `uv_set_process_title()`. On macOS libuv implements it by
+checking the process in with LaunchServices, passing the main bundle's Info.plist
+(`LSApplicationCheckIn`), and then setting the display name (`darwin-proctitle.c`). For a
+process whose executable sits in an app bundle, that bundle is the app. The main bundle has no
+`LSUIElement`, so the child becomes a Foreground app with its own Dock tile, named after the
+title and with no icon. The Helper bundle sets `LSUIElement`, so the same call yields
+`UIElement`; a real `node` outside any bundle checks in as `BackgroundOnly`.
+
+`ELECTRON_RUN_AS_NODE` does not help, because Node mode still runs inside the app's main
+executable. The title is often set by a dependency's CLI entry point, outside the app's control.
+
+libuv PR #5370 (merged 2026-10-23) reads `UV_PROCESS_TITLE_USE_LAUNCH_SERVICES` at startup, and
+`0` skips LaunchServices. No libuv release contains it yet (v1.53.0, tagged 2026-09-24, is
+older), and the probe above, on libuv 1.52.1, still registered `Foreground` with it set.
+
+## Workaround
+
+- Run Node-mode children on `process.helperExecPath` (the `LSUIElement` Helper), as Electron's own
+  `child_process.fork()` does on macOS, or through `utilityProcess.fork()`, or with a bundled real
+  `node` binary. All three keep the child out of the Dock whatever title it sets.
+- Avoid relying on "do not set process.title": third-party CLIs set it themselves.
+- Once the app's Node ships a libuv that includes PR #5370, `UV_PROCESS_TITLE_USE_LAUNCH_SERVICES=0`
+  in the child's environment also stops the check-in. Verify with the probe above before relying on
+  it.
 
 
 ---

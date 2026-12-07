@@ -161,6 +161,12 @@ Invalid argument from spawn — on Windows typically the .cmd/.bat hardening or 
 
 [macos-unix-socket-path-limit](/fuck-powershell/cases/env-paths/macos-unix-socket-path-limit/) (macos) · [macos-fd-duplication-floor-soft-limit](/fuck-powershell/cases/processes/macos-fd-duplication-floor-soft-limit/) (macos) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
 
+## electron-node-bad-option
+
+An Electron binary running as Node rejects app or Chromium flags with '<binary>: bad option: --flag' and exit 9, or exits 0 without a window when started bare.
+
+[electron-run-as-node-leaks-into-electron-apps](/fuck-powershell/cases/env-paths/electron-run-as-node-leaks-into-electron-apps/) (macos, linux)
+
 ## electron-sandbox-startup-failure
 
 an Electron app can fail to start when its Linux sandbox helper lacks its expected permissions
@@ -483,7 +489,7 @@ pnpm reports that a dependency patch is invalid or cannot be applied.
 
 A caller reports that a subprocess or CLI operation exceeded its deadline.
 
-[bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux) · [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos) · [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
+[bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux) · [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos) · [electron-execpath-child-launches-gui-app](/fuck-powershell/cases/processes/electron-execpath-child-launches-gui-app/) (macos) · [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
 
 ## propertynotfound
 
