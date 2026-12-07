@@ -1180,16 +1180,23 @@ because GOAT exports the variable to its threads.
 ## Repro
 
 First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1). Check the fuse first,
-without executing the app. Run the probe only if this prints `on`: with the fuse off the binary
+without executing the app. Run the probe only if this prints `on in every slice` (a universal
+binary carries one fuse wire per architecture): with the fuse off the binary
 ignores the variable, and every line below launches the GUI app instead.
 
 ```sh
 python3 - "/Applications/Visual Studio Code - Insiders.app" <<'EOF'   # reads the fuse wire; executes nothing
 import sys
 d = open(sys.argv[1] + "/Contents/Frameworks/Electron Framework.framework/Electron Framework", "rb").read()
-i = d.find(b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX")    # the sentinel @electron/fuses looks for
-w = d[i + 34 : i + 34 + d[i + 33]] if i >= 0 else b""
-print("runAsNode fuse:", {"1": "on", "0": "off", "r": "removed"}.get(chr(w[0]), "unknown") if w else "no fuse wire")
+S = b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX"   # the sentinel @electron/fuses looks for; one per architecture slice
+states, i = [], d.find(S)
+while i >= 0:
+    v, n = d[i + 32], d[i + 33]                  # wire version, wire length, then one byte per fuse
+    w = d[i + 34 : i + 34 + n]
+    states.append(chr(w[0]) if v == 1 and n > 0 and len(w) == n else "?")
+    i = d.find(S, i + 1)
+ok = states and all(s == "1" for s in states)
+print("runAsNode fuse:", "on in every slice" if ok else "NOT on in every slice " + repr(states) + "; do not run the probe")
 EOF
 ```
 

@@ -49,9 +49,11 @@ plain `node`: forge `git`/`gh` commands fail in the packaged app. Dev and test r
 
 ## Repro
 
-Detection, read-only. It prints pids, the LaunchServices type and display name, and the parent's
-executable path, never argv or environment. Point `APP` at the suspect app's main binary and run
-it while the app spawns children:
+Detection, read-only. It prints pids, the LaunchServices type, whether the LaunchServices display
+name equals the app binary's own name, and the parent's executable path. It never prints argv,
+environment, or the display name itself, which a child can set to any string through
+`process.title`. Point `APP` at the suspect app's main binary and run it while the app spawns
+children:
 
 ```sh
 APP='/Applications/GOAT 2 (Nightly).app/Contents/MacOS/GOAT 2 (Nightly)'   # the app's main binary
@@ -67,7 +69,8 @@ while [ $SECONDS -lt $end ]; do
   while IFS="$(printf '\t')" read -r pid type name; do
     ppid=$(ps -o ppid= -p "$pid" | tr -d ' ')
     pexe=$(lsof -a -p "$ppid" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)
-    echo "pid=$pid $type name=\"$name\" parent=$ppid parent_exe=$pexe"
+    if [ "$name" = "$(basename "$APP")" ]; then which=app-name; else which=other-name; fi
+    echo "pid=$pid $type name=$which parent=$ppid parent_exe=$pexe"
   done
   sleep 0.1
 done | sort -u
@@ -77,12 +80,15 @@ The parent's executable comes from its `txt` mapping in `lsof`; `ps -o comm=` is
 because it reports the process's argv[0], which the spawner chooses.
 
 A healthy app prints its own long-lived main pid and nothing else. An additional
-`type="Foreground"` pid whose parent is one of the app's own processes is a candidate, with two
-known explanations. A GUI launch of the app binary carries the app's own display name, quits
-within about a second and never does the child's work. A Node-mode child that set
-`process.title` carries that title as its name and stays alive while it works
-(`macos-electron-node-process-title-dock-icon`). GOAT 2 matched the first: short-lived
-`GOAT 2 (Nightly)` instances under the forge helper, whose commands then timed out.
+`type="Foreground"` pid whose parent is one of the app's own processes is a candidate, not a
+verdict. Two known explanations produce it: a GUI launch of the app binary, and a Node-mode child
+that set `process.title` (`macos-electron-node-process-title-dock-icon`). Name and lifetime are
+hints only: a GUI launch usually shows `name=app-name` and a titled child `other-name`, and a
+single-instance GUI launch quits quickly, but a short-lived titled child or an app without a
+single-instance lock breaks either hint. Confirm with independent evidence of what the child did:
+whether the work it was spawned for completed, and how the spawner builds the child's command and
+environment. In GOAT 2 the fix lane's timing showed the commands never ran, and the source showed
+`process.execPath` spawned with `env: {}`.
 
 The spawn shape, inside a process that itself was started as `ELECTRON_RUN_AS_NODE=1 <app binary> helper.js`:
 
@@ -142,5 +148,6 @@ asks for the same check on Linux packaged builds.
 - Test the packaged path. A test that runs the process port with an `execPath` that needs
   `ELECTRON_RUN_AS_NODE` fails before the fix; a dev run with real `node` cannot.
 - Exporting `ELECTRON_RUN_AS_NODE=1` for the whole helper or host environment is unsafe: every child,
-  including shells and agent sessions, inherits it, and any Electron app they start then runs as
-  Node (`electron-run-as-node-leaks-into-electron-apps`).
+  including shells and agent sessions, inherits it, and an Electron app they start with the
+  `runAsNode` fuse on (the default) then runs as Node
+  (`electron-run-as-node-leaks-into-electron-apps`).
