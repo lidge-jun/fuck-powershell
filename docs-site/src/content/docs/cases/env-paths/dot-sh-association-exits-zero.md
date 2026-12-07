@@ -63,6 +63,7 @@ someone can read.
 The result is that the loud path and the silent path disagree, and the one your
 automation is more likely to take is the silent one.
 
+
 ## Workaround
 
 Name the interpreter and pass the script as an argument. Never hand a `.sh` to a

@@ -62,6 +62,8 @@ runs it, Python.
 In practice this happens when a plugin ships a `.py` that is really bash, or when
 an upstream update overwrites the real script and leaves the filename behind.
 
+The association path does whatever the extension's verb says, which can be "open in an editor". OpenCodex's Windows probe tried to start an extensionless Git Bash shim backup, `codex.opencodex-real`; its authors report that the start fell through to the cmd/ShellExecute document-association path and opened the file in the user's editor (VS Code) on every `codex` launch. The fix only probes `.cmd`, `.bat`, `.exe` and `.com` candidates (commit afb011f).
+
 ## Workaround
 
 Dispatch on the interpreter the file **declares**, not the one its name or its
@@ -106,3 +108,5 @@ anything and proceed. Knowing which kind you are talking to is the whole skill.
 
 - <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
 - <https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e>
+- <https://github.com/lidge-jun/opencodex/commit/afb011f1cfa35c2d97f410e0f0dfc731b341533e>
+- <https://github.com/lidge-jun/opencodex/blob/afb011f1cfa35c2d97f410e0f0dfc731b341533e/src/codex/catalog.ts#L572-L583>

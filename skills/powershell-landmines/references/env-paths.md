@@ -422,6 +422,8 @@ runs it, Python.
 In practice this happens when a plugin ships a `.py` that is really bash, or when
 an upstream update overwrites the real script and leaves the filename behind.
 
+The association path does whatever the extension's verb says, which can be "open in an editor". OpenCodex's Windows probe tried to start an extensionless Git Bash shim backup, `codex.opencodex-real`; its authors report that the start fell through to the cmd/ShellExecute document-association path and opened the file in the user's editor (VS Code) on every `codex` launch. The fix only probes `.cmd`, `.bat`, `.exe` and `.com` candidates (commit afb011f).
+
 ## Workaround
 
 Dispatch on the interpreter the file **declares**, not the one its name or its
@@ -814,6 +816,7 @@ someone can read.
 
 The result is that the loud path and the silent path disagree, and the one your
 automation is more likely to take is the silent one.
+
 
 ## Workaround
 
@@ -2616,6 +2619,44 @@ only owns the `.cmd` name is one updater run away from being invisible.
 ---
 
 
+# A Windows proxy setting can name different servers for HTTP and HTTPS
+
+## Symptom
+
+INFERRED: A program that translates a Windows static system proxy into proxy environment variables may route HTTP requests through the HTTPS destination's proxy, or apply a proxy to a scheme that had no entry. Whether requests fail depends on the network and client.
+
+OBSERVED in the OpenCodex commit: the old parser chose `https` before `http` and the calling code assigned that one URL to both environment variables. The new tests specify separate endpoints and expect each destination scheme to retain its own proxy. They use an injected registry reader; the commit does not record a live Windows network failure.
+
+## Repro
+
+With Node installed on Windows, run this standalone example with `node proxy-example.js`. It models the old selection and compares it with the expected mapping; it makes no network request and changes no settings.
+
+```js
+const value = 'http=proxy-a:8080;https=proxy-b:8443';
+const entries = Object.fromEntries(value.split(';').map(s => s.split('=')));
+const selected = entries.https || entries.http;
+console.log('collapsed:', { HTTP_PROXY: selected, HTTPS_PROXY: selected });
+console.log('scoped:', { HTTP_PROXY: entries.http, HTTPS_PROXY: entries.https });
+```
+
+The collapsed mapping uses `proxy-b:8443` for both; the scoped mapping retains `proxy-a:8080` for HTTP. To inspect an existing user's Windows value without changing it, run `reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer` in PowerShell. The value may be absent or use a different form; an enabled static proxy is needed for this translation to apply.
+
+## Cause
+
+The source describes `ProxyServer` as either one bare endpoint or a semicolon-separated list of destination-scheme assignments. Reducing that list to a single endpoint throws away the scheme association before populating HTTP_PROXY and HTTPS_PROXY. The endpoint URL's own `http://` protocol describes how to contact the proxy, not the destination scheme represented by the registry key.
+
+## Workaround
+
+Parse the assignments separately and set each corresponding variable only when its entry exists; a bare endpoint applies to both. Normalize and validate endpoints, preserve explicit proxy environment settings according to the application's precedence policy, and handle SOCKS-only settings separately. PAC/WPAD, bypass lists, and live changes require separate handling; this static mapping does not reproduce them. Consumers must support the chosen environment variables.
+
+## Verification note
+
+Historical: the cited test exercises an injected value and expected mapping, not a documented live Windows proxy or network run. The standalone example illustrates the data loss; it has not been verified on a Windows host for this draft.
+
+
+---
+
+
 # writing to nul.txt succeeds and creates nothing, because a handful of MS-DOS device names are still reserved in every directory
 
 ## Symptom
@@ -2729,6 +2770,85 @@ This corpus has no Windows host, hence `repro: historical`.
 `test-path-trailing-whitespace` is the other case where Win32 path parsing
 silently rewrites what you asked for. There a trailing space is stripped; here a
 whole name is redirected to a device.
+
+
+---
+
+
+# a long Run registry command can leave an autostart app silent at sign-in
+
+## Symptom
+
+OBSERVED: OpenCodex's fix commit reports that a user with a long Windows profile
+and npm prefix had a tray autostart command over 260 characters; the tray
+"silently never launched after sign-in". Its registry entry held a full
+PowerShell invocation and several paths. The commit reports the incident, not a
+recording of a controlled Windows logon test.
+
+## Repro
+
+INFERRED diagnostic experiment, using a disposable Windows account: in
+PowerShell create two uniquely named HKCU Run entries. The short control and the
+long entry each write a separate marker after sign-in. The long command pads an
+encoded script with a comment; its executable and file paths remain short.
+
+```powershell
+$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$names = 'FPXRunShortProbe', 'FPXRunLongProbe'
+foreach ($m in 'fpx-run-short.txt', 'fpx-run-long.txt') {
+    if (Test-Path (Join-Path $env:TEMP $m)) { throw "Marker already exists: $m" }
+}
+foreach ($name in $names) {
+    if ((Get-Item $key).GetValueNames() -contains $name) {
+        throw "Probe value already exists: $name"
+    }
+}
+$short = 'powershell.exe -NoProfile -Command "Set-Content -Path (Join-Path $env:TEMP fpx-run-short.txt) -Value ok"'
+$script = 'Set-Content -Path (Join-Path $env:TEMP fpx-run-long.txt) -Value ok' + "`n#" + ('x' * 250)
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+$long = 'powershell.exe -NoProfile -EncodedCommand ' + $encoded
+$short.Length; $long.Length
+New-ItemProperty -Path $key -Name $names[0] -Value $short -PropertyType String | Out-Null
+New-ItemProperty -Path $key -Name $names[1] -Value $long -PropertyType String | Out-Null
+```
+
+Sign out and back in to the same account. Check `fpx-run-short.txt` and
+`fpx-run-long.txt` in `$env:TEMP`; a short marker without a long marker is
+consistent with the reported failure but does not rule out other startup causes.
+The script refuses to start if a probe value or marker already exists, so the cleanup below only removes what the probe created:
+
+```powershell
+$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+Remove-ItemProperty -Path $key -Name FPXRunShortProbe,FPXRunLongProbe
+Remove-Item (Join-Path $env:TEMP 'fpx-run-short.txt'), (Join-Path $env:TEMP 'fpx-run-long.txt') -ErrorAction SilentlyContinue
+```
+
+## Cause
+
+Microsoft documents a maximum of 260 characters for the command line in a Run
+or RunOnce registry value. This limit concerns the complete startup command,
+not the length of one filesystem path and not the separate CreateProcess command
+line limit. INFERRED: a command assembled from individually valid paths can
+exceed the Run limit while its registry value is still present; registration
+alone does not establish that the program ran.
+
+## Workaround
+
+Keep the registered command short and put the longer invocation in an owned
+launcher at a short path. OpenCodex writes a VBS launcher containing its full
+PowerShell command and registers a shorter `wscript.exe` invocation; it checks
+the resulting Run command length and refuses installation if it exceeds 260.
+A short launcher path still matters: the wrapper itself can be too long. Protect
+the launcher from untrusted replacement and check actual application liveness
+separately from registry registration.
+
+## Verification note
+
+The commit reports the Windows sign-in symptom. Its regression test only checks
+constructed command strings: the old form exceeds 260 and the new form is at
+most 260. It does not perform a Windows sign-in. The standalone experiment above
+has not been run here, and its outcome and exact boundary behavior need Windows
+verification. The limit is attributed to Microsoft's Run-key documentation.
 
 
 ---

@@ -43,3 +43,21 @@ The pre-fix code read `close`'s code directly; Node reports a child killed on Wi
 null plus the signal (libuv terminates it with exit code 1), so the recorded 0 is not explained by
 a Windows behavior the evidence shows. Ledger: REJECT:no-windows-mechanism with that note.
 
+
+### Batch 2 — Task Scheduler, services, registry and startup (8 cases, 2 citations)
+
+| case | evidence |
+|---|---|
+| schtasks-unscoped-logon-trigger | opencodex a297997 (fresh non-elevated install: Access is denied), 5d1c6bd; Microsoft LogonTrigger.UserId |
+| scheduled-task-battery-defaults | show-me-the-env 4b47416, bc9beaa (task stayed Queued on an unplugged Hyper-V host); LilMGenius/ima2-gen fork 9a74570 |
+| schtasks-xml-output-encoding | opencodex 52ec0a5 (CP936 host, U+FFFD in the account name), b14b741, 83a21cc |
+| sc-exe-error-on-stdout | opencodex 1e6bd6d (service-lifecycle CI) |
+| run-registry-command-260-limit | opencodex 13a76a3; Microsoft Run and RunOnce keys |
+| proxyserver-per-scheme | opencodex d035cd6 |
+| scheduler-registration-view-lags | opencodex d83a07c |
+| unquoted-run-executable-path | opencodex b0b884b; CreateProcessW |
+
+Citations added: redirected-ps-output-mojibake += opencodex 85a5706 (reg.exe output decoded as UTF-8:
+same mechanism, a stock tool instead of PowerShell); caller-picks-interpreter-not-shebang += opencodex afb011f
+(an extensionless shim backup went down the association path and opened in the user's editor).
+

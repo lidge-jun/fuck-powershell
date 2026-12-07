@@ -9,13 +9,19 @@ Saw an error? Find the landmine.
 
 Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1.
 
-[versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
+[schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
 
 ## account-sid-mapping
 
 'No mapping between account names and security IDs' from icacls/ACL calls with unresolvable principals.
 
 [env-domain-principal](/fuck-powershell/cases/env-paths/env-domain-principal/)
+
+## ambiguous-executable-path
+
+An unquoted command line admits multiple possible executable paths, risking a failed launch or an unintended program.
+
+[unquoted-run-executable-path](/fuck-powershell/cases/args-quoting/unquoted-run-executable-path/)
 
 ## assertion-mismatch
 
@@ -129,7 +135,7 @@ A runtime reports 'Cannot find module' for a path the author never wrote, becaus
 
 Corrupted text output from encoding mismatches (UTF-16/BOM/ANSI vs UTF-8).
 
-[bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [python-subprocess-locale-encoding](/fuck-powershell/cases/encoding/python-subprocess-locale-encoding/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
+[bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [python-subprocess-locale-encoding](/fuck-powershell/cases/encoding/python-subprocess-locale-encoding/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-xml-output-encoding/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
 
 ## nativecommanderror
 
@@ -179,11 +185,23 @@ The Microsoft Store alias exits 9009 printing 'Python was not found; run without
 
 [windowsapps-python3-stub-needs-probe](/fuck-powershell/cases/env-paths/windowsapps-python3-stub-needs-probe/)
 
+## service-probe-unknown
+
+A service query cannot be classified and the caller reports an unknown state despite a missing-service diagnostic.
+
+[sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-stdout/)
+
 ## syntaxerror
 
 An interpreter reports a syntax error in a file that is valid in the language it was actually written in, because something else chose which interpreter would run it.
 
 [caller-picks-interpreter-not-shebang](/fuck-powershell/cases/env-paths/caller-picks-interpreter-not-shebang/)
+
+## task-registration-not-visible
+
+An installer reports that its scheduled task is not installed immediately after a create operation, even though the task may become visible on a later query.
+
+[scheduler-registration-view-lags](/fuck-powershell/cases/ci-agents/scheduler-registration-view-lags/)
 
 ## terminal-killed
 
