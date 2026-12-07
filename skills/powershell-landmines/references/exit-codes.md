@@ -532,6 +532,31 @@ Bun and PowerShell versions are not specified by the evidence.
 ---
 
 
+# launchctl load can report a failure while exiting zero
+
+Applies: macos
+Seen on: macos 27.0 · lidge-jun/opencodex@ad5cb62137
+
+## Symptom
+
+OBSERVED on macOS 27.0 with an already registered OpenCodex job: launchctl load -w wrote “Load failed: 5: Input/output error” to stderr but returned zero. A caller checking only exit status reported success although the old job remained loaded.
+
+## Repro
+
+With an already registered disposable agent, run launchctl load -w /path/to/agent.plist, then inspect stderr and the exit status. The cited run observed the mismatch; this draft did not rerun it.
+
+## Cause
+
+The legacy command can emit a diagnostic without a nonzero status. A success test based only on the exit code therefore misses the unsuccessful load.
+
+## Workaround
+
+Capture stderr even when the exit status is zero and verify the expected job and command with launchctl print in the correct domain. An already loaded current job may be a benign no-op, so distinguish it from a stale job.
+
+
+---
+
+
 # a failed node-pty ConPTY connection can corrupt the host heap during cleanup
 
 ## Symptom

@@ -423,6 +423,12 @@ A file extension is registered but its association carries no executing verb, so
 
 Cases: [dot-sh-association-exits-zero](/fuck-powershell/cases/env-paths/dot-sh-association-exits-zero/)
 
+## interactive shell startup output
+
+Interactive shell startup files can write to stdout before the requested command, contaminating a caller’s captured output.
+
+Cases: [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux)
+
 ## json depth default
 
 ConvertTo-Json defaults to -Depth 2, replacing deeper data with type names; 5.1/7.0 truncate silently, 7.1+ warn.
@@ -435,11 +441,41 @@ A leading UTF-8 BOM decoded as U+FEFF is not accepted by JSON.parse as JSON whit
 
 Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/)
 
+## launchctl domain query ambiguity
+
+A failed domain query may mean the domain is unavailable rather than that a job is absent.
+
+Cases: [launchctl-domain-probe-errors](/fuck-powershell/cases/services/launchctl-domain-probe-errors/) (macos)
+
+## launchctl load failure with zero exit
+
+The legacy load command can report an unsuccessful load on standard error while returning status zero.
+
+Cases: [launchctl-load-failure-zero-exit](/fuck-powershell/cases/exit-codes/launchctl-load-failure-zero-exit/) (macos)
+
+## launchd bootout drains asynchronously
+
+Bootout can return while a registration is still draining, racing a subsequent bootstrap.
+
+Cases: [launchctl-bootout-bootstrap-race](/fuck-powershell/cases/services/launchctl-bootout-bootstrap-race/) (macos)
+
+## launchd cached job definition
+
+A registered job may restart from its loaded definition without rereading a changed plist.
+
+Cases: [launchd-caches-loaded-plist](/fuck-powershell/cases/services/launchd-caches-loaded-plist/) (macos)
+
 ## launchservices open activates
 
 open (LaunchServices) activates the app it launches unless asked not to (-g), and an app that shows and focuses its first window activates itself as well.
 
 Cases: [open-n-relaunch-takes-focus](/fuck-powershell/cases/processes/open-n-relaunch-takes-focus/) (macos)
+
+## Linux dynamic library prerequisite
+
+A Linux executable dynamically linked to a shared library needs that library available to the loader on the target host before it can run.
+
+Cases: [ubuntu-cloud-node-missing-libatomic](/fuck-powershell/cases/versions/ubuntu-cloud-node-missing-libatomic/) (linux)
 
 ## listen event tap tcc
 
@@ -770,6 +806,12 @@ Cases: [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-x
 A general-purpose URL type percent-encodes a backslash because it is an ordinary path character rather than a separator; only implementations following the WHATWG special-scheme rule convert it, so the same conversion is correct in one language and broken in another.
 
 Cases: [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/)
+
+## service executable path goes stale
+
+A persistent service definition points into a versioned installation directory that an upgrade removes.
+
+Cases: [service-versioned-executable-path-stale](/fuck-powershell/cases/services/service-versioned-executable-path-stale/) (linux)
 
 ## config command line is parsed by sh before the program is found
 
