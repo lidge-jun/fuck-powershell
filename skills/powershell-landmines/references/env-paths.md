@@ -2565,6 +2565,31 @@ The fix maps a component-boundary `/System/Volumes/Data` prefix back to the corr
 ---
 
 
+# ditto ZIP archives can contain AppleDouble entries that fail artifact verification
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@8002558e0a
+
+## Symptom
+
+OBSERVED: a macOS release dry run failed artifact verification because the ZIP contained AppleDouble ._ entries; the commit reports a real ditto check.
+
+## Repro
+
+Not run: add an extended attribute to a file, archive it with ditto -c -k, then inspect the ZIP listing for ._ metadata entries.
+
+## Cause
+
+ditto can package extended attributes and resource forks as AppleDouble sidecar entries. A verifier that rejects those entries will reject the archive even when ordinary files are present.
+
+## Workaround
+
+Where metadata is not required, use ditto -c -k --norsrc --noextattr --noacl --keepParent and verify the resulting artifact. These flags discard metadata; check that the intended distribution does not need it.
+
+
+---
+
+
 # Per-service proxy settings can miss an active dynamic proxy
 
 Applies: macos

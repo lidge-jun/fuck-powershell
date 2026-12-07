@@ -201,6 +201,12 @@ A spawn given a replacement environment drops OS variables a Windows child may n
 
 Cases: [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
 
+## A descriptor created before close-on-exec is set may be inherited across a concurrent spawn
+
+A descriptor created before close-on-exec is set may be inherited across a concurrent spawn.
+
+Cases: [macos-nonatomic-cloexec-spawn-race](/fuck-powershell/cases/processes/macos-nonatomic-cloexec-spawn-race/) (macos)
+
 ## cmd bat spawn hardening
 
 Node CVE-2024-27980 hardening: spawning .bat/.cmd without shell errors EINVAL (18.20.2/20.12.2/21.7.3+).
@@ -339,6 +345,12 @@ A Windows absolute path begins with a drive letter and colon, so any API that pa
 
 Cases: [dynamic-import-needs-file-url](/fuck-powershell/cases/env-paths/dynamic-import-needs-file-url/)
 
+## A descriptor duplication minimum at or above the open-file soft limit cannot be allocated
+
+A descriptor duplication minimum at or above the open-file soft limit cannot be allocated.
+
+Cases: [macos-fd-duplication-floor-soft-limit](/fuck-powershell/cases/processes/macos-fd-duplication-floor-soft-limit/) (macos)
+
 ## GUI Electron CLI missing console stdin
 
 A Windows GUI-subsystem Electron executable used as a CLI can have console output while its standard input descriptor is absent.
@@ -440,6 +452,18 @@ Cases: [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url
 On Windows fsync is FlushFileBuffers, which requires a handle opened with GENERIC_WRITE; a read-only handle is refused with ERROR_ACCESS_DENIED (EPERM), where POSIX fsync accepts any descriptor for the file.
 
 Cases: [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/)
+
+## A forked child retains an inherited writable executable descriptor until it closes it or execs
+
+A forked child retains an inherited writable executable descriptor until it closes it or execs.
+
+Cases: [linux-fork-inherited-executable-writer-etxtbsy](/fuck-powershell/cases/processes/linux-fork-inherited-executable-writer-etxtbsy/) (linux)
+
+## Fork copies a listening socket descriptor, keeping the listener live until every copy closes
+
+Fork copies a listening socket descriptor, keeping the listener live until every copy closes.
+
+Cases: [fork-inherited-listener-remains-live](/fuck-powershell/cases/processes/fork-inherited-listener-remains-live/) (macos)
 
 ## mechanism-fsevents-delayed-delivery
 
@@ -699,6 +723,12 @@ A macOS path may canonicalize to a /System/Volumes/Data spelling for the same ro
 
 Cases: [macos-data-volume-canonical-root](/fuck-powershell/cases/env-paths/macos-data-volume-canonical-root/) (macos)
 
+## macos ditto zip appledouble
+
+ditto can package extended attributes and resource forks as AppleDouble sidecar entries. A verifier that rejects those entries will reject the archive even when ordinary files are present.
+
+Cases: [macos-ditto-zip-appledouble](/fuck-powershell/cases/env-paths/macos-ditto-zip-appledouble/) (macos)
+
 ## Opening a macOS DMG does not replace the installed application
 
 INFERRED: opening a disk image exposes its contents but is not itself a bundle replacement or a relaunch. The updater treated a successful open as a completed installer launch.
@@ -710,6 +740,18 @@ Cases: [macos-dmg-open-does-not-install](/fuck-powershell/cases/versions/macos-d
 Effective session proxy settings can differ from per-network-service proxy preferences.
 
 Cases: [macos-dynamic-system-proxy-not-networksetup](/fuck-powershell/cases/env-paths/macos-dynamic-system-proxy-not-networksetup/) (macos)
+
+## A macOS child forked while another thread initializes libSystem can be killed before exec
+
+A macOS child forked while another thread initializes libSystem can be killed before exec.
+
+Cases: [macos-multithreaded-fork-libsystem-abort](/fuck-powershell/cases/processes/macos-multithreaded-fork-libsystem-abort/) (macos)
+
+## macos host statistics cpu rate limit
+
+The change attributes the repeated values to machine-wide rate limiting and cached host_statistics counters. With zero total tick delta, a utilization ratio is undefined.
+
+Cases: [macos-host-statistics-cpu-rate-limit](/fuck-powershell/cases/processes/macos-host-statistics-cpu-rate-limit/) (macos)
 
 ## A macOS login PATH without sbin can hide lsof
 
@@ -764,6 +806,12 @@ Cases: [git-bash-text-mode-hides-crlf](/fuck-powershell/cases/encoding/git-bash-
 An inherited MSYSTEM marker and a replaced PATH can describe inconsistent Git for Windows environments.
 
 Cases: [git-bash-msystem-path-mismatch](/fuck-powershell/cases/env-paths/git-bash-msystem-path-mismatch/)
+
+## multicall process name
+
+The multicall binary selects its utility from the invocation name. A symlink with an unrelated name is not necessarily a usable alias for sleep. On macOS the cited test notes that ps identifies scripts by their interpreter, so the Linux script fixture does not provide the same identity there.
+
+Cases: [multicall-process-name](/fuck-powershell/cases/processes/multicall-process-name/) (linux, macos)
 
 ## Mutter frame clock without painting
 
@@ -878,6 +926,12 @@ Cases: [openssh-config-acl-rejected](/fuck-powershell/cases/env-paths/openssh-co
 Win32 OpenSSH may substitute a host name into a ProxyCommand command line without quoting it, then start the program without a shell; whitespace in that name can be parsed as argument separators by the target.
 
 Cases: [openssh-proxycommand-no-shell](/fuck-powershell/cases/args-quoting/openssh-proxycommand-no-shell/)
+
+## openssh proxycommand sighup
+
+OpenSSH sends SIGHUP to a still-running ProxyCommand as the session ends. Default signal termination bypasses application cleanup; merely handling SIGTERM does not handle this path.
+
+Cases: [openssh-proxycommand-sighup](/fuck-powershell/cases/processes/openssh-proxycommand-sighup/) (macos, linux)
 
 ## Windows OpenSSH session process lifetime
 
@@ -1124,6 +1178,12 @@ Cases: [kill-zero-eperm-not-dead](/fuck-powershell/cases/processes/kill-zero-epe
 A process may catch or ignore SIGTERM, so delivery does not guarantee its exit.
 
 Cases: [sigterm-ignored-needs-kill-escalation](/fuck-powershell/cases/processes/sigterm-ignored-needs-kill-escalation/) (linux)
+
+## spawn inaccessible cwd
+
+INFERRED: process creation must establish the requested working directory before executing the command; failure of that step can surface through the same spawn error channel as a missing executable. A deleted inherited directory can also make cwd resolution fail.
+
+Cases: [spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux)
 
 ## mechanism-sqlite-nofollow-parent
 
