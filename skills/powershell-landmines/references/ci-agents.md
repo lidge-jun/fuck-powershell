@@ -247,6 +247,13 @@ OBSERVED in the source: the author states that Windows process creation runs on 
 
 ## Repro
 
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
 This is a diagnostic sketch, not a guaranteed reproduction. On Windows with Node, save the following as `spawn-timing.js` and run `node spawn-timing.js`:
 
 ```js
@@ -1119,6 +1126,13 @@ for an inner deadline that rejects a healthy child first.
 OBSERVED: OpenCodex commit b9fb2c7366 reports that a reused exited-child PID made a recovery parent appear alive, so recovery fenced before the publication stage targeted by its failure-fence tests. Its test comment identifies hosted Windows dev batch 40824593871. The commit does not provide the raw assertion output or a reproduction rate.
 
 ## Repro
+
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
 
 INFERRED experiment, using Node.js on Windows. Save as `pid-reuse.js` and run `node pid-reuse.js`. Each subprocess has exited before its PID is stored; a repeated value demonstrates that an earlier exited process's PID now belonged to a later process.
 

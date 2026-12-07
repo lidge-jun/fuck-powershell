@@ -28,6 +28,13 @@ OBSERVED: OpenCodex commit b9fb2c7366 reports that a reused exited-child PID mad
 
 ## Repro
 
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
 INFERRED experiment, using Node.js on Windows. Save as `pid-reuse.js` and run `node pid-reuse.js`. Each subprocess has exited before its PID is stored; a repeated value demonstrates that an earlier exited process's PID now belonged to a later process.
 
 ```js

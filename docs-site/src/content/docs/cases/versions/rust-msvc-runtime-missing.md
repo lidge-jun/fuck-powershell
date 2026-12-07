@@ -17,6 +17,13 @@ OBSERVED as reported in the show-me-the-env commit: the native Rust floor "print
 
 ## Repro
 
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
 Historical reconstruction, not independently run. On a Windows build machine with Rust's `x86_64-pc-windows-msvc` target and Visual Studio C++ build tools, build a small program with the default target settings:
 
 ```powershell

@@ -38,7 +38,7 @@ console.log('stdin TTY:', process.stdin.isTTY, 'stdout TTY:', process.stdout.isT
 if (process.stdin.isTTY) process.stdin.once('data', d => console.log('input:', d.toString()));
 ```
 
-Run `node $d\probe.js`, then set `$env:ELECTRON_RUN_AS_NODE='1'` and run `& .\node_modules\electron\dist\electron.exe $d\probe.js` from your Electron project. Compare the descriptors and enter a line when requested. Also compare a redirected-input run; behavior may depend on Electron version and launcher. Remove the environment variable afterward with `Remove-Item Env:ELECTRON_RUN_AS_NODE`, and the folder with `Remove-Item -LiteralPath $d -Recurse`.
+Run `node $d\probe.js`, then save any current value with `$prev = $env:ELECTRON_RUN_AS_NODE`, set `$env:ELECTRON_RUN_AS_NODE='1'` and run `& .\node_modules\electron\dist\electron.exe $d\probe.js` from your Electron project. Compare the descriptors and enter a line when requested. Also compare a redirected-input run; behavior may depend on Electron version and launcher. Restore it afterward with `$env:ELECTRON_RUN_AS_NODE = $prev` (an empty value removes it), and the folder with `Remove-Item -LiteralPath $d -Recurse`.
 
 ## Cause
 

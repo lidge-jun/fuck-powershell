@@ -28,6 +28,13 @@ OBSERVED: the commit reports that Windows PowerShell started with Node's `detach
 
 ## Repro
 
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
 This is a proposed comparison using Node on Windows, not the original incident. Save it as `compare.js` and run `node compare.js` from an interactive console. It uses a fresh temporary directory for each run and waits for the child before checking its marker.
 
 ```js

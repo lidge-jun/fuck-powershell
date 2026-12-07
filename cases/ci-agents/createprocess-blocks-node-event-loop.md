@@ -28,6 +28,13 @@ OBSERVED in the source: the author states that Windows process creation runs on 
 
 ## Repro
 
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
 This is a diagnostic sketch, not a guaranteed reproduction. On Windows with Node, save the following as `spawn-timing.js` and run `node spawn-timing.js`:
 
 ```js
