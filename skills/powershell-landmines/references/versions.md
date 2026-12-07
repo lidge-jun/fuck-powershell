@@ -85,6 +85,68 @@ The fix delayed constructing the updater until first use, after the disabled-upd
 ---
 
 
+# Bash 3.2 treats an empty array expansion as unbound under nounset
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#4117
+
+## Symptom
+
+OBSERVED: an evidence-upload script crashed on macOS Bash 3.2 when iterating an initialized but empty array with `set -u`.
+
+## Repro
+
+```bash
+# /bin/bash 3.2; illustrative, not run for this draft.
+set -u
+items=()
+printf '%s\n' "${items[@]}"
+```
+
+## Cause
+
+Before Bash 4.4, expanding an empty array with nounset can be treated as expanding an unbound variable. An initialized array is therefore not sufficient protection.
+
+## Workaround
+
+The fix uses `${items[@]+"${items[@]}"}` for expansions that may be empty, preserving individual elements when present. Test both empty and populated arrays under the actual supported Bash versions.
+
+
+---
+
+
+# Bash 3.2 sends xtrace to stderr instead of BASH_XTRACEFD
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#3363
+
+## Symptom
+
+OBSERVED on macOS system Bash 3.2.57: a test expected one trace line but got zero; the trace file was empty and xtrace appeared on stderr.
+
+## Repro
+
+```bash
+# Run under /bin/bash 3.2; illustrative, not run for this draft.
+exec 9>trace.log
+BASH_XTRACEFD=9
+set -x
+: test
+set +x
+```
+
+## Cause
+
+BASH_XTRACEFD support arrived in Bash 4.1. In 3.2 the assignment does not redirect tracing, so an assertion that counts lines on fd 9 reads an empty file.
+
+## Workaround
+
+The cited test redirects stderr to the trace file instead. This also captures other stderr, so isolate the traced command or filter the output. Alternatively use a compatible newer Bash and select it explicitly.
+
+
+---
+
+
 # Opening a macOS DMG does not replace the installed application
 
 Applies: macos
@@ -138,6 +200,35 @@ INFERRED from the recorded compiler diagnostics: the SDK's Swift module interfac
 ## Workaround
 
 The issue suggests installing a matching Xcode or Command Line Tools toolchain, or selecting the existing 26.5 SDK through `SDKROOT` for test runs. These are proposed remedies, not a recorded successful fix; check the selected compiler and rebuild after changing the environment.
+
+
+---
+
+
+# A macOS runner can lack GNU timeout and Bash mapfile
+
+Applies: macos
+Seen on: macos 26.2 arm64 · lidge-jun/opencodex#5439
+
+## Symptom
+
+OBSERVED on macOS 26.2 arm64: a batch runner exited 69 because GNU `timeout` was unavailable; with it installed, system Bash 3.2.57 then reported `mapfile: command not found`.
+
+## Repro
+
+```bash
+# On a stock macOS system Bash with no GNU coreutils on PATH; not run for this draft.
+command -v timeout || echo 'timeout unavailable'
+/bin/bash -c 'mapfile -t lines'
+```
+
+## Cause
+
+The runner assumed GNU coreutils and a Bash 4 builtin. Stock macOS provides an older system Bash, while GNU timeout is an additional dependency. Adding timeout alone does not upgrade the interpreter. The watchdog code in the cited GOAT commit similarly notes that Bash 3.2 lacks EPOCHREALTIME.
+
+## Workaround
+
+Install and explicitly select a compatible newer Bash and GNU coreutils, accounting for the installed timeout executable's actual name and PATH; or implement and test portable alternatives for both facilities. The issue requests a portable runner but does not document a completed fix.
 
 
 ---

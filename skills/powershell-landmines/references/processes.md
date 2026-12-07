@@ -167,6 +167,31 @@ Stream both IPv4 and IPv6 tables row by row with bounded per-row memory; inspect
 ---
 
 
+# An IPv6 loopback listener does not accept IPv4 loopback connections
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#3395
+
+## Symptom
+
+OBSERVED in an iPad simulator pairing workflow: the Vite development server listened on `[::1]`; changing the printed `localhost` URL to `127.0.0.1` produced a transport error, while retaining `localhost` succeeded. macOS and simulator versions were not recorded.
+
+## Repro
+
+Not run here. Start a server bound to `::1` only, then compare connections to `[::1]:<port>` and `127.0.0.1:<port>`. The second has no matching IPv4 listener. The actual reported failure appeared as a failed fetch, not a recorded socket errno.
+
+## Cause
+
+INFERRED: `::1` is the IPv6 loopback address; `127.0.0.1` is IPv4 loopback. An IPv6 loopback-only binding does not make an IPv4 loopback listener. Resolution of `localhost` depends on the client and host configuration.
+
+## Workaround
+
+Use the server's advertised `localhost` URL when the client resolves it successfully, or explicitly connect to `[::1]`. If IPv4 clients must work, configure a separate IPv4 listener and test both address families.
+
+
+---
+
+
 # A descriptor duplication floor above the soft limit fails
 
 Applies: macos
@@ -404,6 +429,61 @@ INFERRED: PIDs name current processes, not durable identities. Reuse across rebo
 ## Workaround
 
 Record and compare boot and creation identity in the relevant PID namespace before treating a holder as the same process. If identity cannot be established, retain the uncertainty rather than signal an unrelated process or delete its state.
+
+
+---
+
+
+# Process start time strings differ across locale and time zone
+
+Applies: macos
+Seen on: macos not-observed · regression host OS not recorded
+
+## Symptom
+
+OBSERVED in a regression on an unrecorded host OS: a process ownership check refused to replace its own host when the host and app used different locale and time zone settings. The commit reports that the regression failed before the fix. The macOS-specific scenario is inferred from the Finder context; a macOS run was not recorded.
+
+## Repro
+
+Not run here. On a system with the relevant locales installed, compare the same process under two environments:
+
+```sh
+LANG=ja_JP.UTF-8 TZ=America/New_York ps -o lstart= -o comm= -p $$
+LANG=ko_KR.UTF-8 TZ=Asia/Seoul ps -o lstart= -o comm= -p $$
+```
+
+## Cause
+
+`ps` renders `lstart` as local date text. Locale and time zone differ between a shell-launched host and an app, so comparing their text can reject the same process. The commit's regression uses these two environments.
+
+## Workaround
+
+Set `LC_ALL=C` and `TZ=UTC` on every `ps` invocation participating in the identity comparison. Retain independent checks for a live process and PID reuse; normalization alone is not an ownership proof.
+
+
+---
+
+
+# Large Rust debug async futures can overflow test thread stacks
+
+Applies: macos · linux
+Seen on: macos version-unrecorded · goat-si/goat@8b24adcd6a; linux version-unrecorded · goat-si/goat@18f0460187
+
+## Symptom
+
+OBSERVED: GOAT debug tests overflowed a 2 MiB test stack on macOS and a Linux debug test overflowed as well. The Linux release commit records a SIGABRT. This can appear when a command path spawns an actor, before useful test output.
+
+## Repro
+
+The original failures were in project-specific debug test paths, not a small standalone example. Run the relevant Rust tests in debug mode on a bounded test thread; no portable minimal reproduction was run for this draft.
+
+## Cause
+
+INFERRED from the fixes: a large async state machine can occupy substantial stack space while constructed or copied. The macOS fix explains that multiple `Box::pin(actor.handle(...))` call sites each retained a large temporary stack slot in a debug frame. Actual size depends on the compiler and code; boxing alone is not guaranteed to eliminate construction temporaries.
+
+## Workaround
+
+The macOS fix reduced the handler to one boxed call site. The Linux fixes partitioned the large handler and boxed sub-futures. Measure stack usage and rerun the affected debug tests; increasing a test thread's stack is another diagnostic, not a substitute for checking production stack constraints.
 
 
 ---
