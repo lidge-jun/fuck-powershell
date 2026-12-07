@@ -576,6 +576,168 @@ GOAT kept the direct action and the manifest for now.
 ---
 
 
+# A scheduled task stays queued when the machine is on battery power
+
+## Symptom
+
+An unattended task is registered and a start is requested, but no output appears.
+The task remains Queued instead of running. This can happen inside a VM even when
+the guest has no physical battery.
+
+OBSERVED: the show-me-the-env commit `4b47416042` says its migration runner
+never started and stayed queued when Hyper-V passed the unplugged host laptop's
+battery state to the guest. Commit `bc9beaafb2` reports a fresh guest restore on
+an unplugged host: a default task stayed Queued, while the same task with battery
+start allowed ran; rebooting and logging on again did not fix the default task.
+These are commit reports, not an independent reproduction for this draft.
+
+## Repro
+
+On a Windows laptop with a battery, unplug AC. In an interactive PowerShell
+session, register a temporary task with default settings and request a start:
+
+```powershell
+$name = 'BatteryDemo-' + [guid]::NewGuid().ToString('N')
+$out = Join-Path $env:TEMP ($name + '.txt')
+$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -Command Set-Content -LiteralPath '$out' -Value ran"
+Register-ScheduledTask -TaskName $name -Action $a -Settings (New-ScheduledTaskSettingsSet)
+Start-ScheduledTask -TaskName $name
+Get-ScheduledTask -TaskName $name | Select-Object State
+Test-Path $out
+# Compare: replace the settings with those in Workaround, then start again.
+# Clean up after the comparison:
+# Unregister-ScheduledTask -TaskName $name -Confirm:$false
+# Remove-Item -LiteralPath $out -ErrorAction SilentlyContinue
+```
+
+The stock-cmdlet sketch is derived from the reported guest experiment; it was not
+run independently here. Check battery state and task conditions if the result
+differs. The queued state is an observation from the cited guest experiment,
+not a promise about every configuration.
+
+## Cause
+
+Task Scheduler's default battery condition disallows starting on batteries. A
+separate condition can stop an already running task when the machine switches to
+battery. A successful request to start is therefore not proof the action ran.
+The cited guest saw the host's battery state; the host's power source mattered to
+the scheduled task in the guest.
+
+INFERRED: an automation harness that waits for an output file can appear hung
+without an error from its action, because that action has not started.
+
+The ima2-gen service template explicitly disables both battery restrictions and
+sets `ExecutionTimeLimit` to `PT0S`. Its comment says the default 72-hour limit
+would terminate the server. That is a distinct time-limit setting; the commit
+shows preventive configuration, not an observed 72-hour termination.
+
+## Workaround
+
+When running on battery is appropriate, explicitly configure both start and
+continuation conditions and apply the settings to the task:
+
+```powershell
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Set-ScheduledTask -TaskName $name -Settings $settings
+Start-ScheduledTask -TaskName $name
+Get-ScheduledTask -TaskName $name | Select-Object State
+```
+
+For XML registration, the cited service sets `DisallowStartIfOnBatteries` and
+`StopIfGoingOnBatteries` to `false`. Choose the execution time limit separately
+for long-running workloads. Verify task state and output rather than treating the
+start request as proof of execution.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
+# a newly created scheduled task can appear absent to an immediate standard-token check
+
+## Symptom
+
+OBSERVED as reported by the OpenCodex commit: an elevated `schtasks /create` finished, but a one-shot non-elevated verification read the task as "not installed" and rolled it back before it would have appeared. The source describes a delay of a few hundred milliseconds. The commit does not establish that every machine exhibits this delay.
+
+## Repro
+
+Historical reconstruction, not independently run. On Windows, run this from a standard-token PowerShell session, accept the elevation prompt, then examine the query results. It creates and deletes a uniquely named test task; cleanup also prompts for elevation.
+
+```powershell
+$name = 'FpxProbe-' + [guid]::NewGuid().ToString('N')
+$create = "schtasks.exe /create /tn $name /tr notepad.exe /sc onlogon /f"
+try {
+  Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command', $create
+  1..5 | ForEach-Object {
+    schtasks.exe /query /tn $name
+    Write-Host "query exit: $LASTEXITCODE"
+    Start-Sleep -Milliseconds 150
+  }
+} finally {
+  Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command', "schtasks.exe /delete /tn $name /f"
+}
+```
+
+A create failure, access restriction or a task that stays absent is not evidence of a transient view. This timing-sensitive sketch can miss the race even on an affected machine.
+
+## Cause
+
+The commit attributes the misleading check to a non-elevated Scheduler view lagging elevated creation or full registration. INFERRED: treating one immediate negative query as proof of failed creation can cause unnecessary rollback. The source does not establish the Scheduler's internal cause. This differs from `versioned-task-action-standard-token`, where the standard token lacks permission to rewrite an elevated task.
+
+## Workaround
+
+Recheck absence or incomplete registration over a bounded interval, and report a persistent failure. The project uses delays of 50, 150, 300 and 600 ms and retains ownership checks before rollback; it does not retry known conflicts or missing assets into success. Check access and actual creation errors separately rather than assuming every negative query is transient.
+
+## Verification note
+
+The commit describes the incident and the source states the delay, but the cited test injects a sequence of fake verification results. This draft has not been independently reproduced on Windows; the timing and cause remain historical claims.
+
+
+---
+
+
+# an unscoped logon trigger can make standard-user task registration fail
+
+## Symptom
+
+OBSERVED: OpenCodex's commit a2979979 reports a fresh non-elevated service install failed with `Access is denied`. Its task principal used `InteractiveToken` and `LeastPrivilege`, but its logon trigger omitted `UserId`. Its earlier diagnostic incorrectly recommended elevation.
+
+## Repro
+
+The original failure is recorded in the commit; the following reduced comparison is INFERRED from the task definition and was not independently run. From a non-elevated Windows PowerShell prompt, save this XML as a UTF-16LE file with a BOM, substituting your account SID for `USER_SID`:
+
+```xml
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>
+  <Principals><Principal id="Author"><UserId>USER_SID</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings><Enabled>true</Enabled></Settings>
+  <Actions Context="Author"><Exec><Command>cmd.exe</Command><Arguments>/c exit</Arguments></Exec></Actions>
+</Task>
+```
+
+Register it with `schtasks /create /tn fpx-logon-test /xml task.xml`. Compare with a second registration using a distinct task name `fpx-logon-scoped` after inserting `<UserId>USER_SID</UserId>` inside `LogonTrigger`. The behavior depends on the account and local policy; delete any task successfully registered with `schtasks /delete /tn <task-name> /f`.
+
+## Cause
+
+The trigger and principal have separate scopes. An omitted trigger UserId requests events for any user's logon; a non-elevated account may lack permission to register that broader trigger even though the action itself is configured to run as that account with least privilege.
+
+## Workaround
+
+Put the installing user's SID in the `LogonTrigger` as well as the principal. OpenCodex resolves that SID and emits it in the trigger. If a scoped registration still fails, inspect task ownership and local policy rather than assuming this specific cause.
+
+## Verification note
+
+The commit records the original Windows failure; the source-contract tests inspect generated XML and do not demonstrate a live registration. The reduced comparison above has not been run.
+
+
+
+---
+
+
 # A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message
 
 ## Symptom

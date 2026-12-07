@@ -25,17 +25,39 @@ for (const line of m.stdout.split("\n")) {
     meta.set(sha, cur);
   } else if (line.trim() && cur) cur.files.push(line.trim());
 }
-// patch-ids
-const p = git(["log", "--no-walk=unsorted", "--stdin", "-p", "--format=commit %H"], cands.join("\n"));
-const pid = spawnSync("git", ["patch-id", "--stable"], { input: p.stdout, maxBuffer: 1 << 30, encoding: "utf8" });
-for (const line of pid.stdout.split("\n")) { const [id, sha] = line.split(" "); if (meta.has(sha)) meta.get(sha).pid = id; }
-// matching diff lines
-cur = null;
-for (const line of p.stdout.split("\n")) {
-  if (line.startsWith("commit ")) { cur = meta.get(line.slice(7).trim()); continue; }
-  if (!cur || cur.hits.length >= 12) continue;
-  if ((line[0] === "+" || line[0] === "-") && !line.startsWith("+++") && !line.startsWith("---") && TOKENS.test(line))
-    cur.hits.push(line.slice(0, 220));
+// patch-ids and matching diff lines, in batches of 50 commits (a single -p over thousands of
+// commits overflows a JS string). A batch whose diff is still too large falls back to one commit
+// at a time, and a single oversized commit is reduced in the shell (patch-id + token grep).
+const scan = (text) => {
+  const pid = spawnSync("git", ["patch-id", "--stable"], { input: text, maxBuffer: 1 << 30, encoding: "utf8" });
+  for (const line of pid.stdout.split("\n")) { const [id, sha] = line.split(" "); if (meta.has(sha)) meta.get(sha).pid = id; }
+  let c = null;
+  for (const line of text.toString("utf8").split("\n")) {
+    if (line.startsWith("commit ")) { c = meta.get(line.slice(7).trim()); continue; }
+    if (!c || c.hits.length >= 12) continue;
+    if ((line[0] === "+" || line[0] === "-") && !line.startsWith("+++") && !line.startsWith("---") && TOKENS.test(line))
+      c.hits.push(line.slice(0, 220));
+  }
+};
+const LIMIT = 300 * 1024 * 1024;
+const big = [];
+for (let i = 0; i < cands.length; i += 50) {
+  const batch = cands.slice(i, i + 50);
+  const r = spawnSync("git", ["-C", repo, "log", "--no-walk=unsorted", "--stdin", "-p", "--format=commit %H"], { input: batch.join("\n"), maxBuffer: 2 ** 31 - 1 });
+  if (!r.error && r.stdout.length < LIMIT) { scan(r.stdout); continue; }
+  for (const sha of batch) {
+    const one = spawnSync("git", ["-C", repo, "show", "-p", "--format=commit %H", sha], { maxBuffer: 2 ** 31 - 1 });
+    if (!one.error && one.stdout.length < LIMIT) scan(one.stdout); else big.push(sha);
+  }
+}
+const GREP = "win32|windows|powershell|pwsh|cmd\\.exe|comspec|pathext|crlf|utf-16|conpty|conhost|wsl|msys|taskkill|schtasks|create_no_window|windowshide|userprofile|appdata|einval|ebusy|eperm|junction|symlink";
+for (const sha of big) {
+  const c = meta.get(sha); if (!c) continue;
+  const id = spawnSync("sh", ["-c", 'git -C "$0" show "$1" | git patch-id --stable', repo, sha], { encoding: "utf8" });
+  c.pid = (id.stdout.split(" ")[0] || "").trim();
+  const h = spawnSync("sh", ["-c", 'git -C "$0" show -U0 --format= "$1" | grep -E "^[-+]" | grep -v -E "^([+]{3}|-{3})" | grep -iE "$2" | head -12 | cut -c1-220', repo, sha, GREP], { encoding: "utf8" });
+  c.hits = h.stdout.split("\n").filter(Boolean);
+  c.oversized = true;
 }
 // dedupe by patch-id onto the oldest
 const byPid = new Map();

@@ -411,6 +411,12 @@ English connectors like 'and' between commands parse as positional arguments of 
 
 Cases: [english-and-not-separator](/fuck-powershell/cases/args-quoting/english-and-not-separator/)
 
+## proxy server scheme collapse
+
+A translator reduces Windows ProxyServer's scheme-specific endpoint list to one proxy, losing the destination scheme associated with each endpoint.
+
+Cases: [proxyserver-per-scheme](/fuck-powershell/cases/env-paths/proxyserver-per-scheme/)
+
 ## PATH entries may be quoted
 
 A Windows PATH entry may be wrapped in quotes so a directory name can contain a semicolon, which forces correct parsers to be quote-aware; an unmatched quote then opens a span that swallows every later entry into one fictional path.
@@ -428,6 +434,30 @@ Cases: [envpath-pollutes-user](/fuck-powershell/cases/env-paths/envpath-pollutes
 REM and :: suppress command parsing, so operators and quotes inside a batch comment are inert. They do not suppress batch parameter substitution, which runs earlier, so a %~ form the parser cannot resolve aborts the script instead of being skipped.
 
 Cases: [cmd-rem-substitutes-parameters](/fuck-powershell/cases/parsing/cmd-rem-substitutes-parameters/)
+
+## Run registry command line length limit
+
+Windows Run and RunOnce registry entries limit the startup command line to 260 characters, independently of the length limits for individual filesystem paths or CreateProcess command lines.
+
+Cases: [run-registry-command-260-limit](/fuck-powershell/cases/env-paths/run-registry-command-260-limit/)
+
+## sc.exe error on stdout
+
+sc.exe can emit a service query failure diagnostic on stdout, so searching only stderr can miss it.
+
+Cases: [sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-stdout/)
+
+## scheduler registration visibility delay
+
+A standard-token verification may temporarily see an elevated Task Scheduler creation as absent or incomplete after the create operation returns; the internal reason is not established by the incident.
+
+Cases: [scheduler-registration-view-lags](/fuck-powershell/cases/ci-agents/scheduler-registration-view-lags/)
+
+## schtasks XML output encoding boundary
+
+Captured schtasks XML can use an encoding different from the parent's assumed decoder or the task document's declaration; conversion to a limited code page can also replace characters before the bytes reach the parent.
+
+Cases: [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-xml-output-encoding/)
 
 ## backslash is data inside a URL path
 
@@ -464,6 +494,12 @@ Cases: [strictmode-missing-property](/fuck-powershell/cases/versions/strictmode-
 Double-quoted PowerShell strings interpolate $tokens; backslash is not an escape — backtick is.
 
 Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+
+## scheduled task battery conditions
+
+Task Scheduler power conditions can prevent a task from starting on battery or stop it when the machine switches to battery. The default start restriction can leave an unattended task queued without running its action.
+
+Cases: [scheduled-task-battery-defaults](/fuck-powershell/cases/ci-agents/scheduled-task-battery-defaults/)
 
 ## task dacl elevated registration
 
@@ -506,6 +542,18 @@ Cases: [python-textio-newline-translation](/fuck-powershell/cases/encoding/pytho
 A spawned child whose promise or handle is dropped keeps running after its parent decides it is finished; Windows has no process group to tie the two, so the child's open handles outlive every shutdown step the parent awaited.
 
 Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/)
+
+## unquoted executable in command line
+
+A command line omits quotes around an executable path containing spaces, leaving its boundary with the arguments ambiguous to a launcher that must infer the executable.
+
+Cases: [unquoted-run-executable-path](/fuck-powershell/cases/args-quoting/unquoted-run-executable-path/)
+
+## unscoped logon trigger
+
+A Task Scheduler logon trigger without a UserId applies to any user's logon; registering it can be denied to a non-elevated user even when the task's principal uses the interactive token with least privilege.
+
+Cases: [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/)
 
 ## verbatim canonical path
 

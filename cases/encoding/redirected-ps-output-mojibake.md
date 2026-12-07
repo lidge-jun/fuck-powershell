@@ -10,6 +10,8 @@ repro: historical
 refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/32
   - https://github.com/lidge-jun/opencodex/commit/f642a7b1f
+  - https://github.com/lidge-jun/opencodex/commit/85a5706a6a1a3f6b87660f622e49a34135411120
+  - https://github.com/lidge-jun/opencodex/blob/85a5706a6a1a3f6b87660f622e49a34135411120/src/tray/windows.ts#L121-L145
 ontology:
   affects: [shell-powershell-51, env-windows, env-korean-codepage, runtime-node]
   invokes: [command-powershell]
@@ -64,6 +66,8 @@ it encoded with, so the round trip looks lossless on screen.
 PowerShell 7 defaults to UTF-8 and mostly avoids this, but you do not get to
 choose which one is on the machine: `powershell.exe` is 5.1 and is the one
 guaranteed to exist.
+
+The same applies to the stock console tools you might call instead of PowerShell. OpenCodex read its own Run-key entry back through `reg.exe query`, decoded the captured bytes as UTF-8, and a correct entry under a non-ASCII profile path came back with replacement characters, so the CLI called its own registration "foreign, stale, or points to missing package files" (commit 85a5706). Capture bytes and decode them with the producer's code page, or read the registry through an API that returns Unicode.
 
 ## Workaround
 

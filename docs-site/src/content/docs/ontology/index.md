@@ -9,15 +9,15 @@ safe or tempting-but-unsafe. The graph powers the [fp lookup engine](/fuck-power
 
 | type | count |
 |---|---|
-| Command | 39 |
+| Command | 40 |
 | Environment | 4 |
-| ErrorSignature | 37 |
-| Mechanism | 90 |
+| ErrorSignature | 40 |
+| Mechanism | 98 |
 | Runtime | 4 |
 | Shell | 3 |
-| Workaround | 141 |
-| Case | 125 |
+| Workaround | 147 |
+| Case | 133 |
 
-Total: 443 nodes, 937 edges. Generated from case
+Total: 469 nodes, 990 edges. Generated from case
 frontmatter — see [Mechanisms](/fuck-powershell/ontology/mechanisms/) and
 [Error signatures](/fuck-powershell/ontology/errors/).
