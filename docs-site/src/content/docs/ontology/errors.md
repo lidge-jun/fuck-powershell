@@ -215,6 +215,12 @@ git reports 'not a git repository' or 'could not open ... for writing' for a pat
 
 [ps-file-extension-dispatch](/fuck-powershell/cases/args-quoting/ps-file-extension-dispatch/)
 
+## openssh-bad-permissions
+
+OpenSSH reports bad permissions when a security check rejects permissions on an SSH file.
+
+[openssh-config-acl-rejected](/fuck-powershell/cases/env-paths/openssh-config-acl-rejected/)
+
 ## parameterbinding
 
 Parameter binding failure — often an alias hijack or interpolated/mangled arguments.
@@ -262,6 +268,12 @@ The Microsoft Store alias exits 9009 printing 'Python was not found; run without
 A service query cannot be classified and the caller reports an unknown state despite a missing-service diagnostic.
 
 [sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-stdout/)
+
+## ssh-command-failure
+
+A Git operation using an SSH transport fails when the SSH command cannot use the intended identity or arguments.
+
+[git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/)
 
 ## ssh-invalid-quotes
 

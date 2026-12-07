@@ -1265,6 +1265,61 @@ separator, `pathext-bare-name-enoent` is extension resolution. This one is about
 ---
 
 
+# Explorer can open the wrong folder when a Windows path contains forward slashes
+
+## Symptom
+
+A launcher passes a valid-looking drive path such as `C:/repo` to Explorer and a
+folder opens, but it is not the requested folder. A reveal operation using
+`/select` may likewise need a Windows-style path.
+
+OBSERVED in source, not as a recorded live run: GOAT's folder-launch comment says
+“Explorer reads `/` as a switch” and “silently opens a default folder instead of
+the target.” Its reveal test comments that Explorer's `/select` requires Windows
+separators. The tests inspect launch arguments; they do not establish a real
+Explorer outcome.
+
+## Repro
+
+Historical comparison to try on Windows, not run for this draft. Create a folder
+and a file in it, then compare the opened folder and selected file for each pair:
+
+```powershell
+New-Item -ItemType Directory C:\fpx-explorer-demo -ErrorAction Stop | Out-Null   # stops if it already exists
+Set-Content C:\fpx-explorer-demo\sample.txt 'test'
+& explorer.exe 'C:/fpx-explorer-demo'
+& explorer.exe 'C:\fpx-explorer-demo'
+& explorer.exe '/select,C:/fpx-explorer-demo/sample.txt'
+& explorer.exe '/select,C:\fpx-explorer-demo\sample.txt'
+```
+
+Inspect the windows manually, then remove the folder with `Remove-Item -LiteralPath C:\fpx-explorer-demo -Recurse`; the source evidence does not establish the exact
+result of this particular command on every Windows version.
+
+## Cause
+
+INFERRED from the source comment: Explorer's command-line interpretation of `/`
+as switch syntax conflicts with forward slashes embedded in a path argument.
+The `/select` source comment identifies the same separator boundary for reveal;
+the exact parsing of that form has not been independently verified here.
+
+## Workaround
+
+At the Explorer invocation boundary, convert forward slashes in the Windows
+filesystem path to backslashes before building the folder or `/select` argument.
+GOAT does this with `target.replaceAll("/", "\\")`; retain the `/select` switch
+itself. Apply the conversion to the path, not arbitrary command-line options.
+
+## Verification note
+
+No Windows reproduction was run in this round. The source comments describe the
+failure and intended fix; the argument tests mock the Explorer launch. Both the
+sample commands and the precise parser explanation remain to be verified on Windows.
+
+
+---
+
+
 # Creating a Windows file symlink can require a privilege or Developer Mode
 
 ## Symptom
@@ -2775,6 +2830,34 @@ leaves the test asserting on a filesystem policy instead of on the read.
 ---
 
 
+# Windows OpenSSH rejects an included config with an inherited writable ACL
+
+## Symptom
+
+OBSERVED: commit 5ed2857f2f reports that GOAT's included SSH config inherited a folder ACL allowing other accounts to write and Windows OpenSSH refused it with "Bad permissions". The follow-up describes a Windows 11 machine running OpenSSH for Windows 9.5p2 (file version 9.5.5.1). The later test describes the error as an expectation; it does not capture that error itself.
+
+## Repro
+
+In a disposable directory on Windows with native OpenSSH, create a parent SSH config that includes a second config. Arrange for the included file to inherit a write grant to a separate untrusted test account, then inspect its ACL with `icacls` and run `ssh -G -F <parent-config> example.invalid`. Compare after removing that account's write access while retaining access for the owner. Use a disposable test account and files, not your real SSH config. The precise accepted principals and result depend on the OpenSSH build. This sketch has not been run here.
+
+For example, the parent config can contain `Include C:/path/to/disposable/child.conf` and the child can contain `Host example.invalid` followed by `HostName example.invalid`. `ssh -G` evaluates configuration without connecting.
+
+## Cause
+
+An ordinary file can inherit write permissions from its parent directory. In the reported case, Windows OpenSSH checked the included config's Windows security descriptor and refused permissions that let other accounts change it. A valid config path and contents do not fix that ACL. INFERRED: a foreign-writable config also lets another account change connection settings.
+
+## Workaround
+
+For application-managed SSH files, create an appropriate protected DACL and verify it before invoking SSH; reject files whose contents may have been changed by an untrusted account. Keep the owner and any principals required by the deployment able to access the file. Preserve user-owned config permissions unless its owner explicitly chooses to change them. When changing ACLs, avoid removing inherited entries before ensuring access remains, as described in `icacls-inheritance-r-empty-dacl`.
+
+## Verification note
+
+The commit reports the failure, but this standalone reproduction has not been independently run on Windows in this drafting lane.
+
+
+---
+
+
 # the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted
 
 ## Symptom
@@ -4250,6 +4333,47 @@ Choose portable fixture names, or encode arbitrary data into a reversible repres
 ## Verification note
 
 The cited diff and Microsoft's naming rules support the restriction. The reproduction was not run on Windows for this draft; the source records a fixture change, not an individual failure trace. `both` describes the corpus PowerShell-version field, not tested PowerShell versions.
+
+
+---
+
+
+# Windows OpenSSH can read a different SSH home from the one a wrapper prepares
+
+## Symptom
+
+OBSERVED: GOAT's review found that its preflight used `HOME` before `USERPROFILE`, while Windows OpenSSH used the account profile. The review states that when they differ, GOAT checks and writes one tree while SSH reads another. The record identifies a potential missed check, not a captured failed connection or exploit.
+
+## Repro
+
+On Windows with the native OpenSSH client, run in PowerShell. This compares diagnostic paths without writing to the real SSH configuration. Use a disposable directory and a host name that need not exist; `-G` prints configuration without connecting.
+
+```powershell
+$oldHome = $env:HOME; $oldProfile = $env:USERPROFILE
+try {
+  $env:HOME = Join-Path $env:TEMP 'ssh-home-override'
+  $env:USERPROFILE = Join-Path $env:TEMP 'ssh-profile-override'
+  New-Item -ItemType Directory -Force $env:HOME, $env:USERPROFILE | Out-Null
+  ssh -G -v example.invalid 2>&1 | Select-String 'config|knownhosts'
+  "Wrapper HOME: $env:HOME"
+} finally { $env:HOME = $oldHome; $env:USERPROFILE = $oldProfile }
+```
+
+Compare the client diagnostics and effective known-hosts paths with the wrapper's chosen directory. Output and availability of diagnostics depend on the OpenSSH build. This sketch has not been run in this lane.
+
+## Cause
+
+The cited GOAT source states that the Windows OpenSSH implementation it inspected gets the token user's SID and looks up `ProfileImagePath` under the Windows ProfileList registry key, instead of reading `HOME` or `USERPROFILE`. GOAT changed its SSH-specific path lookup to match, and refuses to start SSH if it cannot resolve the profile. The source notes that OpenSSH itself falls back to the Windows folder if the registry value is absent.
+
+INFERRED: changing environment variables for a test sandbox alone cannot reliably redirect this native client's default SSH paths; a wrapper using those overrides can prepare or validate the wrong files. Other SSH distributions and versions may differ.
+
+## Workaround
+
+Resolve the account profile in the same way as the OpenSSH build being invoked, and fail clearly if the profile cannot be resolved. Alternatively pass explicit configuration and known-hosts paths with appropriate SSH options, ensuring every relevant path is covered. Do not assume a `HOME` or `USERPROFILE` override redirects the native client.
+
+## Verification note
+
+The cited review and source describe the mismatch; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
 
 ---

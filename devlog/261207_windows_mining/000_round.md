@@ -173,3 +173,16 @@ mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
 | windows-excluded-tcp-port-ranges | goat 6a4d24d, 12d329e (EACCES binding inside a Hyper-V/WinNAT excluded range) |
 | unused-loopback-connect-times-out | opencodex fc0816c, 7750922, e04474b |
 
+
+### Batch 10 — Windows OpenSSH, Git SSH and Explorer (7 cases)
+
+| case | evidence |
+|---|---|
+| windows-openssh-profile-home | goat 9e7e90e, 0267cc6 (OpenSSH resolves the profile from the SID, not HOME or USERPROFILE) |
+| openssh-config-acl-rejected | goat 5ed2857, e15c2e5 (Bad permissions on an included config; OpenSSH for Windows 9.5p2) |
+| openssh-proxycommand-no-shell | goat 48309b1 |
+| openssh-session-job-kills-background | goat 8ee94f9 |
+| win-openssh-channel-descendant-delay | goat a423d35 (wrapped echo 2.6 s against 0.6 s) |
+| git-ssh-command-windows-key-path | opencodex 59d6367 |
+| explorer-forward-slash-switch | goat 2e8d70b, 617edab |
+
