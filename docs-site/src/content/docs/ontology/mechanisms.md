@@ -57,6 +57,12 @@ WindowsApps store aliases are zero-byte IO_REPARSE_TAG_APPEXECLINK files that pa
 
 Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-merge-driver-sh-escapes/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/)
 
+## bom displaced by prepend
+
+Prepending text before a leading BOM moves document metadata into the content.
+
+Cases: [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/)
+
 ## bom sniffing
 
 Windows PowerShell 5.1 decides a script file's encoding by BOM presence; no BOM means the legacy ANSI code page.
@@ -291,6 +297,12 @@ On Windows fsync is FlushFileBuffers, which requires a handle opened with GENERI
 
 Cases: [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/)
 
+## git checkout eol
+
+Git checkout can convert LF text to CRLF, changing the bytes hashed on different machines.
+
+Cases: [autocrlf-invalid-pnpm-patch](/fuck-powershell/cases/encoding/autocrlf-invalid-pnpm-patch/)
+
 ## Git can check out a symbolic link as a plain file containing its target
 
 With core.symlinks disabled, Git preserves the link text as a regular file rather than creating a working-tree symbolic link.
@@ -363,6 +375,12 @@ ConvertTo-Json defaults to -Depth 2, replacing deeper data with type names; 5.1/
 
 Cases: [convertto-json-depth-two](/fuck-powershell/cases/parsing/convertto-json-depth-two/)
 
+## json leading bom
+
+A leading UTF-8 BOM decoded as U+FEFF is not accepted by JSON.parse as JSON whitespace.
+
+Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/)
+
 ## locale preferred encoding is the ANSI codepage
 
 Python text mode without an explicit encoding decodes with the locale preferred encoding, which on Windows is the ANSI codepage rather than UTF-8, and UTF-8 mode changes what that function reports without changing what native children emit.
@@ -398,6 +416,12 @@ Cases: [max-path-260](/fuck-powershell/cases/env-paths/max-path-260/)
 MSYS2, which Git for Windows is built on, rewrites arguments that look like POSIX paths into Windows paths when launching a non-MSYS child. A lone switch such as /c is indistinguishable from a one-character root and arrives as C:/.
 
 Cases: [msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewrites-slash-args/)
+
+## msys textmode crlf
+
+A text-mode filter can remove carriage returns before a downstream byte-sensitive check sees them.
+
+Cases: [git-bash-text-mode-hides-crlf](/fuck-powershell/cases/encoding/git-bash-text-mode-hides-crlf/)
 
 ## native argv rebuild
 
@@ -501,6 +525,12 @@ VAR=value cmd per-command environment is POSIX shell syntax; cmd.exe executes th
 
 Cases: [cmd-posix-env-prefix](/fuck-powershell/cases/ci-agents/cmd-posix-env-prefix/)
 
+## PowerShell null to string conversion
+
+At a .NET string argument boundary, Windows PowerShell can convert a null value to an empty string, changing the meaning of APIs that distinguish null from an empty path.
+
+Cases: [powershell-nullstring-file-replace](/fuck-powershell/cases/args-quoting/powershell-nullstring-file-replace/)
+
 ## prose as argument
 
 English connectors like 'and' between commands parse as positional arguments of the first command.
@@ -512,6 +542,12 @@ Cases: [english-and-not-separator](/fuck-powershell/cases/args-quoting/english-a
 A translator reduces Windows ProxyServer's scheme-specific endpoint list to one proxy, losing the destination scheme associated with each endpoint.
 
 Cases: [proxyserver-per-scheme](/fuck-powershell/cases/env-paths/proxyserver-per-scheme/)
+
+## Python isolated mode ignores Python environment settings
+
+Python isolated mode implies ignoring PYTHON-prefixed environment variables, so environment-based encoding overrides do not configure that interpreter.
+
+Cases: [python-isolated-mode-ignores-utf8-env](/fuck-powershell/cases/encoding/python-isolated-mode-ignores-utf8-env/)
 
 ## PATH entries may be quoted
 
