@@ -95,7 +95,7 @@ Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sens
 
 ## child environment missing Windows bootstrap state
 
-A spawn given a replacement environment drops the OS variables Windows programs expect, above all SystemRoot (also windir, TEMP, TMP). Without SystemRoot some executables or their system DLLs fail at startup, so the child dies before its first output.
+A spawn given a replacement environment drops OS variables a Windows child may need, such as SystemRoot, windir, TEMP and TMP. One project diagnosed a child that died before its first output as missing SystemRoot for system DLL loading; forwarding these variables fixed it.
 
 Cases: [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
 

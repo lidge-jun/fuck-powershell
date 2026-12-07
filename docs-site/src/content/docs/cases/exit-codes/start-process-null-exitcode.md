@@ -1,13 +1,13 @@
 ---
 title: "a missing Start-Process exit code can turn a failed child into apparent success"
-description: "exit-codes landmine — silent (5.1)"
+description: "exit-codes landmine — silent (both)"
 sidebar:
   label: "start process null exitcode"
 ---
 
 <p class="case-eyebrow">exit codes · case</p>
 
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
+<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
 
 <div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">reject null process exitcode</span></span></div></div>
 
@@ -16,7 +16,7 @@ sidebar:
 OBSERVED in the OpenCodex source comment: Windows PowerShell 5.1's process
 `ExitCode` "can otherwise stay $null after -Wait" and `exit $null` "becomes exit 0
 (false success)". The comment accompanies an elevated `Start-Process` wrapper;
-the commit records no captured failing run. A missing status is distinct from a
+the commit records no captured failing run. PowerShell's own tracker has the same symptom from other users: issue 5421 ("Process objects created with Start-Process never report their exit code on Windows") and issue 20400 (exit code not populated with -NoNewWindow); the commonly reported workaround is to read $p.Handle before waiting. A missing status is distinct from a
 known successful status, even if the wrapper returns zero.
 
 ## Repro
@@ -71,3 +71,5 @@ verified here.
 - <https://github.com/lidge-jun/opencodex/commit/d1ccd9f9f5c4a27bfca013dc4063a460286172e3>
 - <https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/src/lib/windows-elevation.ts#L192-L215>
 - <https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/tests/windows-elevation-spawn.test.ts#L60-L84>
+- <https://github.com/PowerShell/PowerShell/issues/5421>
+- <https://github.com/PowerShell/PowerShell/issues/20400>

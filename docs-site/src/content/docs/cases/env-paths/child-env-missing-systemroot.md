@@ -7,7 +7,7 @@ sidebar:
 
 <p class="case-eyebrow">env paths · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#child-env-missing-bootstrap">child-env-missing-bootstrap</a></div>
+<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#child-env-missing-bootstrap">child-env-missing-bootstrap</a></div>
 
 <div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">bun, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">CHILD HARNESS FAILURE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">child env missing bootstrap</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">forward windows bootstrap env</span></span></div></div>
 

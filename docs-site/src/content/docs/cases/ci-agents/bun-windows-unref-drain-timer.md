@@ -7,7 +7,7 @@ sidebar:
 
 <p class="case-eyebrow">ci agents · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-windows-unref-drain">bun-windows-unref-drain</a></div>
+<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-windows-unref-drain">bun-windows-unref-drain</a></div>
 
 <div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">TEST TIMEOUT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun windows unref drain</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">ref drain timer</span></span></div></div>
 
@@ -42,6 +42,10 @@ INFERRED from the commit messages and changes: the drain relies on a timeout as 
 ## Workaround
 
 Keep a deadline referenced when an active operation depends on it, and clear it when the operation finishes early. OpenCodex removed `unref` from both its kill-grace and post-cancel inspection timers; the former clears the timer when the shell closes and the latter cancels the reader when the deadline fires. Keep the deadline bounded so it cannot hold a healthy process open indefinitely. This addresses a completion timer that did not fire, whereas `test-budget-sized-from-local-timing` concerns a deadline that was too short for slow hosted work.
+
+## Verification note
+
+The hangs were observed in OpenCodex's Windows CI and are reported in the cited commits; no pre-fix CI log is linked here, and the standalone sketch has not been run on Windows. Bun versions are not recorded in the commits.
 
 ## Refs
 

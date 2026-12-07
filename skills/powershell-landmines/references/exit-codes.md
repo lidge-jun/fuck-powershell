@@ -733,7 +733,7 @@ and the *result* is invisible.
 OBSERVED in the OpenCodex source comment: Windows PowerShell 5.1's process
 `ExitCode` "can otherwise stay $null after -Wait" and `exit $null` "becomes exit 0
 (false success)". The comment accompanies an elevated `Start-Process` wrapper;
-the commit records no captured failing run. A missing status is distinct from a
+the commit records no captured failing run. PowerShell's own tracker has the same symptom from other users: issue 5421 ("Process objects created with Start-Process never report their exit code on Windows") and issue 20400 (exit code not populated with -NoNewWindow); the commonly reported workaround is to read $p.Handle before waiting. A missing status is distinct from a
 known successful status, even if the wrapper returns zero.
 
 ## Repro

@@ -6,7 +6,7 @@ versions: "both"
 failure: silent
 context: [script, ci]
 source: first-party
-repro: verified
+repro: historical
 refs:
   - https://github.com/lidge-jun/opencodex/commit/8ef6ad949e1c59127b408d7ff85692874b7325d7
   - https://github.com/lidge-jun/opencodex/blob/8ef6ad949e1c59127b408d7ff85692874b7325d7/tests/oauth/oauth-refresh.test.ts#L711-L721
@@ -46,3 +46,7 @@ The report establishes a disagreement between enumeration and direct reads after
 ## Workaround
 
 Where an empty string is semantically equivalent to absence, assign an empty value and check that the consumer sees it. Otherwise launch with a deliberately prepared environment and verify the consumer's actual lookup. Account separately for case-insensitive Windows environment names.
+
+## Verification note
+
+The behavior was observed in the cited Windows CI run with Bun 1.4.0 and is reported in the commit; the PowerShell sketch above has not been run independently, and other Bun versions are untested.

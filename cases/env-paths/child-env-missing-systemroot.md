@@ -6,7 +6,7 @@ versions: "both"
 failure: misleading-error
 context: [script, ci, agent]
 source: first-party
-repro: verified
+repro: historical
 refs:
   - https://github.com/lidge-jun/opencodex/commit/6703aba88ec861a10e09d0da13c08427aa1df253
   - https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L42-L65

@@ -143,6 +143,10 @@ INFERRED from the commit messages and changes: the drain relies on a timeout as 
 
 Keep a deadline referenced when an active operation depends on it, and clear it when the operation finishes early. OpenCodex removed `unref` from both its kill-grace and post-cancel inspection timers; the former clears the timer when the shell closes and the latter cancels the reader when the deadline fires. Keep the deadline bounded so it cannot hold a healthy process open indefinitely. This addresses a completion timer that did not fire, whereas `test-budget-sized-from-local-timing` concerns a deadline that was too short for slow hosted work.
 
+## Verification note
+
+The hangs were observed in OpenCodex's Windows CI and are reported in the cited commits; no pre-fix CI log is linked here, and the standalone sketch has not been run on Windows. Bun versions are not recorded in the commits.
+
 
 ---
 
