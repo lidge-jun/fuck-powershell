@@ -211,13 +211,16 @@ test("os and platform scope all four tools without adding tools", async () => {
     assert.equal(unscoped.structuredContent.filter, undefined);
     const search = (await call(s, "fp_search", { query: "spawn", os: "macos" })).result;
     assert.ok(Array.isArray(search.structuredContent.cases));
-    assert.deepEqual(search.structuredContent.cases.map((c) => c.id), ["fixture-macos-spawn"]);
+    // The corpus grows: assert the scope's guarantees, not today's exact result set.
+    assert.ok(search.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
+    assert.ok(search.structuredContent.cases.every((c) => c.os.includes("macos")));
     assert.ok(search.structuredContent.filter.excluded.total > 0);
     assert.match(search.content[0].text, /^corpus .* · scope macos$/m);
     assert.match(search.content[0].text, /fixture-macos-spawn — .*\[unknown: macos, arch\]/);
     assert.match(search.content[0].text, /^filtered: \d+ outside scope \(os \d+\)$/m);
     const preflight = (await call(s, "fp_preflight", { runtime: "node", operation: "spawn", os: "macos", platform: "15.4 arm64" })).result;
-    assert.deepEqual(preflight.structuredContent.cases.map((c) => c.id), ["fixture-macos-spawn"]);
+    assert.ok(preflight.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
+    assert.ok(preflight.structuredContent.cases.every((c) => c.os.includes("macos")));
     const errs = (await call(s, "fp_errors", { signature: "enoent", platform: "macos 26.1" })).result;
     assert.ok(!errs.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
     assert.equal(errs.structuredContent.filter.excluded.byFacet.macos, 1);
