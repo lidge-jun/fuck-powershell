@@ -2,6 +2,9 @@
 id: caller-picks-interpreter-not-shebang
 title: "the caller picks the interpreter and never reads your shebang, so a bash script handed to node dies as a SyntaxError in a language it was never written in"
 category: env-paths
+os: [windows, macos]
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 versions: "both"
 failure: hard-error
 context: [agent, ci, script]
@@ -116,3 +119,11 @@ host has no real CPython, only the Microsoft Store alias, which is its own case
 it wrongly. One dispatcher checks the suffix and declines; the others do not check
 anything and proceed. Knowing which kind you are talking to is the whole skill.
 
+
+## macOS observation (2026-12-07)
+
+OBSERVED: The explicit Node interpreter selects JavaScript despite the bash shebang on macOS as well. On macOS 26.6.2 arm64 with Node v26.14.0, the following isolated probe returned `exit: 1; syntax error: true`:
+
+```sh
+node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"hook.py");fs.writeFileSync(f,"#!/bin/bash\nexit 0\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("exit:",r.status);console.log("syntax error:",r.stderr.includes("SyntaxError"));fs.rmSync(d,{recursive:true,force:true})'
+```

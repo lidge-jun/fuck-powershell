@@ -1,15 +1,15 @@
 ---
 title: "your allowlist matches on a basename computed with split slash, so every Windows client silently bypasses it"
-description: "parsing landmine — silent (both)"
+description: "parsing landmine — silent (windows · macos · linux)"
 sidebar:
   label: "basename split slash only"
 ---
 
 <p class="case-eyebrow">parsing · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
+<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">normalize separators first</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 · first-party probe 2026-12-07<br>linux not-observed · Node.js documents POSIX basename behavior</span></div><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">normalize separators first</span></span></div></div>
 
 ## Symptom
 
@@ -95,8 +95,13 @@ help either. PR #4169 (merged as `19ae7be1ba`) splits on `/[\\/]/`. Its two new
 Windows-path tests failed with the old lines and passed with the fix (vitest, 13 → 15
 passing).
 
+## Cross-platform verification
+
+OBSERVED on macOS 26.6.2: `node -e 'const p = require("node:path"); const s = "C:\\Users\\me\\.claude\\skills\\claude-api"; console.log(JSON.stringify({split:s.split("/").pop(),basename:p.basename(s),win32:p.win32.basename(s)}))'` printed `{"split":"C:\\Users\\me\\.claude\\skills\\claude-api","basename":"C:\\Users\\me\\.claude\\skills\\claude-api","win32":"claude-api"}`. INFERRED on Linux: Node.js documents the same POSIX basename behavior; the Windows-style path is input data.
+
 ## Refs
 
+- <https://nodejs.org/api/path.html#windows-vs-posix>
 - <https://github.com/lidge-jun/fuck-powershell/issues/31>
 - <https://github.com/lidge-jun/opencodex/commit/fe1a5ea2cc552f4f46ddfc515d03ea5ac0ab1b3a>
 - <https://github.com/goat-si/goat/pull/4169>

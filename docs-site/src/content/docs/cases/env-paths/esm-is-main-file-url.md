@@ -1,15 +1,15 @@
 ---
 title: "the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing"
-description: "env-paths landmine — silent (both)"
+description: "env-paths landmine — silent (windows · macos)"
 sidebar:
   label: "esm is main file url"
 ---
 
 <p class="case-eyebrow">env paths · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
+<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, bun, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">realpath both sides</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">node, bun, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">realpath both sides</span></span></div></div>
 
 ## Symptom
 
@@ -107,6 +107,14 @@ Worth its own entry because the failure is silent and exit-0. The corpus's other
 path traps are about *finding* things — `node-path-host-delimiter` is the PATH-list
 separator, `pathext-bare-name-enoent` is extension resolution. This one is about
 *identity*: two spellings of the same file that Windows makes unequal.
+
+## macOS observation (2026-12-07)
+
+OBSERVED: On macOS a space in the script path makes the concatenated file URL differ because import.meta.url percent-encodes it; plain POSIX paths without special characters can still match. On macOS 26.6.2 arm64 with Node v26.14.0, the following isolated probe returned `guard: false exit: 0`:
+
+```sh
+node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"main.mjs");fs.writeFileSync(f,"console.log(import.meta.url === `file://${process.argv[1]}`)\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("guard:",r.stdout.trim(),"exit:",r.status);fs.rmSync(d,{recursive:true,force:true})'
+```
 
 ## Refs
 

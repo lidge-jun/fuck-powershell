@@ -2,12 +2,17 @@
 id: autocrlf-shebang-cr
 title: "your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing"
 category: encoding
+os: [windows, macos, linux]
 versions: "both"
 failure: misleading-error
 context: [ci, agent, script]
 source: third-party
 repro: historical
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
+  - "linux version-unrecorded · https://github.com/seebom-labs/BOMHort/issues/698"
 refs:
+  - https://github.com/seebom-labs/BOMHort/issues/698
   - https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md
   - https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27
 ontology:
@@ -33,6 +38,8 @@ of the same shell.
 
 It appears on the CI runner, in the container, or under WSL. It never appears on
 the Windows machine that produced it, and that asymmetry is the real subject here.
+
+OBSERVED: On macOS 26.6.2 arm64, a CRLF shebang targeting `/bin/sh` failed with `bad interpreter: /bin/sh^M` (exit 127). A Linux container incident likewise reported `/bin/bash^M: bad interpreter` after a Windows CRLF checkout.
 
 ## Repro
 

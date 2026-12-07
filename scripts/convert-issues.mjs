@@ -72,8 +72,8 @@ for (const [n, [id, cat]] of Object.entries(MAP)) {
     rest,
     "",
   ].join("\n");
-  const dir = join(ROOT, "cases", cat);
+  const dir = join(ROOT, "cases", "windows", cat);  // issue-converted cases predate the platform axis
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, id + ".md"), out);
-  console.log("issue #" + n + " -> cases/" + cat + "/" + id + ".md");
+  console.log("issue #" + n + " -> cases/windows/" + cat + "/" + id + ".md");
 }

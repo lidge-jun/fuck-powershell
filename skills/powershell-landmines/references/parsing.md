@@ -93,6 +93,9 @@ modifier convention that is safe on POSIX terminals is not safe on Windows.
 
 # your allowlist matches on a basename computed with split slash, so every Windows client silently bypasses it
 
+Applies: windows · macos · linux
+Seen on: macos 26.6.2 · first-party probe 2026-12-07; linux not-observed · Node.js documents POSIX basename behavior
+
 ## Symptom
 
 A filter works. You tested it, the tests pass, and it does nothing for a subset
@@ -176,6 +179,10 @@ any OS while the path comes from the host, so `node:path` on the client would no
 help either. PR #4169 (merged as `19ae7be1ba`) splits on `/[\\/]/`. Its two new
 Windows-path tests failed with the old lines and passed with the fix (vitest, 13 → 15
 passing).
+
+## Cross-platform verification
+
+OBSERVED on macOS 26.6.2: `node -e 'const p = require("node:path"); const s = "C:\\Users\\me\\.claude\\skills\\claude-api"; console.log(JSON.stringify({split:s.split("/").pop(),basename:p.basename(s),win32:p.win32.basename(s)}))'` printed `{"split":"C:\\Users\\me\\.claude\\skills\\claude-api","basename":"C:\\Users\\me\\.claude\\skills\\claude-api","win32":"claude-api"}`. INFERRED on Linux: Node.js documents the same POSIX basename behavior; the Windows-style path is input data.
 
 
 ---

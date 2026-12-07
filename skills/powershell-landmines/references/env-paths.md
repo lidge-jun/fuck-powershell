@@ -497,6 +497,9 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 
 # the caller picks the interpreter and never reads your shebang, so a bash script handed to node dies as a SyntaxError in a language it was never written in
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 A `SyntaxError` in a file whose first line is `#!/bin/bash`. The interpreter
@@ -590,6 +593,14 @@ host has no real CPython, only the Microsoft Store alias, which is its own case
 it wrongly. One dispatcher checks the suffix and declines; the others do not check
 anything and proceed. Knowing which kind you are talking to is the whole skill.
 
+
+## macOS observation (2026-12-07)
+
+OBSERVED: The explicit Node interpreter selects JavaScript despite the bash shebang on macOS as well. On macOS 26.6.2 arm64 with Node v26.14.0, the following isolated probe returned `exit: 1; syntax error: true`:
+
+```sh
+node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"hook.py");fs.writeFileSync(f,"#!/bin/bash\nexit 0\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("exit:",r.status);console.log("syntax error:",r.stderr.includes("SyntaxError"));fs.rmSync(d,{recursive:true,force:true})'
+```
 
 
 ---
@@ -1228,6 +1239,9 @@ replaced the merged-view guidance with exactly this scope-read pattern.
 
 # the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 A dual-purpose ESM module — importable as a library, runnable as a CLI — runs on
@@ -1324,6 +1338,14 @@ Worth its own entry because the failure is silent and exit-0. The corpus's other
 path traps are about *finding* things — `node-path-host-delimiter` is the PATH-list
 separator, `pathext-bare-name-enoent` is extension resolution. This one is about
 *identity*: two spellings of the same file that Windows makes unequal.
+
+## macOS observation (2026-12-07)
+
+OBSERVED: On macOS a space in the script path makes the concatenated file URL differ because import.meta.url percent-encodes it; plain POSIX paths without special characters can still match. On macOS 26.6.2 arm64 with Node v26.14.0, the following isolated probe returned `guard: false exit: 0`:
+
+```sh
+node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"main.mjs");fs.writeFileSync(f,"console.log(import.meta.url === `file://${process.argv[1]}`)\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("guard:",r.stdout.trim(),"exit:",r.status);fs.rmSync(d,{recursive:true,force:true})'
+```
 
 
 ---
@@ -2614,7 +2636,12 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 
 # node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux
 
+Applies: windows · macos · linux
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07; linux version-unrecorded · lidge-jun/codexclaw@5c03acb
+
 ## Symptom
+
+OBSERVED: On macOS 26.6.2 arm64 with Node v26.14.0, `node -e 'const p=require("node:path"); console.log(JSON.stringify({host:p.delimiter,windows:p.win32.delimiter,split:"C:\\a;C:\\b".split(p.delimiter)}))'` produced `{"host":":","windows":";","split":["C","\\a;C","\\b"]}`. The host delimiter also splits the drive colons. The Linux/WSL occurrence is reported in the real-world hit below.
 
 Windows PATH-resolution code is correct on Windows and silently resolves
 **nothing** when the same function is exercised from Linux — a unit test, a CI
@@ -2927,7 +2954,13 @@ The commit reports the failure, but this standalone reproduction has not been in
 
 # the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted
 
+Applies: windows · macos
+Seen on: macos 26.6.2 · first-party probe 2026-12-07
+
 ## Symptom
+
+OBSERVED: On macOS 26.6.2, a case-insensitive temporary volume resolves differently cased names to the same file while a string map misses. First-party probe 2026-12-07: `python3 -c 'import tempfile,pathlib; d=tempfile.TemporaryDirectory(); p=pathlib.Path(d.name); (p/"Example").write_text("x"); print("same_file:", (p/"Example").samefile(p/"example")); print("map_hit:", {str(p/"Example"):1}.get(str(p/"example"), False))'` produced `same_file: True` and `map_hit: False`; case-sensitive volumes need not behave this way.
+
 
 A lookup keyed by a path misses, for a path that unambiguously exists and that
 every other part of the system resolves fine:
@@ -3091,7 +3124,13 @@ PowerShell as \$env:Path = "\$bin:\$env:Path".
 
 # A '.' entry on PATH lets the repo you just opened execute its own npm
 
+Applies: windows · macos · linux
+Seen on: macos 26.6.2 · first-party probe 2026-12-07; linux not-observed · Linux environ(7) documents ordered PATH lookup and dot as the current directory
+
 ## Symptom
+
+OBSERVED: On macOS 26.6.2, a leading `.` also lets a repository executable win: first-party probe 2026-12-07 `python3 -c 'import tempfile,pathlib,os,subprocess; d=tempfile.TemporaryDirectory(); p=pathlib.Path(d.name); f=p/"npm"; f.write_text("#!/bin/sh\nprintf repo-npm"); f.chmod(0o755); print(subprocess.check_output(["npm"],cwd=p,env={"PATH":"."},text=True))'` printed `repo-npm`. INFERRED: Linux has the same risk when `.` precedes trusted directories: environ(7) documents ordered PATH lookup; the executable uses a POSIX name and executable bit rather than `.cmd`.
+
 
 A tool spawns `npm` on Windows. In most directories it runs the real npm. In
 one particular cloned repo, it runs... something else. Nothing errored; the

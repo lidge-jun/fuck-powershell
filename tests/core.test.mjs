@@ -16,10 +16,10 @@ function git(root, ...args) {
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "fp-core-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  mkdirSync(join(root, "cases", "sample"), { recursive: true });
+  mkdirSync(join(root, "cases", "windows", "sample"), { recursive: true });
   mkdirSync(join(root, "ontology", "concepts"), { recursive: true });
   writeFileSync(join(root, "ontology", "concepts", "runtime.md"), "---\nid: runtime-node\ntype: Runtime\nlabel: Node\n---\n");
-  writeFileSync(join(root, "cases", "sample", "first.md"), "---\nid: first\ntitle: First Case\ncategory: sample\nversions: \"both\"\nfailure: enoent\nrefs:\n  - https://example.com/a\n  - https://example.com/b\nontology:\n  affects: [runtime-node]\n  manifests_as: [error-enoent]\n---\n\n# First Case\n\n## Symptom\n\nFailure.\n\n## Repro\n\nRun it.\n\n## Cause\n\nCause.\n\n## Workaround\n\nFix.\n");
+  writeFileSync(join(root, "cases", "windows", "sample", "first.md"), "---\nid: first\ntitle: First Case\ncategory: sample\nversions: \"both\"\nfailure: enoent\nrefs:\n  - https://example.com/a\n  - https://example.com/b\nontology:\n  affects: [runtime-node]\n  manifests_as: [error-enoent]\n---\n\n# First Case\n\n## Symptom\n\nFailure.\n\n## Repro\n\nRun it.\n\n## Cause\n\nCause.\n\n## Workaround\n\nFix.\n");
   git(root, "init", "-q"); git(root, "add", "."); git(root, "commit", "-qm", "initial");
   return root;
 }
@@ -28,7 +28,7 @@ test("graph and lookup preserve public shapes", t => {
   const root = fixture(t), ix = createIndex(buildGraph(root));
   assert.equal(search(ix, "first")[0].id, "first");
   assert.deepEqual(preflight(ix, { runtime: "node" }), {
-    risk: "medium", cases: [{ id: "first", title: "First Case", file: "cases/sample/first.md", category: "sample", failure: "enoent", os: ["windows"], score: 1, reason: ["affects:runtime-node"] }], constraints: []
+    risk: "medium", cases: [{ id: "first", title: "First Case", file: "cases/windows/sample/first.md", category: "sample", failure: "enoent", os: ["windows"], score: 1, reason: ["affects:runtime-node"] }], constraints: []
   });
   assert.equal(errors(ix, "enoent").cases[0].id, "first");
   assert.equal(errors(ix, "error-enoent").signature, "error-enoent");
@@ -38,7 +38,7 @@ test("graph and lookup preserve public shapes", t => {
 
 test("case markdown parses CRLF, refs and sections", t => {
   const root = fixture(t);
-  const markdown = readFileSync(join(root, "cases", "sample", "first.md"), "utf8").replace(/\n/g, "\r\n");
+  const markdown = readFileSync(join(root, "cases", "windows", "sample", "first.md"), "utf8").replace(/\n/g, "\r\n");
   const parsed = parseCaseMarkdown(markdown);
   assert.equal(parsed.title, "First Case");
   assert.equal(parsed.versions, "both");
@@ -62,7 +62,7 @@ test("snapshot keeps corpus head distinct from checkout head", t => {
   assert.equal(same.ix, initial.ix);
   assert.equal(same.head, same.checkoutHead);
   assert.notEqual(same.head, firstHead);
-  writeFileSync(join(root, "cases", "sample", "second.md"), "---\nid: second\ntitle: Second\ncategory: sample\n---\n# Second\n");
+  writeFileSync(join(root, "cases", "windows", "sample", "second.md"), "---\nid: second\ntitle: Second\ncategory: sample\n---\n# Second\n");
   const rebuilt = loadSnapshot(root, same);
   assert.equal(rebuilt.caseCount, 2);
   assert.notEqual(rebuilt.sig, same.sig);
@@ -87,7 +87,7 @@ test("rebuild failure serves old index and recovers", t => {
 
 test("unstable reads retry once, then fall back or throw", t => {
   const root = fixture(t), initial = loadSnapshot(root, null);
-  const file = join(root, "cases", "sample", "first.md");
+  const file = join(root, "cases", "windows", "sample", "first.md");
   let builds = 0;
   const retry = loadSnapshot(root, initial, { onBuilt: () => { if (++builds === 1) appendFileSync(file, "changed\n"); } });
   assert.equal(builds, 0, "unchanged signature reuses cache");
@@ -109,7 +109,7 @@ test("uncommitted corpus files mark the snapshot dirty", t => {
   const root = fixture(t);
   const clean = loadSnapshot(root, null);
   assert.equal(clean.dirty, false);
-  writeFileSync(join(root, "cases", "sample", "second.md"), readFileSync(join(root, "cases", "sample", "first.md"), "utf8").replace(/first/g, "second"));
+  writeFileSync(join(root, "cases", "windows", "sample", "second.md"), readFileSync(join(root, "cases", "windows", "sample", "first.md"), "utf8").replace(/first/g, "second"));
   const dirty = loadSnapshot(root, clean);
   assert.equal(dirty.dirty, true);
   assert.equal(dirty.caseCount, 2);
@@ -122,7 +122,7 @@ test("uncommitted corpus files mark the snapshot dirty", t => {
 test("an unreadable corpus file falls back to the previous index", { skip: process.platform === "win32" && "symlinks need privilege on Windows" }, t => {
   const root = fixture(t);
   const prev = loadSnapshot(root, null);
-  symlinkSync("missing-target.md", join(root, "cases", "sample", "ghost.md"));
+  symlinkSync("missing-target.md", join(root, "cases", "windows", "sample", "ghost.md"));
   const snap = loadSnapshot(root, prev);
   assert.equal(snap.ix, prev.ix);
   assert.equal(snap.sig, null);
@@ -148,7 +148,7 @@ test("frontmatter keeps top-level dash lists and leaves other shapes alone", () 
 function scopedFixture(t, extra = {}) {
   const root = mkdtempSync(join(tmpdir(), "fp-scope-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  mkdirSync(join(root, "cases", "sample"), { recursive: true });
+  mkdirSync(join(root, "cases", "windows", "sample"), { recursive: true });
   mkdirSync(join(root, "ontology", "concepts"), { recursive: true });
   writeFileSync(join(root, "ontology", "concepts", "runtime.md"), "---\nid: runtime-node\ntype: Runtime\nlabel: Node\n---\n");
   const cases = {
@@ -161,7 +161,10 @@ function scopedFixture(t, extra = {}) {
     ...extra,
   };
   for (const [id, front] of Object.entries(cases)) {
-    writeFileSync(join(root, "cases", "sample", id + ".md"), "---\nid: " + id + "\ntitle: spawn " + id + "\ncategory: sample\n" + front +
+    const os = (front.match(/^os: \[(.+)\]$/m)?.[1] ?? "windows").split(",").map(s => s.trim());
+    const dir = join(root, "cases", os.length > 1 ? "cross-platform" : os[0], "sample");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, id + ".md"), "---\nid: " + id + "\ntitle: spawn " + id + "\ncategory: sample\n" + front +
       "failure: hard-error\nontology:\n  affects: [runtime-node]\n  manifests_as: [error-enoent]\n---\n\n# spawn " + id + "\n");
   }
   const ix = createIndex(buildGraph(root));
@@ -203,10 +206,12 @@ test("scoped search, preflight and errors exclude contradictions and count them"
 
 test("scope filters before truncation", t => {
   const extra = {};
-  for (let i = 0; i < 9; i++) extra["aa-win-" + i] = "versions: \"both\"\n";
+  // Nine Windows cases outscore the macOS one (two query words against one), so unscoped
+  // truncation to eight drops it whatever the folder order; the scope must filter first.
+  for (let i = 0; i < 9; i++) extra["watch-win-" + i] = "versions: \"both\"\n";
   const ix = scopedFixture(t, extra);
-  assert.ok(!search(ix, "spawn").some(c => c.id === "mac-bounded"));
-  assert.ok(search(ix, "spawn", createScope({ os: "macos" })).some(c => c.id === "mac-bounded"));
+  assert.ok(!search(ix, "spawn watch").some(c => c.id === "mac-bounded"));
+  assert.ok(search(ix, "spawn watch", createScope({ os: "macos" })).some(c => c.id === "mac-bounded"));
 });
 
 test("getCase reports applicability when scoped", t => {

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseFrontmatter as parseShared } from "./lib/frontmatter.mjs";
-import { checkCaseSchema, normalizeCase } from "./lib/platform.mjs";
+import { checkCaseSchema, normalizeCase, osFolder } from "./lib/platform.mjs";
 
 // Optional first argument: a corpus root (tests lint fixtures this way).
 const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,17 +66,20 @@ for (const f of files) {
   // "parsing\\x.md". Normalize before any path reasoning or every case reads as
   // sitting in the cases/ root.
   const rel = f.split("\\").join("/");
-  const dir = rel.includes("/") ? rel.split("/")[0] : null;
-  if (dir && dir !== fm.category) err("folder '" + dir + "' != category '" + fm.category + "'");
-  if (!dir) err("case must live in cases/<category>/, not cases/ root");
-  // The graph, the corpus signature and V11 read exactly one level below cases/.
-  else if (rel.split("/").length !== 2) err("case must live at cases/<category>/<id>.md");
+  // Layout: cases/<os folder>/<category>/<id>.md. The graph, the corpus signature and V11
+  // read exactly that depth; the OS folder is checked against os below.
+  const segs = rel.split("/");
+  if (segs.length !== 3) err("case must live at cases/<os>/<category>/<id>.md");
+  else if (segs[1] !== fm.category) err("folder '" + segs[1] + "' != category '" + fm.category + "'");
   if (ids.has(fm.id)) err("duplicate id"); ids.add(fm.id);
   if (!fm.title) err("missing title");
   if (!CATEGORIES.includes(fm.category)) err("bad category: " + fm.category);
   // versions is the PowerShell axis: checked when the case covers Windows (os absent = windows).
   const shared = parseShared(text) ?? {};
-  const coversWindows = normalizeCase(shared).os.includes("windows");
+  const platform = normalizeCase(shared);
+  const coversWindows = platform.os.includes("windows");
+  if (segs.length === 3 && segs[0] !== osFolder(platform))
+    err("OS folder '" + segs[0] + "' does not match os [" + platform.os.join(", ") + "] (expected cases/" + osFolder(platform) + "/)");
   if (coversWindows && fm.__versionsUnquoted) err("versions must be a quoted string");
   if (coversWindows && !VERSIONS.includes(fm.versions)) err("bad versions: " + fm.versions);
   if (!FAILURES.includes(fm.failure)) err("bad failure: " + fm.failure);

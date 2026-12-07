@@ -1,15 +1,15 @@
 ---
 title: "your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing"
-description: "encoding landmine — misleading-error (both)"
+description: "encoding landmine — misleading-error (windows · macos · linux)"
 sidebar:
   label: "autocrlf shebang cr"
 ---
 
 <p class="case-eyebrow">encoding · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
+<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">BAD INTERPRETER</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">gitattributes eol lf</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07<br>linux version-unrecorded · https://github.com/seebom-labs/BOMHort/issues/698</span></div><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">BAD INTERPRETER</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">gitattributes eol lf</span></span></div></div>
 
 ## Symptom
 
@@ -24,6 +24,8 @@ of the same shell.
 
 It appears on the CI runner, in the container, or under WSL. It never appears on
 the Windows machine that produced it, and that asymmetry is the real subject here.
+
+OBSERVED: On macOS 26.6.2 arm64, a CRLF shebang targeting `/bin/sh` failed with `bad interpreter: /bin/sh^M` (exit 127). A Linux container incident likewise reported `/bin/bash^M: bad interpreter` after a Windows CRLF checkout.
 
 ## Repro
 
@@ -90,5 +92,6 @@ in the CI step) works but is a patch on every pipeline instead of one on the rep
 
 ## Refs
 
+- <https://github.com/seebom-labs/BOMHort/issues/698>
 - <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
 - <https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27>

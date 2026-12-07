@@ -2,6 +2,9 @@
 id: path-case-sensitive-map
 title: "the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted"
 category: env-paths
+os: [windows, macos]
+verified_on:
+  - "macos 26.6.2 · first-party probe 2026-12-07"
 versions: "both"
 failure: silent
 context: [script, agent, ci]
@@ -30,6 +33,9 @@ ontology:
 # the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted
 
 ## Symptom
+
+OBSERVED: On macOS 26.6.2, a case-insensitive temporary volume resolves differently cased names to the same file while a string map misses. First-party probe 2026-12-07: `python3 -c 'import tempfile,pathlib; d=tempfile.TemporaryDirectory(); p=pathlib.Path(d.name); (p/"Example").write_text("x"); print("same_file:", (p/"Example").samefile(p/"example")); print("map_hit:", {str(p/"Example"):1}.get(str(p/"example"), False))'` produced `same_file: True` and `map_hit: False`; case-sensitive volumes need not behave this way.
+
 
 A lookup keyed by a path misses, for a path that unambiguously exists and that
 every other part of the system resolves fine:

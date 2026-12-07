@@ -1,15 +1,15 @@
 ---
 title: "splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches"
-description: "encoding landmine — silent (both)"
+description: "encoding landmine — silent (windows · macos)"
 sidebar:
   label: "split n leaves cr"
 ---
 
 <p class="case-eyebrow">encoding · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
+<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, bun, python, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">crlf tolerant split</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">node, bun, python, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">crlf tolerant split</span></span></div></div>
 
 ## Symptom
 
@@ -22,6 +22,8 @@ lines later.
 Nothing errors. The text is right there in your editor, the closing line looks
 identical to the one you are matching, and `console.log` prints it back looking
 correct. Diff views, terminals, and log aggregators all render CR as nothing.
+
+OBSERVED: On macOS 26.6.2 arm64, splitting CRLF input on LF in Node left `"BEGIN\r"`, and comparison with `"BEGIN"` returned `false`.
 
 ## Repro
 

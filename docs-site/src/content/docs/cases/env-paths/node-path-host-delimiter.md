@@ -1,17 +1,19 @@
 ---
 title: "node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux"
-description: "env-paths landmine — silent (both)"
+description: "env-paths landmine — silent (windows · macos · linux)"
 sidebar:
   label: "node PATH host delimiter"
 ---
 
 <p class="case-eyebrow">env paths · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#path-delimiter">path-delimiter</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#host-path-separator">host-path-separator</a></div>
+<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#path-delimiter">path-delimiter</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#host-path-separator">host-path-separator</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">path delimiter, host path separator</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">path win32 delimiter</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07<br>linux version-unrecorded · lidge-jun/codexclaw@5c03acb</span></div><div class="row"><span class="k">Affects</span><span class="v">node, windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">path delimiter, host path separator</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">path win32 delimiter</span></span></div></div>
 
 ## Symptom
+
+OBSERVED: On macOS 26.6.2 arm64 with Node v26.14.0, `node -e 'const p=require("node:path"); console.log(JSON.stringify({host:p.delimiter,windows:p.win32.delimiter,split:"C:\\a;C:\\b".split(p.delimiter)}))'` produced `{"host":":","windows":";","split":["C","\\a;C","\\b"]}`. The host delimiter also splits the drive colons. The Linux/WSL occurrence is reported in the real-world hit below.
 
 Windows PATH-resolution code is correct on Windows and silently resolves
 **nothing** when the same function is exercised from Linux — a unit test, a CI
@@ -83,6 +85,7 @@ PATH-list issue above, the mismatched value here is each path's slash direction.
 
 ## Refs
 
+- <https://github.com/lidge-jun/codexclaw/commit/5c03acb>
 - <https://github.com/lidge-jun/fuck-powershell/issues/5>
 - <https://github.com/lidge-jun/cli-jaw/commit/80b3d4ab039b9fc9e6d7029734c7cdd573e335e8>
 - <https://github.com/lidge-jun/opencodex/pull/5634>

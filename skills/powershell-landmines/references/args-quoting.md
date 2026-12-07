@@ -766,6 +766,9 @@ sentence on stdout that a merge driver treats as its output.
 
 # a Windows key path in GIT_SSH_COMMAND is parsed as shell words
 
+Applies: windows · macos
+Seen on: macos 26.6.2 · first-party probe 2026-12-07
+
 ## Symptom
 
 A release helper constructs `GIT_SSH_COMMAND` by inserting a deploy-key path after
@@ -825,6 +828,10 @@ using a real remote.
 No Windows execution was performed in this round. The source test verifies a
 constructed string, not the actual invocation of SSH; the local capture repro and
 its expected output are inferred from the cited change.
+
+## macOS evidence
+
+OBSERVED on macOS 26.6.2: `GIT_SSH_COMMAND='printf "<%s>\n" -i /tmp/key with space >&2; false' GIT_SSH_VARIANT=ssh git ls-remote ssh://example.invalid/repo` printed `<-i>`, `</tmp/key>`, `<with>`, `<space>` on separate lines, then Git reported that it could not read the remote repository. The deliberate `false` prevented any network connection. An unquoted Unix path with spaces is likewise split; the Windows backslash-path example differs.
 
 
 ---
@@ -1319,6 +1326,9 @@ name generation disabled or a directory that has no short name.
 
 # the shell:true fallback you added to fix a spawn error turns any user text in argv into a second command
 
+Applies: windows · macos
+Seen on: macos 26.6.2 · first-party probe 2026-12-07
+
 ## Symptom
 
 There is no symptom. That is the case.
@@ -1411,6 +1421,10 @@ case is what that fix costs.
 The distinct reader here is the one who already applied the fix: it worked, the
 error went away, and nothing since has told them that one argument in that call
 is now interpreted rather than passed.
+
+## macOS evidence
+
+OBSERVED on macOS 26.6.2: `node -e 'const {spawnSync}=require("node:child_process"); const r=spawnSync("printf",["%s", "hello; printf INJECTED"],{shell:true,encoding:"utf8"}); console.log(JSON.stringify({stdout:r.stdout,status:r.status}));'` printed `{"stdout":"helloINJECTED","status":0}` (and a Node deprecation warning). The Unix shell interprets `;` in the argument as a command separator; the Windows-specific spawn errors and cmd metacharacters differ.
 
 
 ---

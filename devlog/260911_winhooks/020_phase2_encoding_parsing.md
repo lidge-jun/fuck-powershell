@@ -8,7 +8,7 @@ parser that reads them.
 
 ## Files
 
-### NEW `cases/encoding/cmd-bom-displaces-label.md`
+### NEW `cases/windows/encoding/cmd-bom-displaces-label.md`
 
 `repro: verified`.
 
@@ -65,7 +65,7 @@ ontology:
   is repaired rather than diagnosed. Cross-link `bomless-bat-oem-codepage` for the other
   half of this trap, where the BOM fuses onto `@ECHO OFF` and reports a mangled command name.
 
-### NEW `cases/encoding/autocrlf-shebang-cr.md`
+### NEW `cases/cross-platform/encoding/autocrlf-shebang-cr.md`
 
 `repro: historical` — and the case says why, because the tolerance result is the reason
 this survives review.
@@ -117,7 +117,7 @@ ontology:
   dispatched by cmd.exe wants CRLF, so `eol=lf` everywhere trades this failure for
   `cmd-lf-drops-first-byte`.
 
-### NEW `cases/parsing/config-string-eats-windows-path.md`
+### NEW `cases/windows/parsing/config-string-eats-windows-path.md`
 
 Renamed after audit: the strict JSON parser is the only layer that *catches* this, so
 naming the case after JSON pointed at the wrong culprit. `repro: verified`.
@@ -173,7 +173,7 @@ ontology:
   `git-merge-driver-sh-escapes` for the same class one layer down, where git's `sh` eats
   them instead.
 
-### NEW `cases/env-paths/caller-picks-interpreter-not-shebang.md`
+### NEW `cases/cross-platform/env-paths/caller-picks-interpreter-not-shebang.md`
 
 Renamed and re-caused after audit: the mechanism is the caller's choice, not PATHEXT.
 `repro: verified` for the node half.

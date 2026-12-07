@@ -55,8 +55,8 @@ import { writeFileSync } from "node:fs";
 import { MAC_CASE } from "./helpers.mjs";
 function macFixture(t) {
   const root = fixture(t);
-  mkdirSync(join(root, "cases", "processes"), { recursive: true });
-  writeFileSync(join(root, "cases", "processes", "fixture-macos-spawn.md"), MAC_CASE);
+  mkdirSync(join(root, "cases", "macos", "processes"), { recursive: true });
+  writeFileSync(join(root, "cases", "macos", "processes", "fixture-macos-spawn.md"), MAC_CASE);
   return root;
 }
 test("search, errors, preflight and case honor --os and --platform", t => {
@@ -72,8 +72,9 @@ test("search, errors, preflight and case honor --os and --platform", t => {
   const pf = run(root, "preflight", "--runtime", "node", "--operation", "spawn", "--os", "macos", "--platform", "15.4 arm64", "--json");
   assert.equal(pf.status, 0, pf.stderr);
   const out = JSON.parse(pf.stdout);
-  assert.deepEqual(out.cases.map(c => c.id), ["fixture-macos-spawn"]);
-  assert.deepEqual(out.cases[0].applies, { verdict: "match", unknown: [] });
+  const fixtureHit = out.cases.find(c => c.id === "fixture-macos-spawn");
+  assert.deepEqual(fixtureHit.applies, { verdict: "match", unknown: [] });
+  assert.ok(out.cases.every(c => c.os.includes("macos")));
   assert.ok(out.filter.excluded.total > 0);
   const errs = run(root, "errors", "enoent", "--platform", "macos 26.1");
   assert.equal(errs.status, 0, errs.stderr);

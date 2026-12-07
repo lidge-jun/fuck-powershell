@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Regenerate skills/powershell-landmines/references/<category>.md from cases/.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseFrontmatter } from "./lib/frontmatter.mjs";
 import { normalizeCase, summarizeApplicability } from "./lib/platform.mjs";
@@ -13,7 +13,9 @@ const OUT = join(ROOT, "skills", "powershell-landmines", "references");
 mkdirSync(OUT, { recursive: true });
 
 const byCat = {};
-for (const f of readdirSync(CASES, { recursive: true }).map(String).filter(f => f.endsWith(".md")).sort()) {
+// Order by case id, so a reference file does not reshuffle when a case changes OS folder.
+const byId = (a, b) => basename(a).localeCompare(basename(b));
+for (const f of readdirSync(CASES, { recursive: true }).map(String).filter(f => f.endsWith(".md")).sort(byId)) {
   const text = readFileSync(join(CASES, f), "utf8");
   const cat = text.match(/^category:\s*(\S+)/m)?.[1];
   if (!cat) continue;

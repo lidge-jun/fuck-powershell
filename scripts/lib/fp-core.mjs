@@ -45,14 +45,15 @@ export function buildGraph(root) {
     if (!fm?.id || !fm?.type) throw new Error("concept missing id/type: " + f);
     nodes.push({ id: fm.id, type: fm.type, label: fm.label ?? fm.id, file: "ontology/concepts/" + f });
   }
+  // cases/<os folder>/<category>/<id>.md (lint checks the folders against os and category).
   const cases = join(root, "cases");
-  for (const category of sortedDirs(cases)) {
-    for (const f of sortedNames(join(cases, category)).filter(f => f.endsWith(".md"))) {
-      const text = readFileSync(join(cases, category, f), "utf8");
+  for (const osDir of sortedDirs(cases)) for (const category of sortedDirs(join(cases, osDir))) {
+    for (const f of sortedNames(join(cases, osDir, category)).filter(f => f.endsWith(".md"))) {
+      const text = readFileSync(join(cases, osDir, category, f), "utf8");
       const fm = parseFrontmatter(text);
       const stem = basename(f, ".md");
       const gid = "case:" + stem;
-      const file = "cases/" + category + "/" + f;
+      const file = "cases/" + osDir + "/" + category + "/" + f;
       const platform = normalizeCase(fm ?? {});
       nodes.push({ id: gid, type: "Case", label: fm?.title ?? stem, file, failure: fm?.failure, category: fm?.category,
         os: platform.os, ...(Object.keys(platform.applies).length ? { applies: platform.applies } : {}) });
@@ -164,8 +165,10 @@ export function parseCaseMarkdown(markdown) {
 function corpusFiles(root) {
   const files = [];
   const cases = join(root, "cases");
-  for (const cat of readdirSync(cases, { withFileTypes: true }).filter(d => d.isDirectory())) {
-    for (const f of readdirSync(join(cases, cat.name)).filter(f => f.endsWith(".md"))) files.push("cases/" + cat.name + "/" + f);
+  for (const osDir of readdirSync(cases, { withFileTypes: true }).filter(d => d.isDirectory())) {
+    for (const cat of readdirSync(join(cases, osDir.name), { withFileTypes: true }).filter(d => d.isDirectory())) {
+      for (const f of readdirSync(join(cases, osDir.name, cat.name)).filter(f => f.endsWith(".md"))) files.push("cases/" + osDir.name + "/" + cat.name + "/" + f);
+    }
   }
   for (const f of readdirSync(join(root, "ontology", "concepts")).filter(f => f.endsWith(".md"))) files.push("ontology/concepts/" + f);
   return files.sort();

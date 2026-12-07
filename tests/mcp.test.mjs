@@ -97,7 +97,7 @@ test("tools render compact text and structured content", async () => withServer(
   assert.match(short.content[0].text, /## Workaround/);
   assert.doesNotMatch(short.content[0].text, /## Repro/);
   assert.match(short.content[0].text, /\(repro omitted; call with full:true\)$/);
-  const source = readFileSync(join(ROOT, "cases", "aliases", "curl-alias.md"), "utf8");
+  const source = readFileSync(join(ROOT, "cases", "windows", "aliases", "curl-alias.md"), "utf8");
   const frontRefs = [...source.split(/\r?\n---/)[0].matchAll(/^\s+-\s+(https?:\/\/\S+)\s*$/gm)].map((m) => m[1]);
   assert.equal(frontRefs.length, 2);
   assert.deepEqual(short.structuredContent.case.refs, frontRefs);
@@ -122,9 +122,9 @@ test("corpus additions are visible without restart", async () => {
   const root = tempCorpus();
   await withServer(async (s) => {
     const before = (await call(s, "fp_search", { query: "curl" })).result.structuredContent.freshness.caseCount;
-    const source = join(root, "cases", "aliases", "curl-alias.md");
+    const source = join(root, "cases", "windows", "aliases", "curl-alias.md");
     const corpus = readFileSync(source, "utf8");
-    writeFileSync(join(root, "cases", "aliases", "copied-landmine.md"), corpus.replace(/curl-alias/g, "copied-landmine"));
+    writeFileSync(join(root, "cases", "windows", "aliases", "copied-landmine.md"), corpus.replace(/curl-alias/g, "copied-landmine"));
     const after = (await call(s, "fp_search", { query: "curl" })).result.structuredContent.freshness.caseCount;
     assert.equal(after, before + 1);
   }, { root });
@@ -145,8 +145,8 @@ test("README-only commit updates answer HEAD", async () => {
     assert.equal(second.head, sha);
     assert.ok(reply.content[0].text.startsWith(`corpus ${sha} · `));
     assert.equal(second.dirty, undefined);
-    const source = readFileSync(join(root, "cases", "aliases", "curl-alias.md"), "utf8");
-    writeFileSync(join(root, "cases", "aliases", "uncommitted-landmine.md"), source.replace(/curl-alias/g, "uncommitted-landmine"));
+    const source = readFileSync(join(root, "cases", "windows", "aliases", "curl-alias.md"), "utf8");
+    writeFileSync(join(root, "cases", "windows", "aliases", "uncommitted-landmine.md"), source.replace(/curl-alias/g, "uncommitted-landmine"));
     const dirty = (await call(s, "fp_search", { query: "curl" })).result;
     assert.equal(dirty.structuredContent.freshness.dirty, true);
     assert.ok(dirty.content[0].text.startsWith(`corpus ${sha}+dirty · `));
@@ -193,8 +193,8 @@ test("advertised text makes the tools mandatory for Windows work", async () => w
 
 test("os and platform scope all four tools without adding tools", async () => {
   const root = tempCorpus();
-  mkdirSync(join(root, "cases", "processes"), { recursive: true });
-  writeFileSync(join(root, "cases", "processes", "fixture-macos-spawn.md"), MAC_CASE);
+  mkdirSync(join(root, "cases", "macos", "processes"), { recursive: true });
+  writeFileSync(join(root, "cases", "macos", "processes", "fixture-macos-spawn.md"), MAC_CASE);
   await withServer(async (s) => {
     const list = (await s.request("tools/list")).result.tools;
     assert.deepEqual(list.map((item) => item.name), ["fp_preflight", "fp_search", "fp_errors", "fp_case"]);
@@ -211,13 +211,16 @@ test("os and platform scope all four tools without adding tools", async () => {
     assert.equal(unscoped.structuredContent.filter, undefined);
     const search = (await call(s, "fp_search", { query: "spawn", os: "macos" })).result;
     assert.ok(Array.isArray(search.structuredContent.cases));
-    assert.deepEqual(search.structuredContent.cases.map((c) => c.id), ["fixture-macos-spawn"]);
+    // The corpus grows: assert the scope's guarantees, not today's exact result set.
+    assert.ok(search.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
+    assert.ok(search.structuredContent.cases.every((c) => c.os.includes("macos")));
     assert.ok(search.structuredContent.filter.excluded.total > 0);
     assert.match(search.content[0].text, /^corpus .* · scope macos$/m);
     assert.match(search.content[0].text, /fixture-macos-spawn — .*\[unknown: macos, arch\]/);
     assert.match(search.content[0].text, /^filtered: \d+ outside scope \(os \d+\)$/m);
     const preflight = (await call(s, "fp_preflight", { runtime: "node", operation: "spawn", os: "macos", platform: "15.4 arm64" })).result;
-    assert.deepEqual(preflight.structuredContent.cases.map((c) => c.id), ["fixture-macos-spawn"]);
+    assert.ok(preflight.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
+    assert.ok(preflight.structuredContent.cases.every((c) => c.os.includes("macos")));
     const errs = (await call(s, "fp_errors", { signature: "enoent", platform: "macos 26.1" })).result;
     assert.ok(!errs.structuredContent.cases.some((c) => c.id === "fixture-macos-spawn"));
     assert.equal(errs.structuredContent.filter.excluded.byFacet.macos, 1);
@@ -231,7 +234,7 @@ test("os and platform scope all four tools without adding tools", async () => {
     const full = (await call(s, "fp_case", { id: "fixture-macos-spawn", full: true, platform: "macos 26.1" })).result;
     assert.match(full.content[0].text, /^corpus .*\ndoes not apply to macos 26\.1: macos\n---\n/);
     const plainFull = (await call(s, "fp_case", { id: "curl-alias", full: true })).result;
-    assert.equal(plainFull.content[0].text.split("\n").slice(1).join("\n"), readFileSync(join(root, "cases", "aliases", "curl-alias.md"), "utf8"));
+    assert.equal(plainFull.content[0].text.split("\n").slice(1).join("\n"), readFileSync(join(root, "cases", "windows", "aliases", "curl-alias.md"), "utf8"));
     const winCase = (await call(s, "fp_case", { id: "curl-alias" })).result;
     assert.match(winCase.content[0].text, /^aliases · versions 5\.1 · misleading-error$/m);
     assert.deepEqual(winCase.structuredContent.case.os, ["windows"]);

@@ -13,7 +13,8 @@ const byId = new Map(g.nodes.map(n => [n.id, n]));
 const cases = g.nodes.filter(n => n.type === "Case");
 const caseLink = (id) => {
   const n = byId.get(id);
-  const [, cat, file] = n.file.match(/cases\/([^/]+)\/(.+)\.md/);
+  // Docs routes are /cases/<category>/<id>/ whatever OS folder the source file sits in.
+  const cat = n.category, file = id.slice(5);
   const os = Array.isArray(n.os) && !(n.os.length === 1 && n.os[0] === "windows") ? " (" + n.os.join(", ") + ")" : "";
   return "[" + id.slice(5) + "](/fuck-powershell/cases/" + cat + "/" + file + "/)" + os;
 };

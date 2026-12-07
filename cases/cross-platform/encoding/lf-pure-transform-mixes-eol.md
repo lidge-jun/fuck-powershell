@@ -2,11 +2,14 @@
 id: lf-pure-transform-mixes-eol
 title: "editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about"
 category: encoding
+os: [windows, macos]
 versions: "both"
 failure: silent
 context: [script, ci, agent]
 source: first-party
 repro: historical
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/30
   - https://github.com/lidge-jun/opencodex/commit/22561a4598bb75e7b254474c1f998f025dda7a58
@@ -33,6 +36,8 @@ key — and the result looks perfect. Then, days later:
   reports success and removes nothing
 
 The file is now half CRLF and half LF, and nothing in your editor shows it.
+
+OBSERVED: On macOS 26.6.2 arm64, the same Node string transform produced mixed CRLF and LF: `"a=1\r\ninjected=true\nb=2\r\n"`.
 
 ## Repro
 

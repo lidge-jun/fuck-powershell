@@ -2,11 +2,14 @@
 id: python-isolated-mode-ignores-utf8-env
 title: "Python isolated mode ignores the UTF-8 environment override"
 category: encoding
+os: [windows, macos]
 versions: "both"
 failure: silent
 context: [script, agent, ci]
 source: first-party
 repro: historical
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 refs:
   - https://github.com/goat-si/goat/commit/88f1625225a303d850b5c8b27b0f765bf77f1092
   - https://github.com/goat-si/goat/blob/88f1625225a303d850b5c8b27b0f765bf77f1092/packages/source-control-azure-devops/src/server/AzureDevOpsCli.ts#L385-L405
@@ -23,6 +26,8 @@ ontology:
 OBSERVED: The cited source comment says the Azure CLI launcher's `-I` implies `-E`, so `PYTHONUTF8` and `PYTHONIOENCODING` are ignored, and that the ANSI code page loses text it cannot encode. The change invokes a known installation's Python with `-X utf8`. The commit does not record a live Windows failure or exact output.
 
 INFERRED: Setting `PYTHONUTF8=1` in the parent can appear to work for ordinary Python launches but not for a launcher using `-I`. On a Windows system whose default is not UTF-8, output may therefore use an unexpected encoding.
+
+OBSERVED: On macOS 26.6.2 arm64, `PYTHONUTF8=1` yielded UTF-8 mode flags `1`, `0`, and `1` for ordinary, isolated, and explicitly UTF-8 isolated Python respectively; actual output encoding still depends on configuration.
 
 ## Repro
 
