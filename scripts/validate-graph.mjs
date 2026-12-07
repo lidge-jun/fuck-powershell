@@ -1,9 +1,12 @@
 #!/usr/bin/env bun
 // V1-V11 gates over ontology/graph.json (+ concept files). V10 = WARN only.
 import { readFileSync, readdirSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join, basename, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { OSES, FACETS } from "./lib/platform.mjs";
 
-const ROOT = join(import.meta.dir, "..");
+// Optional first argument: a corpus root (tests validate fixtures this way).
+const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const g = JSON.parse(readFileSync(join(ROOT, "ontology", "graph.json"), "utf8"));
 const TYPES = ["Case","Runtime","Shell","Command","Mechanism","ErrorSignature","Workaround","Environment","Concept"];
 const VOCAB = ["affects","invokes","manifests_as","caused_by","mitigated_by","unsafe_fix","related_to","supersedes","requires"];
@@ -37,6 +40,9 @@ for (const c of cases) {
   const mine = g.edges.filter(e => e.from === c.id);
   if (c.failure !== "silent" && !mine.some(e => e.rel === "manifests_as")) errs.push("V6 no manifests_as: " + c.id + " (failure=" + c.failure + ")");
   if (!mine.some(e => e.rel === "caused_by")) errs.push("V7 no caused_by: " + c.id);
+  // V12: the platform axis. Every case names at least one known OS; applies keys are known facets.
+  if (!Array.isArray(c.os) || !c.os.length || !c.os.every(o => OSES.includes(o))) errs.push("V12 bad os on " + c.id + ": " + JSON.stringify(c.os));
+  for (const k of Object.keys(c.applies ?? {})) if (!FACETS.includes(k)) errs.push("V12 unknown applies key " + k + " on " + c.id);
 }
 // concepts: V8/V9
 const CONCEPTS = join(ROOT, "ontology", "concepts");

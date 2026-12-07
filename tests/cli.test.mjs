@@ -50,3 +50,41 @@ test("unknown case, usage and unknown command preserve exit behavior", t => {
   assert.equal(bogus.status, 1);
   assert.equal(bogus.stdout, usage.stdout);
 });
+
+import { writeFileSync } from "node:fs";
+import { MAC_CASE } from "./helpers.mjs";
+function macFixture(t) {
+  const root = fixture(t);
+  mkdirSync(join(root, "cases", "processes"), { recursive: true });
+  writeFileSync(join(root, "cases", "processes", "fixture-macos-spawn.md"), MAC_CASE);
+  return root;
+}
+test("search, errors, preflight and case honor --os and --platform", t => {
+  const root = macFixture(t);
+  const plain = run(root, "search", "spawn");
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.doesNotMatch(plain.stdout, /filtered:/);
+  const mac = run(root, "search", "spawn", "--os", "macos");
+  assert.equal(mac.status, 0, mac.stderr);
+  assert.match(mac.stdout, /fixture-macos-spawn .*\[unknown: macos, arch\]/);
+  assert.doesNotMatch(mac.stdout, /spawn-npm-enoent-einval/);
+  assert.match(mac.stdout, /^filtered: \d+ outside scope \(os \d+\)$/m);
+  const pf = run(root, "preflight", "--runtime", "node", "--operation", "spawn", "--os", "macos", "--platform", "15.4 arm64", "--json");
+  assert.equal(pf.status, 0, pf.stderr);
+  const out = JSON.parse(pf.stdout);
+  assert.deepEqual(out.cases.map(c => c.id), ["fixture-macos-spawn"]);
+  assert.deepEqual(out.cases[0].applies, { verdict: "match", unknown: [] });
+  assert.ok(out.filter.excluded.total > 0);
+  const errs = run(root, "errors", "enoent", "--platform", "macos 26.1");
+  assert.equal(errs.status, 0, errs.stderr);
+  assert.doesNotMatch(errs.stdout, /fixture-macos-spawn/);
+  assert.match(errs.stdout, /macos 1/);
+  const kase = run(root, "case", "fixture-macos-spawn", "--platform", "macos 26.1");
+  assert.equal(kase.status, 0, kase.stderr);
+  assert.match(kase.stdout.split("\n")[0], /^applies: mismatch \(macos\)$/);
+  assert.equal(run(root, "case", "fixture-macos-spawn").stdout.startsWith("---"), true);
+  const conflict = run(root, "search", "spawn", "--os", "linux", "--platform", "macos");
+  assert.equal(conflict.status, 2);
+  assert.match(conflict.stderr, /conflict/);
+});
+

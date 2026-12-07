@@ -1,8 +1,10 @@
 #!/usr/bin/env bun
 // Generate docs-site ontology pages from ontology/graph.json.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
-const ROOT = join(import.meta.dir, "..");
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+// Optional first argument: a corpus root.
+const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const g = JSON.parse(readFileSync(join(ROOT, "ontology", "graph.json"), "utf8"));
 const OUT = join(ROOT, "docs-site", "src", "content", "docs", "ontology");
 rmSync(OUT, { recursive: true, force: true });
@@ -12,7 +14,8 @@ const cases = g.nodes.filter(n => n.type === "Case");
 const caseLink = (id) => {
   const n = byId.get(id);
   const [, cat, file] = n.file.match(/cases\/([^/]+)\/(.+)\.md/);
-  return "[" + id.slice(5) + "](/fuck-powershell/cases/" + cat + "/" + file + "/)";
+  const os = Array.isArray(n.os) && !(n.os.length === 1 && n.os[0] === "windows") ? " (" + n.os.join(", ") + ")" : "";
+  return "[" + id.slice(5) + "](/fuck-powershell/cases/" + cat + "/" + file + "/)" + os;
 };
 // index
 const stats = {};

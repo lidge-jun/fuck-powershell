@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseFrontmatter } from "./frontmatter.mjs";
+import { normalizeCase, DEFAULT_OS } from "./platform.mjs";
 
 export const EDGE_KEYS = ["affects","invokes","manifests_as","caused_by","mitigated_by","unsafe_fix","related_to","supersedes","requires"];
 export const OPERATION_MAP = {
@@ -45,7 +46,9 @@ export function buildGraph(root) {
       const stem = basename(f, ".md");
       const gid = "case:" + stem;
       const file = "cases/" + category + "/" + f;
-      nodes.push({ id: gid, type: "Case", label: fm?.title ?? stem, file, failure: fm?.failure, category: fm?.category });
+      const platform = normalizeCase(fm ?? {});
+      nodes.push({ id: gid, type: "Case", label: fm?.title ?? stem, file, failure: fm?.failure, category: fm?.category,
+        os: platform.os, ...(Object.keys(platform.applies).length ? { applies: platform.applies } : {}) });
       const ont = fm?.ontology ?? {};
       for (const k of EDGE_KEYS) {
         for (const to of (Array.isArray(ont[k]) ? ont[k] : [])) edges.push({ from: gid, rel: k, to, src: file });
@@ -63,19 +66,27 @@ export function createIndex(graph) {
 }
 function caseInfo(ix, gid) {
   const n = ix.byId.get(gid);
-  return { id: gid.slice(5), title: n.label, file: n.file, category: n.category, failure: n.failure };
+  return { id: gid.slice(5), title: n.label, file: n.file, category: n.category, failure: n.failure, os: n.os ?? DEFAULT_OS };
 }
-export function search(ix, text) {
+// With a scope, a case that contradicts it is dropped (and counted by the scope); a kept
+// case carries its verdict. Without one, every case passes unchanged.
+function admit(scope, n, info) {
+  if (!scope) return info;
+  const applies = scope.test(n);
+  return applies && { ...info, applies };
+}
+export function search(ix, text, scope = null) {
   const q = text.toLowerCase().split(/\s+/).filter(Boolean);
   return ix.graph.nodes.filter(n => n.type === "Case").map(n => {
     const hay = (n.id + " " + n.label + " " + n.category + " " +
       (ix.caseEdges.get(n.id) ?? []).map(e => e.to).join(" ")).toLowerCase();
     const score = q.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0);
     return { n, score };
-  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8)
-    .map(({ n, score }) => ({ ...caseInfo(ix, n.id), score }));
+  }).filter(x => x.score > 0)
+    .map(({ n, score }) => admit(scope, n, { ...caseInfo(ix, n.id), score })).filter(Boolean)
+    .sort((a, b) => b.score - a.score).slice(0, 8);
 }
-export function preflight(ix, { runtime, operation, target, shell } = {}) {
+export function preflight(ix, { runtime, operation, target, shell } = {}, scope = null) {
   const queryNodes = new Set();
   if (operation && OPERATION_MAP[operation]) OPERATION_MAP[operation].forEach(x => queryNodes.add(x));
   if (operation === "ci") queryNodes.add("env-actions-runner");
@@ -95,21 +106,27 @@ export function preflight(ix, { runtime, operation, target, shell } = {}) {
       if (idHit) { score += 3; reason.push("id:" + target); }
       else if (String(n.label ?? "").toLowerCase().includes(t)) { score += 1; reason.push("text:" + target); }
     }
-    if (score > 0) results.push({ ...caseInfo(ix, n.id), score, reason });
+    if (score > 0) { const kept = admit(scope, n, { ...caseInfo(ix, n.id), score, reason }); if (kept) results.push(kept); }
   }
   results.sort((a, b) => b.score - a.score);
   const top = results.slice(0, 6);
   const constraints = [...new Set(top.slice(0, 3).flatMap(r =>
     (ix.caseEdges.get("case:" + r.id) ?? []).filter(e => e.rel === "mitigated_by").map(e => ix.byId.get(e.to)?.label ?? e.to)))];
-  return { risk: top[0]?.score >= 5 ? "high" : top.length ? "medium" : "low", cases: top, constraints };
+  return { risk: top[0]?.score >= 5 ? "high" : top.length ? "medium" : "low", cases: top, constraints,
+    ...(scope ? { filter: scope.summary() } : {}) };
 }
-export function errors(ix, sig) {
+export function errors(ix, sig, scope = null) {
   const signature = sig?.startsWith("error-") ? sig : "error-" + sig;
-  return { signature, cases: ix.graph.edges.filter(e => e.rel === "manifests_as" && e.to === signature).map(e => caseInfo(ix, e.from)) };
+  const cases = ix.graph.edges.filter(e => e.rel === "manifests_as" && e.to === signature)
+    .map(e => admit(scope, ix.byId.get(e.from), caseInfo(ix, e.from))).filter(Boolean);
+  return { signature, cases, ...(scope ? { filter: scope.summary() } : {}) };
 }
-export function getCase(ix, root, id) {
+// A scoped read never hides the case: it reports whether it applies (mismatch included).
+export function getCase(ix, root, id, scope = null) {
   const n = ix.byId.get("case:" + id);
-  return n ? { ...caseInfo(ix, n.id), markdown: readFileSync(join(root, n.file), "utf8") } : null;
+  if (!n) return null;
+  return { ...caseInfo(ix, n.id), markdown: readFileSync(join(root, n.file), "utf8"),
+    ...(scope ? { applicability: scope.evaluate(n) } : {}) };
 }
 export function parseCaseMarkdown(markdown) {
   const normalized = markdown.replace(/\r\n/g, "\n");
@@ -133,7 +150,9 @@ export function parseCaseMarkdown(markdown) {
     const start = matches[i].index + matches[i][0].length;
     sections[matches[i][1].trim()] = body.slice(start, matches[i + 1]?.index ?? body.length).trim();
   }
-  return { frontmatter, title, versions: frontmatter?.versions ?? null, refs, sections };
+  const platform = normalizeCase(frontmatter ?? {});
+  return { frontmatter, title, versions: frontmatter?.versions ?? null, os: platform.os, applies: platform.applies,
+    verifiedOn: platform.verifiedOn, refs, sections };
 }
 function corpusFiles(root) {
   const files = [];

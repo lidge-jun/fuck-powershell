@@ -3,10 +3,13 @@
 // stripping custom frontmatter keys (Starlight docsSchema rejects unknown keys)
 // and rendering them as a badge table at the top of the body.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join, basename, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseFrontmatter } from "./lib/frontmatter.mjs";
+import { normalizeCase, summarizeApplicability } from "./lib/platform.mjs";
 
-const ROOT = join(import.meta.dir, "..");
+// Optional first argument: a corpus root (tests sync fixtures this way).
+const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const CASES = join(ROOT, "cases");
 const OUT = join(ROOT, "docs-site", "src", "content", "docs", "cases");
 rmSync(OUT, { recursive: true, force: true });
@@ -23,6 +26,9 @@ const CATEGORY_META = {
   "ci-agents":    { label: "CI & agents",  tint: "#ff453a", desc: "Runners and agents assuming POSIX.", glyph: "M8 9l-4 3 4 3m8-6l4 3-4 3m-6 3l4-12" },
   "collections":  { label: "Collections",  tint: "#ac8e68", desc: "Types that change with element count.", glyph: "M4 6h16M4 12h16M4 18h10" },
   "parsing":      { label: "Parsing",      tint: "#6ac4dc", desc: "Serialization and culture-sensitive parsing.", glyph: "M8 4l-4 8 4 8m8-16l4 8-4 8" },
+  "permissions":  { label: "Permissions",  tint: "#ff375f", desc: "Privacy prompts, signing, quarantine, and MAC policy.", glyph: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" },
+  "processes":    { label: "Processes",    tint: "#32ade6", desc: "Parents, children, signals, and who owns a process.", glyph: "M6 6h4v4H6zm8 8h4v4h-4zM10 8h4v6" },
+  "services":     { label: "Services",     tint: "#8e8e93", desc: "launchd, systemd, and processes that outlive you.", glyph: "M12 4v4m0 8v4M4 12h4m8 0h4M7 7l2 2m6 6 2 2M7 17l2-2m6-6 2-2" },
 };
 const indexEntries = {};
 
@@ -72,6 +78,8 @@ for (const f of readdirSync(CASES, { recursive: true }).map(String).filter((f) =
     .map((c) => '<span class="badge badge-context">' + c + "</span>")
     .join("");
   const fullFm = parseFrontmatter(text) ?? {};
+  const platform = normalizeCase(fullFm);
+  const applies = summarizeApplicability(platform);
   const ont = fullFm.ontology ?? {};
   const mechChips = (Array.isArray(ont.caused_by) ? ont.caused_by : [])
     .map((m) => '<a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#' +
@@ -79,7 +87,8 @@ for (const f of readdirSync(CASES, { recursive: true }).map(String).filter((f) =
     .join("");
   const badge =
     '<div class="case-badges">' +
-    '<span class="badge badge-version">' + fm.versions + "</span>" +
+    (applies ? platform.os.map((o) => '<span class="badge badge-os">' + o + "</span>").join("")
+      : '<span class="badge badge-version">' + fm.versions + "</span>") +
     '<span class="badge badge-failure-' + fm.failure + '">' + fm.failure + "</span>" +
     ctxChips +
     '<span class="badge badge-meta">' + fm.source + "</span>" +
@@ -90,6 +99,8 @@ for (const f of readdirSync(CASES, { recursive: true }).map(String).filter((f) =
   const label = (cid) => cid.replace(/^(runtime|shell|command|mechanism|error|workaround|env)-/, "").replace(/-/g, " ");
   const arr = (x) => Array.isArray(x) ? x : [];
   const glanceRows = [];
+  if (applies) glanceRows.push(["Applies", applies]);
+  if (platform.verifiedOn.length) glanceRows.push(["Seen on", platform.verifiedOn.join("<br>")]);
   if (arr(ont.affects).length) glanceRows.push(["Affects", arr(ont.affects).map(label).join(", ")]);
   const fails = arr(ont.manifests_as).length ? arr(ont.manifests_as).map(l=>label(l).toUpperCase()).join(", ") : fm.failure;
   glanceRows.push(["Fails as", fails]);
@@ -101,7 +112,7 @@ for (const f of readdirSync(CASES, { recursive: true }).map(String).filter((f) =
   const out = [
     "---",
     `title: "${String(fm.title).replace(/"/g, '\\"')}"`,
-    `description: "${fm.category} landmine — ${fm.failure} (${fm.versions})"`,
+    `description: "${fm.category} landmine — ${fm.failure} (${String(applies || fm.versions).replace(/"/g, "'")})"`,
     "sidebar:",
     `  label: "${navLabel.replace(/"/g, "'")}"`,
     "---",

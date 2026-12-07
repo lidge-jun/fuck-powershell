@@ -1,14 +1,18 @@
 # fuck-powershell
 
-**A local failure-intelligence engine for coding agents on Windows.**
+**A local failure-intelligence engine for coding agents on Windows, macOS and Linux.**
 
 207 reproducible cases of Windows shell & process landmines — alias traps, spawn
 semantics, PATH/PATHEXT resolution, encodings, exit codes, cmd.exe re-parsing,
 mandatory file locking, CRLF residue, localized tool output, process-tree
 termination, PowerShell 5.1 legacy behavior — bound into a typed ontology
 (663 nodes, 1391 edges) that an agent can QUERY BEFORE PATCHING instead of
-debugging after the explosion. PowerShell is the brand; the corpus is the whole
-Windows interop minefield.
+debugging after the explosion. PowerShell is the brand; the corpus is the
+cross-platform shell and process minefield. It started with Windows and now takes
+macOS and Linux cases too: privacy prompts that follow a binary's path, services
+that start with a minimal PATH, children that outlive or lose their parent. Every
+case says which OS it belongs to and, for macOS and Linux, which versions it applies
+to and where it was actually seen ([Platforms](#platforms)).
 
 The name is the mood. The content is serious: every case is a real failure with
 a **Symptom / Repro / Cause / Workaround** writeup and a citation to a real
@@ -63,7 +67,8 @@ Keep it as a working checkout, not a hidden cache — you will be adding to it.
 Agents resolve `$FP_HOME` -> `~/Developers/fuck-powershell` -> `~/.fuck-powershell`.
 
 Operations: `spawn · env-path · encoding · redirect · exit-code · quoting ·
-install · ci`. `preflight` walks the graph and returns ranked cases +
+install · ci`. Every lookup also takes `--os windows|macos|linux` and
+`--platform "<facts>"` ([Platforms](#platforms)). `preflight` walks the graph and returns ranked cases +
 constraints (`--json` for machine use — wire it into your agent's pre-patch
 hook). `errors` is the symptom-first reverse index: saw EINVAL? Get the cases.
 
@@ -104,8 +109,9 @@ calling any tool.
 | `fp_errors` | an error signature (`einval`, `enoent`, `eperm`...) -> the cases that manifest it |
 | `fp_case` | one case: Symptom, Cause and Workaround by default; `full: true` adds Repro |
 
-Every answer starts with `corpus <sha> · <n> cases`, so you can tell which version of
-the corpus answered.
+All four tools also take `os` and `platform` (see [Platforms](#platforms)); the tool
+count stays four. Every answer starts with `corpus <sha> · <n> cases`, so you can tell
+which version of the corpus answered.
 
 How updates reach the server:
 
@@ -121,6 +127,43 @@ How updates reach the server:
 Environment: `FP_HOME` (corpus root, defaults to the script's own checkout),
 `FP_AUTO_UPDATE=1`, `FP_UPDATE_INTERVAL_MS` (default 6 h), `FP_STATE_DIR` (where the
 last update attempt is recorded).
+
+## Platforms
+
+A case without an `os` key is a Windows case, which is how every case before macOS and
+Linux support reads. A macOS or Linux case names its OS, narrows where it applies, and
+records where it was seen:
+
+```yaml
+os: [macos]                      # windows | macos | linux, one or more
+applies:                         # every key optional; a missing key is no constraint
+  macos: ">=15 <26"              # macOS product version (sw_vers)
+  arch: [arm64]
+  session: [gui]
+verified_on:                     # one entry per non-Windows OS: facts · provenance
+  - "macos 26.1 arm64 · goat-si/goat#4135"
+```
+
+Linux keys are `kernel` (range), `distro` (`[ubuntu >=22.04, debian]`; Mint and Pop
+count as Ubuntu, Rocky and Alma as RHEL), `init` (`systemd >=230`), `libc` (`glibc`,
+`musl`) and `lsm` (`apparmor`, `selinux`). `shell`, `session` (`gui`, `wayland`, `x11`,
+`headless`), `arch` and `env` (`wsl`, `container`, `vm`, `ci`, `ssh`) work on any OS.
+Ranges are comparators over dotted versions (`>=15 <26`, `<12 || >=13`).
+
+Queries describe the machine in one string:
+
+```
+bun scripts/fp.mjs search "tcc prompt" --os macos --platform "15.4 arm64"
+bun scripts/fp.mjs preflight --operation spawn --platform "ubuntu 24.04 systemd 255 wayland"
+```
+
+A case is left out only when the query contradicts it (macOS 26.1 against
+`">=15 <26"`, `alpine` against `ubuntu`). A fact the query does not state keeps the case
+and names it, e.g. `[unknown: macos]`, and the answer ends with how many cases the scope
+left out. Ambiguous input is reported back, never guessed: on Linux a bare `24.04` could
+be a release or a kernel, so write `ubuntu 24.04` or `kernel 6.8` (`kernel=6.8`,
+`distro=ubuntu-24.04` also work). Contradictory input (`--os linux --platform macos`,
+`zsh bash`) is an error.
 
 ## Install the agent skill
 
@@ -142,9 +185,9 @@ rerun the install after any corpus change. `--check` is what tells you it is sta
 ## Browse
 
 - **Cases**: [cases/](cases/) — one markdown file per landmine, organized as
-  `cases/<category>/<id>.md`, YAML frontmatter (category, affected versions,
-  failure mode, context, ontology edges). 10 categories, from `aliases` to
-  `parsing`.
+  `cases/<category>/<id>.md`, YAML frontmatter (category, OS and applicability,
+  failure mode, context, ontology edges). 13 categories, from `aliases` to
+  `services`.
 - **Docs site**: [lidge-jun.github.io/fuck-powershell](https://lidge-jun.github.io/fuck-powershell/)
   — [All cases](https://lidge-jun.github.io/fuck-powershell/cases/) by category,
   [Mechanisms](https://lidge-jun.github.io/fuck-powershell/ontology/mechanisms/)
@@ -159,8 +202,9 @@ rerun the install after any corpus change. `--check` is what tells you it is sta
 ```yaml
 id: curl-alias                 # must equal filename stem, unique; file lives in cases/<category>/
 title: curl silently becomes Invoke-WebRequest
-category: aliases              # aliases|args-quoting|streams|encoding|exit-codes|versions|env-paths|ci-agents|collections|parsing (must match folder)
-versions: "5.1"                # "5.1"|"7.x"|"both" (quoted — 5.1 is a YAML float trap)
+category: aliases              # aliases|args-quoting|streams|encoding|exit-codes|versions|env-paths|ci-agents|collections|parsing|permissions|processes|services (must match folder)
+os: [windows]                  # optional; absent means [windows]; see Platforms
+versions: "5.1"                # PowerShell axis, only when os includes windows: "5.1"|"7.x"|"both" (quoted — 5.1 is a YAML float trap)
 failure: misleading-error      # silent|hard-error|misleading-error
 context: [agent, ci]           # subset of interactive|script|ci|agent
 source: first-party            # first-party|third-party
@@ -169,6 +213,7 @@ refs:                          # public URLs; third-party cases must cite commit
   - https://github.com/...
 ```
 
+macOS and Linux cases add `applies` and `verified_on` ([Platforms](#platforms)).
 Body sections: `## Symptom`, `## Repro`, `## Cause`, `## Workaround`.
 Validate with `bun scripts/lint-cases.mjs`.
 

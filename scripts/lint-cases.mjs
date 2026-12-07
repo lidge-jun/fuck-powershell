@@ -1,10 +1,15 @@
 #!/usr/bin/env bun
 // Lint cases/*.md against the schema in README.md. Exit 1 on any violation.
 import { readdirSync, readFileSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join, basename, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseFrontmatter as parseShared } from "./lib/frontmatter.mjs";
+import { checkCaseSchema, normalizeCase } from "./lib/platform.mjs";
 
-const CASES_DIR = join(import.meta.dir, "..", "cases");
-const CATEGORIES = ["aliases","args-quoting","streams","encoding","exit-codes","versions","env-paths","ci-agents","collections","parsing"];
+// Optional first argument: a corpus root (tests lint fixtures this way).
+const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
+const CASES_DIR = join(ROOT, "cases");
+const CATEGORIES = ["aliases","args-quoting","streams","encoding","exit-codes","versions","env-paths","ci-agents","collections","parsing","permissions","processes","services"];
 const VERSIONS = ["5.1","7.x","both"];
 const FAILURES = ["silent","hard-error","misleading-error"];
 const CONTEXTS = ["interactive","script","ci","agent"];
@@ -64,11 +69,16 @@ for (const f of files) {
   const dir = rel.includes("/") ? rel.split("/")[0] : null;
   if (dir && dir !== fm.category) err("folder '" + dir + "' != category '" + fm.category + "'");
   if (!dir) err("case must live in cases/<category>/, not cases/ root");
+  // The graph, the corpus signature and V11 read exactly one level below cases/.
+  else if (rel.split("/").length !== 2) err("case must live at cases/<category>/<id>.md");
   if (ids.has(fm.id)) err("duplicate id"); ids.add(fm.id);
   if (!fm.title) err("missing title");
   if (!CATEGORIES.includes(fm.category)) err("bad category: " + fm.category);
-  if (fm.__versionsUnquoted) err("versions must be a quoted string");
-  if (!VERSIONS.includes(fm.versions)) err("bad versions: " + fm.versions);
+  // versions is the PowerShell axis: checked when the case covers Windows (os absent = windows).
+  const shared = parseShared(text) ?? {};
+  const coversWindows = normalizeCase(shared).os.includes("windows");
+  if (coversWindows && fm.__versionsUnquoted) err("versions must be a quoted string");
+  if (coversWindows && !VERSIONS.includes(fm.versions)) err("bad versions: " + fm.versions);
   if (!FAILURES.includes(fm.failure)) err("bad failure: " + fm.failure);
   if (!Array.isArray(fm.context) || fm.context.length === 0 ||
       !fm.context.every(c => CONTEXTS.includes(c))) err("bad context: " + JSON.stringify(fm.context));
@@ -90,7 +100,11 @@ for (const f of files) {
                               && !/lidge-jun\/fuck-powershell/.test(r));
   const hasVendorDoc = refs.some(r => /^https:\/\/(learn|docs)\.microsoft\.com\//.test(r)
                                    || /^https:\/\/docs\.python\.org\//.test(r)
-                                   || /^https:\/\/nodejs\.org\//.test(r));
+                                   || /^https:\/\/nodejs\.org\//.test(r)
+                                   || /^https:\/\/(developer|support|opensource)\.apple\.com\//.test(r)
+                                   || /^https:\/\/man7\.org\//.test(r)
+                                   || /^https:\/\/www\.freedesktop\.org\//.test(r)
+                                   || /^https:\/\/(docs|www)\.kernel\.org\//.test(r));
   if (fm.source === "third-party" && !hasCommitOrPr && !hasIssue && !hasVendorDoc)
     err("third-party case requires a commit, PR, issue, or authoritative vendor doc URL");
   // An OPEN ISSUE is a report, not a verified mechanism. When it is the only
@@ -101,6 +115,7 @@ for (const f of files) {
       && !text.includes("## Verification note"))
     err("issue-only third-party case needs a second primary source or a '## Verification note'");
   for (const s of SECTIONS) if (!text.includes(s)) err("missing section " + s);
+  for (const e of checkCaseSchema({ ...shared, repro: fm.repro }, refs)) err(e);
 }
 
 if (errors.length) {

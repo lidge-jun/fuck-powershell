@@ -28,7 +28,7 @@ test("graph and lookup preserve public shapes", t => {
   const root = fixture(t), ix = createIndex(buildGraph(root));
   assert.equal(search(ix, "first")[0].id, "first");
   assert.deepEqual(preflight(ix, { runtime: "node" }), {
-    risk: "medium", cases: [{ id: "first", title: "First Case", file: "cases/sample/first.md", category: "sample", failure: "enoent", score: 1, reason: ["affects:runtime-node"] }], constraints: []
+    risk: "medium", cases: [{ id: "first", title: "First Case", file: "cases/sample/first.md", category: "sample", failure: "enoent", os: ["windows"], score: 1, reason: ["affects:runtime-node"] }], constraints: []
   });
   assert.equal(errors(ix, "enoent").cases[0].id, "first");
   assert.equal(errors(ix, "error-enoent").signature, "error-enoent");
@@ -129,3 +129,92 @@ test("an unreadable corpus file falls back to the previous index", { skip: proce
   assert.match(snap.warning, /^corpus unreadable: .*serving previous index$/);
   assert.throws(() => loadSnapshot(root, null), /corpus unreadable/);
 });
+
+import { parseFrontmatter } from "../scripts/lib/frontmatter.mjs";
+import { createScope } from "../scripts/lib/platform.mjs";
+
+test("frontmatter keeps top-level dash lists and leaves other shapes alone", () => {
+  const text = "---\r\nid: x # trailing comment\r\nrefs:\r\n  - \"https://example.com/a#frag\"\r\n  - https://example.com/b\r\nverified_on:\r\n- \"macos 26.1 · first-party probe 2026-12-07\"\r\nos: [macos, linux]\r\nontology:\r\n  affects: [runtime-node, env-windows]\r\n  caused_by:\r\n    - mechanism-x\r\napplies:\r\n  macos: \">=15 <26\"\r\n  distro: [ubuntu >=22.04, debian]\r\nafter: value\r\n---\r\n";
+  const fm = parseFrontmatter(text);
+  assert.equal(fm.id, "x");
+  assert.deepEqual(fm.refs, ["https://example.com/a#frag", "https://example.com/b"]);
+  assert.deepEqual(fm.verified_on, ["macos 26.1 · first-party probe 2026-12-07"]);
+  assert.deepEqual(fm.os, ["macos", "linux"]);
+  assert.deepEqual(fm.ontology, { affects: ["runtime-node", "env-windows"], caused_by: ["mechanism-x"] });
+  assert.deepEqual(fm.applies, { macos: ">=15 <26", distro: ["ubuntu >=22.04", "debian"] });
+  assert.equal(fm.after, "value");
+});
+
+function scopedFixture(t, extra = {}) {
+  const root = mkdtempSync(join(tmpdir(), "fp-scope-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "cases", "sample"), { recursive: true });
+  mkdirSync(join(root, "ontology", "concepts"), { recursive: true });
+  writeFileSync(join(root, "ontology", "concepts", "runtime.md"), "---\nid: runtime-node\ntype: Runtime\nlabel: Node\n---\n");
+  const cases = {
+    "win": "versions: \"both\"\n",
+    "mac-bounded": "os: [macos]\napplies:\n  macos: \">=15 <26\"\n",
+    "linux-musl": "os: [linux]\napplies:\n  libc: [musl]\n  arch: [x64]\n",
+    "linux-ubuntu": "os: [linux]\napplies:\n  distro: [ubuntu >=22.04]\n",
+    "multi": "os: [macos, linux]\napplies:\n  macos: \">=14\"\n",
+    "linux-selinux": "os: [linux]\napplies:\n  lsm: [selinux]\n",
+    ...extra,
+  };
+  for (const [id, front] of Object.entries(cases)) {
+    writeFileSync(join(root, "cases", "sample", id + ".md"), "---\nid: " + id + "\ntitle: spawn " + id + "\ncategory: sample\n" + front +
+      "failure: hard-error\nontology:\n  affects: [runtime-node]\n  manifests_as: [error-enoent]\n---\n\n# spawn " + id + "\n");
+  }
+  const ix = createIndex(buildGraph(root));
+  ix.root = root;
+  return ix;
+}
+const ids = list => list.map(c => c.id).sort();
+
+test("unscoped lookups return every case with its os", t => {
+  const ix = scopedFixture(t);
+  const hits = search(ix, "spawn");
+  assert.equal(hits.length, 6);
+  assert.deepEqual(hits.find(c => c.id === "win").os, ["windows"]);
+  assert.deepEqual(hits.find(c => c.id === "multi").os, ["macos", "linux"]);
+  assert.equal(hits[0].applies, undefined);
+  assert.equal(preflight(ix, { runtime: "node" }).filter, undefined);
+});
+
+test("scoped search, preflight and errors exclude contradictions and count them", t => {
+  const ix = scopedFixture(t);
+  const mac = createScope({ os: "macos" });
+  const hits = search(ix, "spawn", mac);
+  assert.deepEqual(ids(hits), ["mac-bounded", "multi"]);
+  assert.deepEqual(hits.find(c => c.id === "mac-bounded").applies, { verdict: "unknown", unknown: ["macos"] });
+  assert.deepEqual(mac.summary().excluded, { total: 4, byFacet: { os: 4 } });
+
+  const mac26 = createScope({ platform: "macos 26.1" });
+  assert.deepEqual(ids(preflight(ix, { runtime: "node" }, mac26).cases), ["multi"]);
+  assert.deepEqual(mac26.summary().excluded, { total: 5, byFacet: { os: 4, macos: 1 } });
+  assert.equal(preflight(ix, { runtime: "node" }, createScope({ os: "macos" })).filter.os, "macos");
+
+  const linux = createScope({ os: "linux", platform: "alpine 3.20 glibc arm64" });
+  const errs = errors(ix, "enoent", linux);
+  assert.deepEqual(ids(errs.cases), ["linux-selinux", "multi"]);
+  assert.deepEqual(errs.filter.excluded, { total: 4, byFacet: { os: 2, libc: 1, arch: 1, distro: 1 } });
+  assert.deepEqual(errs.cases.find(c => c.id === "linux-selinux").applies, { verdict: "unknown", unknown: ["lsm"] });
+  assert.deepEqual(errs.filter.platform, "alpine 3.20 glibc arm64");
+});
+
+test("scope filters before truncation", t => {
+  const extra = {};
+  for (let i = 0; i < 9; i++) extra["aa-win-" + i] = "versions: \"both\"\n";
+  const ix = scopedFixture(t, extra);
+  assert.ok(!search(ix, "spawn").some(c => c.id === "mac-bounded"));
+  assert.ok(search(ix, "spawn", createScope({ os: "macos" })).some(c => c.id === "mac-bounded"));
+});
+
+test("getCase reports applicability when scoped", t => {
+  const ix = scopedFixture(t);
+  const fileRoot = ix.root;
+  assert.equal(getCase(ix, fileRoot, "mac-bounded").applicability, undefined);
+  assert.deepEqual(getCase(ix, fileRoot, "mac-bounded", createScope({ platform: "macos 26.1" })).applicability,
+    { verdict: "mismatch", unknown: [], mismatch: ["macos"] });
+  assert.deepEqual(getCase(ix, fileRoot, "mac-bounded").os, ["macos"]);
+});
+

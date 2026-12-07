@@ -69,3 +69,7 @@ export function startServer({ env = {}, root = ROOT } = {}) {
   }
   return { child, lines, request, raw, close };
 }
+
+// A macOS-only case used by the CLI and MCP scope tests: bounded to macOS 15-25 on arm64.
+export const MAC_CASE = "---\nid: fixture-macos-spawn\ntitle: macOS spawn fixture landmine\ncategory: processes\nos: [macos]\napplies:\n  macos: \">=15 <26\"\n  arch: [arm64]\nfailure: hard-error\ncontext: [agent]\nsource: first-party\nrepro: verified\nverified_on:\n  - \"macos 15.4 arm64 · first-party probe 2026-12-07\"\nrefs:\n  - https://github.com/lidge-jun/fuck-powershell\nontology:\n  affects: [runtime-node]\n  manifests_as: [error-enoent]\n  caused_by: [mechanism-pathext-resolution]\n---\n\n# macOS spawn fixture landmine\n\n## Symptom\n\nx\n\n## Repro\n\nx\n\n## Cause\n\nx\n\n## Workaround\n\nx\n";
+

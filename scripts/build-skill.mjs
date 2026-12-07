@@ -1,9 +1,13 @@
 #!/usr/bin/env bun
 // Regenerate skills/powershell-landmines/references/<category>.md from cases/.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseFrontmatter } from "./lib/frontmatter.mjs";
+import { normalizeCase, summarizeApplicability } from "./lib/platform.mjs";
 
-const ROOT = join(import.meta.dir, "..");
+// Optional first argument: a corpus root (tests build fixtures this way).
+const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const CASES = join(ROOT, "cases");
 const OUT = join(ROOT, "skills", "powershell-landmines", "references");
 mkdirSync(OUT, { recursive: true });
@@ -18,7 +22,16 @@ for (const f of readdirSync(CASES, { recursive: true }).map(String).filter(f => 
 for (const [cat, texts] of Object.entries(byCat)) {
   // CRLF-tolerant: an \n-only anchor leaves the whole YAML block in place on a Windows
   // checkout, so every reference file shipped the frontmatter it was meant to strip.
-  const body = texts.map(t => t.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")).join("\n\n---\n\n");
+  // Frontmatter is stripped, so non-Windows cases keep where they apply and where they were
+  // seen as two lines under the title. Windows cases without os/applies render as before.
+  const body = texts.map(t => {
+    const stripped = t.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+    const platform = normalizeCase(parseFrontmatter(t) ?? {});
+    const summary = summarizeApplicability(platform);
+    if (!summary) return stripped;
+    const lines = "Applies: " + summary + (platform.verifiedOn.length ? "\nSeen on: " + platform.verifiedOn.join("; ") : "");
+    return stripped.replace(/^(# .+)\r?\n/m, (m, h1) => h1 + "\n\n" + lines + "\n");
+  }).join("\n\n---\n\n");
   writeFileSync(join(OUT, cat + ".md"), body);
   console.log("wrote references/" + cat + ".md (" + texts.length + " cases)");
 }
