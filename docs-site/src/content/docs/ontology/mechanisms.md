@@ -45,6 +45,18 @@ A Microsoft Store App Execution Alias is a real file that resolves by name and, 
 
 Cases: [windowsapps-python3-stub-needs-probe](/fuck-powershell/cases/env-paths/windowsapps-python3-stub-needs-probe/)
 
+## AppContainer environment missing LOCALAPPDATA
+
+A replacement environment omitting LOCALAPPDATA can prevent an AppContainer launch.
+
+Cases: [appcontainer-missing-localappdata](/fuck-powershell/cases/env-paths/appcontainer-missing-localappdata/)
+
+## unregistered AppContainer profile
+
+Deriving an AppContainer SID does not create a registered profile.
+
+Cases: [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/)
+
 ## append handle lacks truncate access
 
 On Windows a Rust append-only file handle lacks FILE_WRITE_DATA, which SetEndOfFile requires to change the file length; appending can work while set_len is denied.
@@ -225,6 +237,12 @@ A Windows absolute path begins with a drive letter and colon, so any API that pa
 
 Cases: [dynamic-import-needs-file-url](/fuck-powershell/cases/env-paths/dynamic-import-needs-file-url/)
 
+## GUI Electron CLI missing console stdin
+
+A Windows GUI-subsystem Electron executable used as a CLI can have console output while its standard input descriptor is absent.
+
+Cases: [electron-gui-cli-missing-console-stdin](/fuck-powershell/cases/streams/electron-gui-cli-missing-console-stdin/)
+
 ## reparse point written without a print name
 
 A mount-point reparse point stores a substitute name in the NT object namespace and a print name in Win32 form. A buffer built by hand often carries only the substitute name, so the kernel still resolves the link while Win32 path resolution through it yields nothing — and an empty directory is not an error, so every caller reports success.
@@ -265,7 +283,7 @@ Cases: [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/
 
 Exit codes cross process/host boundaries by convention, not guarantee: hosts, wrappers, and CI steps each apply their own rule.
 
-Cases: [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [start-process-null-exitcode](/fuck-powershell/cases/exit-codes/start-process-null-exitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
+Cases: [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/) · [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [start-process-null-exitcode](/fuck-powershell/cases/exit-codes/start-process-null-exitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
 
 ## expression vs command mode
 
@@ -326,6 +344,12 @@ Cases: [git-worktree-remove-junction](/fuck-powershell/cases/env-paths/git-workt
 An immediate process exit tears the runtime down without waiting for libuv to finish closing handles; a handle still in the closing state trips an assertion, which Windows surfaces as a fastfail while POSIX teardown absorbs the same race silently.
 
 Cases: [process-exit-fastfail-0xc0000409](/fuck-powershell/cases/exit-codes/process-exit-fastfail-0xc0000409/)
+
+## hidden console under restrictive job limits
+
+A hidden console process can fail initialization when the console host it needs conflicts with restrictive process limits; the separate contribution of each limit may require verification.
+
+Cases: [create-no-window-conhost-job-limit](/fuck-powershell/cases/ci-agents/create-no-window-conhost-job-limit/)
 
 ## homedir uses userprofile
 
@@ -410,6 +434,12 @@ Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/kille
 Win32 caps a pathname at 260 characters including drive, separators, and the terminating NUL, and directory creation reserves twelve more, so a path NTFS would store is refused by the API unless the caller uses the extended-length prefix or opts in with both the registry value and a long-path-aware manifest.
 
 Cases: [max-path-260](/fuck-powershell/cases/env-paths/max-path-260/)
+
+## dynamic MSVC runtime dependency
+
+An executable linked dynamically to a Microsoft C runtime requires a compatible runtime DLL on the target machine at load time.
+
+Cases: [rust-msvc-runtime-missing](/fuck-powershell/cases/versions/rust-msvc-runtime-missing/)
 
 ## msys path conversion
 
@@ -537,6 +567,12 @@ VAR=value cmd per-command environment is POSIX shell syntax; cmd.exe executes th
 
 Cases: [cmd-posix-env-prefix](/fuck-powershell/cases/ci-agents/cmd-posix-env-prefix/)
 
+## detached Windows PowerShell command not run
+
+A reported Windows PowerShell launch with DETACHED_PROCESS exits successfully without executing the supplied command. The internal cause and applicable environments are not established.
+
+Cases: [detached-powershell-exits-success-without-command](/fuck-powershell/cases/exit-codes/detached-powershell-exits-success-without-command/)
+
 ## PowerShell null to string conversion
 
 At a .NET string argument boundary, Windows PowerShell can convert a null value to an empty string, changing the meaning of APIs that distinguish null from an empty path.
@@ -596,6 +632,12 @@ Cases: [cmd-rem-substitutes-parameters](/fuck-powershell/cases/parsing/cmd-rem-s
 A remote logon executes in its own session and does not automatically share the signed-in console user's interactive desktop, so GUI processes launched there cannot be assumed to appear or operate on that desktop.
 
 Cases: [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
+
+## process identifier reuse
+
+After a process exits, the operating system may assign its PID to another process, so a later PID-only probe cannot establish the identity of the original process.
+
+Cases: [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/)
 
 ## Run registry command line length limit
 
@@ -771,11 +813,29 @@ On Windows Node's process kill operation emulates selected signals by terminatin
 
 Cases: [windows-sigterm-skips-handler](/fuck-powershell/cases/exit-codes/windows-sigterm-skips-handler/)
 
+## Windows load average unavailable
+
+Node returns zero load averages on Windows where the Unix load-average metric is unavailable, so a consumer may mistake the sentinel for an idle host.
+
+Cases: [windows-load-average-always-zero](/fuck-powershell/cases/ci-agents/windows-load-average-always-zero/)
+
 ## A POSIX mode on a secret file does not make its Windows ACL private
 
 Windows access is governed by the security descriptor and inherited DACL; the POSIX group and other bits in a Node creation mode do not encode a private Windows ACL.
 
 Cases: [windows-posix-mode-does-not-secure-acl](/fuck-powershell/cases/env-paths/windows-posix-mode-does-not-secure-acl/)
+
+## Windows process creation blocks its caller
+
+A slow Windows process creation call occupies the calling thread, delaying event-loop callbacks if launch runs on that thread.
+
+Cases: [createprocess-blocks-node-event-loop](/fuck-powershell/cases/ci-agents/createprocess-blocks-node-event-loop/)
+
+## Windows retains the original parent PID after parent exit
+
+An orphaned Windows process can continue to report its original parent PID after that parent exits, so a watcher that relies on the PID changing does not detect parent loss.
+
+Cases: [windows-orphan-parent-pid-stale](/fuck-powershell/cases/ci-agents/windows-orphan-parent-pid-stale/)
 
 ## Windows temp directory environment selection differs
 

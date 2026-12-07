@@ -11,13 +11,13 @@ safe or tempting-but-unsafe. The graph powers the [fp lookup engine](/fuck-power
 |---|---|
 | Command | 40 |
 | Environment | 4 |
-| ErrorSignature | 50 |
-| Mechanism | 136 |
+| ErrorSignature | 53 |
+| Mechanism | 146 |
 | Runtime | 4 |
 | Shell | 3 |
-| Workaround | 160 |
-| Case | 175 |
+| Workaround | 168 |
+| Case | 186 |
 
-Total: 572 nodes, 1197 edges. Generated from case
+Total: 604 nodes, 1275 edges. Generated from case
 frontmatter — see [Mechanisms](/fuck-powershell/ontology/mechanisms/) and
 [Error signatures](/fuck-powershell/ontology/errors/).

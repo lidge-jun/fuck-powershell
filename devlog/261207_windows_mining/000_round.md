@@ -140,3 +140,20 @@ mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
 | wslenv-cross-boundary-env | goat 2598ce7 |
 | msys-openssh-windows-paths | goat 374cbf0, 6401f7b, 56f553c (MSYS ssh: "invalid quotes", drive-letter Include read relative to ~/.ssh) |
 
+
+### Batch 8 — processes, consoles and runtimes (11 cases)
+
+| case | evidence |
+|---|---|
+| create-no-window-conhost-job-limit | goat 60a931e (sandboxed console died with STATUS_DLL_INIT_FAILED 0xC0000142) |
+| detached-powershell-exits-success-without-command | goat 40a7908 (browser and Explorer reveal launches failed) |
+| electron-gui-cli-missing-console-stdin | goat c0de6bd |
+| createprocess-blocks-node-event-loop | goat e78a836 |
+| windows-orphan-parent-pid-stale | goat ecb8ddd |
+| windows-fast-pid-reuse | opencodex b9fb2c7 (hosted Windows dev batch 40824593871) |
+| cmd-command-not-found-exit-9009 | goat 42ea7cf |
+| windows-load-average-always-zero | goat d7bc3a2, d9db072 |
+| appcontainer-derived-sid-unregistered | goat 23f865a (CreateProcessW with SECURITY_CAPABILITIES: os error 2) |
+| appcontainer-missing-localappdata | goat 8cb485e (ERROR_ENVVAR_NOT_FOUND 203) |
+| rust-msvc-runtime-missing | show-me-the-env 3929195 (native Rust floor printed nothing on a fresh Windows 11 VM) |
+

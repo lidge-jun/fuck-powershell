@@ -151,6 +151,40 @@ pinning a version target two runtimes at once.
 ---
 
 
+# a Rust MSVC binary can need a runtime missing on the target Windows machine
+
+## Symptom
+
+OBSERVED as reported in the show-me-the-env commit: the native Rust floor "printed nothing on agenv-win11-eval". The commit says the default-built binaries imported `VCRUNTIME140.dll` and attributes the failure to that runtime being absent. It records no specific Windows loader error, so a missing DLL was the project's diagnosis rather than a loader message quoted here.
+
+## Repro
+
+Historical reconstruction, not independently run. On a Windows build machine with Rust's `x86_64-pc-windows-msvc` target and Visual Studio C++ build tools, build a small program with the default target settings:
+
+```powershell
+cargo new runtime-probe --bin
+Set-Location runtime-probe
+cargo build --release --target x86_64-pc-windows-msvc
+```
+
+Inspect `target\x86_64-pc-windows-msvc\release\runtime-probe.exe` with the Visual Studio Developer Command Prompt's `dumpbin /dependents` and check its actual DLL imports. Copy the exe to a disposable matching-architecture Windows guest known to lack the required VC runtime and run it. Compare with the same guest after installing the matching Microsoft Visual C++ Redistributable. Do not remove shared runtime files from a working system. Depending on the toolchain and target environment, the build may not have the stated dependency or the guest may already have it.
+
+## Cause
+
+INFERRED from the commit's diagnosis: a binary dynamically linked to a Microsoft C runtime needs the matching runtime available at load time on the destination; building successfully on a development machine does not prove that dependency exists on a fresh target. The failure is a missing native dependency, distinct from a WindowsApps interpreter alias that launches a Store prompt.
+
+## Workaround
+
+Provision the appropriate supported Visual C++ Redistributable for the target architecture, or build with static CRT linkage where the target and dependencies support it. The project sets `rustflags = ["-C", "target-feature=+crt-static"]` for `x86_64-pc-windows-msvc`. Inspect the resulting dependencies and test on a clean target; static CRT linkage does not guarantee that every other native DLL dependency is bundled.
+
+## Verification note
+
+The commit reports the silent execution and its runtime diagnosis; it does not quote a loader error or show the diagnostic procedure. The reproduction and redistributable control have not been independently run for this draft.
+
+
+---
+
+
 # Set-StrictMode turns missing JSON fields into crashes
 
 ## Symptom
