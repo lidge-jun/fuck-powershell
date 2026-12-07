@@ -22,6 +22,7 @@ ontology:
   affects: [env-windows, runtime-node, runtime-bun]
   caused_by: [mechanism-case-insensitive-filesystem]
   mitigated_by: [workaround-canonical-path-key]
+  related_to: [case:windows-case-sensitive-directory-lowercase]
 ---
 
 # the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted
@@ -108,6 +109,13 @@ function pathKey(p) {
 
 Normalize the separators too, or `C:/x` and `C:\x` become the next pair of keys
 that should have matched.
+
+Lowercasing is a default, not a guarantee. A Windows directory can be made
+case-sensitive (`fsutil file setCaseSensitiveInfo`, WSL-created folders), and inside
+one, `PROJECT` and `project` are different entries. For a cache key the folded key
+is fine; for a trust or allowlist decision, compare the real path the filesystem
+returns, or check case sensitivity first. See
+`windows-case-sensitive-directory-lowercase`.
 
 When the key is persisted — a config file, a database, a lock file — canonicalize
 on WRITE as well as on read, and migrate existing entries. A store that already

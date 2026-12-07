@@ -32,16 +32,19 @@ The earlier test expected a read-only exclusive handle to refuse Go's read; the 
 
 ## Repro
 
-INFERRED standalone sketch on Windows PowerShell, in a disposable directory:
+INFERRED standalone sketch on Windows PowerShell; it works in a new temporary folder:
 
 ```powershell
-[IO.File]::WriteAllText("$PWD\state.txt", 'old')
-$h = [IO.File]::Open("$PWD\state.txt", 'Open', 'ReadWrite', 'None')
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-share-" + [guid]::NewGuid().ToString("N")))
+$f = Join-Path $dir 'state.txt'
+[IO.File]::WriteAllText($f, 'old')
+$h = [IO.File]::Open($f, 'Open', 'ReadWrite', 'None')
 try {
-    try { [IO.File]::ReadAllText("$PWD\state.txt") }
+    try { [IO.File]::ReadAllText($f) }
     catch { $_.Exception.Message }
 } finally { $h.Dispose() }
-[IO.File]::ReadAllText("$PWD\state.txt")
+[IO.File]::ReadAllText($f)
+Remove-Item -LiteralPath $dir -Recurse
 ```
 
 The first read is expected to fail due to incompatible sharing; after the handle closes, the second should read `old`. This isolates sharing denial, not an actual replacement. The cited GOAT test separately simulates the delete-pending window.

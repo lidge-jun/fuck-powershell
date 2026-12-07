@@ -2141,7 +2141,7 @@ OBSERVED: a GOAT test comment reports that Windows native realpath returns `ENOE
 
 ## Repro
 
-On Windows with Node.js, choose an existing readable test file on an affected removable drive. Set the path below to that file and run `node compare.js`. An exFAT drive alone is not known to be sufficient; this depends on the affected environment.
+On Windows with Node.js, choose an existing readable test file on an affected removable drive. Run `node compare.js E:\path\to\file.txt` with that file's path as the argument. An exFAT drive alone is not known to be sufficient; this depends on the affected environment.
 
 ```js
 // compare.js
@@ -2424,6 +2424,13 @@ function pathKey(p) {
 
 Normalize the separators too, or `C:/x` and `C:\x` become the next pair of keys
 that should have matched.
+
+Lowercasing is a default, not a guarantee. A Windows directory can be made
+case-sensitive (`fsutil file setCaseSensitiveInfo`, WSL-created folders), and inside
+one, `PROJECT` and `project` are different entries. For a cache key the folded key
+is fine; for a trust or allowlist decision, compare the real path the filesystem
+returns, or check case sensitivity first. See
+`windows-case-sensitive-directory-lowercase`.
 
 When the key is persisted — a config file, a database, a lock file — canonicalize
 on WRITE as well as on read, and migrate existing entries. A store that already
@@ -2777,16 +2784,19 @@ The earlier test expected a read-only exclusive handle to refuse Go's read; the 
 
 ## Repro
 
-INFERRED standalone sketch on Windows PowerShell, in a disposable directory:
+INFERRED standalone sketch on Windows PowerShell; it works in a new temporary folder:
 
 ```powershell
-[IO.File]::WriteAllText("$PWD\state.txt", 'old')
-$h = [IO.File]::Open("$PWD\state.txt", 'Open', 'ReadWrite', 'None')
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-share-" + [guid]::NewGuid().ToString("N")))
+$f = Join-Path $dir 'state.txt'
+[IO.File]::WriteAllText($f, 'old')
+$h = [IO.File]::Open($f, 'Open', 'ReadWrite', 'None')
 try {
-    try { [IO.File]::ReadAllText("$PWD\state.txt") }
+    try { [IO.File]::ReadAllText($f) }
     catch { $_.Exception.Message }
 } finally { $h.Dispose() }
-[IO.File]::ReadAllText("$PWD\state.txt")
+[IO.File]::ReadAllText($f)
+Remove-Item -LiteralPath $dir -Recurse
 ```
 
 The first read is expected to fail due to incompatible sharing; after the handle closes, the second should read `old`. This isolates sharing denial, not an actual replacement. The cited GOAT test separately simulates the delete-pending window.

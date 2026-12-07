@@ -17,7 +17,7 @@ OBSERVED: a GOAT test comment reports that Windows native realpath returns `ENOE
 
 ## Repro
 
-On Windows with Node.js, choose an existing readable test file on an affected removable drive. Set the path below to that file and run `node compare.js`. An exFAT drive alone is not known to be sufficient; this depends on the affected environment.
+On Windows with Node.js, choose an existing readable test file on an affected removable drive. Run `node compare.js E:\path\to\file.txt` with that file's path as the argument. An exFAT drive alone is not known to be sufficient; this depends on the affected environment.
 
 ```js
 // compare.js
