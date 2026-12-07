@@ -2415,6 +2415,114 @@ that the folder being absent does. `repro: historical`; no Windows host was used
 ---
 
 
+# Per-service proxy settings can miss an active dynamic proxy
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex#5853
+
+## Symptom
+
+OBSERVED in an OpenCodex user's macOS setup: `networksetup` reported the web proxy disabled for every network service even though the system proxy was active. A program that uses only those service preferences can incorrectly choose direct connections.
+
+## Repro
+
+On a Mac with a proxy client publishing a dynamic session proxy, compare the active proxy to the preferences for each configured service (not rerun here):
+
+```sh
+scutil --proxy
+networksetup -listallnetworkservices
+networksetup -getwebproxy "Wi-Fi"
+```
+
+Use the actual service name; the two results can differ. The issue reports the difference but does not record the OS version.
+
+## Cause
+
+INFERRED: per-service preference queries do not necessarily reflect session-scoped proxy configuration in the dynamic store. The reported active settings included enabled HTTP and HTTPS proxy entries.
+
+## Workaround
+
+The issue proposes reading the effective system proxy with `scutil --proxy` or the system configuration API and mapping enabled endpoints into the application's supported proxy configuration; it also reports using an external launcher that reads `scutil --proxy`. Account for bypass rules, SOCKS, PAC, and unsupported configurations instead of assuming every proxy is a static HTTP endpoint. Refresh the result if the proxy changes during a long-running process.
+
+
+---
+
+
+# macOS filesystem notifications can arrive after short test deadlines
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@1e08807869
+
+## Symptom
+
+OBSERVED: a GOAT commit reports append notification delivery at 6 seconds and 19 seconds to a plain C FSEvents client on a Mac, and no delivery within 60 seconds on another attempt. Another reports delivery after a five-second test deadline on the same loaded machine. The version and exact standalone client are not recorded.
+
+## Repro
+
+On a macOS machine under load, watch a directory using FSEvents, append to an existing file, and measure time until its callback with a generous external timeout. Repeat and record system load. This sketch was not independently run here; delay is workload-dependent.
+
+## Cause
+
+INFERRED: asynchronous event delivery and a fixed short test deadline can produce a timeout even when the change is eventually reported. The evidence does not establish the specific scheduling cause or a universal delivery bound.
+
+## Workaround
+
+Wait for the expected state with a bounded, sufficiently generous deadline and report the measured delay on failure. Reconcile current filesystem state when timely notifications are essential. The cited project increased its deadline, then marked the real-event test ignored by default on macOS; neither step guarantees delivery.
+
+
+---
+
+
+# A newly installed macOS watch can miss an immediate change
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#524
+
+## Symptom
+
+OBSERVED: on macOS with Node 24.22 and 14 parallel Vitest runs, an issue reports 292 missed events in 300 runs when a child created a milestone file immediately after `fs.watch` and an existence check. A separate live VCS test reported empty updates after 30 seconds and a frame timeout after 10 seconds; the commit attributes this to a startup gap.
+
+## Repro
+
+The issue's reported experiment watches a directory, checks whether the milestone exists once, then has a child create it immediately; count timeouts across repeated runs under load. A file may be created between the check and a working event stream. This lane did not independently run the experiment.
+
+## Cause
+
+INFERRED: installing the watch and checking existence do not prove callbacks are already being delivered; a creation between those operations and delivery readiness can be missed. The commit says `FSEventStreamStart` returns before the new stream delivers; the issue's measurement does not isolate every internal cause.
+
+## Workaround
+
+For tests, create distinct probe files and wait with a deadline until raw callbacks arrive before the real action, as in the cited commit. For milestone coordination prefer an explicit pipe or socket; where events are hints, recheck state and use bounded polling or reconciliation. A probe is not a guarantee of all subsequent delivery.
+
+
+---
+
+
+# Changing a macOS watch set can leave a gap in events
+
+Applies: macos
+Seen on: macos not-observed · source and simulated backend describe loss
+
+## Symptom
+
+OBSERVED: source comments state that notify 8.2 restarts its FSEvents stream from now when its watched set changes. A test simulates a lossy backend and checks subscribers are told to reread their open folders; it does not measure a lost macOS event.
+
+## Repro
+
+INFERRED experiment, not run here: on macOS with notify 8.2, watch directory A, repeatedly add and remove directory B while another process changes A, and compare reported events with a durable record of writes. Timing-dependent loss is not guaranteed.
+
+## Cause
+
+INFERRED from the backend description: restarting a stream from the current point creates an interval in which an update can fail to reach the consumer, leaving its cached state stale.
+
+## Workaround
+
+After watch-set changes, reread affected watched folders, as the cited hub does. Batch registrations where possible and distinguish reconciliation after a known restart from a backend-reported overflow. Account for changes that occur during the scan as well.
+
+
+---
+
+
 # A macOS restart script can fail when the setsid utility is missing
 
 Applies: macos
@@ -2460,6 +2568,37 @@ The source attributes the delay to filesystem metadata access by `lsof` while th
 ## Workaround
 
 For this specific loopback TCP ownership check, the application switched to a bounded `netstat -anv -p tcp` lookup and validates the table and owner. Treat missing or unrecognized output as an unknown lookup, not proof that a socket has no owner.
+
+
+---
+
+
+# Hard-coding /bin/true can fail on macOS
+
+Applies: macos
+Seen on: macos not-observed · commit asserts path difference but contains no failing run
+
+## Symptom
+
+A test that spawns `/bin/true` may fail to launch on macOS. The GOAT commit states that macOS has no `/bin/true` and changes a test binary to `/usr/bin/true`; it contains no failing run or macOS version, so the failure is INFERRED, not observed in the cited evidence.
+
+## Repro
+
+On the target Mac, inspect the executable paths (not run here):
+
+```sh
+ls -l /bin/true /usr/bin/true
+```
+
+A direct spawn of a missing absolute path fails before the no-op command can run; shell builtins do not make that absolute path exist.
+
+## Cause
+
+INFERRED: a hard-coded Linux filesystem location was assumed to exist on macOS as well. Executable locations differ across operating systems and installations.
+
+## Workaround
+
+The cited test switches to `/usr/bin/true` for the macOS-compatible probe. For portable code resolve a suitable executable for the target environment and handle a missing executable explicitly.
 
 
 ---
@@ -4004,6 +4143,81 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' +
 Re-merge from the registry after any install step (the referenced installer does
 exactly this between winget and the first node call). Scope-read before writing,
 per envpath-pollutes-user — the two traps are mirror images.
+
+
+---
+
+
+# SQLite no-follow can reject a macOS system path containing /var
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@7816410784
+
+## Symptom
+
+OBSERVED: the commit reports gateway database opens failing on macOS when the path contained `/var`, a symlink to `/private/var`, and SQLite was opened with `SQLITE_OPEN_NOFOLLOW`. It records no exact error text or OS version.
+
+## Repro
+
+INFERRED sketch, not run here: create a disposable directory accessible under `/var` on macOS and open a new database within it using SQLite's `SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOFOLLOW`. Compare with its canonical parent under `/private/var`, keeping the final filename unchanged.
+
+## Cause
+
+The source says the SQLite flag refuses a symlink anywhere in the supplied path. INFERRED: a trusted system directory alias can therefore trigger the same no-follow rejection intended to guard an unsafe final database path.
+
+## Workaround
+
+Resolve a trusted parent directory before joining the database filename, and retain checks on the final database and its sidecars, as in the patch. Canonicalization and separate checks do not by themselves prevent a concurrent path swap; use stronger anchored operations when the threat model requires them.
+
+
+---
+
+
+# Read-only SQLite WAL access can fail when shared memory is absent
+
+Applies: macos
+Seen on: macos 26 · lidge-jun/opencodex#4943
+
+## Symptom
+
+OBSERVED: on macOS 26, an idle WAL-mode Codex database without `-wal` or `-shm` returned `SQLITE_CANTOPEN` (14) on a `mode=ro` query; the application reported a generic preflight refusal. The same issue reports that a live read-write connection allowed the sync to complete.
+
+## Repro
+
+The report's reproduction closes the application cleanly, verifies the idle database has no sidecars, then compares a read-only query such as `sqlite3 "file:$HOME/.codex/state_5.sqlite?mode=ro" "SELECT COUNT(*) FROM threads"` with an immutable read. This lane did not run it. Do not delete WAL files from a real database: they can contain committed data.
+
+## Cause
+
+INFERRED from the report: the read-only connection could not initialize or access the WAL shared-memory state in that environment. A catch-all then converted the SQLite failure into a generic application error. Other permission and SQLite configurations can behave differently.
+
+## Workaround
+
+When permitted, keep a read-write connection open so SQLite can create required sidecars, or report the underlying error for diagnosis. The later fix guarded the first read as well as the open, allowing a targeted immutable fallback only on the classified open failure when both sidecars are absent. Use an immutable read only when the database is truly immutable for the connection lifetime, since ignoring concurrent changes can yield stale or inconsistent results; checking sidecars alone does not prevent a writer starting concurrently.
+
+
+---
+
+
+# A symlinked SQLite database backup can omit the live WAL
+
+Applies: macos · linux
+Seen on: macos not-observed · commit does not identify test OS; linux not-observed · commit does not identify test OS
+
+## Symptom
+
+OBSERVED: the commit reports that a pre-update backup looked for WAL and SHM next to a database symlink and omitted committed writes, which were then lost on rollback. A regression test exercises an unclosed WAL and a failed trial. The source does not identify the OS on which the failure was observed.
+
+## Repro
+
+INFERRED sketch, not independently run here: create a database through a symlink to a file in another directory, enable WAL, disable autocheckpoint, commit a row and keep the connection open. Compare the sidecars beside the link and target; copy only the link-path sidecars and inspect a restored copy. Use disposable data and coordinated database snapshots.
+
+## Cause
+
+The patch states that SQLite puts the sidecars beside the resolved database target. INFERRED: appending `-wal` to the symlink spelling can therefore select a nonexistent or unrelated file and omit uncheckpointed commits.
+
+## Workaround
+
+Use SQLite's backup facilities or coordinate a consistent snapshot with database access. The cited launcher resolves the actual target before copying sidecars and checks backup space using those paths. Resolving a name alone does not guarantee a consistent concurrent snapshot.
 
 
 ---
