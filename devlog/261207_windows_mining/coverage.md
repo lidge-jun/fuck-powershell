@@ -1,9 +1,9 @@
 # Coverage — 2026-12-07 Windows mining round
 
 Every candidate commit and every Windows-titled pull request or issue in the owner's repositories has a
-recorded disposition. The row-level guarantee comes from the ledger builders: \`build-ledger.mjs\` writes one
-row per inventory SHA and \`gh-ledger.mjs\` one row per listed PR/issue, and both exit non-zero on any missing,
-TBD or unverified NEW row. \`bun scripts/check-coverage.mjs <repo> 261207_windows_mining\` is a weaker
+recorded disposition. The row-level guarantee comes from the ledger builders: `build-ledger.mjs` writes one
+row per inventory SHA and `gh-ledger.mjs` one row per listed PR/issue, and both exit non-zero on any missing,
+TBD or unverified NEW row. `bun scripts/check-coverage.mjs <repo> 261207_windows_mining` is a weaker
 cross-check (every inventory SHA appears somewhere in its ledger; it does not parse dispositions); it passes
 for all five sources.
 
