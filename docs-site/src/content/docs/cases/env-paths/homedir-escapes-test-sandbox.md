@@ -9,7 +9,7 @@ sidebar:
 
 <div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#homedir-uses-userprofile">homedir-uses-userprofile</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">homedir uses userprofile</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">pin test userprofile</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">homedir uses userprofile</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">pin test userprofile</span></span></div></div>
 
 ## Symptom
 
@@ -78,7 +78,27 @@ Unsafe fixes:
 - Skip the Windows assertion or replace it with a suffix/basename check; either
   hides a path escaping the test's sandbox.
 
+## A scheduled-task process has no HOME at all (GOAT 2, 2026-12-07)
+
+A test sandbox is one way `HOME` and `USERPROFILE` disagree. A process started by
+Task Scheduler is another, and there `HOME` is missing entirely. OBSERVED: on PC1
+(Windows 11) GOAT 2's host, running as the scheduled task `\GOAT 2\goat2-host`, had
+no `HOME` in its environment, and on Devin's clean Windows Server 2022 `HOME` did not
+exist in a scheduled task's environment either. You never see this from a terminal,
+because shells and Git Bash usually set `HOME`.
+
+Code that reads `HOME` and falls back to the working folder then keeps its state
+wherever the task happened to start. In GOAT 2 the shared `.codex` folder and Claude
+Code's `~/` settings path resolved under the host's working folder this way (source
+finding). PR #4150 falls back to `USERPROFILE` when `HOME` is unset.
+
+On Windows, read `USERPROFILE` or the Known Folder API, and treat `HOME` as an
+optional override.
+
 ## Refs
 
 - <https://github.com/lidge-jun/opencodex/actions/runs/35816970127>
 - <https://github.com/lidge-jun/opencodex/pull/5634>
+- <https://github.com/goat-si/goat/pull/4150>
+- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L7>
+- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81>

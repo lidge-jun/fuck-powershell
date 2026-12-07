@@ -15,7 +15,7 @@ export const OPERATION_MAP = {
   install: ["mechanism-execution-policy-gate", "mechanism-registry-env-snapshot", "mechanism-iex-session"],
   ci: [],
 };
-export const RUNTIME_MAP = { node: "runtime-node", bun: "runtime-bun", powershell: "shell-powershell-51", cmd: "shell-cmd" };
+export const RUNTIME_MAP = { node: "runtime-node", bun: "runtime-bun", rust: "runtime-rust", powershell: "shell-powershell-51", cmd: "shell-cmd" };
 export const WEIGHT = { invokes: 3, caused_by: 2, manifests_as: 2, affects: 1 };
 
 export function resolveRoot(fromUrl, env = process.env) {

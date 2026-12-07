@@ -28,6 +28,16 @@ test("preflight JSON has the documented high risk", t => {
   assert.equal(out.risk, "high");
   assert.ok(out.cases.some(c => c.id === "spawn-npm-enoent-einval"));
 });
+test("preflight for a Rust host spawning npm reaches the Rust shim cases", t => {
+  const root = fixture(t);
+  const r = run(root, "preflight", "--runtime", "rust", "--operation", "spawn", "--target", "npm", "--json");
+  assert.equal(r.status, 0, r.stderr);
+  const byId = new Map(JSON.parse(r.stdout).cases.map(c => [c.id, c]));
+  for (const id of ["npm-global-install-is-only-shims", "spawn-npm-enoent-einval"]) {
+    assert.ok(byId.has(id), [...byId.keys()].join(", "));
+    assert.ok(byId.get(id).reason.includes("affects:runtime-rust"), byId.get(id).reason.join(", "));
+  }
+});
 test("unknown case, usage and unknown command preserve exit behavior", t => {
   const root = fixture(t);
   const unknown = run(root, "case", "not-a-case");

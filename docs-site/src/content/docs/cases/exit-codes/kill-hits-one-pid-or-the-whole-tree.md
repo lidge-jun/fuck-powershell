@@ -9,7 +9,7 @@ sidebar:
 
 <div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#no-process-group">no-process-group</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">no process group</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">job object or scoped tree kill</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">no process group</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">job object or scoped tree kill</span></span></div></div>
 
 ## Symptom
 
@@ -94,6 +94,38 @@ grandchild holds a file and your cleanup fails with EBUSY.
 `startup-artifact-is-not-a-process` is the reporting half: no supervisor is
 tracking any of this, so the state you display is whatever you inferred.
 
+## First-party occurrence: GOAT 2's Pen children (2026-12-07)
+
+OBSERVED on PC1 (Windows 11), nightly `20261207.2`: 23 Pen processes from that
+release and one from `.1`. Live inspection classified 21 children of the running host
+as Pen pipe clients, and after a restart the count rose from 13 to 21 within nine
+minutes. The supervisor ended only the direct child, which is the orphan half of
+this case. A Windows regression test reproduced it: with the ready pipe dropped, the
+child outlived its owner and the wait ended in `WAIT_TIMEOUT`.
+
+Open PR #4158 applies the Job Object fix. Three details are worth copying:
+
+- **Assign before the child runs.** The first version assigned the job after spawn,
+  and review found that the child could execute, and start children of its own,
+  before assignment. The child is now created with `CREATE_SUSPENDED |
+  CREATE_NO_WINDOW`, assigned to a non-inheritable kill-on-close job, its suspended
+  thread verified, and only then resumed. On any failure the job and the child are
+  dropped together.
+- **One interval remains.** If the owner is killed between `CreateProcess` and the
+  assignment, a suspended process is left behind. Creating the process directly
+  inside the job (`PROC_THREAD_ATTRIBUTE_JOB_LIST`) would close that gap; GOAT tracks
+  it as a P2 follow-up.
+- **Choose breakaway on purpose.** Processes that must outlive their owner, such as
+  GOAT's updater, keep `CREATE_BREAKAWAY_FROM_JOB` and a new process group (PR #4136).
+  Breakaway works only when the enclosing job allows it
+  (`JOB_OBJECT_LIMIT_BREAKAWAY_OK`). Node's `detached: true` does not request
+  breakaway at all, so a detached Node child of a process inside a kill-on-close job
+  still dies with that job.
+
+The audit that found this (goat-si/goat #4159, WA-3) found the same gap in GOAT's
+provider and package-installer children, where Stop and timeouts end only the direct
+child. That fix is still pending.
+
 ## Refs
 
 - <https://github.com/lidge-jun/fuck-powershell/issues/50>
@@ -101,3 +133,10 @@ tracking any of this, so the state you display is whatever you inferred.
 - <https://github.com/openclaw/openclaw/issues/120134>
 - <https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill>
 - <https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information>
+- <https://github.com/goat-si/goat/pull/4158>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/crates/goat2-engine-api/src/windows_job.rs#L1-L60>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L16>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L28>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32>
+- <https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects>
+- <https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags>

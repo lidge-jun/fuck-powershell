@@ -1,0 +1,89 @@
+---
+title: "a scheduled task whose action names a versioned folder must be rewritten on every update, and a standard-token updater cannot rewrite a task registered elevated"
+description: "env-paths landmine — misleading-error (both)"
+sidebar:
+  label: "versioned task action standard token"
+---
+
+<p class="case-eyebrow">env paths · case</p>
+
+<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#task-dacl-elevated-registration">task-dacl-elevated-registration</a></div>
+
+<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">ACCESS DENIED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">task dacl elevated registration</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">stable task action</span></span></div></div>
+
+## Symptom
+
+An updater downloads and verifies the new release, stages it, tries to point the
+service's scheduled task at the new version, and then rolls back. The only signal is
+that Task Scheduler "returned exit 1". The old version restarts and keeps running,
+and the update looks broken.
+
+OBSERVED on PC1 (Windows 11, build 26200), GOAT 2 nightly `20261207.2` to `.3`:
+
+- The service runs as the scheduled task `\GOAT 2\goat2-host`, whose action is
+  `...\goat2-host\versions\20261207.2\goat2-host.exe`.
+- The official updater verified the signed archive for `.3`, failed to replace the
+  task action (Task Scheduler exit 1) and rolled back to `.2`. A second registration
+  attempt refused the existing `.2` action as "foreign or changed" (GOAT's own
+  ownership check).
+- The task's DACL grants the signed-in user read access (`0x120089`). Administrators
+  and SYSTEM have write access. The session was not elevated.
+- An administrator ran the same official updater elevated, and it succeeded: task
+  Running, its action and the live executable in the `20261207.3` folder.
+
+## Repro
+
+1. From an elevated prompt, register a task for your own user whose action is
+   `C:\app\versions\1\server.exe`.
+2. From a normal prompt as the same user, read it: `schtasks /Query /TN <name> /XML`
+   works.
+3. Change its action to `C:\app\versions\2\server.exe` the way your updater does
+   (re-register the XML or change the action). It fails, and the updater sees only a
+   nonzero exit.
+
+Steps 1 and 3 match what happened on PC1. That the refusal is ERROR_ACCESS_DENIED is
+INFERRED from the read-only ACE and from the elevated run succeeding; PC1's raw
+error text was not captured.
+
+## Cause
+
+A registered task is a securable object, and its DACL decides who may change it.
+This one, registered from an elevated context, gave the user `0x120089`, which is
+FILE_GENERIC_READ (read data, read EA, read attributes, READ_CONTROL, SYNCHRONIZE),
+and gave write access only to Administrators and SYSTEM. A background updater runs
+with the user's filtered token, which can run and query the task but cannot change
+it.
+
+The versioned action path turns this permission detail into a failure on every
+release. Because the action names `versions\<version>\`, each update has to modify
+the task, so the first routine update hits the read-only ACE. An elevated installer
+followed by an unelevated background updater is the normal combination, which makes
+this the default outcome rather than an edge case.
+
+## Workaround
+
+- Give the task an action path that never changes: a small launcher or a fixed copy
+  of the server that the updater replaces by rename. A routine update then replaces
+  files and leaves the task definition alone. Rewrite the task only when its
+  definition itself changes, which happens rarely and is a good point to ask for
+  elevation.
+- When a standard-token process must be able to change the task, register it with an
+  explicit security descriptor that grants the owning user write access (the `sddl`
+  argument of `ITaskFolder::RegisterTaskDefinition`). Decide this at install time
+  rather than discovering it during the first update.
+- Before staging an update, check whether the current token can write the task, and
+  stop with a clear "needs elevation" message instead of staging, failing and rolling
+  back. GOAT's rollback restored `.2` correctly; keep that path even after the fix.
+
+GOAT's fix is in progress (open PR #4158 and its backlog entry). This case records the
+failure and the direction, not a landed patch.
+
+## Refs
+
+- <https://github.com/goat-si/goat/pull/4158>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L20>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L26>
+- <https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/backlog/P1.md#L9-L11>
+- <https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452>
+- <https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition>
+- <https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks>

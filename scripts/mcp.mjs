@@ -28,7 +28,7 @@ const TOOLS = Object.freeze([
   tool("fp_preflight", "Windows preflight (call first)",
     "REQUIRED before writing, editing or running any code, script or command that will run on Windows or in Windows CI and spawns processes, uses PowerShell or cmd, touches PATH/env, encodings, redirects, exit codes or argument quoting, or installs tools. Returns the reproduced Windows failures for that combination, ranked, with the constraints to follow. Then read the top results with fp_case. Filesystem and process-lifecycle work is not in the operation list: use fp_search for it.",
     schema({
-      runtime: { type: "string", enum: ["node", "bun", "powershell", "cmd"], description: "Runtime that will run the code." },
+      runtime: { type: "string", enum: ["node", "bun", "rust", "powershell", "cmd"], description: "Runtime that will run the code." },
       operation: { type: "string", enum: ["spawn", "env-path", "encoding", "redirect", "exit-code", "quoting", "install", "ci"],
         description: "Kind of work. Filesystem and process-lifecycle work is not listed: use fp_search." },
       target: str(1, 64, "Command or tool being invoked, e.g. npm, git, curl, python."),

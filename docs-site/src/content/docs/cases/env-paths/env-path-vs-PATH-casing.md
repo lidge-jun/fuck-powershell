@@ -9,7 +9,7 @@ sidebar:
 
 <div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#env-casing">env-casing</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">env casing</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">env remerge</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, rust, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">env casing</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">env remerge</span></span></div></div>
 
 ## Symptom
 
@@ -50,8 +50,30 @@ earlier one and the SOCKS proxy was absent. CI run 35816090505 exposed it on
 `windows-latest`; PR #5634 makes the Windows assertion match the collapsed
 environment instead of skipping the test.
 
+## 2026-12-07 first-party Rust occurrence (GOAT 2)
+
+The same trap without JavaScript. GOAT 2 keeps a child's environment in a
+`BTreeMap<String, String>`, and when a provider CLI fails to start it checks whether
+the binary exists in order to classify the failure. That check read
+`env.get("PATH").unwrap_or("/usr/bin:/bin")`: a case-sensitive key on a map whose key
+was spelled `Path`. On PC1 the check therefore searched `/usr/bin:/bin`, and spawn
+failures were classified against a POSIX PATH. PATHEXT was read the same way.
+
+How Windows spells it (OBSERVED on Devin's clean Windows Server 2022): `Path` in the
+process environment, in HKCU (REG_EXPAND_SZ), in HKLM (REG_SZ) and in a scheduled
+task's environment. PATHEXT exists only in HKLM.
+
+`std::env::var("PATH")` is case-insensitive on Windows because it asks the OS. The
+trap appears once the environment is copied into your own map. PR #4150 looks the
+name up exactly, then, on Windows, as the first key equal to it ignoring ASCII case.
+
 ## Refs
 
 - <https://github.com/lidge-jun/opencodex/commit/371aa579d61c5772a26c55ecfb907ca4541a5320>
 - <https://github.com/lidge-jun/opencodex/actions/runs/35816090505>
 - <https://github.com/lidge-jun/opencodex/pull/5634>
+- <https://github.com/goat-si/goat/pull/4150>
+- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-acp/src/probe_support.rs#L405-L420>
+- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L398-L411>
+- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L66>
+- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81>

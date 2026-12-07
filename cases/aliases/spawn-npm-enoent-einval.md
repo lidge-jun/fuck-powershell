@@ -11,11 +11,15 @@ refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/1
   - https://github.com/lidge-jun/opencodex/commit/9eaff979748d5b85b03d7529131472515a87a7e8
   - https://github.com/lidge-jun/cli-jaw/commit/911b74ad31e6c23cb03c80f1c456c36da05eef3b
+  - https://github.com/goat-si/goat/pull/4165
+  - https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L57
+  - https://doc.rust-lang.org/std/process/struct.Command.html
+  - https://blog.rust-lang.org/2024/04/09/cve-2024-24576/
 ontology:
-  affects: [runtime-node, shell-cmd, env-windows]
+  affects: [runtime-node, runtime-rust, shell-cmd, env-windows]
   invokes: [command-npm]
   manifests_as: [error-enoent, error-einval]
-  caused_by: [mechanism-pathext-resolution, mechanism-cmd-bat-spawn-hardening]
+  caused_by: [mechanism-pathext-resolution, mechanism-cmd-bat-spawn-hardening, mechanism-exe-only-bare-name-lookup]
   mitigated_by: [workaround-comspec-dispatch]
   unsafe_fix: [workaround-shell-true]
 ---
@@ -90,3 +94,18 @@ ComSpec hop, not a preference reorder) and the error pair is what people search.
 lidge-jun/codexclaw#40 — `cxc receipt test -- npm test` could not run on Windows,
 which blocked the documented path to close a work phase.
 Fix: https://github.com/lidge-jun/codexclaw/commit/5c03acb
+
+## Rust analog: Command::new("npm") (GOAT 2, 2026-12-07)
+
+Rust's std reaches the ENOENT half by a different route. `Command::new("npm")`
+searches PATH with only `.exe` appended (Rust's documentation: "the .exe extension
+may be omitted"). Node ships `npm.cmd`, so the spawn fails with NotFound. GOAT 2's
+device toolchain spawned bare `npm` and `pnpm` this way, so every device-tool install
+failed with "needs npm, which is not on the GOAT server's PATH" (source audit,
+goat-si/goat #4159).
+
+Rust has no EINVAL half. Since Rust 1.77.2 (CVE-2024-24576), std quotes arguments for a
+`.cmd` or `.bat` target and refuses arguments that cmd.exe would reinterpret. The fix
+is the resolver above with a simpler last step: resolve the name by PATHEXT over
+absolute PATH entries and spawn the resolved `npm.cmd` path directly. Open PR #4165
+does this; NOT RUN: its Windows failing-first run on PC1.
