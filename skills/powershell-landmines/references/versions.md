@@ -1,4 +1,29 @@
 
+# An Intel macOS app cannot launch on Apple Silicon without Rosetta
+
+Applies: macos · arch arm64
+Seen on: macos version-unrecorded · goat-si/goat#2106
+
+## Symptom
+
+OBSERVED: the linked PR reports that a nightly run failed to launch an x64 app on an Apple Silicon runner without Rosetta, with `electron.launch: spawn Unknown system error -86` (EBADARCH).
+
+## Repro
+
+Not run here. Attempt to launch an x86_64-only macOS app on an Apple Silicon system without Rosetta installed; the outcome depends on the OS and installation state.
+
+## Cause
+
+Apple Silicon runs Intel code through Rosetta translation. A native arm64 binary does not need that translation.
+
+## Workaround
+
+Use the arm64 or universal app, install Rosetta where appropriate, or run the Intel launch check on an Intel runner. The workflow skips its x64 launch on the arm64 runner; that leaves the skipped launch untested there.
+
+
+---
+
+
 # an npm-installed Bun executable can exist before postinstall makes it runnable
 
 ## Symptom
@@ -30,6 +55,37 @@ Wait for the installation and its lifecycle scripts to finish before starting co
 ## Verification note
 
 The source commit states the exit and dialog behavior, but the checked Windows test models the placeholder with a `.cmd` file and a simulated replacement. No independent Windows run or actual placeholder execution was checked for this draft.
+
+
+---
+
+
+# A newer glibc symbol can break an older Linux runtime
+
+Applies: linux · libc glibc
+Seen on: linux version-unrecorded · goat-si/goat@046ad58ac7
+
+## Symptom
+
+OBSERVED: a release ABI audit rejected Linux driver prebuilts requiring GLIBC_2.29 and GLIBC_2.30 against a 2.28 floor. A separate build targeting that floor failed on `gettid`; the target was an ABI constraint, not an observed runtime host.
+
+## Repro
+
+Not run here. Inspect a Linux ELF binary's version requirements:
+
+```sh
+readelf --version-info ./program
+```
+
+Compare every executable and shared library's GLIBC requirements with the oldest supported runtime.
+
+## Cause
+
+INFERRED: versioned glibc imports require the target loader to supply the required symbol versions. A binary built with newer imports can fail on an older runtime. The cited failure was an audit and a link failure, not an actual launch on glibc 2.28.
+
+## Workaround
+
+Build against the oldest supported ABI and audit all bundled ELF files. The project temporarily omitted incompatible driver prebuilts; this removes that bundled feature until a compatible driver is supplied. Its `gettid` call was replaced by a Linux syscall, a specific fix that must account for syscall errors and portability.
 
 
 ---
@@ -167,6 +223,31 @@ Opening a disk image mounts or exposes its contents; it does not itself replace 
 ## Workaround
 
 A follow-up says the machine was manually moved to the target version; it does not specify the procedure. An updater should perform or guide the actual install, verify the installed version, and arrange a relaunch; opening a DMG alone does not prove success.
+
+
+---
+
+
+# A glibc malloc_trim call fails to link on macOS
+
+Applies: macos
+Seen on: macos not-observed · commit describes a link fix without a recorded failure
+
+## Symptom
+
+INFERRED: a direct `malloc_trim` reference can fail to link on macOS. The commit describes a macOS link fix for an RSS example, but records no failing run or linker transcript.
+
+## Repro
+
+Not run here. An unconditional foreign function declaration and call to `malloc_trim(0)` in a native macOS executable can reach the link step without a corresponding symbol.
+
+## Cause
+
+INFERRED: `malloc_trim` is a glibc allocator API; macOS does not provide glibc as its system allocator. A Linux-only OS guard is also insufficient for non-glibc Linux targets.
+
+## Workaround
+
+Guard the call for Linux with the GNU libc environment and use a platform-specific implementation or no operation elsewhere. The cited wrapper does the latter.
 
 
 ---

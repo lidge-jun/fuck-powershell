@@ -14,13 +14,13 @@ error to the cases behind it.
 |---|---|
 | Command | 45 |
 | Environment | 6 |
-| ErrorSignature | 106 |
-| Mechanism | 272 |
+| ErrorSignature | 109 |
+| Mechanism | 281 |
 | Runtime | 5 |
 | Shell | 3 |
-| Workaround | 249 |
-| Case | 315 |
+| Workaround | 259 |
+| Case | 325 |
 
-Total: 1001 nodes, 1796 edges. Generated from case
+Total: 1033 nodes, 1832 edges. Generated from case
 frontmatter — see [Mechanisms](/fuck-powershell/ontology/mechanisms/) and
 [Error signatures](/fuck-powershell/ontology/errors/).
