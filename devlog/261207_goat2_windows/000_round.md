@@ -53,3 +53,23 @@ build passed (125 pages).
 NOT RUN: Windows-hosted runs of this repository's tests (left to CI's windows-latest
 jobs); the pending PC1 runs of goat-si/goat #4158, #4163 and #4165, which these cases
 cite as open.
+
+## Follow-up (same day): the open GOAT PRs merged
+
+#4158, #4163 and #4165 merged on goat-si/goat `goat2` after #63 landed, and #4167 and
+#4169 fixed two more corpus rows. Citations that pointed at open-PR head commits now
+point at merge commits (line numbers verified at each merge), and the "open" markers
+are gone.
+
+| goat-si/goat PR | Merge commit | Cases updated |
+|---|---|---|
+| #4158 Pen leaks, terminal cwd, backlog | `e10fda6b05cd5d76d538269ce6b3c349b5f94e50` | kill-hits-one-pid-or-the-whole-tree, canonicalize-verbatim-path, versioned-task-action-standard-token (backlog only: the task-action fix has not landed) |
+| #4163 WA-1 folder sync | `6910655fb7aa181379da62ec4eb57ee8fe1359a0` | fsync-readonly-handle-eperm |
+| #4165 WA-2 npm.cmd lookup | `90fe4a41e4ccf730da2be50a47903f7d56274779` | spawn-npm-enoent-einval, pathext-bare-name-enoent |
+| #4167 WA-4 staging ACL | `15171dec31311039e82affdb1acca11ef65e4cc3` | env-domain-principal, icacls-inheritance-r-empty-dacl |
+| #4169 WA-5 basename split | `19ae7be1ba644a2cbaf295a4243268a942a20d3e` | basename-split-slash-only |
+
+PC1 status: the GOAT lane reported #4163 and #4165 failing on PC1 before the fix and
+passing after it. Both PR bodies still say "pending", so the cases attribute the
+result to the lane and say it is not yet in the public record. #4167's PC1 check is
+NOT RUN as far as the public record shows.

@@ -92,8 +92,9 @@ goat-si/goat #4159).
 Rust has no EINVAL half. Since Rust 1.77.2 (CVE-2024-24576), std quotes arguments for a
 `.cmd` or `.bat` target and refuses arguments that cmd.exe would reinterpret. The fix
 is the resolver above with a simpler last step: resolve the name by PATHEXT over
-absolute PATH entries and spawn the resolved `npm.cmd` path directly. Open PR #4165
-does this; NOT RUN: its Windows failing-first run on PC1.
+absolute PATH entries and spawn the resolved `npm.cmd` path directly. PR #4165 (merged
+as `90fe4a41e4`) does this, and its ignored Windows test `bare_npm_runs_on_windows`
+expects NotFound before the fix. The GOAT lane reported that this PC1 run failed before the fix and passed after it; that result is not yet in the PR's public record.
 
 ## Refs
 
@@ -101,6 +102,7 @@ does this; NOT RUN: its Windows failing-first run on PC1.
 - <https://github.com/lidge-jun/opencodex/commit/9eaff979748d5b85b03d7529131472515a87a7e8>
 - <https://github.com/lidge-jun/cli-jaw/commit/911b74ad31e6c23cb03c80f1c456c36da05eef3b>
 - <https://github.com/goat-si/goat/pull/4165>
+- <https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L422-L433>
 - <https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L57>
 - <https://doc.rust-lang.org/std/process/struct.Command.html>
 - <https://blog.rust-lang.org/2024/04/09/cve-2024-24576/>

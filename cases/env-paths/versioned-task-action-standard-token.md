@@ -9,9 +9,9 @@ source: first-party
 repro: verified
 refs:
   - https://github.com/goat-si/goat/pull/4158
-  - https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L20
-  - https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L26
-  - https://github.com/goat-si/goat/blob/46d96b81d216cfa7875c6aab8173cd0973a38bfd/docs/backlog/P1.md#L9-L11
+  - https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L20
+  - https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L26
+  - https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/backlog/P1.md#L9-L11
   - https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452
   - https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition
   - https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks
@@ -89,5 +89,6 @@ this the default outcome rather than an edge case.
   stop with a clear "needs elevation" message instead of staging, failing and rolling
   back. GOAT's rollback restored `.2` correctly; keep that path even after the fix.
 
-GOAT's fix is in progress (open PR #4158 and its backlog entry). This case records the
-failure and the direction, not a landed patch.
+PR #4158 (merged) recorded this failure as a P1 backlog entry. As of 2026-12-07 no fix
+for the task action has landed, so this case records the failure and the direction,
+not a landed patch.

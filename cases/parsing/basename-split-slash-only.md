@@ -10,6 +10,9 @@ repro: historical
 refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/31
   - https://github.com/lidge-jun/opencodex/commit/fe1a5ea2cc552f4f46ddfc515d03ea5ac0ab1b3a
+  - https://github.com/goat-si/goat/pull/4169
+  - https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/threads/threadProject.ts#L12-L13
+  - https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/settings/ArchivedThreadsPage.tsx#L42
 ontology:
   affects: [env-windows, runtime-node]
   caused_by: [mechanism-win32-path-normalization]
@@ -90,3 +93,14 @@ someone on a Mac.
 `zip-entry-drive-letter-escapes` is the same blindness pointed at absoluteness
 rather than at the basename: POSIX path logic applied to a Windows path that a
 Windows API will happily honor.
+
+## GOAT 2 occurrence (2026-12-07)
+
+The same split in a UI. GOAT 2's web app labelled a thread that has no project by
+the last segment of the host's working folder, computed with `cwd.split("/")`. On a
+Windows host the thread header and Settings › Archived threads therefore showed the
+whole path (`C:\Users\super\Developer\repo`) instead of `repo`. The browser runs on
+any OS while the path comes from the host, so `node:path` on the client would not
+help either. PR #4169 (merged as `19ae7be1ba`) splits on `/[\\/]/`. Its two new
+Windows-path tests failed with the old lines and passed with the fix (vitest, 13 → 15
+passing).

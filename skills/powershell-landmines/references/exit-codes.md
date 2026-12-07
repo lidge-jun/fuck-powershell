@@ -292,7 +292,8 @@ minutes. The supervisor ended only the direct child, which is the orphan half of
 this case. A Windows regression test reproduced it: with the ready pipe dropped, the
 child outlived its owner and the wait ended in `WAIT_TIMEOUT`.
 
-Open PR #4158 applies the Job Object fix. Three details are worth copying:
+PR #4158 (merged as `e10fda6b05`) applies the Job Object fix. Three details are worth
+copying:
 
 - **Assign before the child runs.** The first version assigned the job after spawn,
   and review found that the child could execute, and start children of its own,
@@ -313,7 +314,7 @@ Open PR #4158 applies the Job Object fix. Three details are worth copying:
 
 The audit that found this (goat-si/goat #4159, WA-3) found the same gap in GOAT's
 provider and package-installer children, where Stop and timeouts end only the direct
-child. That fix is still pending.
+child. As of 2026-12-07 that fix had not landed.
 
 
 ---

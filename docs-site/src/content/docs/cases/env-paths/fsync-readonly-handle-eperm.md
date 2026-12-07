@@ -85,10 +85,10 @@ for read access only.
 GOAT 2's phone pairing store (`phones::write_atomic`) and UI receipts
 (`persist_ui_locked`) did this; 24 other folder syncs in the tree were already
 Unix-only or best-effort. A source audit against this corpus found them
-(goat-si/goat #4159). Open PR #4163 runs the folder sync on Unix only and adds a
-ratchet (`windows-readonly-sync`, max 0) that rejects a new unguarded
-`File::open(..).sync_all()` outside `cfg(unix)`. Its evidence so far is Linux tests
-and the ratchet's failing-first run; NOT RUN: the Windows failing-first run on PC1.
+(goat-si/goat #4159). PR #4163 (merged as `6910655fb7`) runs the folder sync on Unix
+only and adds a ratchet (`windows-readonly-sync`, max 0) that rejects a new unguarded
+`File::open(..).sync_all()` outside `cfg(unix)`. On Linux the ratchet failed first (2
+hits, `phones.rs:1343` and `remote_dispatch.rs:1355`) and passed after the fix. The GOAT lane reported that this PC1 run failed before the fix and passed after it; that result is not yet in the PR's public record.
 
 ```rust
 #[cfg(unix)]
@@ -101,5 +101,7 @@ std::fs::File::open(dir)?.sync_all()?;      // POSIX: make the rename durable
 - <https://github.com/lidge-jun/opencodex/actions/runs/33590540220>
 - <https://github.com/lidge-jun/opencodex/blob/dev/tests/codex-transition-state-adoption.test.ts>
 - <https://github.com/goat-si/goat/pull/4163>
+- <https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-mesh/src/phones.rs#L1343-L1346>
+- <https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-core/src/mcp/remote_dispatch.rs#L1356-L1359>
 - <https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L93>
 - <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>

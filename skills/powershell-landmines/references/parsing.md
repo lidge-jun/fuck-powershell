@@ -166,6 +166,17 @@ someone on a Mac.
 rather than at the basename: POSIX path logic applied to a Windows path that a
 Windows API will happily honor.
 
+## GOAT 2 occurrence (2026-12-07)
+
+The same split in a UI. GOAT 2's web app labelled a thread that has no project by
+the last segment of the host's working folder, computed with `cwd.split("/")`. On a
+Windows host the thread header and Settings › Archived threads therefore showed the
+whole path (`C:\Users\super\Developer\repo`) instead of `repo`. The browser runs on
+any OS while the path comes from the host, so `node:path` on the client would not
+help either. PR #4169 (merged as `19ae7be1ba`) splits on `/[\\/]/`. Its two new
+Windows-path tests failed with the old lines and passed with the fix (vitest, 13 → 15
+passing).
+
 
 ---
 
