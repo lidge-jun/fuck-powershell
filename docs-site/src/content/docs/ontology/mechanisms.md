@@ -285,6 +285,12 @@ Exit codes cross process/host boundaries by convention, not guarantee: hosts, wr
 
 Cases: [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/) · [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [start-process-null-exitcode](/fuck-powershell/cases/exit-codes/start-process-null-exitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
 
+## Explorer slash switch parsing
+
+Explorer command-line parsing may interpret forward slashes in a Windows path as switch syntax, so a slash-separated folder argument can open the wrong location.
+
+Cases: [explorer-forward-slash-switch](/fuck-powershell/cases/env-paths/explorer-forward-slash-switch/)
+
 ## expression vs command mode
 
 PowerShell chooses command or expression parsing from the first token of a line. A leading quoted string selects expression mode, so the string is a value and the argument after it is a syntax error, regardless of whether the path names an executable.
@@ -320,6 +326,12 @@ Cases: [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-read
 Git checkout can convert LF text to CRLF, changing the bytes hashed on different machines.
 
 Cases: [autocrlf-invalid-pnpm-patch](/fuck-powershell/cases/encoding/autocrlf-invalid-pnpm-patch/)
+
+## Git parses GIT_SSH_COMMAND as a shell command
+
+Git interprets GIT_SSH_COMMAND as a shell command string, so unquoted spaces and shell escapes in an interpolated argument change the arguments received by the SSH program.
+
+Cases: [git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/)
 
 ## Git can check out a symbolic link as a plain file containing its target
 
@@ -548,6 +560,24 @@ Cases: [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-glo
 NTFS does not update a file's last-access time on ordinary reads: client SKUs have had NtfsDisableLastAccessUpdate=1 since Vista/7, and Windows 10 1803+/Server 2019+ use a "system managed" mode (fsutil DisableLastAccess = 2/3) that enables updates only on small volumes and coalesces them to once per hour. atime is therefore not evidence that a read happened.
 
 Cases: [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/)
+
+## OpenSSH config inherited ACL
+
+A Windows SSH config inherits an ACL granting another account write access, and OpenSSH rejects the config when its permission checks find it too permissive.
+
+Cases: [openssh-config-acl-rejected](/fuck-powershell/cases/env-paths/openssh-config-acl-rejected/)
+
+## unquoted OpenSSH proxy host expansion
+
+Win32 OpenSSH may substitute a host name into a ProxyCommand command line without quoting it, then start the program without a shell; whitespace in that name can be parsed as argument separators by the target.
+
+Cases: [openssh-proxycommand-no-shell](/fuck-powershell/cases/args-quoting/openssh-proxycommand-no-shell/)
+
+## Windows OpenSSH session process lifetime
+
+Windows OpenSSH session process accounting can tie descendants to the session's lifetime: a remaining child may delay channel completion, and a process intended to survive disconnect may instead be terminated with the session job.
+
+Cases: [openssh-session-job-kills-background](/fuck-powershell/cases/ci-agents/openssh-session-job-kills-background/) · [win-openssh-channel-descendant-delay](/fuck-powershell/cases/ci-agents/win-openssh-channel-descendant-delay/)
 
 ## optional VBScript engine
 
@@ -854,6 +884,12 @@ Cases: [windows-sigterm-skips-handler](/fuck-powershell/cases/exit-codes/windows
 Node returns zero load averages on Windows where the Unix load-average metric is unavailable, so a consumer may mistake the sentinel for an idle host.
 
 Cases: [windows-load-average-always-zero](/fuck-powershell/cases/ci-agents/windows-load-average-always-zero/)
+
+## Windows OpenSSH profile home
+
+The examined Windows OpenSSH implementation resolves its SSH home from the token user's profile registry entry rather than the HOME or USERPROFILE environment variable, so a wrapper using an overridden environment home can select different files.
+
+Cases: [windows-openssh-profile-home](/fuck-powershell/cases/env-paths/windows-openssh-profile-home/)
 
 ## Windows pipes lack POSIX poll
 

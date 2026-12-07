@@ -640,6 +640,44 @@ different interpreter based on the host, and `npm run` never says so.
 ---
 
 
+# A background server started over Windows OpenSSH may not survive the session
+
+## Symptom
+
+A server launched in an SSH session can disappear when the session ends, despite a detached spawn. **OBSERVED:** GOAT's source says "neither `nohup` nor a detached Node spawn outlives the session" and its commit says the Windows server was started outside the SSH job via WMI. The source gives no exit log, version, or independent measurement.
+
+## Repro
+
+**INFERRED probe:** On a Windows OpenSSH server with Node installed, create a new folder for the probe on the server, writable by the SSH account (for example `$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-sshjob-" + [guid]::NewGuid().ToString("N")))`), and save this as `launch.js` in it. It writes one PID file per run, named after the launcher's own PID:
+
+```js
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'],
+  { detached: true, stdio: 'ignore' });
+fs.writeFileSync(path.join(__dirname, 'child-' + process.pid + '.pid'), String(child.pid), { flag: 'wx' });
+child.unref();
+```
+
+From a separate client run `ssh host 'node "C:/path/to/folder/launch.js"'` with the folder written in forward slashes and quoted for the server's shell (disconnect if the session stays open), then run `node "<folder>\launch.js"` once locally on the server for comparison. Reconnect and check every PID file: `Get-ChildItem <folder> -Filter child-*.pid | ForEach-Object { Get-Process -Id (Get-Content $_) -ErrorAction SilentlyContinue }`. Stop each surviving test child with `Stop-Process -Id <pid>` after confirming its command line is the probe's `node -e`, then delete the folder. Session policy, server version, timing, and SSH shell can change the outcome.
+
+## Cause
+
+**OBSERVED:** the source attributes the lifetime to a Windows OpenSSH session job and says `Win32_Process.Create` creates the process outside it. **INFERRED:** detaching a Node child does not necessarily remove it from job membership; lifetime must be checked independently of whether it inherited standard streams. The evidence does not establish exactly when every OpenSSH version closes its job or kills members.
+
+## Workaround
+
+For a persistent service, use a separately managed service or scheduled task with appropriate permissions and explicit ownership. GOAT uses WMI `Win32_Process.Create` on the remote host, checks its return value, and discovers the child's PID. Validate its identity and lifetime, control its access and output, and account for WMI permissions and command-line quoting; this is not a universal guarantee for every job policy.
+
+## Verification note
+
+No Windows reproduction was run this round. The source comment is a project report, not a captured failure transcript. The proposed Node probe and its exact behavior remain unverified; the incident does not specify PowerShell or OpenSSH versions.
+
+
+---
+
+
 # A cold PowerShell module discovery can exhaust an ACL inspection timeout
 
 ## Symptom
@@ -1140,6 +1178,48 @@ gate still turns the pre-recovery request into200 and fails the assertion.
 Use operation-specific bounds, preserve their ordering, and measure the stage
 that expired. Never assume that a generous outer test timeout can compensate
 for an inner deadline that rejects a healthy child first.
+
+
+---
+
+
+# A surviving watchdog child can delay Windows OpenSSH channel completion
+
+## Symptom
+
+An SSH command has finished its useful work but its client waits for a short-lived watchdog descendant. **OBSERVED:** GOAT's commit reports "wrapped echo 2.6 s against 0.6 s" on a Windows host, attributing the extra wait to a sleep tick that outlived the watchdog. The watchdog's streams were redirected to `/dev/null` in the cited implementation.
+
+## Repro
+
+**INFERRED probe:** Configure Windows OpenSSH with Git Bash as its login shell and connect from a client with SSH access. Compare elapsed times of the following two remote scripts, supplied through `ssh host 'bash -s'` on standard input:
+
+```bash
+# control
+printf 'done\n'
+```
+
+```bash
+# watchdog-like orphaned tick
+(sleep 5 & wait) >/dev/null 2>&1 </dev/null &
+watchdog=$!
+sleep 1
+kill "$watchdog"
+printf 'done\n'
+```
+
+Measure time until the client exits, and compare with the control. Check the descendant separately if possible. The one-second sleep lets the tick start but does not prove timing on every host; the probe is not a verbatim copy of GOAT's wrapper.
+
+## Cause
+
+**OBSERVED:** GOAT attributes the delay to Windows OpenSSH keeping the session channel open while the sleep descendant lives, despite redirected streams. **INFERRED:** ending the watchdog alone does not end the tick, and the session's process-lifetime accounting may delay channel closure. The source does not isolate the exact Windows/OpenSSH implementation or establish that every descendant always delays every channel.
+
+## Workaround
+
+Avoid leaving a separate sleep process behind when stopping the watchdog. GOAT uses Bash `read -t` on a private FIFO with an elapsed-time deadline, so the wait runs inside the watchdog; it falls back to a sleep tick when setup or shell support fails. Alternatively ensure a known child is terminated and reaped without signalling a recycled PID. Validate deadline behavior and cleanup on the actual shell.
+
+## Verification note
+
+No Windows reproduction was run this round. The reported timings are project measurements, not an independent run; shell and OpenSSH versions were not recorded in the commit. Git Bash is an additional mainstream runtime required for this probe.
 
 
 ---

@@ -764,6 +764,72 @@ sentence on stdout that a merge driver treats as its output.
 ---
 
 
+# a Windows key path in GIT_SSH_COMMAND is parsed as shell words
+
+## Symptom
+
+A release helper constructs `GIT_SSH_COMMAND` by inserting a deploy-key path after
+`ssh -i`. A path containing spaces and backslashes can reach SSH as the wrong
+arguments, so the intended key is not used and the Git operation can fail.
+
+OBSERVED in the commit: the old helper interpolated the path unquoted. The new
+test checks the complete generated string for a path with spaces and backslashes.
+The commit reports that this assertion failed against the old implementation; it
+does not record an actual Windows SSH error or a successful connection.
+
+## Repro
+
+INFERRED, with Git for Windows on PATH. This uses a local shell script to show the
+arguments Git gives its SSH command; no key, server or network connection is needed.
+Run in PowerShell in a disposable session:
+
+```powershell
+$script = Join-Path $env:TEMP ('fpx-ssh-args-' + [guid]::NewGuid().ToString('N') + '.sh')
+[IO.File]::WriteAllText($script, '#!/bin/sh' + "`n" + 'printf "<%s>\n" "$@" >&2' + "`n" + 'exit 1' + "`n")
+$scriptSh = $script.Replace('\', '/')
+$env:GIT_SSH_VARIANT = 'ssh'
+$env:GIT_SSH_COMMAND = 'sh "' + $scriptSh + '" -i C:\Users\Jun Kim\.ssh\key'
+git ls-remote ssh://example.invalid/repo
+$env:GIT_SSH_COMMAND = 'sh "' + $scriptSh + '" -i "C:\\Users\\Jun Kim\\.ssh\\key"'
+git ls-remote ssh://example.invalid/repo
+Remove-Item Env:GIT_SSH_COMMAND, Env:GIT_SSH_VARIANT
+Remove-Item $script
+```
+
+The capture script intentionally exits 1, so Git reports failure in both runs.
+Compare its printed argument lines: the first command is expected to split the key
+path and consume backslashes; the second should pass one intact path after `-i`.
+Git also appends its own connection arguments. These expectations have not been
+verified on Windows in this round.
+
+## Cause
+
+`GIT_SSH_COMMAND` is a shell command string, not an argv array. Git's shell
+interprets spaces and backslashes in the interpolated value before the SSH command
+receives its arguments. This can occur on other platforms too; Windows paths make
+both separators and spaces particularly easy to encounter. This is independent of
+PowerShell's own argument parsing: the extra parsing happens inside Git.
+
+## Workaround
+
+Quote the entire key path for the shell that Git uses. The cited helper wraps the
+argument in double quotes and escapes backslashes, double quotes, dollar signs and
+backticks inside that quoted string. Generate this quoting at the point the command
+string is built; a PowerShell variable or a native argv array alone does not quote
+its contents for Git's later shell. For a fixed path, the second capture command
+above illustrates the form. Test argument boundaries with the installed Git before
+using a real remote.
+
+## Verification note
+
+No Windows execution was performed in this round. The source test verifies a
+constructed string, not the actual invocation of SSH; the local capture repro and
+its expected output are inferred from the cited change.
+
+
+---
+
+
 # Joining command fragments with '; ' splits Start-Process mid-call
 
 ## Symptom
@@ -868,6 +934,46 @@ and an agent that has read only one of them will apply it everywhere and break t
 other half of the matrix. If you are emitting a command that a host will dispatch,
 you need both facts at the same time.
 
+
+
+---
+
+
+# An unquoted OpenSSH host expansion can become extra ProxyCommand arguments
+
+## Symptom
+
+A proxy program receives extra words as arguments when an SSH alias contains spaces. A word that looks like an option can change how the proxy operates. **OBSERVED:** GOAT's commit says a name with spaces could pass its proxy a `--home` flag; its test supplies already split arguments and checks that a flag after the node is rejected. It does not run OpenSSH.
+
+## Repro
+
+**INFERRED probe:** On Windows with OpenSSH and Node installed, run in PowerShell; everything lives in a new temporary folder:
+
+```powershell
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-sshproxy-" + [guid]::NewGuid().ToString("N")))
+$argv = (Join-Path $d 'argv.cjs').Replace('\', '/')
+Set-Content -LiteralPath $argv -Value 'console.error(JSON.stringify(process.argv.slice(2))); process.exit(1)'
+$node = (Get-Command node).Source.Replace('\', '/')
+$cfg = Join-Path $d 'probe-config'
+Set-Content -LiteralPath $cfg -Value "Host pen-*`n    ProxyCommand ""$node"" ""$argv"" %n 22"
+ssh -F $cfg "pen-a --home elsewhere"
+ssh -F $cfg pen-a
+Remove-Item -LiteralPath $d -Recurse
+```
+
+Inspect the JSON printed on stderr for each call. The proxy intentionally exits without a connection. If the installed client rejects the alias before invoking the proxy, record that result; the proposed split is not established on that version.
+
+## Cause
+
+**OBSERVED:** the test comment attributes the split to Win32 OpenSSH placing the typed host unquoted on the ProxyCommand line and launching without a shell. The Windows builder describes CreateProcessW and Windows command-line parsing. **INFERRED:** whitespace in an unquoted substitution may therefore create separate arguments in the receiving executable. This is distinct from PowerShell reconstructing a native command's arguments.
+
+## Workaround
+
+Treat expanded names as untrusted input. Reject names outside a constrained alias grammar and ensure option parsing cannot consume words after a positional name. Where supported and tested, quote substitutions using the actual receiving program's Windows argument rules. GOAT's Windows fallback kept `%n` unquoted but stopped parsing options after the node; its Unix fallback applies separate shell protections. Do not assume shell quoting rules transfer to Windows OpenSSH.
+
+## Verification note
+
+No Windows reproduction was run in this round. The test simulates the already split vector, not the SSH expansion; accepted host syntax and behavior depend on the installed OpenSSH version. PowerShell version is not specified by the incident.
 
 
 ---
