@@ -83,6 +83,12 @@ Invalid argument from spawn — on Windows typically the .cmd/.bat hardening or 
 
 [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
 
+## empty-backup-path
+
+A file replacement operation receives an empty backup path where a null backup name was intended, and fails; the cited incident does not record the exception text.
+
+[powershell-nullstring-file-replace](/fuck-powershell/cases/args-quoting/powershell-nullstring-file-replace/)
+
 ## enametoolong
 
 Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR_BUFFER_OVERFLOW; Node surfaces both as ENAMETOOLONG while Python maps the same code to ENOENT, so one wall is reported as two different problems.
@@ -123,7 +129,7 @@ cmd.exe rejects a %~ batch-parameter substitution it cannot resolve, reports the
 
 Downstream JSON parse failure after the shell shredded quoted arguments.
 
-[backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/)
+[backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/) · [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/)
 
 ## invalid-url-scheme
 
@@ -177,7 +183,13 @@ Parameter binding failure — often an alias hijack or interpolated/mangled argu
 
 PowerShell parser rejection — e.g. && on 5.1.
 
-[ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
+[ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
+
+## pnpm-invalid-patch
+
+pnpm reports that a dependency patch is invalid or cannot be applied.
+
+[autocrlf-invalid-pnpm-patch](/fuck-powershell/cases/encoding/autocrlf-invalid-pnpm-patch/)
 
 ## process-timeout
 

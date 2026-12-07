@@ -111,3 +111,18 @@ line is now a qualified warning, with goat 40a1384 and opencodex 49a0231 as dire
 | sandbox-home-does-not-isolate-registry | opencodex 2d96107, a19511f (fake home's .local/bin landed on the real user PATH) |
 | windows-deleted-watch-repeats | goat 20e5950 (worktree removal spun the server until it hung) |
 
+
+### Batch 6 — encoding (6 cases)
+
+| case | evidence |
+|---|---|
+| autocrlf-invalid-pnpm-patch | goat b4affab (ERR_PNPM_INVALID_PATCH; 132 CRLF lines in a patch before, 0 after); paperthin 13e6312 (normalized content digest) |
+| git-bash-text-mode-hides-crlf | show-me-the-env b75fd22, 5599458 (CRLF message passed locally, failed on Linux CI) |
+| prepended-text-displaces-utf8-bom | opencodex 583f5a2 (BOM moved to byte 58: Expected a key but found 0xEF) |
+| windows-utf8-bom-json-parse | opencodex fc0f24a |
+| python-isolated-mode-ignores-utf8-env | goat 88f1625 (Azure CLI launcher's -I ignores PYTHONUTF8) |
+| powershell-nullstring-file-replace | goat 738c6fa (red/green run on a Windows host) |
+
+paperthin 13e6312 (proposed as git-crlf-content-digest-mismatch) folded into autocrlf-invalid-pnpm-patch: same
+mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
+

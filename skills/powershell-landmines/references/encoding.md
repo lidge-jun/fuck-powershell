@@ -1,4 +1,32 @@
 
+# Git CRLF checkout can make pnpm reject a dependency patch
+
+## Symptom
+
+OBSERVED: the cited `.gitattributes` comment reports that pnpm refuses `patches/*.patch` with `ERR_PNPM_INVALID_PATCH` when `core.autocrlf=true` converts checkout lines. The commit message records 132 CRLF lines in a patch before the change and zero after it. It also mentions a shell script; that is a separate consumer.
+
+## Repro
+
+Historical mechanism sketch, not run in this lane: on Windows with Git, Node and pnpm, create a small package, add a dependency such as `is-number`, and use `pnpm patch is-number` to edit an actual line in its extracted package. Run `pnpm patch-commit` on the directory printed by pnpm, then commit the resulting manifest, lockfile and LF patch to Git. In a fresh clone made with `git -c core.autocrlf=true clone <local-repository> <clone>`, inspect the patch bytes for CRLF and run `pnpm install --frozen-lockfile`. Compare a fresh clone configured with LF checkout using a `.gitattributes` rule committed before cloning. Record the pnpm version and actual output: the source does not establish that every pnpm version or every patch fails.
+
+## Cause
+
+INFERRED: checkout conversion changes the patch bytes presented to pnpm; a patch application sensitive to those bytes can reject a hunk. The cited source reports the correlation and error but does not identify the exact parser or matching rule.
+
+The same conversion breaks anything that hashes the working tree. paperthin normalizes line endings before computing a content digest so that "a CRLF checkout equals an LF one" (commit 13e6312); without that, the same commit produces different digests on a Windows checkout with autocrlf than on Linux.
+
+## Workaround
+
+Pin LF for patch files in `.gitattributes`, for example `*.patch text eol=lf`, then refresh the working tree and install again. The cited repository instead sets `* text=auto eol=lf`, with explicit CRLF exceptions for `.cmd` and `.bat` files. Check existing files and attributes before applying a broad rule.
+
+## Verification note
+
+No Windows reproduction was run in this lane. The cited commit reports the error and line-ending counts; it does not provide a complete standalone fixture or establish an affected pnpm version range.
+
+
+---
+
+
 # your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing
 
 ## Symptom
@@ -416,6 +444,32 @@ worth knowing together.
 ---
 
 
+# Git for Windows text filters can hide CR bytes from a local check
+
+## Symptom
+
+OBSERVED: the hook comment reports a CRLF message passed locally and failed the equivalent check on Linux CI, attributing this to Git for Windows sed and grep. The comment says measured 2026-11-13, later than the October commit containing it; that date is inconsistent and needs investigation.
+
+## Repro
+
+On Git Bash, work in a new temporary folder: `d=$(mktemp -d); printf 'feat(x): demo\r\n' > "$d/msg"`, then compare `od -An -c "$d/msg"` against `sed -n '1p' "$d/msg" | od -An -c`, and finish with `rm -r "$d"`. Compare a CR-sensitive check on the original with the output of the filter. Exact behavior depends on the installed tools and modes; this sketch has not been independently verified on Windows.
+
+## Cause
+
+The source attributes the discrepancy to text processing dropping CR before the downstream validation. INFERRED: the filter boundary and mode should be established on the target Git version before treating every sed or grep invocation as affected.
+
+## Workaround
+
+Check the original bytes through a binary-safe reader, such as `od -An -c msg`, before applying text filters. Scope the input to the actual message if comments or a scissors section must be excluded.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
 # editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about
 
 ## Symptom
@@ -548,6 +602,74 @@ default to BOM-less UTF-8, so the same script writes different bytes per runtime
 - On 5.1, when you need BOM-less UTF-8, drop to .NET:
   `[System.IO.File]::WriteAllText($path, $text)`.
 - Lint generated artifacts for BOMs in CI.
+
+
+---
+
+
+# Prepending text can move a UTF-8 BOM into a config document
+
+## Symptom
+
+OBSERVED: the source says generated lines moved a TOML BOM to byte 58 and the next parse failed with `Expected a key but found (0xEF)` after a write reported success. The commit does not establish that this occurred on Windows.
+
+## Repro
+
+With Bun installed, compare `Bun.TOML.parse('a = 1\n' + '\uFEFF' + 'b = 2\n')` with a parse of an otherwise equivalent BOM-free document. A Windows editor can supply an initial BOM. Parser-specific behavior should be checked against the actual target parser.
+
+## Cause
+
+A line editor inserting at index zero treats the leading U+FEFF as part of the first line instead of a document prefix. After insertion it is inside the TOML syntax.
+
+## Workaround
+
+Detach a single leading BOM before editing and restore it at the beginning, or deliberately emit BOM-free UTF-8 when supported. Parse the resulting document with the target parser before accepting the write.
+
+## Verification note
+
+The cited evidence does not establish an observed failure on Windows or Windows CI. The standalone reproduction is a mechanism sketch and has not been run on Windows in this lane.
+
+
+---
+
+
+# Python isolated mode ignores the UTF-8 environment override
+
+## Symptom
+
+OBSERVED: The cited source comment says the Azure CLI launcher's `-I` implies `-E`, so `PYTHONUTF8` and `PYTHONIOENCODING` are ignored, and that the ANSI code page loses text it cannot encode. The change invokes a known installation's Python with `-X utf8`. The commit does not record a live Windows failure or exact output.
+
+INFERRED: Setting `PYTHONUTF8=1` in the parent can appear to work for ordinary Python launches but not for a launcher using `-I`. On a Windows system whose default is not UTF-8, output may therefore use an unexpected encoding.
+
+## Repro
+
+On Windows with Python 3.11–3.14 installed as `python`, and a configuration where isolated Python does not enable UTF-8 mode by default, run in PowerShell:
+
+```powershell
+$old = $env:PYTHONUTF8
+try {
+    $env:PYTHONUTF8 = '1'
+    python -c "import sys; print(sys.flags.utf8_mode)"
+    python -I -c "import sys; print(sys.flags.utf8_mode)"
+    python -X utf8 -I -c "import sys; print(sys.flags.utf8_mode)"
+} finally {
+    $env:PYTHONUTF8 = $old
+}
+```
+
+INFERRED: The expected flags are `1`, `0`, and `1`. If UTF-8 mode is already the isolated interpreter's default, the second result can also be `1`; this flag comparison then cannot demonstrate the difference.
+
+## Cause
+
+`-I` implies `-E`, which ignores Python-specific environment settings. This differs from the parent decoding a subprocess with its own locale, and from text mode translating line endings. Standard stream and file encoding also depend on how Python is invoked and connected; a UTF-8 child still requires a compatible reader.
+
+## Workaround
+
+When you control the Python invocation, pass `-X utf8` explicitly alongside `-I`, as the cited change does, and decode its output consistently. For a third-party launcher, check that its documented interface permits changing interpreter arguments; an environment setting alone is insufficient under isolation.
+
+## Verification note
+
+No Windows reproduction was run in this lane. The source comment and code change support the mechanism; the standalone commands and expected results are inferred and depend on the stated Python configuration.
 
 
 ---
@@ -1112,6 +1234,42 @@ It is a correction to that case's workaround section as much as a new landmine.
 ## Environment
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11.
+
+
+---
+
+
+# A UTF-8 BOM survives Node decoding and JSON.parse rejects it
+
+## Symptom
+
+OBSERVED: the commit adds a leading-BOM removal before JSON.parse and a test for Windows UTF-8 BOM imports; it records no pre-fix Windows exception.
+
+## Repro
+
+In Windows PowerShell 5.1 (it works in a new temporary folder):
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-bom-" + [guid]::NewGuid().ToString("N")))
+$f = Join-Path $dir 'input.json'
+Set-Content -Encoding utf8 -LiteralPath $f -Value '{"a":1}'
+node -e "const fs=require('fs'); const t=fs.readFileSync(process.argv[1],'utf8'); try { JSON.parse(t) } catch (e) { console.log('raw:', e.message) } console.log(JSON.parse(t.replace(/^\uFEFF/, '')))" $f
+Remove-Item -LiteralPath $dir -Recurse
+```
+
+Windows PowerShell 5.1 writes UTF-8 with a BOM; the first parse fails and the second, after removing one leading U+FEFF, succeeds.
+
+## Cause
+
+The UTF-8 decoder exposes the BOM as U+FEFF; JSON.parse does not accept it before the JSON value. This is distinct from a BOM embedded in a JSON string.
+
+## Workaround
+
+Remove only a leading U+FEFF at the input boundary before parsing, preserving characters inside string values. Alternatively write BOM-free UTF-8.
+
+## Verification note
+
+The cited evidence does not establish an observed failure on Windows or Windows CI. The standalone reproduction is a mechanism sketch and has not been run on Windows in this lane.
 
 
 ---
