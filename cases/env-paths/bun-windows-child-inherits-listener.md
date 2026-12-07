@@ -42,7 +42,7 @@ await server.stop(true);
 process.exit(0);
 ```
 
-After the parent exits, try binding the printed port, for example with `bun -e "Bun.serve({hostname:'127.0.0.1',port:PORT,fetch:()=>new Response('ok')})"` after replacing PORT with the printed number. On the reported versions the bind fails while the child is alive; retry after its 30-second timer ends. As a control remove the spawn and unref lines and repeat. The child exits on its own; stop any successfully bound test server and remove the temporary directory.
+After the parent exits, try binding the printed port, for example with `bun -e "Bun.serve({hostname:'127.0.0.1',port:PORT,fetch:()=>new Response('ok')})"` after replacing PORT with the printed number. On the reported versions the bind fails while the child is alive; retry after its 30-second timer ends. As a control remove the spawn and unref lines, change the log line to `console.log(`port=${server.port}`)`, and repeat. The child exits on its own; stop any successfully bound test server and remove the temporary directory.
 
 ## Cause
 
