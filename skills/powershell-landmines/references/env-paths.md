@@ -2318,7 +2318,19 @@ OBSERVED: the commit says the Windows CI fixture expected a 0644 file to be non-
 
 ## Repro
 
-Create a disposable file with Node `fs.writeFileSync('probe.txt', 'x', {mode: 0o644})`, then call `fs.accessSync('probe.txt', fs.constants.X_OK)`. Compare the result on Windows and a POSIX system where the mode is applied. This standalone sketch is inferred and has not been run here.
+Run this in Node; it works in a new temporary folder:
+
+```js
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fpx-xok-'));
+const file = path.join(dir, 'probe.txt');
+fs.writeFileSync(file, 'x', { mode: 0o644, flag: 'wx' });
+try { fs.accessSync(file, fs.constants.X_OK); console.log('X_OK passed'); }
+catch (e) { console.log('X_OK failed:', e.code); }
+fs.rmSync(dir, { recursive: true });
+```
+
+ Compare the result on Windows and a POSIX system where the mode is applied. This standalone sketch is inferred and has not been run here.
 
 ## Cause
 
