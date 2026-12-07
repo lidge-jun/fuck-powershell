@@ -9,7 +9,7 @@ Saw an error? Find the landmine.
 
 Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1.
 
-[umask-private-file-group-writable](/fuck-powershell/cases/permissions/umask-private-file-group-writable/) (linux, macos) · [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/) · [windows-unix-socket-lstat-eacces](/fuck-powershell/cases/env-paths/windows-unix-socket-lstat-eacces/)
+[umask-private-file-group-writable](/fuck-powershell/cases/permissions/umask-private-file-group-writable/) (linux, macos) · [systemd-user-namespace-root-overflow-uid](/fuck-powershell/cases/permissions/systemd-user-namespace-root-overflow-uid/) (linux) · [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/) · [windows-unix-socket-lstat-eacces](/fuck-powershell/cases/env-paths/windows-unix-socket-lstat-eacces/)
 
 ## account-sid-mapping
 
@@ -125,11 +125,17 @@ Wrong file type for execution — e.g. attempting to CreateProcess a .ps1 script
 
 [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [dot-sh-association-exits-zero](/fuck-powershell/cases/env-paths/dot-sh-association-exits-zero/)
 
+## eilseq
+
+A filesystem or runtime operation reports an illegal byte sequence, including an invalid filename byte sequence.
+
+[macos-apfs-non-utf8-filenames](/fuck-powershell/cases/encoding/macos-apfs-non-utf8-filenames/) (macos)
+
 ## einval
 
 Invalid argument from spawn — on Windows typically the .cmd/.bat hardening or malformed argv.
 
-[spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
+[macos-unix-socket-path-limit](/fuck-powershell/cases/env-paths/macos-unix-socket-path-limit/) (macos) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
 
 ## electron-sandbox-startup-failure
 
@@ -147,7 +153,7 @@ A file replacement operation receives an empty backup path where a null backup n
 
 Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR_BUFFER_OVERFLOW; Node surfaces both as ENAMETOOLONG while Python maps the same code to ENOENT, so one wall is reported as two different problems.
 
-[createprocess-cmdline-32767](/fuck-powershell/cases/args-quoting/createprocess-cmdline-32767/) · [max-path-260](/fuck-powershell/cases/env-paths/max-path-260/)
+[macos-path-max-1024](/fuck-powershell/cases/env-paths/macos-path-max-1024/) (macos) · [createprocess-cmdline-32767](/fuck-powershell/cases/args-quoting/createprocess-cmdline-32767/) · [max-path-260](/fuck-powershell/cases/env-paths/max-path-260/)
 
 ## enoent
 
@@ -196,6 +202,12 @@ A listener inspection rejects a valid listener because its input exceeds an assu
 Windows reports a runtime that aborted itself with the fastfail code 0xC0000409, whose documented meaning is stack buffer overrun; a libuv assertion during teardown surfaces this way and misdescribes the cause.
 
 [process-exit-fastfail-0xc0000409](/fuck-powershell/cases/exit-codes/process-exit-fastfail-0xc0000409/)
+
+## file-access-denied
+
+A process cannot open a file because filesystem access checks deny it permission.
+
+[atomic-rename-replaces-file-ownership](/fuck-powershell/cases/permissions/atomic-rename-replaces-file-ownership/) (linux)
 
 ## git-process-crash
 
@@ -405,13 +417,19 @@ An application refuses a preflight after a SQLite read fails.
 
 A Git operation using an SSH transport fails when the SSH command cannot use the intended identity or arguments.
 
-[git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/) (windows, macos)
+[git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/) (windows, macos) · [macos-open-over-ssh-inherits-ssh-environment](/fuck-powershell/cases/env-paths/macos-open-over-ssh-inherits-ssh-environment/) (macos)
 
 ## ssh-invalid-quotes
 
 An SSH client reports invalid quotes while parsing an option or configuration input.
 
 [msys-openssh-windows-paths](/fuck-powershell/cases/env-paths/msys-openssh-windows-paths/)
+
+## stale-file-identity-refusal
+
+A tool reports that its managed file was replaced and refuses to repair it because a stored file identity no longer matches.
+
+[apfs-device-number-changes-after-reboot](/fuck-powershell/cases/env-paths/apfs-device-number-changes-after-reboot/) (macos)
 
 ## swift-sdk-unsupported
 
@@ -477,7 +495,7 @@ A program incorrectly prompts for interactive input when stdin is not a terminal
 
 A CLI reports prose words as unknown flags because the shell split one argument into many.
 
-[prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+[systemctl-value-unsupported-old-systemd](/fuck-powershell/cases/versions/systemctl-value-unsupported-old-systemd/) (linux) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
 
 ## unset-variable
 
