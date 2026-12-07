@@ -39,6 +39,12 @@ On Windows a watched parent can report a change to a child directory when entrie
 
 Cases: [ancestor-watch-child-churn](/fuck-powershell/cases/env-paths/ancestor-watch-child-churn/)
 
+## APFS rejects invalid UTF-8 names
+
+On the observed macOS APFS filesystem, creating a filename containing invalid UTF-8 bytes fails with EILSEQ.
+
+Cases: [macos-apfs-non-utf8-filenames](/fuck-powershell/cases/encoding/macos-apfs-non-utf8-filenames/) (macos)
+
 ## app execution alias stub
 
 A Microsoft Store App Execution Alias is a real file that resolves by name and, when run, advertises the Store instead of starting the program. Presence checks all pass and only execution disagrees.
@@ -290,6 +296,12 @@ Cases: [setsid-escapes-process-group-cleanup](/fuck-powershell/cases/processes/s
 DETACHED_PROCESS (Node detached:true) starts a child with no console. CREATE_NO_WINDOW is ignored alongside it, so every console program that child later starts without its own flag gets a new, visible console.
 
 Cases: [detached-child-console-windows](/fuck-powershell/cases/ci-agents/detached-child-console-windows/)
+
+## Device number is not durable across reboot
+
+A filesystem device number used for current stat identity can change across reboots even when the file and inode remain unchanged.
+
+Cases: [apfs-device-number-changes-after-reboot](/fuck-powershell/cases/env-paths/apfs-device-number-changes-after-reboot/) (macos)
 
 ## MS-DOS device names reserved in every directory
 
@@ -567,6 +579,12 @@ A registered job may restart from its loaded definition without rereading a chan
 
 Cases: [launchd-caches-loaded-plist](/fuck-powershell/cases/services/launchd-caches-loaded-plist/) (macos)
 
+## A launchd job unloads itself
+
+A process handling a request can be terminated when it unloads the launchd job that owns it, before later cleanup runs.
+
+Cases: [launchd-unload-terminates-own-handler](/fuck-powershell/cases/services/launchd-unload-terminates-own-handler/) (macos)
+
 ## launchservices open activates
 
 open (LaunchServices) activates the app it launches unless asked not to (-g), and an app that shows and focuses its first window activates itself as well.
@@ -620,6 +638,12 @@ Cases: [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/maco
 A resolved macOS ACL principal display name is a directory record name and does not independently establish a numeric UID.
 
 Cases: [macos-acl-display-names-not-uid](/fuck-powershell/cases/permissions/macos-acl-display-names-not-uid/) (macos)
+
+## macOS data volume has canonical aliases
+
+A macOS path may canonicalize to a /System/Volumes/Data spelling for the same root, so literal comparisons against the root spelling miss it.
+
+Cases: [macos-data-volume-canonical-root](/fuck-powershell/cases/env-paths/macos-data-volume-canonical-root/) (macos)
 
 ## macOS dynamic proxy store
 
@@ -849,6 +873,12 @@ Distinct path strings can resolve through symbolic links to the same filesystem 
 
 Cases: [macos-temp-path-realpath-alias](/fuck-powershell/cases/env-paths/macos-temp-path-realpath-alias/) (macos)
 
+## Path length is bounded in bytes
+
+Path operations can reject paths that exceed the operating system path length limit, even if each component is valid.
+
+Cases: [macos-path-max-1024](/fuck-powershell/cases/env-paths/macos-path-max-1024/) (macos)
+
 ## detached Windows PowerShell command not run
 
 A reported Windows PowerShell launch with DETACHED_PROCESS exits successfully without executing the supplied command. The internal cause and applicable environments are not established.
@@ -920,6 +950,12 @@ Cases: [cmd-rem-substitutes-parameters](/fuck-powershell/cases/parsing/cmd-rem-s
 A remote logon executes in its own session and does not automatically share the signed-in console user's interactive desktop, so GUI processes launched there cannot be assumed to appear or operate on that desktop.
 
 Cases: [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
+
+## Atomic rename replaces the inode
+
+Renaming a newly created temporary file over a destination replaces its directory entry with the new inode and its metadata.
+
+Cases: [atomic-rename-replaces-file-ownership](/fuck-powershell/cases/permissions/atomic-rename-replaces-file-ownership/) (linux)
 
 ## process identifier reuse
 
@@ -1023,6 +1059,12 @@ A read-only SQLite connection to a WAL database can fail when shared-memory side
 
 Cases: [sqlite-wal-readonly-missing-shm](/fuck-powershell/cases/env-paths/sqlite-wal-readonly-missing-shm/) (macos)
 
+## GUI app inherits SSH environment
+
+An app started through an SSH launch path can retain SSH session variables and pass them to children, which may misclassify the session.
+
+Cases: [macos-open-over-ssh-inherits-ssh-environment](/fuck-powershell/cases/env-paths/macos-open-over-ssh-inherits-ssh-environment/) (macos)
+
 ## stale apt package index
 
 A cached apt index can refer to package archives that the repository no longer serves.
@@ -1076,6 +1118,12 @@ Cases: [symlinked-parent-new-file-guard-bypass](/fuck-powershell/cases/env-paths
 On first exec syspolicyd assesses the binary file. If the file is replaced or moved within about 0.3 s of the exec, the check cannot read it and the process is killed as a malware rejection.
 
 Cases: [syspolicyd-kills-binary-replaced-after-exec](/fuck-powershell/cases/permissions/syspolicyd-kills-binary-replaced-after-exec/) (macos)
+
+## systemctl option depends on version
+
+Older systemctl releases support property queries but lack the --value option.
+
+Cases: [systemctl-value-unsupported-old-systemd](/fuck-powershell/cases/versions/systemctl-value-unsupported-old-systemd/) (linux)
 
 ## systemd service cgroup termination
 
@@ -1173,6 +1221,12 @@ CPython text I/O applies universal newlines when writing as well as reading, so 
 
 Cases: [python-textio-newline-translation](/fuck-powershell/cases/encoding/python-textio-newline-translation/)
 
+## Unix socket address has a fixed path byte budget
+
+A pathname Unix socket address has a fixed-size sun_path field; the full encoded pathname and terminating NUL must fit.
+
+Cases: [macos-unix-socket-path-limit](/fuck-powershell/cases/env-paths/macos-unix-socket-path-limit/) (macos)
+
 ## unowned child lifetime
 
 A spawned child whose promise or handle is dropped keeps running after its parent decides it is finished; Windows has no process group to tie the two, so the child's open handles outlive every shutdown step the parent awaited.
@@ -1190,6 +1244,12 @@ Cases: [unquoted-run-executable-path](/fuck-powershell/cases/args-quoting/unquot
 A Task Scheduler logon trigger without a UserId applies to any user's logon; registering it can be denied to a non-elevated user even when the task's principal uses the interactive token with least privilege.
 
 Cases: [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/)
+
+## Unmapped file owner appears as overflow UID
+
+A user namespace exposes a file owner outside its UID mapping as an overflow UID rather than its host UID.
+
+Cases: [systemd-user-namespace-root-overflow-uid](/fuck-powershell/cases/permissions/systemd-user-namespace-root-overflow-uid/) (linux)
 
 ## user registry is independent of redirected home
 

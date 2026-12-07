@@ -84,6 +84,31 @@ repro is a hypothesis to verify on the intended Windows filesystem and runtime.
 ---
 
 
+# A persisted APFS device number can change after reboot
+
+Applies: macos
+Seen on: macos 27 arm64 · lidge-jun/opencodex#7041
+
+## Symptom
+
+OBSERVED on macOS 27 Apple Silicon with APFS: after reboot, an unchanged launcher was treated as foreign and repair was refused. Its saved device was 16777233, current device 16777232, with inode 154244100 unchanged.
+
+## Repro
+
+Install the private launcher, record its `stat` device and inode, reboot, and compare the saved identity with a fresh `stat`; the reported repair then refused the launcher. Not rerun here. A changed device number is not guaranteed on every reboot.
+
+## Cause
+
+The program persisted `st_dev` and `st_ino` as ownership identity. The observed APFS device number changed across the reboot even though owner, contents and inode matched.
+
+## Workaround
+
+The fix compares the persisted inode without requiring the saved device to match, retaining device plus inode for same-inspection checks. It also retains path, owner, permission and content validation. Inode alone is not a durable ownership proof; tests simulated device drift rather than rebooting.
+
+
+---
+
+
 # a minimal AppContainer environment can omit LOCALAPPDATA
 
 ## Symptom
@@ -2415,6 +2440,31 @@ that the folder being absent does. `repro: historical`; no Windows host was used
 ---
 
 
+# A canonical Data volume alias bypasses a lexical forbidden-root check
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@590accc479
+
+## Symptom
+
+OBSERVED: a macOS sandbox forbidden-root test failed when `/home` canonicalized to `/System/Volumes/Data/home`, which was absent from the literal forbidden-root list. This could allow a root the guard intended to reject.
+
+## Repro
+
+On the affected macOS setup, canonicalize `/home` and compare the result with the literal `/home`; feed that result to a guard that checks only exact root spellings. This procedure was not rerun here; the observed result is reported in the fix commit.
+
+## Cause
+
+The Data volume alias changes the string used for a root comparison. INFERRED: lexical equality alone cannot identify both spellings as the same protected root.
+
+## Workaround
+
+The fix maps a component-boundary `/System/Volumes/Data` prefix back to the corresponding root spelling before checking the forbidden list. Preserve boundary checks so similarly prefixed names are not treated as the volume root.
+
+
+---
+
+
 # Per-service proxy settings can miss an active dynamic proxy
 
 Applies: macos
@@ -2604,6 +2654,56 @@ The cited test switches to `/usr/bin/true` for the macOS-compatible probe. For p
 ---
 
 
+# A GUI app launched over SSH can retain SSH session variables
+
+Applies: macos · env ssh
+Seen on: macos version-unrecorded · goat-si/goat#3710
+
+## Symptom
+
+OBSERVED in GOAT Nightly on macOS: after `open -a` from an SSH session, the desktop process and its children retained `SSH_CLIENT` and `SSH_CONNECTION`. A provider then classified the locally displayed app as remote, switched token storage and refused browser sign-in.
+
+## Repro
+
+Not rerun here. From an SSH session to a Mac with a GUI login, launch a fully stopped affected app with `open -a "GOAT (Nightly)"`; inspect the app and provider environment for SSH variables and attempt provider login. Existing app instances and launch paths can affect the result.
+
+## Cause
+
+In this observed launch path the app received SSH environment values, and child processes inherited them. The provider used these values as evidence of a remote session; their presence did not establish where its GUI was displayed.
+
+## Workaround
+
+The report recommends quitting the app completely and relaunching from the local Dock or Spotlight. It also proposes removing SSH variables for the local desktop runtime while preserving them for actual remote runtimes; that change is not reported as verified.
+
+
+---
+
+
+# A long path fixture fails before the test reaches its assertion on macOS
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#2186
+
+## Symptom
+
+OBSERVED: on macOS with Node 26.12.1, a test creating many long directory components failed at mkdir with ENAMETOOLONG before its cursor assertion. One report describes ten 240-character components.
+
+## Repro
+
+At the reported revision, run `cd apps/server && vp test run src/mcp/agentWorkspaceTerminal.test.ts -t 2059` on macOS. Not rerun here.
+
+## Cause
+
+The total path exceeded the reported macOS PATH_MAX of 1024 bytes. The shorter per-component names did not prevent the whole-path limit from being exceeded.
+
+## Workaround
+
+The fix shortened the fixture to three 200-character segments while retaining the cursor assertion; the issue reports a subsequent passing run on macOS. A synthetic listing was also proposed.
+
+
+---
+
+
 # macOS temporary path aliases break literal path comparisons
 
 Applies: macos
@@ -2624,6 +2724,31 @@ The `/var` spelling can refer to the same location as `/private/var`; resolving 
 ## Workaround
 
 Resolve both existing paths with `realpath` before comparing them, as recommended in the cited record; that record does not establish that the change was applied. Resolution requires the paths to exist and does not by itself guard against later filesystem changes.
+
+
+---
+
+
+# A long temporary directory makes Unix socket setup fail on macOS
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@72f7ebf395
+
+## Symptom
+
+OBSERVED: server and desktop tests on macOS failed with listen/connect EINVAL after a per-test sandbox was nested under the long per-user temporary directory.
+
+## Repro
+
+The reported setup uses a Unix socket inside a test-specific directory under `os.tmpdir()` on macOS. Add enough nested path components to exceed the socket address budget and attempt to listen. This illustrative procedure was not rerun here.
+
+## Cause
+
+The complete encoded socket path must fit in macOS's 104-byte `sun_path` field, including the terminator. A valid filesystem path may exceed this smaller socket limit.
+
+## Workaround
+
+The fix put the sandbox under `realpath(/tmp)` on macOS. The code falls back to `os.tmpdir()` if resolution fails, so the original limit can still be hit. Use a short trusted parent, create a private directory, and budget the full path in bytes; `/tmp` itself may resolve to a longer path.
 
 
 ---

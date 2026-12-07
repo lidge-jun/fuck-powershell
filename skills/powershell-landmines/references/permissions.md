@@ -1,4 +1,29 @@
 
+# Atomic replacement can silently take ownership of another user’s file
+
+Applies: linux
+Seen on: linux Debian 12 kernel 6.18.18 · lidge-jun/opencodex#4197
+
+## Symptom
+
+OBSERVED on Debian 12 with a writable Docker bind mount: a successful restore replaced a configuration owned by uid 987 with one owned by uid 1000 and mode 0600. The original service then got EACCES on its next read.
+
+## Repro
+
+The report starts with a 0600 file owned by 987:981, runs the writer as 1000:1000 on a writable bind mount, triggers its restore, and compares `stat` and the original user's read before and after. The inode changed along with uid and gid. Not rerun here.
+
+## Cause
+
+The writer creates and hardens a fresh 0600 temporary inode, then renames it over the destination. The new inode retains its own ownership and mode rather than the replaced file's metadata; a directory ACL did not restore the old user's access in the reported case.
+
+## Workaround
+
+The linked fix refuses writes when the existing target has a different uid and reports the failure. The guard skips the check when the effective uid or target owner is unavailable; it does not cover every ACL or metadata problem, and a pre-write ownership check alone cannot eliminate races. A metadata-preserving design must apply and verify the required owner, mode and ACL before replacement.
+
+
+---
+
+
 # container root can lack permission to create a bind mount
 
 Applies: linux
@@ -269,6 +294,31 @@ updaters and in tests that rebuild a binary while it starts.
   anything starts it; start programs only after the rename has returned.
 - Never replace a file that another process may have just started from. For a running daemon,
   stop it, swap the file, then start it.
+
+
+---
+
+
+# A hardened user service can see host root as an overflow UID
+
+Applies: linux · init systemd
+Seen on: linux Ubuntu systemd 255.4 · lidge-jun/opencodex#9379
+
+## Symptom
+
+OBSERVED on Ubuntu with systemd 255.4: a user service with `PrivateTmp=yes` or `ProtectSystem=full` saw `/usr/bin/systemd-run` owned by UID 65534, while the host saw root ownership. A check requiring UID 0 rejected the launcher even though invoking it through a user scope succeeded.
+
+## Repro
+
+Not rerun here. In a disposable user unit, compare the output of `stat -c %u /usr/bin/systemd-run` and `cat /proc/self/uid_map` with and without `PrivateTmp=yes` or `ProtectSystem=full`. The report recorded UID 0 and a full map in the plain unit, versus UID 65534 and `1001 1001 1` with either protection.
+
+## Cause
+
+The reported filesystem isolation created a user namespace in which host UID 0 was unmapped. An unmapped owner is presented as an overflow UID, so checking the visible UID alone cannot prove host ownership.
+
+## Workaround
+
+The report requests a trustworthy host-ownership attestation or a secure manager-mediated launch design and does not establish a verified fix. Do not treat the overflow UID as root: multiple unmapped owners can appear identical. Keep trust checks fail-closed while arranging independent verification.
 
 
 ---

@@ -580,6 +580,31 @@ becomes inconsistent.
 ---
 
 
+# An invalid UTF-8 filename fixture fails on macOS APFS
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@b37377ce27
+
+## Symptom
+
+OBSERVED: a worktree test attempting to create a filename containing byte `ff` failed with EILSEQ (macOS error 92) before its actual assertion on APFS.
+
+## Repro
+
+In a disposable APFS test directory, the test calls Rust `std::fs::write(dir.join(OsStr::from_bytes(b"invalid\xff")), b"x")` with `std::os::unix::ffi::OsStrExt` imported. Not rerun here.
+
+## Cause
+
+On the reported APFS system the filesystem rejects the invalid UTF-8 filename itself, so the fixture cannot reach the code being tested.
+
+## Workaround
+
+The test now returns early only for macOS error 92 and propagates other fixture errors. Exercise the invalid-byte case on a filesystem that supports it.
+
+
+---
+
+
 # Out-File writes UTF-16; your POSIX tools read garbage
 
 ## Symptom
