@@ -15,6 +15,8 @@ refs:
   - https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L184-L207
   - https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L429-L434
   - https://github.com/lidge-ai/ima2-gen/commit/f490a80b3b4eee35f97d78b0a46ed6958507311a
+  - https://github.com/lidge-jun/opencodex/pull/9408
+  - https://github.com/lidge-jun/opencodex/blob/a0a3a59d7c62070f1eb87e09d3fac211bce18e78/tests/providers/provider-agy-acp-quota.test.ts
 ontology:
   affects: [runtime-node, runtime-rust, env-windows, env-win32-api]
   manifests_as: [error-enoent]
@@ -71,3 +73,17 @@ still tries the empty extension first, so for a failure classifier it reports th
 shim as present even though Windows cannot start it (INFERRED from source). Whether a
 file is on PATH and whether Windows can start it are different questions; resolvers
 and probes should answer the second.
+
+## An absolute path does not help either (OpenCodex, 2026-12-07)
+
+Skipping PATH lookup does not rescue the fixture. OpenCodex's `quota dispatch probes an
+agy-acp adapter` test wrote an extensionless `#!<node>` script, ran `chmod 0o755`, and
+passed its absolute path through `OPENCODEX_AGY_BIN`. CreateProcess still needs a
+PE image or a PATHEXT-dispatched script, and spawning without a shell does not read the
+shebang, so the version probe failed. The product code turned that into "adapter
+unavailable", and the test saw only `customWindows` as `undefined`, with no spawn error in
+the assertion (full-matrix CI run 47802784680, windows shard 14/14). PR #9408 (merged as
+`a0a3a59d7c`) runs that real-process case on POSIX only; Windows child handling stays
+covered by injected-platform tests. When a probe maps every spawn failure to
+"unavailable", log or assert the underlying spawn error so this shows up as a launch
+failure rather than a missing value.

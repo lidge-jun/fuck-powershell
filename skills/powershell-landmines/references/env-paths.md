@@ -3657,6 +3657,18 @@ PowerShell as \$env:Path = "\$bin:\$env:Path".
   delimiter) and duplicate Path/PATH casings fight each other
   (env-path-vs-PATH-casing).
 
+## Real-world hit: a simulated POSIX PATH built from Windows temp directories
+
+The mirror form appears in tests that simulate Linux on a Windows runner. OpenCodex's
+`whichFromPath skips directories that share the candidate name on POSIX` case created two
+real temp directories and joined them as `${first}:${second}` for a lookup called with
+`platform: "linux"`. On `windows-latest` both directories start with `C:\`, so splitting
+the simulated PATH on `:` yields `"C"` and `"\Users\..."` fragments and the lookup
+returned nothing (full-matrix CI run 47802784680, windows shard 10/14). A colon-delimited
+list can only carry POSIX paths; PR #9408 (merged as `a0a3a59d7c`) skips that case on
+`win32`. Fake POSIX paths such as `/tmp/a:/tmp/b` would keep it running everywhere
+when the lookup does not need to touch the filesystem.
+
 
 ---
 
@@ -3862,6 +3874,20 @@ still tries the empty extension first, so for a failure classifier it reports th
 shim as present even though Windows cannot start it (INFERRED from source). Whether a
 file is on PATH and whether Windows can start it are different questions; resolvers
 and probes should answer the second.
+
+## An absolute path does not help either (OpenCodex, 2026-12-07)
+
+Skipping PATH lookup does not rescue the fixture. OpenCodex's `quota dispatch probes an
+agy-acp adapter` test wrote an extensionless `#!<node>` script, ran `chmod 0o755`, and
+passed its absolute path through `OPENCODEX_AGY_BIN`. CreateProcess still needs a
+PE image or a PATHEXT-dispatched script, and spawning without a shell does not read the
+shebang, so the version probe failed. The product code turned that into "adapter
+unavailable", and the test saw only `customWindows` as `undefined`, with no spawn error in
+the assertion (full-matrix CI run 47802784680, windows shard 14/14). PR #9408 (merged as
+`a0a3a59d7c`) runs that real-process case on POSIX only; Windows child handling stays
+covered by injected-platform tests. When a probe maps every spawn failure to
+"unavailable", log or assert the underlying spawn error so this shows up as a launch
+failure rather than a missing value.
 
 
 ---
