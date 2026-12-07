@@ -51,6 +51,12 @@ A Microsoft Store App Execution Alias is a real file that resolves by name and, 
 
 Cases: [windowsapps-python3-stub-needs-probe](/fuck-powershell/cases/env-paths/windowsapps-python3-stub-needs-probe/)
 
+## AppArmor user namespace restriction
+
+Ubuntu AppArmor user namespace restrictions can deny unprivileged namespace setup depending on the calling executable and policy.
+
+Cases: [ubuntu-apparmor-userns-unshare-denied](/fuck-powershell/cases/permissions/ubuntu-apparmor-userns-unshare-denied/) (linux)
+
 ## AppContainer environment missing LOCALAPPDATA
 
 A replacement environment omitting LOCALAPPDATA can prevent an AppContainer launch.
@@ -573,6 +579,12 @@ An immediate process exit tears the runtime down without waiting for libuv to fi
 
 Cases: [process-exit-fastfail-0xc0000409](/fuck-powershell/cases/exit-codes/process-exit-fastfail-0xc0000409/)
 
+## hardened runtime library validation
+
+macOS hardened runtime library validation restricts the code that a signed process can load, including a native library extracted to a temporary file with a different signing Team ID.
+
+Cases: [macos-hardened-runtime-extracted-addon-team-id](/fuck-powershell/cases/permissions/macos-hardened-runtime-extracted-addon-team-id/) (macos)
+
 ## hidden console under restrictive job limits
 
 A hidden console process can fail initialization when the console host it needs conflicts with restrictive process limits; the separate contribution of each limit may require verification.
@@ -669,6 +681,12 @@ Large async state machines and their construction temporaries can exhaust bounde
 
 Cases: [rust-debug-async-future-stack-overflow](/fuck-powershell/cases/processes/rust-debug-async-future-stack-overflow/) (macos, linux)
 
+## LaunchAgent security session
+
+A LaunchAgent configured with SessionCreate starts in a new security session, which may not have the logged-in user’s unlocked login keychain.
+
+Cases: [launchagent-sessioncreate-locks-login-keychain](/fuck-powershell/cases/permissions/launchagent-sessioncreate-locks-login-keychain/) (macos)
+
 ## launchctl domain query ambiguity
 
 A failed domain query may mean the domain is unavailable rather than that a job is absent.
@@ -722,6 +740,12 @@ Cases: [linux-os-release-sourced-clobbers-vars](/fuck-powershell/cases/env-paths
 Creating any CGEvent tap, even listen-only and pointer-only, makes WindowServer ask tccd for kTCCServiceListenEvent (Input Monitoring), which prompts when no grant exists. Polling CGEventSource idle times does not prompt.
 
 Cases: [listen-only-event-tap-prompts-input-monitoring](/fuck-powershell/cases/permissions/listen-only-event-tap-prompts-input-monitoring/) (macos)
+
+## Local Network privacy
+
+macOS Local Network privacy can restrict network access by a process.
+
+Cases: [macos-local-network-privacy-udp-denied](/fuck-powershell/cases/permissions/macos-local-network-privacy-udp-denied/) (macos)
 
 ## locale preferred encoding is the ANSI codepage
 
@@ -1203,6 +1227,12 @@ Windows Run and RunOnce registry entries limit the startup command line to 260 c
 
 Cases: [run-registry-command-260-limit](/fuck-powershell/cases/env-paths/run-registry-command-260-limit/)
 
+## safeStorage Keychain account
+
+Electron safeStorage stores its macOS key under a Keychain service and account pair; a migration must match the actual account name as well as the service.
+
+Cases: [macos-electron-safestorage-keychain-account-name](/fuck-powershell/cases/permissions/macos-electron-safestorage-keychain-account-name/) (macos)
+
 ## sc.exe error on stdout
 
 sc.exe can emit a service query failure diagnostic on stdout, so searching only stderr can miss it.
@@ -1226,6 +1256,12 @@ Cases: [scheduler-registration-view-lags](/fuck-powershell/cases/ci-agents/sched
 Captured schtasks XML can use an encoding different from the parent's assumed decoder or the task document's declaration; conversion to a limited code page can also replace characters before the bytes reach the parent.
 
 Cases: [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-xml-output-encoding/)
+
+## Seatbelt data object size
+
+A generated Seatbelt profile can contain a data object exceeding the loader limit, regardless of the input policy size limit.
+
+Cases: [macos-seatbelt-profile-object-limit](/fuck-powershell/cases/permissions/macos-seatbelt-profile-object-limit/) (macos)
 
 ## backslash is data inside a URL path
 
@@ -1310,6 +1346,12 @@ Cases: [sqlite-wal-readonly-missing-shm](/fuck-powershell/cases/env-paths/sqlite
 An app started through an SSH launch path can retain SSH session variables and pass them to children, which may misclassify the session.
 
 Cases: [macos-open-over-ssh-inherits-ssh-environment](/fuck-powershell/cases/env-paths/macos-open-over-ssh-inherits-ssh-environment/) (macos)
+
+## stale Accessibility state
+
+An enabled Accessibility row can disagree with actual helper access after an update; the cause of the stale state is not established.
+
+Cases: [macos-accessibility-enabled-but-denied-after-update](/fuck-powershell/cases/permissions/macos-accessibility-enabled-but-denied-after-update/) (macos)
 
 ## stale apt package index
 

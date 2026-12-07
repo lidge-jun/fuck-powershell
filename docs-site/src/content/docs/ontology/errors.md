@@ -207,7 +207,7 @@ Windows error 203 reports a missing environment variable.
 
 Operation not permitted — including WindowsApps appExecLink spawn denials.
 
-[tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-grant-follows-binary-path/) (macos) · [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos) · [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/) · [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/) · [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/) · [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/) · [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/) · [wsl-unc-rejects-nt-acl](/fuck-powershell/cases/env-paths/wsl-unc-rejects-nt-acl/)
+[ubuntu-apparmor-userns-unshare-denied](/fuck-powershell/cases/permissions/ubuntu-apparmor-userns-unshare-denied/) (linux) · [tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-grant-follows-binary-path/) (macos) · [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos) · [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/) · [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/) · [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/) · [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/) · [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/) · [wsl-unc-rejects-nt-acl](/fuck-powershell/cases/env-paths/wsl-unc-rejects-nt-acl/)
 
 ## etxtbsy
 
@@ -293,17 +293,41 @@ HRESULT 0x80070578, corresponding to Win32 error 1400 (invalid window handle), s
 
 [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
 
+## keychain-item-not-found
+
+A lookup using incorrect Keychain attributes misses an existing item and may cause creation of a new encryption key.
+
+[macos-electron-safestorage-keychain-account-name](/fuck-powershell/cases/permissions/macos-electron-safestorage-keychain-account-name/) (macos)
+
+## keychain-locked
+
+A credential or signing operation fails because the login keychain is locked or unavailable in its security session.
+
+[launchagent-sessioncreate-locks-login-keychain](/fuck-powershell/cases/permissions/launchagent-sessioncreate-locks-login-keychain/) (macos)
+
 ## keychain-lookup-blocked
 
 a locked login keychain can stall a headless credential lookup
 
 [keychain-locked-headless](/fuck-powershell/cases/permissions/keychain-locked-headless/) (macos)
 
+## lan-no-route
+
+A LAN or multicast UDP send reports no route to host.
+
+[macos-local-network-privacy-udp-denied](/fuck-powershell/cases/permissions/macos-local-network-privacy-udp-denied/) (macos)
+
 ## launchctl-bootstrap-failed
 
 launchctl bootstrap reports an error, including Bootstrap failed: 5: Input/output error.
 
 [launchctl-bootout-bootstrap-race](/fuck-powershell/cases/services/launchctl-bootout-bootstrap-race/) (macos)
+
+## library-validation-rejected
+
+A native library load fails because its code signature does not satisfy the process library validation policy.
+
+[macos-hardened-runtime-extracted-addon-team-id](/fuck-powershell/cases/permissions/macos-hardened-runtime-extracted-addon-team-id/) (macos)
 
 ## lock-busy
 
@@ -485,6 +509,12 @@ An operation is refused because a file or process scan is classified as incomple
 
 [linux-lsof-fuse-portal-warning](/fuck-powershell/cases/exit-codes/linux-lsof-fuse-portal-warning/) (linux)
 
+## seatbelt-object-too-large
+
+Seatbelt rejects a profile with a data object length exceeding 65535 bytes.
+
+[macos-seatbelt-profile-object-limit](/fuck-powershell/cases/permissions/macos-seatbelt-profile-object-limit/) (macos)
+
 ## service-probe-unknown
 
 A service query cannot be classified and the caller reports an unknown state despite a missing-service diagnostic.
@@ -538,6 +568,12 @@ An SSH client reports invalid quotes while parsing an option or configuration in
 A thread exhausts its stack and the process aborts or a test fails.
 
 [rust-debug-async-future-stack-overflow](/fuck-powershell/cases/processes/rust-debug-async-future-stack-overflow/) (macos, linux)
+
+## stale-accessibility-grant
+
+An Accessibility setting appears enabled while an actual accessibility operation is refused.
+
+[macos-accessibility-enabled-but-denied-after-update](/fuck-powershell/cases/permissions/macos-accessibility-enabled-but-denied-after-update/) (macos)
 
 ## stale-file-identity-refusal
 
