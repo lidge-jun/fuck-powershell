@@ -660,7 +660,7 @@ fs.writeFileSync(path.join(__dirname, 'child-' + process.pid + '.pid'), String(c
 child.unref();
 ```
 
-From a separate client run `ssh host "node <folder>\launch.js"` (disconnect if the session stays open), then run `node <folder>\launch.js` once locally on the server for comparison. Reconnect and check every PID file: `Get-ChildItem <folder> -Filter child-*.pid | ForEach-Object { Get-Process -Id (Get-Content $_) -ErrorAction SilentlyContinue }`. Stop each surviving test child with `Stop-Process -Id <pid>` after confirming its command line is the probe's `node -e`, then delete the folder. Session policy, server version, timing, and SSH shell can change the outcome.
+From a separate client run `ssh host 'node "C:/path/to/folder/launch.js"'` with the folder written in forward slashes and quoted for the server's shell (disconnect if the session stays open), then run `node "<folder>\launch.js"` once locally on the server for comparison. Reconnect and check every PID file: `Get-ChildItem <folder> -Filter child-*.pid | ForEach-Object { Get-Process -Id (Get-Content $_) -ErrorAction SilentlyContinue }`. Stop each surviving test child with `Stop-Process -Id <pid>` after confirming its command line is the probe's `node -e`, then delete the folder. Session policy, server version, timing, and SSH shell can change the outcome.
 
 ## Cause
 

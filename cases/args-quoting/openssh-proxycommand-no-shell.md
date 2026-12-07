@@ -33,7 +33,7 @@ $argv = (Join-Path $d 'argv.cjs').Replace('\', '/')
 Set-Content -LiteralPath $argv -Value 'console.error(JSON.stringify(process.argv.slice(2))); process.exit(1)'
 $node = (Get-Command node).Source.Replace('\', '/')
 $cfg = Join-Path $d 'probe-config'
-Set-Content -LiteralPath $cfg -Value "Host pen-*`n    ProxyCommand ""$node"" $argv %n 22"
+Set-Content -LiteralPath $cfg -Value "Host pen-*`n    ProxyCommand ""$node"" ""$argv"" %n 22"
 ssh -F $cfg "pen-a --home elsewhere"
 ssh -F $cfg pen-a
 Remove-Item -LiteralPath $d -Recurse
