@@ -263,8 +263,18 @@ failure is a property of the platform, not of that call site, so a codebase with
 one hardened writer and eight bare `renameSync` calls has one hardened writer and
 eight latent bugs.
 
-And do not use this for directory moves. Those fail on Windows for different
-reasons and retrying will not help.
+Be careful with directory moves. They have failure modes a file replace does not
+have (a handle open anywhere inside the tree, the destination already existing),
+and a retry only helps when the hold is transient. Two directory publishes do
+retry: GOAT's Windows Git Bash runtime install reported `mv: cannot move
+.staging-XXXX ... Permission denied` while publishing an extracted directory,
+which its authors attribute to antivirus holding the new executable; the script
+retries the move with a bound and first checks that the old destination is gone,
+so `mv` cannot nest the staging folder inside it (goat 40a1384). OpenCodex
+retries a staging-directory rename on EPERM and checks after each refusal whether
+a competitor already published the destination (opencodex 49a0231; its test
+injects EPERM rather than observing a scanner). Classify the error first, keep
+the retry budget finite, and do not expect a retry to fix a permanent hold.
 
 ---
 
@@ -1203,6 +1213,34 @@ separator, `pathext-bare-name-enoent` is extension resolution. This one is about
 ---
 
 
+# Creating a Windows file symlink can require a privilege or Developer Mode
+
+## Symptom
+
+OBSERVED: the commit says four fixture cases failed before their assertions because creating a file symlink needs Developer Mode or administrative privilege on that host. The test probes `EPERM` and skips explicitly.
+
+## Repro
+
+On Windows under a standard account without Developer Mode or symbolic-link privilege, in an empty temporary directory, run Node `require('node:fs').symlinkSync('target.txt', 'link.txt', 'file')`. On an account allowed to create links, the same call can succeed. This standalone reproduction has not been independently run here.
+
+## Cause
+
+Windows restricts symbolic-link creation based on privilege and configuration; support cannot be inferred merely from the filesystem.
+
+## Workaround
+
+Probe the capability and report or handle denial explicitly. Enable the relevant capability when appropriate; do not treat a skipped link test as a successful test of link behavior.
+
+GOAT's profile preparation copies user rule files on Windows; its source comments that links need elevation. It refreshes those copies on launch and preserves files the profile owns or has edited. Copying is an option when live link semantics are not required; this source does not record an actual privilege failure.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
 # building a file URL with a URL library percent-encodes the backslashes, so the database that exists cannot be opened
 
 ## Symptom
@@ -1475,6 +1513,32 @@ std::fs::File::open(dir)?.sync_all()?;      // POSIX: make the rename durable
 // Windows: skip it, or make it best-effort and ignore the result
 ```
 
+
+
+---
+
+
+# Git can check out a symbolic link as a plain file containing its target
+
+## Symptom
+
+OBSERVED: the audit source says Git with `core.symlinks=false` checks out a link as a plain file holding its target path. No incident or captured failure is recorded.
+
+## Repro
+
+In a disposable Git repository containing a committed symbolic link `link.txt` to `target.txt`, clone it with `git -c core.symlinks=false clone <source> <clone>` and inspect `link.txt`: its bytes are the stored link text. A repository containing a link can be prepared on a system with link support. This standalone reproduction has not been run here.
+
+## Cause
+
+With core.symlinks disabled, Git preserves the link text as a regular file rather than creating a working-tree symbolic link.
+
+## Workaround
+
+Enable Git symlink support and re-check out only when platform capabilities and policy allow it. If interpreting a known link stub, validate the target and containment rather than treating arbitrary file contents as a trusted path.
+
+## Verification note
+
+The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
 
 ---
@@ -2069,6 +2133,50 @@ than the create.
 ---
 
 
+# Native realpath can report a readable removable drive file as missing
+
+## Symptom
+
+OBSERVED: a GOAT test comment reports that Windows native realpath returns `ENOENT` on some removable drives, including an exFAT USB drive, while Node can stat, open and resolve the file with JavaScript realpath. The test simulates a NotFound error; it does not exercise a physical drive. A resolver that treats this failure as proof of absence can reject a readable file.
+
+## Repro
+
+On Windows with Node.js, choose an existing readable test file on an affected removable drive. Set the path below to that file and run `node compare.js`. An exFAT drive alone is not known to be sufficient; this depends on the affected environment.
+
+```js
+// compare.js
+const fs = require('node:fs');
+const p = process.argv[2];
+if (!p) throw new Error('Pass a path to an existing readable file');
+for (const [name, fn] of [
+  ['stat', () => fs.statSync(p).isFile()],
+  ['read', () => fs.readFileSync(p).length],
+  ['native realpath', () => fs.realpathSync.native(p)],
+  ['JS realpath', () => fs.realpathSync(p)],
+]) {
+  try { console.log(name, fn()); }
+  catch (e) { console.log(name, e.code, e.message); }
+}
+```
+
+The reported pattern is `ENOENT` from native realpath with the other operations succeeding. This sketch has not been run here.
+
+## Cause
+
+The source reports a difference between two resolution paths for some Windows removable volumes. INFERRED: a native-resolution failure need not prove that the file cannot be read. The source does not establish the underlying filesystem or operating-system cause, affected Node versions, or how widespread this is.
+
+## Workaround
+
+For a native NotFound result, attempt Node's non-native `fs.realpath` and treat its failure as failure, not as permission to use an unresolved path. GOAT resolves the file using that fallback, checks its type, and checks whether the canonical result is an internal path. Retain all containment and authorization checks on the resolved result; do not assume the two realpath variants produce identical path strings in every environment.
+
+## Verification note
+
+The cited test injects the NotFound condition and verifies the application fallback; it does not demonstrate a physical exFAT drive failure. No Windows reproduction was run in this drafting lane. PowerShell version is not established as relevant.
+
+
+---
+
+
 # node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux
 
 ## Symptom
@@ -2297,6 +2405,8 @@ Lowercasing everything is the obvious fix and is wrong on its own: the same code
 usually runs on Linux, where lowercasing makes two genuinely different files
 collide. The correct key depends on the platform, which means it has to be
 computed rather than assumed.
+
+OpenCodex's Log Guard encountered the same 8.3 spelling mismatch in a security check: its commit reports 22 Windows CI failures with `unsafe_path` when a short temporary-directory spelling expanded to the long spelling. Its first fix compared two resolved paths, which its later code says also accepted a symlink; the corrected code separately checks path components for links. Canonical identity alone does not establish that a path contains no link, and a separate link check is not by itself an atomic defense against concurrent path changes. Two ima2-gen tests also use consistent resolution or retain a native-expanded temporary root to account for differing spellings.
 
 ## Workaround
 
@@ -2652,6 +2762,109 @@ Parse the assignments separately and set each corresponding variable only when i
 ## Verification note
 
 Historical: the cited test exercises an injected value and expected mapping, not a documented live Windows proxy or network run. The standalone example illustrates the data loss; it has not been verified on a Windows host for this draft.
+
+
+---
+
+
+# A reader can be denied while a Windows file is being replaced
+
+## Symptom
+
+A reader opening a state file can fail briefly even when the application uses replacement to publish updates. OBSERVED: the later GOAT Windows test source reports a hosted-runner probe in which a write-capable handle opened without sharing caused Go's read open to return `ERROR_SHARING_VIOLATION`; a delete-pending target returned `ERROR_ACCESS_DENIED`. Its tests simulate those states and retry the read. The delete-pending test does not perform a concurrent replace; it marks the old file for deletion, closes its last handle after the refused read, and creates a new file at the path.
+
+The earlier test expected a read-only exclusive handle to refuse Go's read; the later runner probe says that particular setup did not do so there. The write-capable handle below follows the later setup.
+
+## Repro
+
+INFERRED standalone sketch on Windows PowerShell, in a disposable directory:
+
+```powershell
+[IO.File]::WriteAllText("$PWD\state.txt", 'old')
+$h = [IO.File]::Open("$PWD\state.txt", 'Open', 'ReadWrite', 'None')
+try {
+    try { [IO.File]::ReadAllText("$PWD\state.txt") }
+    catch { $_.Exception.Message }
+} finally { $h.Dispose() }
+[IO.File]::ReadAllText("$PWD\state.txt")
+```
+
+The first read is expected to fail due to incompatible sharing; after the handle closes, the second should read `old`. This isolates sharing denial, not an actual replacement. The cited GOAT test separately simulates the delete-pending window.
+
+## Cause
+
+Windows checks the desired access and sharing modes of open handles. An incompatible existing handle can refuse a new read open. A file marked for deletion but still held open is another state that the cited runner probe reports as denying a read. INFERRED: a reader that assumes a replacement always leaves an immediately readable old or new pathname can encounter these transient states. A read-only destination attribute is a separate cause of a failed writer replacement.
+
+## Workaround
+
+Where concurrent updates are expected, retry known transient read-open failures with bounded backoff, then return the original error if the budget expires. Keep missing-file behavior explicit and preserve permanent permission errors; `ERROR_ACCESS_DENIED` alone does not establish that a failure is transient. The GOAT implementation excludes missing files from retries and bounds the sum of waits.
+
+## Verification note
+
+No Windows reproduction was run in this drafting lane. The standalone PowerShell sketch is inferred; the cited source reports a hosted Windows runner probe and includes tests that simulate the two handle states.
+
+
+---
+
+
+# A read-only destination can block an atomic replacement on Windows
+
+## Symptom
+
+OBSERVED: the source reports `catalog sync skipped: EPERM ...` while replacing a Windows catalog with a read-only attribute. It describes the diagnosis and retry in the implementation.
+
+## Repro
+
+In a disposable Windows directory create a destination and a sibling temporary file. Set the destination attribute with `attrib +R destination.txt`; attempt `require('node:fs').renameSync('temp.txt','destination.txt')` from Node. Clear the attribute with `attrib -R destination.txt` and retry. This standalone sketch is inferred, not independently verified in this lane.
+
+## Cause
+
+The destination read-only file attribute can prevent replacement on Windows, independently of an open-handle sharing conflict.
+
+## Workaround
+
+For a destination the application owns, inspect the attribute after a permission refusal, clear it deliberately if the application policy permits, then retry once. Preserve unrelated errors and avoid changing unrelated files.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
+# Recursive mkdir of an existing Windows drive root can fail with EPERM
+
+## Symptom
+
+OBSERVED: the GOAT fix says cloning into a new folder directly under a drive root no longer fails, and its code comment states that recursive mkdir of a Windows drive root fails with `EPERM`. Its added test substitutes a mock filesystem and checks that the root is not passed to `makeDirectory`; it is not a Windows reproduction of the error.
+
+## Repro
+
+On Windows with Node, run this from a local drive. The argument is the root of the current working directory, not a new directory to create:
+
+```js
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.parse(process.cwd()).root;
+console.log({ root });
+try { fs.mkdirSync(root, { recursive: true }); console.log('succeeded'); }
+catch (error) { console.log(error.code, error.message); }
+```
+
+The historical report predicts `EPERM`; test on the Node and Windows versions of interest. For comparison, try an existing ordinary temporary directory with `recursive: true`. Do not run the drive-root probe against a network share and assume the same result.
+
+## Cause
+
+INFERRED: the root is a special case for the Windows recursive directory-creation path, so assuming that recursive mkdir accepts every existing directory is unsafe. The cited patch identifies the condition and error but does not establish the lower-level Windows call or explain why it returns that error.
+
+## Workaround
+
+GOAT checks whether the destination parent already exists and calls recursive mkdir only when it does not. Handle probe and creation errors explicitly and account for changes between the existence check and use; an existence check alone does not guarantee the path is a directory or remain stable.
+
+## Verification note
+
+No Windows reproduction was run in this round. The source comment reports the error and the new test uses a mock; the standalone Node sketch and version-dependent behavior remain to be checked.
 
 
 ---
@@ -3266,6 +3479,127 @@ this the default outcome rather than an edge case.
 PR #4158 (merged) recorded this failure as a P1 backlog entry. As of 2026-12-07 no fix
 for the task action has landed, so this case records the failure and the direction,
 not a landed patch.
+
+
+---
+
+
+# Lowercasing Windows paths can merge distinct case-sensitive directories
+
+## Symptom
+
+OBSERVED: the commit states that lowercasing before containment could allow a case-sensitive sibling such as `PROJECT` to pass as the project directory. It does not record an exploited access.
+
+## Repro
+
+In a disposable NTFS directory, enable per-directory case sensitivity with `fsutil file setCaseSensitiveInfo <directory> enable` where permitted, create distinct children `project` and `PROJECT`, and compare their full names after JavaScript `toLowerCase()`. They collapse to the same string. This standalone sketch has not been run here.
+
+## Cause
+
+Windows supports case-sensitive directories, so folding every Windows path to lowercase can erase a distinction that the filesystem preserves.
+
+## Workaround
+
+Use a case-preserving canonical path and component boundaries when enforcing containment. Treat filesystem identity and concurrent path replacement as separate concerns.
+
+## Verification note
+
+The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
+
+
+---
+
+
+# A Windows link target containing dot dot can resolve differently from POSIX
+
+## Symptom
+
+OBSERVED: the commit reports measured Windows behavior: "Windows normalizes .. lexically across junctions/reparse points and even past missing components". The change adds separate host-specific resolution. It does not identify an end-user error.
+
+## Repro
+
+Build a disposable tree with `a/catalog.json` containing `A` and `b/subdir` plus `b/catalog.json` containing `B`. Create `a/bridge` as a directory junction to `b/subdir` on Windows (a directory symlink on POSIX), then create `a/link.json` as a file symlink with the literal relative target `bridge/../catalog.json`. Read `a/link.json` using Node `readFileSync`. The cited test expects `A` on Windows and `B` on POSIX. Creating a file symlink on Windows may require Developer Mode or privilege; this standalone sketch has not been run in this lane.
+
+## Cause
+
+Windows and POSIX can apply dot-dot normalization at different points relative to reparse-point traversal; a lexical simulation of POSIX traversal may select another parent.
+
+## Workaround
+
+Use the platform filesystem traversal semantics for the actual operation. Preserve uncertainty on failed reads and revalidate path evidence when security depends on it.
+
+## Verification note
+
+The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
+
+
+---
+
+
+# A question mark in a generated directory name is rejected by Windows
+
+## Symptom
+
+A fixture or generated path containing `?` can be created on POSIX but fails when the same ordinary path is created through Windows APIs. The OpenCodex fix changes its URI-character fixture from `weird#name?with%percent` to `weird#name+with%percent` before `mkdirSync`.
+
+OBSERVED in the commit: the fixture comment says `?` is illegal on NTFS, and the test was changed to use characters valid across its CI platforms. The commit does not record an error message or a particular Windows run.
+
+## Repro
+
+With Node on Windows, run in a disposable working directory:
+
+```powershell
+node -e "require('node:fs').mkdirSync('name?part')"
+```
+
+INFERRED from the documented Windows naming rules: the ordinary directory creation fails; the same name is allowed on typical POSIX filesystems. Runtime error text and code may vary.
+
+## Cause
+
+Windows reserves `?` and other characters in ordinary file and directory components; `?` has a wildcard role in Windows naming conventions. This is a character restriction, separate from reserved device stems such as `NUL`.
+
+## Workaround
+
+Choose portable fixture names, or encode arbitrary data into a reversible representation using characters valid in Windows path components. Also handle reserved device names and collisions separately. OpenCodex replaced the question mark with `+` for its test.
+
+## Verification note
+
+The cited diff and Microsoft's naming rules support the restriction. The reproduction was not run on Windows for this draft; the source records a fixture change, not an individual failure trace. `both` describes the corpus PowerShell-version field, not tested PowerShell versions.
+
+
+---
+
+
+# A rooted Windows path can still depend on the current drive
+
+## Symptom
+
+OBSERVED: the change says "Windows rooted paths without a drive still depend on the process's current drive" and rejects them. It records no concrete wrong-file incident.
+
+## Repro
+
+Run in Node (the win32 parser is available on any host):
+```js
+const p = require('node:path').win32;
+console.log(p.isAbsolute('\\config'));
+console.log(p.resolve('C:\\work', '\\config'));
+console.log(p.resolve('D:\\work', '\\config'));
+```
+The parser regards the rooted form as absolute while each resolved result uses the supplied drive. This is an inferred standalone reproduction.
+
+## Cause
+
+A single leading separator roots a path on the current drive but does not identify the drive. The term absolute in the parser does not guarantee a fully qualified path.
+
+## Workaround
+
+Require an explicit drive root or a complete UNC server and share for a stable Windows path. Reject drive-relative forms too; validate with the target platform rules.
+
+Rust exposes a related validation trap for this same drive-dependent path: on Windows `Path::new(r"\config").has_root()` is true but `is_absolute()` is false, while Node's win32 parser calls it absolute. GOAT's source comments describe this distinction and its Windows-only test expects resolution to the current drive root; they do not record a live wrong-file incident. For inputs that must stay relative, reject both `RootDir` and `Prefix` components (as well as parent traversal where applicable), rather than relying only on `is_absolute()`. This differs from requiring a fully qualified drive or UNC path for a stable absolute input.
+
+## Verification note
+
+The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
 
 ---

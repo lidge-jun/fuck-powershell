@@ -74,3 +74,23 @@ same mechanism, a stock tool instead of PowerShell); caller-picks-interpreter-no
 | optional-vbscript-wsh-launcher | opencodex b6fd05c |
 | winget-already-installed-nonzero | show-me-the-env 4e0cd11 (0x8A15002B for three runtimes on a clean guest) |
 
+
+### Batch 4 — paths and filesystem (10 cases, 2 updated)
+
+| case | evidence |
+|---|---|
+| windows-rooted-path-current-drive | opencodex 07161c5; goat 4499ef2, 43ea12e (Rust `has_root` vs `is_absolute`) |
+| windows-dotdot-reparse-lexical | opencodex 9a61bd9 (measured: `..` normalized lexically across junctions) |
+| windows-case-sensitive-directory-lowercase | opencodex faf946e |
+| readonly-destination-blocks-atomic-replace | opencodex a72c522 (`catalog sync skipped: EPERM`) |
+| read-sharing-violation-during-replace | goat 8aa49eb, baf9e23 (hosted-runner probe: ERROR_SHARING_VIOLATION, delete-pending ERROR_ACCESS_DENIED) |
+| file-symlink-needs-privilege | opencodex a6de95a (four fixtures failed before their assertions), c3882214, 51857c9; goat 0863487 |
+| git-symlink-checkout-plain-file | paperthin db1ffb0 |
+| recursive-mkdir-drive-root-eperm | goat d5e6f69 |
+| native-realpath-removable-drive-enoent | goat 916b5cc (exFAT USB drive) |
+| windows-filename-forbidden-characters | opencodex e246b9d |
+
+Updated: path-case-sensitive-map += opencodex 4dfc2d6, 5252744 (Log Guard: 22 Windows CI failures from 8.3
+spellings) and ima2-gen 6e1ba16, 9f3a549; atomic-rename-loses-to-scanner: the "never retry a directory move"
+line is now a qualified warning, with goat 40a1384 and opencodex 49a0231 as directory publishes that retry.
+
