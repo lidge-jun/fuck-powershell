@@ -47,6 +47,12 @@ A parent reports a child-process harness failure after the child closes before s
 
 [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
 
+## clixml-error-stream
+
+An error reporting that PowerShell cannot process XML from the error stream, observed alongside a blocked stderr writer in a nested process.
+
+[encodedcommand-clixml-stderr-pipe](/fuck-powershell/cases/streams/encodedcommand-clixml-stderr-pipe/)
+
 ## command-not-recognized
 
 'X is not recognized as an internal or external command' — stale PATH snapshot or wrong-shell syntax.
@@ -99,7 +105,7 @@ Operation not permitted — including WindowsApps appExecLink spawn denials.
 
 A handled or meaningless exit code propagates into step/process failure.
 
-[file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/)
+[file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [winget-already-installed-nonzero](/fuck-powershell/cases/exit-codes/winget-already-installed-nonzero/)
 
 ## fastfail
 
@@ -125,6 +131,12 @@ Node's ESM loader rejects a specifier whose scheme is not file, data, or node; o
 
 [dynamic-import-needs-file-url](/fuck-powershell/cases/env-paths/dynamic-import-needs-file-url/)
 
+## invalid-window-handle
+
+HRESULT 0x80070578, corresponding to Win32 error 1400 (invalid window handle), surfaced when an operation cannot use the expected window handle.
+
+[powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
+
 ## module-not-found
 
 A runtime reports 'Cannot find module' for a path the author never wrote, because a layer between the config and the loader rewrote it.
@@ -135,7 +147,7 @@ A runtime reports 'Cannot find module' for a path the author never wrote, becaus
 
 Corrupted text output from encoding mismatches (UTF-16/BOM/ANSI vs UTF-8).
 
-[bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [python-subprocess-locale-encoding](/fuck-powershell/cases/encoding/python-subprocess-locale-encoding/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-xml-output-encoding/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
+[bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [python-subprocess-locale-encoding](/fuck-powershell/cases/encoding/python-subprocess-locale-encoding/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-xml-output-encoding/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [wsh-bomless-vbs-codepage](/fuck-powershell/cases/encoding/wsh-bomless-vbs-codepage/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
 
 ## nativecommanderror
 
@@ -166,6 +178,12 @@ Parameter binding failure — often an alias hijack or interpolated/mangled argu
 PowerShell parser rejection — e.g. && on 5.1.
 
 [ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
+
+## process-timeout
+
+A caller reports that a subprocess or CLI operation exceeded its deadline.
+
+[powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/)
 
 ## propertynotfound
 
@@ -219,7 +237,7 @@ The user's interactive session terminates because script text ran in-session (ie
 
 cmd.exe reports a token it cannot place as '<token> was unexpected at this time', naming the token rather than whatever displaced the line that produced it.
 
-[cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/)
+[cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/) · [cmd-date-parentheses-break-block](/fuck-powershell/cases/parsing/cmd-date-parentheses-break-block/)
 
 ## unhandled-rejection
 
@@ -244,4 +262,10 @@ StrictMode 'variable cannot be retrieved' from unintended string interpolation.
 A test reports pass but its assertion cannot fail on this platform: the property it checks is never observed, so a broken implementation would pass identically. Worse than a failure because it is invisible.
 
 [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/)
+
+## wsh-engine-unavailable
+
+A Windows Script Host script cannot execute because its required scripting engine is unavailable; the exact error depends on the host configuration.
+
+[optional-vbscript-wsh-launcher](/fuck-powershell/cases/versions/optional-vbscript-wsh-launcher/)
 

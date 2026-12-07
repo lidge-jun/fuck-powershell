@@ -61,3 +61,16 @@ Citations added: redirected-ps-output-mojibake += opencodex 85a5706 (reg.exe out
 same mechanism, a stock tool instead of PowerShell); caller-picks-interpreter-not-shebang += opencodex afb011f
 (an extensionless shim backup went down the association path and opened in the user's editor).
 
+
+### Batch 3 — PowerShell, cmd, Windows Script Host and winget (7 cases)
+
+| case | evidence |
+|---|---|
+| powershell-cold-module-autoload-timeout | opencodex 7a8a107 (pairing CLI timed out at 30 s on hosted Windows runners) |
+| powershell-direct-no-interactive-desktop | show-me-the-env 02db325 (WebView2 refused the window, 0x80070578) |
+| encodedcommand-clixml-stderr-pipe | show-me-the-env 7d6236a (Cannot process the XML from the Error stream; writer blocked in ZwWriteFile) |
+| cmd-date-parentheses-break-block | opencodex 8a3a776 (service wrapper aborted on every start with a parenthesized short date) |
+| wsh-bomless-vbs-codepage | opencodex 77b966c |
+| optional-vbscript-wsh-launcher | opencodex b6fd05c |
+| winget-already-installed-nonzero | show-me-the-env 4e0cd11 (0x8A15002B for three runtimes on a clean guest) |
+

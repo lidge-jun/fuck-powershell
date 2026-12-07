@@ -505,6 +505,132 @@ different interpreter based on the host, and `npm run` never says so.
 ---
 
 
+# A cold PowerShell module discovery can exhaust an ACL inspection timeout
+
+## Symptom
+
+OBSERVED: the OpenCodex source comment reports that its pairing CLI timed out at
+30 seconds on hosted Windows runners. It attributes the delay to Windows
+PowerShell 5.1 resolving `Get-Acl` with a fresh or redirected `LOCALAPPDATA`,
+which it says caused a module analysis cache rebuild and scan of module paths.
+The comment is the report; it is not a recorded timing trace isolating discovery.
+The test added in the same commit checks script contents, not execution time.
+
+## Repro
+
+On Windows with Node installed, save this as `probe.js` and run `node probe.js`.
+It uses a fresh temporary `LOCALAPPDATA` for both new Windows PowerShell 5.1
+processes and times the ACL command. Run on a machine with a populated
+`PSModulePath`; cold discovery cost depends on the machine and modules. A timeout
+or a faster second run is not guaranteed, and the reported 30-second incident
+used the application's workload rather than this probe.
+
+```js
+const { spawnSync } = require('node:child_process');
+const { mkdtempSync, rmSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const local = mkdtempSync(join(tmpdir(), 'ps-acl-cache-'));
+const exe = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+try {
+  for (const run of ['first', 'second']) {
+    const start = Date.now();
+    const result = spawnSync(exe, ['-NoProfile', '-NonInteractive', '-Command',
+      'Get-Acl -LiteralPath $env:SystemRoot | Out-Null'],
+      { env: { ...process.env, LOCALAPPDATA: local }, timeout: 30000, encoding: 'utf8' });
+    console.log(run, Date.now() - start, 'ms', 'status:', result.status,
+      'error:', result.error?.message, 'stderr:', result.stderr);
+  }
+} finally { rmSync(local, { recursive: true, force: true }); }
+```
+
+The elapsed time includes process startup and the ACL operation; compare it with
+an instrumented control before attributing a slow run to discovery. The probe
+does not establish that a particular cache was rebuilt.
+
+## Cause
+
+INFERRED from the incident report: an otherwise ordinary ACL read can incur
+module command discovery before doing its useful work, and a fixed process
+budget includes that delay. Redirecting a profile cache and a large or slow
+module inventory can make first-use behavior differ from a warm invocation.
+The commit does not provide a trace proving how much time was spent in cache
+rebuilding, so neither a universal 30-second cost nor a guaranteed cold/warm
+ratio follows from it.
+
+## Workaround
+
+For this specific ACL inspection on Windows PowerShell 5.1, the change reads
+owner, group and access sections directly using .NET instead of resolving
+`Get-Acl`:
+
+```powershell
+$sections = [System.Security.AccessControl.AccessControlSections]'Owner,Group,Access'
+$acl = [System.Security.AccessControl.DirectorySecurity]::new($env:SystemRoot, $sections)
+$acl.GetSecurityDescriptorBinaryForm()
+```
+
+Use `FileSecurity` for a file and `DirectorySecurity` for a directory, and
+preserve the application's ACL policy and error handling. Where cmdlets are
+needed, measure cold execution on the target runner and allow a realistic
+bounded deadline; distinguish the inner process deadline from an outer test
+timeout.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
+# PowerShell Direct launches a GUI outside the signed-in desktop
+
+## Symptom
+
+OBSERVED: the commit message for show-me-the-env's Windows measurement says PowerShell Direct had no window station and WebView2 refused to create the Tauri window with `0x80070578`. The code moved the measurement to an interactive scheduled task. The commit does not report the guest Windows build or a successful post-fix measurement.
+
+## Repro
+
+The reported failure used a Tauri/WebView2 application. The following stock-Windows experiment illustrates the session boundary; it was not the reported run. It requires a Hyper-V host, a running Windows guest with PowerShell Direct available, and a user signed in at the guest console. Use that same guest user for the credential.
+
+On the host, in Windows PowerShell:
+
+```powershell
+$credential = Get-Credential  # guest account already signed in at the console
+$s = New-PSSession -VMName 'GuestName' -Credential $credential
+Invoke-Command -Session $s -ScriptBlock {
+    $p = Start-Process notepad.exe -PassThru
+    "Direct process id=$($p.Id), session=$($p.SessionId)"
+}
+# Inspect the guest's signed-in desktop: the Direct-launched window is not there.
+```
+
+On the guest's signed-in desktop, open PowerShell and run:
+
+```powershell
+$p = Start-Process notepad.exe -PassThru
+"Desktop process id=$($p.Id), session=$($p.SessionId)"
+```
+
+Compare the session IDs and visibility. Close the guest desktop Notepad normally; stop the Direct-launched process using its recorded PID in the remote session, then `Remove-PSSession $s` on the host. This visibility experiment does not reproduce WebView2's error code.
+
+## Cause
+
+INFERRED from the commit's account: PowerShell Direct executes in a separate remote logon context, not the already signed-in user's desktop. A GUI started by that session cannot be assumed to appear on the console user's desktop; a GUI framework requiring that interactive environment may fail. This is distinct from a console window being allocated or hidden.
+
+## Workaround
+
+Arrange for the GUI workload to run as the already signed-in guest user in an interactive Task Scheduler session. The source creates an interactive task with `schtasks /Create ... /IT`, starts it, waits for a separately written exit file and reads the log. `/IT` requires the task's configured user to be logged on; creating and starting a task alone do not prove that the GUI workload succeeded. Use a unique task name, collect its result, and remove the task after the run. A noninteractive automation environment without a signed-in user needs a different supported GUI-test setup.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
 # a logon scheduled task that starts a console program gets a console window, and the manifest fix works only on Windows 11 24H2 and later
 
 ## Symptom
