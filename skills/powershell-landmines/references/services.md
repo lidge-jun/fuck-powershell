@@ -127,7 +127,7 @@ Use an absolute, trusted stable launcher or shim that survives upgrades, keeping
 # systemctl --user from cloud-init or a remote exec cannot reach the user manager, even with linger on
 
 Applies: linux · init systemd
-Seen on: linux version-unrecorded · goat-si/goat@57cdbbc236
+Seen on: linux version-unrecorded · goat-si/goat@57cdbbc236; linux Debian 13 · lidge-jun/opencodex#2114; linux version-unrecorded · lidge-jun/opencodex#1939
 
 ## Symptom
 

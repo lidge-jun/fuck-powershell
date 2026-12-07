@@ -11,11 +11,23 @@ source: first-party
 repro: historical
 verified_on:
   - "linux version-unrecorded · goat-si/goat@57cdbbc236"
+  - "linux Debian 13 · lidge-jun/opencodex#2114"
+  - "linux version-unrecorded · lidge-jun/opencodex#1939"
 refs:
   - https://github.com/goat-si/goat/commit/57cdbbc23611b164a4447d57da949c4d84d7b298
   - https://github.com/goat-si/goat/blob/57cdbbc23611b164a4447d57da949c4d84d7b298/apps/pen/internal/cli/service.go#L86-L100
   - https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html
   - https://www.freedesktop.org/software/systemd/man/latest/loginctl.html
+  - https://github.com/LilMGenius/paperthin/commit/b3049749df22f091b694f5b908711af06d895e71
+  - https://github.com/lidge-jun/opencodex/issues/2114
+  - https://github.com/lidge-jun/opencodex/issues/1939
+  - https://github.com/goat-si/goat/commit/06094dbd0bc6b2db8eac8c5ce295064c78c76e98
+  - https://github.com/goat-si/goat/commit/3826754522d10d6a91b10e4d40304b1055f4fe81
+  - https://github.com/goat-si/goat/commit/a126713f08804192301f4f460fc98f991e209295
+  - https://github.com/lidge-jun/opencodex/commit/3fda507490e280ca2ff34c600d3f8fa7fadc48a9
+  - https://github.com/lidge-jun/opencodex/commit/6b5daee0d0a7d1347a9771a4f7f224432ceeba1a
+  - https://github.com/lidge-jun/opencodex/commit/9dae4c68427b039ea6e262a7d812e673f9980980
+  - https://github.com/lidge-jun/opencodex/commit/b6b219c8714b4b5d925e334f108f8efdb601ac8e
 ontology:
   affects: [env-linux]
   invokes: [command-systemctl]
