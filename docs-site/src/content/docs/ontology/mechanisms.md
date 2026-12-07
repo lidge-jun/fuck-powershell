@@ -389,7 +389,7 @@ Cases: [electron-gui-cli-missing-console-stdin](/fuck-powershell/cases/streams/e
 
 ## ELECTRON_RUN_AS_NODE inherited
 
-ELECTRON_RUN_AS_NODE set on an Electron app's Node-mode backend is inherited by every process spawned below it unless removed, so any Electron app later launched from that tree starts as plain Node.
+ELECTRON_RUN_AS_NODE set on an Electron app's Node-mode backend is inherited by every process spawned below it unless removed, so an Electron app later launched from that tree starts as plain Node when its runAsNode fuse is on (the default); apps with the fuse off ignore the variable.
 
 Cases: [electron-run-as-node-leaks-into-electron-apps](/fuck-powershell/cases/env-paths/electron-run-as-node-leaks-into-electron-apps/) (macos, linux)
 

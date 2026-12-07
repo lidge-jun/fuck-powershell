@@ -1153,7 +1153,7 @@ confusion, opposite failure mode.
 ---
 
 
-# ELECTRON_RUN_AS_NODE inherited from an Electron backend makes every Electron app started below it run as Node and exit without a window
+# ELECTRON_RUN_AS_NODE inherited from an Electron backend makes Electron apps started below it run as Node and exit without a window
 
 Applies: macos · linux
 Seen on: macos 27.0 arm64 · first-party probe 2026-12-07; macos 27 arm64 · pingdotgg/t3code#26966; linux version-unrecorded · pingdotgg/t3code#16456
@@ -1161,8 +1161,9 @@ Seen on: macos 27.0 arm64 · first-party probe 2026-12-07; macos 27 arm64 · pin
 ## Symptom
 
 An Electron app started from an agent's shell tool, or from anything else running under an
-Electron app's Node-mode backend, never opens. Started bare it exits 0 at once with no output;
-started with an app or Chromium flag it dies with Node's error:
+Electron app's Node-mode backend, never opens if its `runAsNode` fuse is on (the default).
+Started bare it exits 0 at once with no output; started with an app or Chromium flag it dies with
+Node's error:
 
 ```
 <app binary>: bad option: --remote-debugging-port=9222      (exit 9)
@@ -1178,8 +1179,21 @@ because GOAT exports the variable to its threads.
 
 ## Repro
 
-First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1, `runAsNode` fuse on).
-Every line runs the binary in Node mode, so no window opens:
+First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1). Check the fuse first,
+without executing the app. Run the probe only if this prints `on`: with the fuse off the binary
+ignores the variable, and every line below launches the GUI app instead.
+
+```sh
+python3 - "/Applications/Visual Studio Code - Insiders.app" <<'EOF'   # reads the fuse wire; executes nothing
+import sys
+d = open(sys.argv[1] + "/Contents/Frameworks/Electron Framework.framework/Electron Framework", "rb").read()
+i = d.find(b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX")    # the sentinel @electron/fuses looks for
+w = d[i + 34 : i + 34 + d[i + 33]] if i >= 0 else b""
+print("runAsNode fuse:", {"1": "on", "0": "off", "r": "removed"}.get(chr(w[0]), "unknown") if w else "no fuse wire")
+EOF
+```
+
+With the fuse on, every line runs the binary in Node mode, so no window opens:
 
 ```sh
 B="/Applications/Visual Studio Code - Insiders.app/Contents/MacOS/Code - Insiders"

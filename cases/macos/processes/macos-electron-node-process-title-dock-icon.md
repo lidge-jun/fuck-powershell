@@ -43,7 +43,19 @@ bin. `lsappinfo list` showed each child as its own app instance, `type="Foregrou
 
 First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1, libuv 1.52.1) and Node
 v26.14.0 (libuv 1.52.1). Each child sleeps 3 s; its type is read from `lsappinfo list` by pid
-after 1.5 s:
+after 1.5 s. Every Electron row needs the app's `runAsNode` fuse on; with it off the binary
+ignores `ELECTRON_RUN_AS_NODE` and launches the GUI app. Check it without executing the app and
+run the probe only if this prints `on`:
+
+```sh
+python3 - "/Applications/Visual Studio Code - Insiders.app" <<'EOF'   # reads the fuse wire; executes nothing
+import sys
+d = open(sys.argv[1] + "/Contents/Frameworks/Electron Framework.framework/Electron Framework", "rb").read()
+i = d.find(b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX")    # the sentinel @electron/fuses looks for
+w = d[i + 34 : i + 34 + d[i + 33]] if i >= 0 else b""
+print("runAsNode fuse:", {"1": "on", "0": "off", "r": "removed"}.get(chr(w[0]), "unknown") if w else "no fuse wire")
+EOF
+```
 
 | child | LaunchServices type |
 |---|---|

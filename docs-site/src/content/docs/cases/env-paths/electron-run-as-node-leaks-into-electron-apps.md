@@ -1,14 +1,15 @@
 ---
-title: "ELECTRON_RUN_AS_NODE inherited from an Electron backend makes every Electron app started below it run as Node and exit without a window"
-description: "An Electron app started from an agent's shell tool, or from anything else running under an Electron app's Node-mode backend, never opens. Started bare it exits 0 at once with no output; started with an app or Chromium…"
-fp: {"id":"electron-run-as-node-leaks-into-electron-apps","category":"env-paths","os":["macos","linux"],"versions":null,"applies":{},"appliesSummary":"macos · linux","verifiedOn":["macos 27.0 arm64 · first-party probe 2026-12-07","macos 27 arm64 · pingdotgg/t3code#26966","linux version-unrecorded · pingdotgg/t3code#16456"],"failure":"misleading-error","context":["agent","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"},{"id":"env-linux","label":"linux"},{"id":"runtime-electron","label":"electron"}],"invokes":[],"failsAs":[{"id":"error-electron-node-bad-option","label":"electron node bad option"}],"mechanisms":[{"id":"mechanism-electron-run-as-node-inherited","label":"electron run as node inherited"}],"fixes":[{"id":"workaround-unset-electron-run-as-node","label":"unset electron run as node"}],"unsafe":[],"refs":[{"url":"https://github.com/pingdotgg/t3code/issues/26966","label":"pingdotgg/t3code#26966"},{"url":"https://github.com/pingdotgg/t3code/issues/16456","label":"pingdotgg/t3code#16456"},{"url":"https://github.com/goat-si/goat/blob/fb6fe139a9c776edddfeba30f71e69ecc24314b4/apps/desktop/README.md#L62","label":"goat-si/goat: apps/desktop/README.md"},{"url":"https://github.com/goat-si/goat/blob/fb6fe139a9c776edddfeba30f71e69ecc24314b4/apps/forge-helper/src/main.ts#L9","label":"goat-si/goat: apps/forge-helper/src/main.ts"},{"url":"https://www.electronjs.org/docs/latest/api/environment-variables#electron_run_as_node","label":"www.electronjs.org/docs/latest/api/environment-variables#electron_run_as_node"},{"url":"https://github.com/electron/electron/blob/ec6e04945b217e661e38e00daa0a3118077884ac/docs/tutorial/fuses.md#L26-L36","label":"electron/electron: docs/tutorial/fuses.md"},{"url":"https://www.electronjs.org/blog/statement-run-as-node-cves","label":"www.electronjs.org/blog/statement-run-as-node-cves"}],"summary":"An Electron app started from an agent's shell tool, or from anything else running under an Electron app's Node-mode backend, never opens. Started bare it exits 0 at once with no output; started with an app or Chromium…","fixAnchor":"workaround","src":"cases/cross-platform/env-paths/electron-run-as-node-leaks-into-electron-apps.md","related":[]}
+title: "ELECTRON_RUN_AS_NODE inherited from an Electron backend makes Electron apps started below it run as Node and exit without a window"
+description: "An Electron app started from an agent's shell tool, or from anything else running under an Electron app's Node-mode backend, never opens if its runAsNode fuse is on (the default). Started bare it exits 0 at once with no…"
+fp: {"id":"electron-run-as-node-leaks-into-electron-apps","category":"env-paths","os":["macos","linux"],"versions":null,"applies":{},"appliesSummary":"macos · linux","verifiedOn":["macos 27.0 arm64 · first-party probe 2026-12-07","macos 27 arm64 · pingdotgg/t3code#26966","linux version-unrecorded · pingdotgg/t3code#16456"],"failure":"misleading-error","context":["agent","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"},{"id":"env-linux","label":"linux"},{"id":"runtime-electron","label":"electron"}],"invokes":[],"failsAs":[{"id":"error-electron-node-bad-option","label":"electron node bad option"}],"mechanisms":[{"id":"mechanism-electron-run-as-node-inherited","label":"electron run as node inherited"}],"fixes":[{"id":"workaround-unset-electron-run-as-node","label":"unset electron run as node"}],"unsafe":[],"refs":[{"url":"https://github.com/pingdotgg/t3code/issues/26966","label":"pingdotgg/t3code#26966"},{"url":"https://github.com/pingdotgg/t3code/issues/16456","label":"pingdotgg/t3code#16456"},{"url":"https://github.com/goat-si/goat/blob/fb6fe139a9c776edddfeba30f71e69ecc24314b4/apps/desktop/README.md#L62","label":"goat-si/goat: apps/desktop/README.md"},{"url":"https://github.com/goat-si/goat/blob/fb6fe139a9c776edddfeba30f71e69ecc24314b4/apps/forge-helper/src/main.ts#L9","label":"goat-si/goat: apps/forge-helper/src/main.ts"},{"url":"https://www.electronjs.org/docs/latest/api/environment-variables#electron_run_as_node","label":"www.electronjs.org/docs/latest/api/environment-variables#electron_run_as_node"},{"url":"https://github.com/electron/electron/blob/ec6e04945b217e661e38e00daa0a3118077884ac/docs/tutorial/fuses.md#L26-L36","label":"electron/electron: docs/tutorial/fuses.md"},{"url":"https://www.electronjs.org/blog/statement-run-as-node-cves","label":"www.electronjs.org/blog/statement-run-as-node-cves"}],"summary":"An Electron app started from an agent's shell tool, or from anything else running under an Electron app's Node-mode backend, never opens if its runAsNode fuse is on (the default). Started bare it exits 0 at once with no…","fixAnchor":"workaround","src":"cases/cross-platform/env-paths/electron-run-as-node-leaks-into-electron-apps.md","related":[]}
 ---
 
 ## Symptom
 
 An Electron app started from an agent's shell tool, or from anything else running under an
-Electron app's Node-mode backend, never opens. Started bare it exits 0 at once with no output;
-started with an app or Chromium flag it dies with Node's error:
+Electron app's Node-mode backend, never opens if its `runAsNode` fuse is on (the default).
+Started bare it exits 0 at once with no output; started with an app or Chromium flag it dies with
+Node's error:
 
 ```
 <app binary>: bad option: --remote-debugging-port=9222      (exit 9)
@@ -24,8 +25,21 @@ because GOAT exports the variable to its threads.
 
 ## Repro
 
-First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1, `runAsNode` fuse on).
-Every line runs the binary in Node mode, so no window opens:
+First-party probe, macOS 27.0 arm64, VS Code Insiders (Electron 42.7.1). Check the fuse first,
+without executing the app. Run the probe only if this prints `on`: with the fuse off the binary
+ignores the variable, and every line below launches the GUI app instead.
+
+```sh
+python3 - "/Applications/Visual Studio Code - Insiders.app" <<'EOF'   # reads the fuse wire; executes nothing
+import sys
+d = open(sys.argv[1] + "/Contents/Frameworks/Electron Framework.framework/Electron Framework", "rb").read()
+i = d.find(b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX")    # the sentinel @electron/fuses looks for
+w = d[i + 34 : i + 34 + d[i + 33]] if i >= 0 else b""
+print("runAsNode fuse:", {"1": "on", "0": "off", "r": "removed"}.get(chr(w[0]), "unknown") if w else "no fuse wire")
+EOF
+```
+
+With the fuse on, every line runs the binary in Node mode, so no window opens:
 
 ```sh
 B="/Applications/Visual Studio Code - Insiders.app/Contents/MacOS/Code - Insiders"

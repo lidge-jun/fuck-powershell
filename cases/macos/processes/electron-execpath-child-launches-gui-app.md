@@ -49,30 +49,40 @@ plain `node`: forge `git`/`gh` commands fail in the packaged app. Dev and test r
 
 ## Repro
 
-Detection, read-only. It prints pids, the LaunchServices type and the parent's executable path,
-never argv or environment. Point `APP` at the suspect app's main binary and run it while the app
-spawns children:
+Detection, read-only. It prints pids, the LaunchServices type and display name, and the parent's
+executable path, never argv or environment. Point `APP` at the suspect app's main binary and run
+it while the app spawns children:
 
 ```sh
 APP='/Applications/GOAT 2 (Nightly).app/Contents/MacOS/GOAT 2 (Nightly)'   # the app's main binary
 end=$((SECONDS + 30))
 while [ $SECONDS -lt $end ]; do
   lsappinfo list | awk -v exe="executable path=\"$APP\"" '
+    /^ *[0-9]+\) "/ { n = $0; sub(/^ *[0-9]+\) "/, "", n); sub(/" ASN:.*/, "", n) }
     index($0, exe) { hit = 1; next }
     hit && /pid = [0-9]+/ {
       match($0, /pid = [0-9]+/); p = substr($0, RSTART + 6, RLENGTH - 6)
       t = match($0, /type="[^"]*"/) ? substr($0, RSTART, RLENGTH) : "type=?"
-      print p, t; hit = 0 }' |
-  while read -r pid type; do
-    echo "pid=$pid $type parent=$(ps -o ppid= -p "$pid" | tr -d ' ') parent_exe=$(ps -o comm= -p "$(ps -o ppid= -p "$pid")" 2>/dev/null)"
+      print p "\t" t "\t" n; hit = 0 }' |
+  while IFS="$(printf '\t')" read -r pid type name; do
+    ppid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+    pexe=$(lsof -a -p "$ppid" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)
+    echo "pid=$pid $type name=\"$name\" parent=$ppid parent_exe=$pexe"
   done
   sleep 0.1
 done | sort -u
 ```
 
-A healthy app prints its own long-lived main pid and nothing else. Every additional pid with
-`type="Foreground"` whose parent is one of the app's own processes is a GUI launch of the app
-binary. GOAT 2 matched that pattern, with the forge helper as parent.
+The parent's executable comes from its `txt` mapping in `lsof`; `ps -o comm=` is not used
+because it reports the process's argv[0], which the spawner chooses.
+
+A healthy app prints its own long-lived main pid and nothing else. An additional
+`type="Foreground"` pid whose parent is one of the app's own processes is a candidate, with two
+known explanations. A GUI launch of the app binary carries the app's own display name, quits
+within about a second and never does the child's work. A Node-mode child that set
+`process.title` carries that title as its name and stays alive while it works
+(`macos-electron-node-process-title-dock-icon`). GOAT 2 matched the first: short-lived
+`GOAT 2 (Nightly)` instances under the forge helper, whose commands then timed out.
 
 The spawn shape, inside a process that itself was started as `ELECTRON_RUN_AS_NODE=1 <app binary> helper.js`:
 
@@ -127,7 +137,8 @@ asks for the same check on Linux packaged builds.
   #1016 forwards the variable to its bridge the same way.
 - On macOS, spawn Node-mode children with `process.helperExecPath` (the `LSUIElement` Helper) rather
   than `process.execPath`, or use `utilityProcess.fork()` or a real `node` binary. With the
-  `runAsNode` fuse off, only `utilityProcess` works: `fork()` throws and the variable is ignored.
+  `runAsNode` fuse off, no Electron binary can run as Node: `fork()` throws and the variable is
+  ignored, so use `utilityProcess.fork()` or a real `node` binary.
 - Test the packaged path. A test that runs the process port with an `execPath` that needs
   `ELECTRON_RUN_AS_NODE` fails before the fix; a dev run with real `node` cannot.
 - Exporting `ELECTRON_RUN_AS_NODE=1` for the whole helper or host environment is unsafe: every child,
