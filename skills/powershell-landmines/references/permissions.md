@@ -138,6 +138,31 @@ Unlock the keychain in an authorized interactive session. In unattended code, us
 ---
 
 
+# A new LaunchAgent security session can see the login Keychain as locked
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#70
+
+## Symptom
+
+OBSERVED: a Mac Studio release runner passed its signing preflight in Terminal but failed Keychain, codesign and notary checks when started as a LaunchAgent with `SessionCreate=true`.
+
+## Repro
+
+In the logged-in GUI session, run the same Keychain, signing and notary preflight as a LaunchAgent first with `SessionCreate=true`, then without that key. The reported first run failed three checks and the second reported ready; not rerun here.
+
+## Cause
+
+The key creates a separate security session in which the runner's login Keychain read as locked. An interactive Terminal test therefore did not represent the agent's credential context.
+
+## Workaround
+
+The runner installer booted out the loaded agent, removed `SessionCreate` from its plist and restarted it in the logged-in GUI session. Verify the service state and signing preflight in the agent itself; changing session isolation affects the service's security context.
+
+
+---
+
+
 # a listen-only, pointer-only CGEvent tap still triggers the macOS Input Monitoring prompt
 
 Applies: macos · session gui
@@ -177,6 +202,31 @@ is checked but does not prompt.
   `CGEventSource.secondsSinceLastEventType` for the event kinds you need.
 - Polling cannot read the event's source tag and coalesces events between polls; if your logic
   needs per-event detail, ask for Input Monitoring explicitly at a moment the person expects it.
+
+
+---
+
+
+# Accessibility can remain denied after an update despite an enabled setting
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@954d304b9f7f24b5ac561d71181ffa04f473a4fb
+
+## Symptom
+
+OBSERVED after a helper update on 2026-10-26: System Settings showed Accessibility enabled but the replacement helper was refused. Switching the row off and on restored access.
+
+## Repro
+
+After replacing an Accessibility helper, compare its enabled row in Privacy & Security with an actual accessibility tree read. This was observed in one update; the source does not provide a deterministic reproduction and it was not rerun here.
+
+## Cause
+
+A displayed grant and the actual ability to read a tree can disagree. The reason for this stale state is unknown: the source explicitly says a path change as trigger was unproven.
+
+## Workaround
+
+In Privacy & Security → Accessibility, switch the affected helper off and on, then retry a real tree read. The recorded workaround restored this instance; it does not prevent recurrence.
 
 
 ---
@@ -263,6 +313,81 @@ The lane summary reports that the internal-disk control started successfully. Co
 ---
 
 
+# A wrong Keychain account name can make an Electron safeStorage migration miss its key
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#614
+
+## Symptom
+
+OBSERVED: an Electron 44 upgrade could not unlock saved environments. Keychain metadata showed service `t3code Safe Storage` with account `t3code Key`, while the migration searched for account `t3code` and recorded `no-legacy-key`.
+
+## Repro
+
+With a disposable profile and throwaway Keychain names, create encrypted data in the old app and upgrade to the affected build. The reported isolated upgrade displayed an unlock error and logged a locked protection error; not rerun here.
+
+## Cause
+
+The Keychain lookup requires both service and account to match. The migration used `<name>` rather than Electron 44's observed `<name> Key`, missed the old key and the upgraded app generated a new one.
+
+## Workaround
+
+Match the actual service and account and include all relevant legacy names. The reporter verified that the corrected migration copied a key with the same fingerprint, retained the old item, and recovered an already affected profile. Avoid logging secret values.
+
+
+---
+
+
+# Hardened runtime can reject a native addon extracted with a different Team ID
+
+Applies: macos
+Seen on: macos 26 arm64 · lidge-jun/opencodex#6163
+
+## Symptom
+
+OBSERVED on macOS 26 arm64: a hardened Bun standalone sidecar could not load its embedded keychain native binding. The PR reports a Team ID mismatch at `dlopen`; its reproduction reported `Cannot find native binding` with the previous entitlements.
+
+## Repro
+
+Build a Bun standalone executable embedding a native addon, sign it with hardened runtime, then load the addon from a scratch directory. In the reported reproduction the old entitlement set failed and the revised set loaded the binding; not rerun here. A separate missing embedded dependency can produce a similar error.
+
+## Cause
+
+Bun extracts the embedded addon to a temporary file before loading it. Hardened runtime library validation rejects the extracted non-platform library when its Team ID differs from the signed process.
+
+## Workaround
+
+The experimental PR added `com.apple.security.cs.disable-library-validation` and reported that the binding loaded. The author subsequently withdrew that shared entitlement as too broad, and the PR was closed in favor of #6161. It weakens library validation for both the app and sidecar; do not treat it as the accepted fix. A separately signed addon and matching release signatures are an alternative under investigation; the PR did not verify an installed Developer ID signed app.
+
+
+---
+
+
+# LAN UDP sends can report no route to host when Local Network privacy is suspected
+
+Applies: macos
+Seen on: macos 27.0 · goat-si/goat@15f6871075e50bf19fc6ff2bd8747dad7d2bb398
+
+## Symptom
+
+OBSERVED on macOS 27.0: an mDNS advertiser logged `sendto: no route to host` and did not advertise; a plain UDP send from the same shell also failed, while `dns-sd` worked.
+
+## Repro
+
+On the affected host, send UDP from the affected process to a LAN or multicast address and compare with `dns-sd`. The source does not record an exact command or destination; this was not rerun here.
+
+## Cause
+
+INFERRED: the source attributes the failure to Local Network privacy and reports missing Local Network declarations. The specific grant state and the proposed identity fix were not independently verified. A routing-looking error alone does not establish a routing fault.
+
+## Workaround
+
+The source proposes associating the service with an app identity that declares local network use, then checking the prompt and denial on a fresh Mac. This is unverified. A peer that already knows the address was reported able to connect to the direct listener.
+
+
+---
+
+
 # unsigned nested native addons can cause macOS notarization to reject an app
 
 Applies: macos
@@ -283,6 +408,31 @@ INFERRED: signing the enclosing application does not necessarily sign native cod
 ## Workaround
 
 Before packaging, sign each native addon with the release Developer ID, hardened runtime and secure timestamp, then verify each signature. Sign and verify the enclosing bundle as part of the normal release pipeline.
+
+
+---
+
+
+# Seatbelt can reject a generated profile with a data object over 65535 bytes
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@b27765edf023668c7d4a85f03bc8845222972802
+
+## Symptom
+
+OBSERVED in a macOS proof: a generated profile with about 2,000 read paths was rejected by `sandbox_init` with `data object length ... exceeds maximum (65535)`. The launcher failed closed.
+
+## Repro
+
+Generate the recorded sandbox policy containing roughly 2,000 read paths and apply its compiled Seatbelt profile. Exact paths and standalone commands were not recorded; not rerun here.
+
+## Cause
+
+The profile compiler or loader rejected a data object exceeding 65,535 bytes even though the application's policy input limit was 256 KiB. Which object reached the limit, and whether it is a list or the whole profile, remains unknown.
+
+## Workaround
+
+The source proposes investigating whether rules can be split or paths consolidated, and validating compiled size before launch. These ideas were not verified; do not broaden access merely to shorten a profile.
 
 
 ---
@@ -397,6 +547,38 @@ the Removable Volumes one.
 - When a prompt is expected, name the setting it actually asks for (Files & Folders > Removable
   Volumes or Network Volumes). Pointing people at Full Disk Access grants far more and still
   breaks at the next path change.
+
+
+---
+
+
+# Unshare can fail while bubblewrap creates a namespace under restrictive AppArmor settings
+
+Applies: linux · distro ubuntu · lsm apparmor
+Seen on: linux ubuntu 26.04.1 kernel=7.0.0 · goat-si/goat@3edd552079e08dcac1e66354e3966e060a929f9f
+
+## Symptom
+
+OBSERVED on Ubuntu 26.04.1 with kernel 7.0.0-43: `unshare --user --net` failed writing `/proc/self/uid_map` with `Operation not permitted`; bubblewrap 0.11.1 created a user and network namespace and showed loopback up.
+
+## Repro
+
+On the recorded runner, with both `kernel.apparmor_restrict_unprivileged_userns` and `kernel.apparmor_restrict_unprivileged_unconfined` set to 1, the probe compared:
+
+```sh
+unshare --user --net
+bwrap --unshare-user --unshare-net --dev-bind / / --proc /proc ip -br addr
+```
+
+The bubblewrap command combines the recorded arguments and loopback check; it was not rerun here.
+
+## Cause
+
+INFERRED: the recorded restrictive AppArmor configuration is associated with the failed unshare. The evidence does not isolate the exact rule responsible for the difference between executables; availability of one namespace tool does not prove another can use it.
+
+## Workaround
+
+Use the bubblewrap invocation when its installed profile and permissions allow it, and verify the intended workload inside the namespace. The first probe did not establish that the browser workload worked inside bubblewrap.
 
 
 ---
