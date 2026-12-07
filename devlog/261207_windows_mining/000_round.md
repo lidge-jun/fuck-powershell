@@ -186,3 +186,16 @@ mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
 | git-ssh-command-windows-key-path | opencodex 59d6367 |
 | explorer-forward-slash-switch | goat 2e8d70b, 617edab |
 
+
+### Batch 11 — from Windows-titled PRs and issues (4 cases)
+
+| case | evidence |
+|---|---|
+| openssh-cmd-probe-trailing-quote | opencodex issue 8972 (cmd /c echo %OS% returned Windows_NT" over Microsoft OpenSSH), PR 9015, 3d5fff9 |
+| bun-windows-child-inherits-listener | opencodex issue 733 (dead proxy port still LISTENING until the tray stopped; Bun 1.3.14 and 1.4.0-canary), PR 752 |
+| scheduled-task-default-below-normal-priority | opencodex issue 3634 (43 of 2,631 loopback probes timed out at 700 ms; task priority 7, Bun BelowNormal), PR 3638 |
+| bun-windows-exit-code-truncation | opencodex issue 216 (execFileSync status 36 for sc.exe error 1060 on Bun 1.3.14), 6a4e9ce, 58f7009 |
+
+Dropped after verification: opencodex PR 9002 / issue 9001 (Bun 1.4.4 fetch ECONNRESET against one Azure
+endpoint): a runtime-version regression with no evidence that it is Windows-specific.
+
