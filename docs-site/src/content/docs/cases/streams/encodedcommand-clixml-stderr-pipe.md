@@ -1,15 +1,8 @@
 ---
 title: "Nested PowerShell progress on stderr can break the caller's pipe"
-description: "streams landmine — misleading-error (5.1)"
-sidebar:
-  label: "encodedcommand clixml stderr pipe"
+description: "OBSERVED: commit 7d6236a368 reports a Windows PowerShell caller redirecting a Node tool's stderr, with the tool passing through an inner powershell.exe -EncodedCommand progress stream. On a Windows 11 guest, the…"
+fp: {"id":"encodedcommand-clixml-stderr-pipe","category":"streams","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-clixml-error-stream","label":"clixml error stream"}],"mechanisms":[{"id":"mechanism-nested-clixml-stderr","label":"nested clixml stderr"}],"fixes":[{"id":"workaround-capture-inner-stderr","label":"capture inner stderr"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/7d6236a368f0dd92b72ee0a9f508e6ecd2323162","label":"LilMGenius/show-me-the-env@7d6236a368"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/7d6236a368f0dd92b72ee0a9f508e6ecd2323162/src/platform/windows-path.mjs#L51-L63","label":"LilMGenius/show-me-the-env: src/platform/windows-path.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/7d6236a368f0dd92b72ee0a9f508e6ecd2323162/test/windows-path-stderr.test.mjs#L9-L20","label":"LilMGenius/show-me-the-env: test/windows-path-stderr.test.mjs"}],"summary":"OBSERVED: commit 7d6236a368 reports a Windows PowerShell caller redirecting a Node tool's stderr, with the tool passing through an inner powershell.exe -EncodedCommand progress stream. On a Windows 11 guest, the…","fixAnchor":"workaround","src":"cases/windows/streams/encodedcommand-clixml-stderr-pipe.md","related":[]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#nested-clixml-stderr">nested-clixml-stderr</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">CLIXML ERROR STREAM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">nested clixml stderr</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">capture inner stderr</span></span></div></div>
 
 ## Symptom
 
@@ -47,8 +40,8 @@ Capture the inner process's stderr separately rather than forwarding its bytes i
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/7d6236a368f0dd92b72ee0a9f508e6ecd2323162>
-- <https://github.com/LilMGenius/show-me-the-env/blob/7d6236a368f0dd92b72ee0a9f508e6ecd2323162/src/platform/windows-path.mjs#L51-L63>
-- <https://github.com/LilMGenius/show-me-the-env/blob/7d6236a368f0dd92b72ee0a9f508e6ecd2323162/test/windows-path-stderr.test.mjs#L9-L20>
+- [LilMGenius/show-me-the-env@7d6236a368](https://github.com/LilMGenius/show-me-the-env/commit/7d6236a368f0dd92b72ee0a9f508e6ecd2323162)
+- [LilMGenius/show-me-the-env: src/platform/windows-path.mjs](https://github.com/LilMGenius/show-me-the-env/blob/7d6236a368f0dd92b72ee0a9f508e6ecd2323162/src/platform/windows-path.mjs#L51-L63)
+- [LilMGenius/show-me-the-env: test/windows-path-stderr.test.mjs](https://github.com/LilMGenius/show-me-the-env/blob/7d6236a368f0dd92b72ee0a9f508e6ecd2323162/test/windows-path-stderr.test.mjs#L9-L20)

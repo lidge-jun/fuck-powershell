@@ -30,6 +30,9 @@ Every case is annotated with typed edges — what it affects, what it invokes,
 which mechanism causes it, what error it manifests as, and which workarounds are
 safe or tempting-but-unsafe. The graph powers the [fp lookup engine](/fuck-powershell/skill/).
 
+[Open the graph explorer](/fuck-powershell/ontology/graph/) to walk from a mechanism or an
+error to the cases behind it.
+
 | type | count |
 |---|---|
 ${Object.entries(stats).map(([t, c]) => "| " + t + " | " + c + " |").join("\n")}
@@ -55,4 +58,21 @@ for (const er of g.nodes.filter(n => n.type === "ErrorSignature").sort((a,b)=>a.
   errs += "## " + er.id.replace("error-", "") + "\n\n" + def + "\n\n" + citing.join(" · ") + "\n\n";
 }
 writeFileSync(join(OUT, "errors.md"), errs);
-console.log("ontology pages: index, mechanisms, errors");
+
+// Slim graph for the explorer page (docs-site/src/pages/ontology/graph.astro). Generated at
+// build time and not committed: it changes with every case batch.
+const definition = (n) => {
+  if (n.type === "Case" || !n.file) return "";
+  try { return readFileSync(join(ROOT, n.file), "utf8").match(/## Definition\r?\n+([\s\S]*?)(\n## |$)/)?.[1].trim().replace(/\s+/g, " ") ?? ""; }
+  catch { return ""; }
+};
+const DATA = join(ROOT, "docs-site", "src", "data");
+mkdirSync(DATA, { recursive: true });
+writeFileSync(join(DATA, "graph.json"), JSON.stringify({
+  nodes: g.nodes.map(n => ({
+    id: n.id, type: n.type, label: n.label,
+    ...(n.type === "Case" ? { category: n.category ?? n.file.split("/").at(-2), os: n.os ?? ["windows"], failure: n.failure } : { def: definition(n) }),
+  })),
+  edges: g.edges.map(e => [e.from, e.rel, e.to]),
+}));
+console.log("ontology pages: index, mechanisms, errors; graph data");

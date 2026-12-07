@@ -1,15 +1,8 @@
 ---
 title: "sc.exe can report a missing service on stdout"
-description: "streams landmine — misleading-error (both)"
-sidebar:
-  label: "sc exe error on stdout"
+description: "A service probe looks only at stderr for a missing-service diagnostic and reports an unknown error even though the diagnostic is present on stdout. The OpenCodex commit reports that Windows service-lifecycle CI hit…"
+fp: {"id":"sc-exe-error-on-stdout","category":"streams","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-sc-exe","label":"sc exe"}],"failsAs":[{"id":"error-service-probe-unknown","label":"service probe unknown"}],"mechanisms":[{"id":"mechanism-sc-error-stdout","label":"sc error stdout"}],"fixes":[{"id":"workaround-inspect-native-output-streams","label":"inspect native output streams"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/1e6bd6d46fcf7b6c62071f660010d4f2e625398e","label":"lidge-jun/opencodex@1e6bd6d46f"},{"url":"https://github.com/lidge-jun/opencodex/blob/1e6bd6d46fcf7b6c62071f660010d4f2e625398e/src/lib/winsw.ts#L198-L228","label":"lidge-jun/opencodex: src/lib/winsw.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/1e6bd6d46fcf7b6c62071f660010d4f2e625398e/tests/winsw.test.ts#L113-L124","label":"lidge-jun/opencodex: tests/winsw.test.ts"}],"summary":"A service probe looks only at stderr for a missing-service diagnostic and reports an unknown error even though the diagnostic is present on stdout. The OpenCodex commit reports that Windows service-lifecycle CI hit…","fixAnchor":"workaround","src":"cases/windows/streams/sc-exe-error-on-stdout.md","related":[]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#sc-error-stdout">sc-error-stdout</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">SERVICE PROBE UNKNOWN</span></div><div class="row"><span class="k">Mechanism</span><span class="v">sc error stdout</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">inspect native output streams</span></span></div></div>
 
 ## Symptom
 
@@ -43,8 +36,8 @@ Capture both streams and the process status, including launch errors. Prefer a d
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/1e6bd6d46fcf7b6c62071f660010d4f2e625398e>
-- <https://github.com/lidge-jun/opencodex/blob/1e6bd6d46fcf7b6c62071f660010d4f2e625398e/src/lib/winsw.ts#L198-L228>
-- <https://github.com/lidge-jun/opencodex/blob/1e6bd6d46fcf7b6c62071f660010d4f2e625398e/tests/winsw.test.ts#L113-L124>
+- [lidge-jun/opencodex@1e6bd6d46f](https://github.com/lidge-jun/opencodex/commit/1e6bd6d46fcf7b6c62071f660010d4f2e625398e)
+- [lidge-jun/opencodex: src/lib/winsw.ts](https://github.com/lidge-jun/opencodex/blob/1e6bd6d46fcf7b6c62071f660010d4f2e625398e/src/lib/winsw.ts#L198-L228)
+- [lidge-jun/opencodex: tests/winsw.test.ts](https://github.com/lidge-jun/opencodex/blob/1e6bd6d46fcf7b6c62071f660010d4f2e625398e/tests/winsw.test.ts#L113-L124)

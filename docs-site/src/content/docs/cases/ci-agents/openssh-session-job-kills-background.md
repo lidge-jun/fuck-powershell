@@ -1,15 +1,8 @@
 ---
 title: "A background server started over Windows OpenSSH may not survive the session"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "openssh session job kills background"
+description: "A server launched in an SSH session can disappear when the session ends, despite a detached spawn. OBSERVED: GOAT's source says \"neither nohup nor a detached Node spawn outlives the session\" and its commit says the…"
+fp: {"id":"openssh-session-job-kills-background","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-openssh-session-job-lifetime","label":"openssh session job lifetime"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/8ee94f94f61c5ea3523edea544cd5c3178237560","label":"goat-si/goat@8ee94f94f6"},{"url":"https://github.com/goat-si/goat/blob/8ee94f94f61c5ea3523edea544cd5c3178237560/packages/shared/src/windowsHostProcess.ts#L28-L51","label":"goat-si/goat: packages/shared/src/windowsHostProcess.ts"}],"summary":"A server launched in an SSH session can disappear when the session ends, despite a detached spawn. OBSERVED: GOAT's source says \"neither nohup nor a detached Node spawn outlives the session\" and its commit says the…","fixAnchor":"workaround","src":"cases/windows/ci-agents/openssh-session-job-kills-background.md","related":[{"id":"win-openssh-channel-descendant-delay","category":"ci-agents","title":"A surviving watchdog child can delay Windows OpenSSH channel completion","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#openssh-session-job-lifetime">openssh-session-job-lifetime</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">openssh session job lifetime</span></div></div>
 
 ## Symptom
 
@@ -43,7 +36,7 @@ For a persistent service, use a separately managed service or scheduled task wit
 
 No Windows reproduction was run this round. The source comment is a project report, not a captured failure transcript. The proposed Node probe and its exact behavior remain unverified; the incident does not specify PowerShell or OpenSSH versions.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/8ee94f94f61c5ea3523edea544cd5c3178237560>
-- <https://github.com/goat-si/goat/blob/8ee94f94f61c5ea3523edea544cd5c3178237560/packages/shared/src/windowsHostProcess.ts#L28-L51>
+- [goat-si/goat@8ee94f94f6](https://github.com/goat-si/goat/commit/8ee94f94f61c5ea3523edea544cd5c3178237560)
+- [goat-si/goat: packages/shared/src/windowsHostProcess.ts](https://github.com/goat-si/goat/blob/8ee94f94f61c5ea3523edea544cd5c3178237560/packages/shared/src/windowsHostProcess.ts#L28-L51)

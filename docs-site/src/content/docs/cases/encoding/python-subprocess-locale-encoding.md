@@ -1,15 +1,8 @@
 ---
 title: "subprocess text=True decodes the child with the ANSI codepage under strict errors, so one unmappable byte raises UnicodeDecodeError instead of returning output"
-description: "encoding landmine — hard-error (both)"
-sidebar:
-  label: "python subprocess locale encoding"
+description: "A command runs fine in the terminal and blows up through Python, with a decode failure naming a codec you never chose:"
+fp: {"id":"python-subprocess-locale-encoding","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"runtime-python","label":"python"},{"id":"env-windows","label":"windows"},{"id":"env-korean-codepage","label":"korean codepage"}],"invokes":[],"failsAs":[{"id":"error-mojibake","label":"mojibake"}],"mechanisms":[{"id":"mechanism-locale-preferred-encoding","label":"locale preferred encoding"}],"fixes":[{"id":"workaround-explicit-subprocess-encoding","label":"explicit subprocess encoding"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/47","label":"lidge-jun/fuck-powershell#47"},{"url":"https://github.com/NousResearch/hermes-agent/commit/5b5b5e8d","label":"NousResearch/hermes-agent@5b5b5e8d"},{"url":"https://github.com/NousResearch/hermes-agent/issues/83767","label":"NousResearch/hermes-agent#83767"},{"url":"https://github.com/NousResearch/hermes-agent/issues/89442","label":"NousResearch/hermes-agent#89442"}],"summary":"A command runs fine in the terminal and blows up through Python, with a decode failure naming a codec you never chose:","fixAnchor":"workaround","src":"cases/windows/encoding/python-subprocess-locale-encoding.md","related":[{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"wsh-bomless-vbs-codepage","category":"encoding","title":"A BOM-less UTF-8 VBScript launcher can corrupt non-ASCII paths","os":["windows"]},{"id":"redirected-ps-output-mojibake","category":"encoding","title":"capturing PowerShell output from another program mangles every non-ASCII character, because redirected output is encoded in the console codepage","os":["windows"]},{"id":"oss-outfile-bom","category":"encoding","title":"Out-File writes UTF-16; your POSIX tools read garbage","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#locale-preferred-encoding">locale-preferred-encoding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">python, windows, korean codepage</span></div><div class="row"><span class="k">Fails as</span><span class="v">MOJIBAKE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">locale preferred encoding</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">explicit subprocess encoding</span></span></div></div>
 
 ## Symptom
 
@@ -108,9 +101,9 @@ the CHILD encodes its redirected output with the console codepage. This is the
 Python side: the parent decodes with it. Different fix — `encoding=` on the
 Popen versus base64 framing in the child — and a different reader.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/47>
-- <https://github.com/NousResearch/hermes-agent/commit/5b5b5e8d>
-- <https://github.com/NousResearch/hermes-agent/issues/83767>
-- <https://github.com/NousResearch/hermes-agent/issues/89442>
+- [lidge-jun/fuck-powershell#47](https://github.com/lidge-jun/fuck-powershell/issues/47)
+- [NousResearch/hermes-agent@5b5b5e8d](https://github.com/NousResearch/hermes-agent/commit/5b5b5e8d)
+- [NousResearch/hermes-agent#83767](https://github.com/NousResearch/hermes-agent/issues/83767)
+- [NousResearch/hermes-agent#89442](https://github.com/NousResearch/hermes-agent/issues/89442)

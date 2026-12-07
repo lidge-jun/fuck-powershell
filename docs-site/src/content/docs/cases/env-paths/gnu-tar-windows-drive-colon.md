@@ -1,15 +1,8 @@
 ---
 title: "GNU tar can interpret a Windows drive colon as a remote archive"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "gnu tar windows drive colon"
+description: "OBSERVED: the commit reports the Windows native build broke with GNU tar earlier on PATH, and reports a local reproduction with Git usr/bin first. It does not record the error text."
+fp: {"id":"gnu-tar-windows-drive-colon","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[{"id":"error-tar-extraction-failed","label":"tar extraction failed"}],"mechanisms":[{"id":"mechanism-tar-drive-colon","label":"tar drive colon"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/951567206e9b4378e529b914d98c5ce1db8cca7d","label":"LilMGenius/show-me-the-env@951567206e"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/951567206e9b4378e529b914d98c5ce1db8cca7d/scripts/build-native.mjs#L23-L26","label":"LilMGenius/show-me-the-env: scripts/build-native.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/951567206e9b4378e529b914d98c5ce1db8cca7d/scripts/build-native.mjs#L94-L100","label":"LilMGenius/show-me-the-env: scripts/build-native.mjs"},{"url":"https://github.com/goat-si/goat/commit/eb8f6f42a5cad1a5d0bc51eaa16cff13a9c69f45","label":"goat-si/goat@eb8f6f42a5"},{"url":"https://github.com/goat-si/goat/blob/eb8f6f42a5cad1a5d0bc51eaa16cff13a9c69f45/.github/workflows/release.yml#L745-L749","label":"goat-si/goat: .github/workflows/release.yml"}],"summary":"OBSERVED: the commit reports the Windows native build broke with GNU tar earlier on PATH, and reports a local reproduction with Git usr/bin first. It does not record the error text.","fixAnchor":"workaround","src":"cases/windows/env-paths/gnu-tar-windows-drive-colon.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#tar-drive-colon">tar-drive-colon</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">TAR EXTRACTION FAILED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">tar drive colon</span></div></div>
 
 ## Symptom
 
@@ -47,10 +40,10 @@ GOAT's release workflow separately reports that tsdown's cross-target Node downl
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/951567206e9b4378e529b914d98c5ce1db8cca7d>
-- <https://github.com/LilMGenius/show-me-the-env/blob/951567206e9b4378e529b914d98c5ce1db8cca7d/scripts/build-native.mjs#L23-L26>
-- <https://github.com/LilMGenius/show-me-the-env/blob/951567206e9b4378e529b914d98c5ce1db8cca7d/scripts/build-native.mjs#L94-L100>
-- <https://github.com/goat-si/goat/commit/eb8f6f42a5cad1a5d0bc51eaa16cff13a9c69f45>
-- <https://github.com/goat-si/goat/blob/eb8f6f42a5cad1a5d0bc51eaa16cff13a9c69f45/.github/workflows/release.yml#L745-L749>
+- [LilMGenius/show-me-the-env@951567206e](https://github.com/LilMGenius/show-me-the-env/commit/951567206e9b4378e529b914d98c5ce1db8cca7d)
+- [LilMGenius/show-me-the-env: scripts/build-native.mjs](https://github.com/LilMGenius/show-me-the-env/blob/951567206e9b4378e529b914d98c5ce1db8cca7d/scripts/build-native.mjs#L23-L26)
+- [LilMGenius/show-me-the-env: scripts/build-native.mjs](https://github.com/LilMGenius/show-me-the-env/blob/951567206e9b4378e529b914d98c5ce1db8cca7d/scripts/build-native.mjs#L94-L100)
+- [goat-si/goat@eb8f6f42a5](https://github.com/goat-si/goat/commit/eb8f6f42a5cad1a5d0bc51eaa16cff13a9c69f45)
+- [goat-si/goat: .github/workflows/release.yml](https://github.com/goat-si/goat/blob/eb8f6f42a5cad1a5d0bc51eaa16cff13a9c69f45/.github/workflows/release.yml#L745-L749)

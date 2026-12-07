@@ -1,0 +1,19 @@
+---
+import type { Case } from "../lib/site";
+import { categoryLabel, failureLabel, osLabel, OS_ORDER } from "../lib/site";
+interface Props { c: Case; hideCategory?: boolean }
+const { c, hideCategory = false } = Astro.props;
+const words = [c.id, c.category, ...c.os, ...c.failsAs, ...c.mechanisms, ...c.invokes, ...c.affects, ...c.fixes]
+  .map((x: any) => (typeof x === "string" ? x : x.label)).join(" ").toLowerCase();
+const os = OS_ORDER.filter((o) => c.os.includes(o)).map(osLabel).join(", ");
+---
+<li class="fp-row" data-os={c.os.join(" ")} data-cat={c.category} data-f={c.failure ?? ""} data-k={words}>
+  <a class="fp-row-title" href={c.url}>{c.title}</a>
+  <span class="fp-meta">
+    <span class="fp-fail" data-failure={c.failure}>{failureLabel(c.failure)}</span>
+    <span>{os}</span>
+    {!hideCategory && <span>{categoryLabel(c.category)}</span>}
+  </span>
+  {c.summary && <p class="fp-summary">{c.summary}</p>}
+</li>
+

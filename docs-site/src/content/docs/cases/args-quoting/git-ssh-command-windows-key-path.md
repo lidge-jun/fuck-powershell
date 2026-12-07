@@ -1,15 +1,8 @@
 ---
 title: "a Windows key path in GIT_SSH_COMMAND is parsed as shell words"
-description: "args-quoting landmine — hard-error (windows · macos)"
-sidebar:
-  label: "git ssh command windows key PATH"
+description: "A release helper constructs GITSSHCOMMAND by inserting a deploy-key path after ssh -i. A path containing spaces and backslashes can reach SSH as the wrong arguments, so the intended key is not used and the Git operation…"
+fp: {"id":"git-ssh-command-windows-key-path","category":"args-quoting","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 · first-party probe 2026-12-07"],"failure":"hard-error","context":["script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[{"id":"error-ssh-command-failure","label":"ssh command failure"}],"mechanisms":[{"id":"mechanism-git-ssh-command-shell","label":"git ssh command shell"}],"fixes":[{"id":"workaround-quote-git-ssh-argument","label":"quote git ssh argument"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4","label":"lidge-jun/opencodex@59d6367d41"},{"url":"https://github.com/lidge-jun/opencodex/blob/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4/scripts/release.ts#L132-L156","label":"lidge-jun/opencodex: scripts/release.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4/tests/release-helper.test.ts#L362-L375","label":"lidge-jun/opencodex: tests/release-helper.test.ts"}],"summary":"A release helper constructs GITSSHCOMMAND by inserting a deploy-key path after ssh -i. A path containing spaces and backslashes can reach SSH as the wrong arguments, so the intended key is not used and the Git operation…","fixAnchor":"workaround","src":"cases/cross-platform/args-quoting/git-ssh-command-windows-key-path.md","related":[]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-ssh-command-shell">git-ssh-command-shell</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">SSH COMMAND FAILURE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git ssh command shell</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">quote git ssh argument</span></span></div></div>
 
 ## Symptom
 
@@ -75,8 +68,8 @@ its expected output are inferred from the cited change.
 
 OBSERVED on macOS 26.6.2: `GIT_SSH_COMMAND='printf "<%s>\n" -i /tmp/key with space >&2; false' GIT_SSH_VARIANT=ssh git ls-remote ssh://example.invalid/repo` printed `<-i>`, `</tmp/key>`, `<with>`, `<space>` on separate lines, then Git reported that it could not read the remote repository. The deliberate `false` prevented any network connection. An unquoted Unix path with spaces is likewise split; the Windows backslash-path example differs.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4>
-- <https://github.com/lidge-jun/opencodex/blob/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4/scripts/release.ts#L132-L156>
-- <https://github.com/lidge-jun/opencodex/blob/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4/tests/release-helper.test.ts#L362-L375>
+- [lidge-jun/opencodex@59d6367d41](https://github.com/lidge-jun/opencodex/commit/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4)
+- [lidge-jun/opencodex: scripts/release.ts](https://github.com/lidge-jun/opencodex/blob/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4/scripts/release.ts#L132-L156)
+- [lidge-jun/opencodex: tests/release-helper.test.ts](https://github.com/lidge-jun/opencodex/blob/59d6367d41e2ec5f818255d15be9a2ab4db4fbb4/tests/release-helper.test.ts#L362-L375)

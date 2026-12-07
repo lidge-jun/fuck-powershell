@@ -1,15 +1,8 @@
 ---
 title: "A Rust append handle cannot truncate a file on Windows"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "rust append handle cannot truncate"
+description: "A logger can append to its file but fails when it tries to shorten it to recover a torn record or roll back a partial write. GOAT's source comment says Windows append(true) omits FILEWRITEDATA and setlen fails with…"
+fp: {"id":"rust-append-handle-cannot-truncate","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[{"id":"error-access-denied","label":"access denied"}],"mechanisms":[{"id":"mechanism-append-handle-no-truncate-access","label":"append handle no truncate access"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/4150381f75c1e379f85339681ffa891b25602f5e","label":"goat-si/goat@4150381f75"},{"url":"https://github.com/goat-si/goat/blob/4150381f75c1e379f85339681ffa891b25602f5e/crates/goat2-host/src/cua/audit_log.rs#L346-L365","label":"goat-si/goat: crates/goat2-host/src/cua/audit_log.rs"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setendoffile","label":"learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setendoffile"}],"summary":"A logger can append to its file but fails when it tries to shorten it to recover a torn record or roll back a partial write. GOAT's source comment says Windows append(true) omits FILEWRITEDATA and setlen fails with…","fixAnchor":"workaround","src":"cases/windows/env-paths/rust-append-handle-cannot-truncate.md","related":[{"id":"read-sharing-violation-during-replace","category":"env-paths","title":"A reader can be denied while a Windows file is being replaced","os":["windows"]},{"id":"versioned-task-action-standard-token","category":"env-paths","title":"a scheduled task whose action names a versioned folder must be rewritten on every update, and a standard-token updater cannot rewrite a task registered elevated","os":["windows"]},{"id":"windows-unix-socket-lstat-eacces","category":"env-paths","title":"A working Windows Unix socket can be listed while lstat denies access","os":["windows"]},{"id":"schtasks-unscoped-logon-trigger","category":"ci-agents","title":"an unscoped logon trigger can make standard-user task registration fail","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#append-handle-no-truncate-access">append-handle-no-truncate-access</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">ACCESS DENIED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">append handle no truncate access</span></div></div>
 
 ## Symptom
 
@@ -48,8 +41,8 @@ If the program must truncate as well as append, open the file with write access 
 
 No Windows reproduction was run in this drafting lane. The cited commit's source comment describes the failure; the standalone sketch and expected control remain to be verified on Windows.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/4150381f75c1e379f85339681ffa891b25602f5e>
-- <https://github.com/goat-si/goat/blob/4150381f75c1e379f85339681ffa891b25602f5e/crates/goat2-host/src/cua/audit_log.rs#L346-L365>
-- <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setendoffile>
+- [goat-si/goat@4150381f75](https://github.com/goat-si/goat/commit/4150381f75c1e379f85339681ffa891b25602f5e)
+- [goat-si/goat: crates/goat2-host/src/cua/audit_log.rs](https://github.com/goat-si/goat/blob/4150381f75c1e379f85339681ffa891b25602f5e/crates/goat2-host/src/cua/audit_log.rs#L346-L365)
+- [learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setendoffile](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setendoffile)

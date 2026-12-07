@@ -1,15 +1,8 @@
 ---
 title: "the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted"
-description: "env-paths landmine — silent (windows · macos)"
-sidebar:
-  label: "PATH case sensitive map"
+description: "OBSERVED: On macOS 26.6.2, a case-insensitive temporary volume resolves differently cased names to the same file while a string map misses. First-party probe 2026-12-07: python3 -c 'import tempfile,pathlib;…"
+fp: {"id":"path-case-sensitive-map","category":"env-paths","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 · first-party probe 2026-12-07"],"failure":"silent","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-case-insensitive-filesystem","label":"case insensitive filesystem"}],"fixes":[{"id":"workaround-canonical-path-key","label":"canonical path key"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33945431119","label":"github.com/lidge-jun/opencodex/actions/runs/33945431119"},{"url":"https://github.com/lidge-jun/opencodex/pull/3629","label":"lidge-jun/opencodex#3629"},{"url":"https://github.com/lidge-jun/fuck-powershell/issues/43","label":"lidge-jun/fuck-powershell#43"},{"url":"https://github.com/openai/codex/issues/40002","label":"openai/codex#40002"},{"url":"https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity","label":"learn.microsoft.com/en-us/windows/wsl/case-sensitivity"},{"url":"https://github.com/lidge-jun/opencodex/commit/4dfc2d69bc488b28c8f79dd15a9cb40a8e4b4822","label":"lidge-jun/opencodex@4dfc2d69bc"},{"url":"https://github.com/lidge-jun/opencodex/commit/525274485777a10da5ad73ff58239d1d704bf1e2","label":"lidge-jun/opencodex@5252744857"},{"url":"https://github.com/lidge-jun/opencodex/blob/525274485777a10da5ad73ff58239d1d704bf1e2/src/codex/log-guard/path-safety.ts#L43-L87","label":"lidge-jun/opencodex: src/codex/log-guard/path-safety.ts"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/6e1ba16fad82691652f43ed8420ee08c9bc173bd","label":"lidge-ai/ima2-gen@6e1ba16fad"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/9f3a54947c50d6ebcdde3fa14b0096534ffaed6d","label":"lidge-ai/ima2-gen@9f3a54947c"},{"url":"https://github.com/goat-si/goat/commit/f8951d2d24b8071229d9b6812b671e681cbbd1b0","label":"goat-si/goat@f8951d2d24"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/0f5d03747546f152d6a91d62119cecddd424a66a","label":"lidge-ai/ima2-gen@0f5d037475"}],"summary":"OBSERVED: On macOS 26.6.2, a case-insensitive temporary volume resolves differently cased names to the same file while a string map misses. First-party probe 2026-12-07: python3 -c 'import tempfile,pathlib;…","fixAnchor":"workaround","src":"cases/cross-platform/env-paths/path-case-sensitive-map.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#case-insensitive-filesystem">case-insensitive-filesystem</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">case insensitive filesystem</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">canonical path key</span></span></div></div>
 
 ## Symptom
 
@@ -137,17 +130,17 @@ the PR; the historical trust-map report above is not being relabeled as a new re
 sharper: there the two names refer to one variable by design, here two strings
 refer to one file while your data structure insists they are two.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/33945431119>
-- <https://github.com/lidge-jun/opencodex/pull/3629>
-- <https://github.com/lidge-jun/fuck-powershell/issues/43>
-- <https://github.com/openai/codex/issues/40002>
-- <https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity>
-- <https://github.com/lidge-jun/opencodex/commit/4dfc2d69bc488b28c8f79dd15a9cb40a8e4b4822>
-- <https://github.com/lidge-jun/opencodex/commit/525274485777a10da5ad73ff58239d1d704bf1e2>
-- <https://github.com/lidge-jun/opencodex/blob/525274485777a10da5ad73ff58239d1d704bf1e2/src/codex/log-guard/path-safety.ts#L43-L87>
-- <https://github.com/lidge-ai/ima2-gen/commit/6e1ba16fad82691652f43ed8420ee08c9bc173bd>
-- <https://github.com/lidge-ai/ima2-gen/commit/9f3a54947c50d6ebcdde3fa14b0096534ffaed6d>
-- <https://github.com/goat-si/goat/commit/f8951d2d24b8071229d9b6812b671e681cbbd1b0>
-- <https://github.com/lidge-ai/ima2-gen/commit/0f5d03747546f152d6a91d62119cecddd424a66a>
+- [github.com/lidge-jun/opencodex/actions/runs/33945431119](https://github.com/lidge-jun/opencodex/actions/runs/33945431119)
+- [lidge-jun/opencodex#3629](https://github.com/lidge-jun/opencodex/pull/3629)
+- [lidge-jun/fuck-powershell#43](https://github.com/lidge-jun/fuck-powershell/issues/43)
+- [openai/codex#40002](https://github.com/openai/codex/issues/40002)
+- [learn.microsoft.com/en-us/windows/wsl/case-sensitivity](https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity)
+- [lidge-jun/opencodex@4dfc2d69bc](https://github.com/lidge-jun/opencodex/commit/4dfc2d69bc488b28c8f79dd15a9cb40a8e4b4822)
+- [lidge-jun/opencodex@5252744857](https://github.com/lidge-jun/opencodex/commit/525274485777a10da5ad73ff58239d1d704bf1e2)
+- [lidge-jun/opencodex: src/codex/log-guard/path-safety.ts](https://github.com/lidge-jun/opencodex/blob/525274485777a10da5ad73ff58239d1d704bf1e2/src/codex/log-guard/path-safety.ts#L43-L87)
+- [lidge-ai/ima2-gen@6e1ba16fad](https://github.com/lidge-ai/ima2-gen/commit/6e1ba16fad82691652f43ed8420ee08c9bc173bd)
+- [lidge-ai/ima2-gen@9f3a54947c](https://github.com/lidge-ai/ima2-gen/commit/9f3a54947c50d6ebcdde3fa14b0096534ffaed6d)
+- [goat-si/goat@f8951d2d24](https://github.com/goat-si/goat/commit/f8951d2d24b8071229d9b6812b671e681cbbd1b0)
+- [lidge-ai/ima2-gen@0f5d037475](https://github.com/lidge-ai/ima2-gen/commit/0f5d03747546f152d6a91d62119cecddd424a66a)

@@ -1,15 +1,8 @@
 ---
 title: "the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing"
-description: "env-paths landmine — silent (windows · macos)"
-sidebar:
-  label: "esm is main file url"
+description: "A dual-purpose ESM module — importable as a library, runnable as a CLI — runs on Windows, prints nothing, and exits 0. No error, no stack, no usage text. It works on macOS and Linux."
+fp: {"id":"esm-is-main-file-url","category":"env-paths","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07"],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"},{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-win32-path-normalization","label":"win32 path normalization"}],"fixes":[{"id":"workaround-realpath-both-sides","label":"realpath both sides"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/19","label":"lidge-jun/fuck-powershell#19"},{"url":"https://github.com/lidge-jun/codexclaw/commit/319371421bb9034756f68f99a406f85cd2694dda","label":"lidge-jun/codexclaw@319371421b"},{"url":"https://github.com/LilMGenius/paperthin/commit/2ce613c4210de570c3d8d33a9adb64b76ea7f9e6","label":"LilMGenius/paperthin@2ce613c421"}],"summary":"A dual-purpose ESM module — importable as a library, runnable as a CLI — runs on Windows, prints nothing, and exits 0. No error, no stack, no usage text. It works on macOS and Linux.","fixAnchor":"workaround","src":"cases/cross-platform/env-paths/esm-is-main-file-url.md","related":[{"id":"windows-rooted-path-current-drive","category":"env-paths","title":"A rooted Windows path can still depend on the current drive","os":["windows"]},{"id":"windows-dotdot-reparse-lexical","category":"env-paths","title":"A Windows link target containing dot dot can resolve differently from POSIX","os":["windows"]},{"id":"canonicalize-verbatim-path","category":"env-paths","title":"Rust's fs::canonicalize returns a verbatim path on Windows, and Task Scheduler, git and PowerShell each treat it as a different path","os":["windows"]},{"id":"test-path-trailing-whitespace","category":"env-paths","title":"Test-Path says True for a path with trailing whitespace that Node cannot open","os":["windows"]},{"id":"basename-split-slash-only","category":"parsing","title":"your allowlist matches on a basename computed with split slash, so every Windows client silently bypasses it","os":["windows","macos","linux"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">node, bun, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">realpath both sides</span></span></div></div>
 
 ## Symptom
 
@@ -116,8 +109,8 @@ OBSERVED: On macOS a space in the script path makes the concatenated file URL di
 node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"main.mjs");fs.writeFileSync(f,"console.log(import.meta.url === `file://${process.argv[1]}`)\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("guard:",r.stdout.trim(),"exit:",r.status);fs.rmSync(d,{recursive:true,force:true})'
 ```
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/19>
-- <https://github.com/lidge-jun/codexclaw/commit/319371421bb9034756f68f99a406f85cd2694dda>
-- <https://github.com/LilMGenius/paperthin/commit/2ce613c4210de570c3d8d33a9adb64b76ea7f9e6>
+- [lidge-jun/fuck-powershell#19](https://github.com/lidge-jun/fuck-powershell/issues/19)
+- [lidge-jun/codexclaw@319371421b](https://github.com/lidge-jun/codexclaw/commit/319371421bb9034756f68f99a406f85cd2694dda)
+- [LilMGenius/paperthin@2ce613c421](https://github.com/LilMGenius/paperthin/commit/2ce613c4210de570c3d8d33a9adb64b76ea7f9e6)

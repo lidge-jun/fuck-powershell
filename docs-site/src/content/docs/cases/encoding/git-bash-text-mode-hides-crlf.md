@@ -1,15 +1,8 @@
 ---
 title: "Git for Windows text filters can hide CR bytes from a local check"
-description: "encoding landmine — silent (both)"
-sidebar:
-  label: "git bash text mode hides crlf"
+description: "OBSERVED: the hook comment reports a CRLF message passed locally and failed the equivalent check on Linux CI, attributing this to Git for Windows sed and grep. The comment says measured 2026-11-13, later than the…"
+fp: {"id":"git-bash-text-mode-hides-crlf","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-msys-textmode-crlf","label":"msys textmode crlf"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/b75fd22ff6ebb7c46771796bd1f14fab4c178299","label":"LilMGenius/show-me-the-env@b75fd22ff6"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/b75fd22ff6ebb7c46771796bd1f14fab4c178299/.github/commit-msg#L30-L40","label":"LilMGenius/show-me-the-env: .github/commit-msg"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/55994583fa891d38ff8e8d803f2cab4fcf7ba1ba","label":"LilMGenius/show-me-the-env@55994583fa"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/55994583fa891d38ff8e8d803f2cab4fcf7ba1ba/hooks/commit-msg#L34-L44","label":"LilMGenius/show-me-the-env: hooks/commit-msg"}],"summary":"OBSERVED: the hook comment reports a CRLF message passed locally and failed the equivalent check on Linux CI, attributing this to Git for Windows sed and grep. The comment says measured 2026-11-13, later than the…","fixAnchor":"workaround","src":"cases/windows/encoding/git-bash-text-mode-hides-crlf.md","related":[]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#msys-textmode-crlf">msys-textmode-crlf</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">msys textmode crlf</span></div></div>
 
 ## Symptom
 
@@ -31,9 +24,9 @@ Check the original bytes through a binary-safe reader, such as `od -An -c msg`, 
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/b75fd22ff6ebb7c46771796bd1f14fab4c178299>
-- <https://github.com/LilMGenius/show-me-the-env/blob/b75fd22ff6ebb7c46771796bd1f14fab4c178299/.github/commit-msg#L30-L40>
-- <https://github.com/LilMGenius/show-me-the-env/commit/55994583fa891d38ff8e8d803f2cab4fcf7ba1ba>
-- <https://github.com/LilMGenius/show-me-the-env/blob/55994583fa891d38ff8e8d803f2cab4fcf7ba1ba/hooks/commit-msg#L34-L44>
+- [LilMGenius/show-me-the-env@b75fd22ff6](https://github.com/LilMGenius/show-me-the-env/commit/b75fd22ff6ebb7c46771796bd1f14fab4c178299)
+- [LilMGenius/show-me-the-env: .github/commit-msg](https://github.com/LilMGenius/show-me-the-env/blob/b75fd22ff6ebb7c46771796bd1f14fab4c178299/.github/commit-msg#L30-L40)
+- [LilMGenius/show-me-the-env@55994583fa](https://github.com/LilMGenius/show-me-the-env/commit/55994583fa891d38ff8e8d803f2cab4fcf7ba1ba)
+- [LilMGenius/show-me-the-env: hooks/commit-msg](https://github.com/LilMGenius/show-me-the-env/blob/55994583fa891d38ff8e8d803f2cab4fcf7ba1ba/hooks/commit-msg#L34-L44)

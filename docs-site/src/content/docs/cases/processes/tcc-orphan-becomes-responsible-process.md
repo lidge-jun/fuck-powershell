@@ -1,15 +1,8 @@
 ---
 title: "a macOS child whose parent exits loses the parent's privacy grants and prompts or is denied on its own"
-description: "processes landmine — hard-error (macos)"
-sidebar:
-  label: "tcc orphan becomes responsible process"
+description: "A host process holds a privacy grant (for example Removable Volumes) and starts shells, git or other tools that read the protected folder. While the host runs, the children work. When the host stops or restarts and a…"
+fp: {"id":"tcc-orphan-becomes-responsible-process","category":"processes","os":["macos"],"versions":null,"applies":{},"appliesSummary":"macos","verifiedOn":["macos 27.0 · goat-si/goat#4135"],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"}],"invokes":[],"failsAs":[{"id":"error-tcc-prompt-hang","label":"tcc prompt hang"},{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-tcc-responsible-process","label":"tcc responsible process"}],"fixes":[{"id":"workaround-keep-responsible-parent-alive","label":"keep responsible parent alive"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4135","label":"goat-si/goat#4135"},{"url":"https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L8-L25","label":"goat-si/goat: docs/design/macos-tcc-external-volumes.md"},{"url":"https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L33-L43","label":"goat-si/goat: docs/design/macos-tcc-external-volumes.md"},{"url":"https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L98-L100","label":"goat-si/goat: docs/design/macos-tcc-external-volumes.md"}],"summary":"A host process holds a privacy grant (for example Removable Volumes) and starts shells, git or other tools that read the protected folder. While the host runs, the children work. When the host stops or restarts and a…","fixAnchor":"workaround","src":"cases/macos/processes/tcc-orphan-becomes-responsible-process.md","related":[{"id":"tcc-grant-follows-binary-path","category":"permissions","title":"a macOS privacy grant belongs to the binary's path, so an update that renames the folder prompts again and blocks","os":["macos"]},{"id":"readonly-destination-blocks-atomic-replace","category":"env-paths","title":"A read-only destination can block an atomic replacement on Windows","os":["windows"]},{"id":"windowsapps-alias-eperm","category":"env-paths","title":"a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe","os":["windows"]},{"id":"file-symlink-needs-privilege","category":"env-paths","title":"Creating a Windows file symlink can require a privilege or Developer Mode","os":["windows"]},{"id":"fsync-readonly-handle-eperm","category":"env-paths","title":"fsyncSync on a handle opened with 'r' throws EPERM on Windows, so a durable write that reopens read-only to flush fails only there","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">processes · case</p>
-
-<div class="case-badges"><span class="badge badge-os">macos</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#tcc-responsible-process">tcc-responsible-process</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 27.0 · goat-si/goat#4135</span></div><div class="row"><span class="k">Affects</span><span class="v">macos</span></div><div class="row"><span class="k">Fails as</span><span class="v">TCC PROMPT HANG, EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">tcc responsible process</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">keep responsible parent alive</span></span></div></div>
 
 ## Symptom
 
@@ -47,9 +40,9 @@ own responsible process from the start.
 - Treat an immediate EPERM from a system tool after a parent restart as this case, not as a
   file permission problem.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4135>
-- <https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L8-L25>
-- <https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L33-L43>
-- <https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L98-L100>
+- [goat-si/goat#4135](https://github.com/goat-si/goat/pull/4135)
+- [goat-si/goat: docs/design/macos-tcc-external-volumes.md](https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L8-L25)
+- [goat-si/goat: docs/design/macos-tcc-external-volumes.md](https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L33-L43)
+- [goat-si/goat: docs/design/macos-tcc-external-volumes.md](https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L98-L100)

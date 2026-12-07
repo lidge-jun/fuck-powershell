@@ -1,15 +1,8 @@
 ---
 title: "Detached Windows PowerShell can exit successfully without running its command"
-description: "exit-codes landmine — silent (5.1)"
-sidebar:
-  label: "detached powershell exits success without command"
+description: "OBSERVED: the commit reports that Windows PowerShell started with Node's detached: true exited 0 without running its command; browser and Explorer reveal launches consequently failed. The source records the same…"
+fp: {"id":"detached-powershell-exits-success-without-command","category":"exit-codes","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[],"mechanisms":[{"id":"mechanism-powershell-detached-command-not-run","label":"powershell detached command not run"}],"fixes":[{"id":"workaround-attached-powershell-unref","label":"attached powershell unref"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/40a7908df54d5069c93835032c9e955b56b55f1d","label":"goat-si/goat@40a7908df5"},{"url":"https://github.com/goat-si/goat/blob/40a7908df54d5069c93835032c9e955b56b55f1d/apps/server/src/process/externalLauncher.ts#L90-L102","label":"goat-si/goat: apps/server/src/process/externalLauncher.ts"},{"url":"https://github.com/goat-si/goat/pull/19656","label":"goat-si/goat#19656"},{"url":"https://nodejs.org/api/child_process.html#optionsdetached","label":"nodejs.org/api/child_process.html#optionsdetached"}],"summary":"OBSERVED: the commit reports that Windows PowerShell started with Node's detached: true exited 0 without running its command; browser and Explorer reveal launches consequently failed. The source records the same…","fixAnchor":"workaround","src":"cases/windows/exit-codes/detached-powershell-exits-success-without-command.md","related":[]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#powershell-detached-command-not-run">powershell-detached-command-not-run</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, powershell 51</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">powershell detached command not run</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">attached powershell unref</span></span></div></div>
 
 ## Symptom
 
@@ -68,9 +61,9 @@ The fix starts native Windows PowerShell attached with ignored stdio and unrefs 
 
 No Windows reproduction was run for this draft. The commit says Windows PowerShell but does not record its exact version; `5.1` identifies the Windows PowerShell family used in the proposed comparison.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/40a7908df54d5069c93835032c9e955b56b55f1d>
-- <https://github.com/goat-si/goat/blob/40a7908df54d5069c93835032c9e955b56b55f1d/apps/server/src/process/externalLauncher.ts#L90-L102>
-- <https://github.com/goat-si/goat/pull/19656>
-- <https://nodejs.org/api/child_process.html#optionsdetached>
+- [goat-si/goat@40a7908df5](https://github.com/goat-si/goat/commit/40a7908df54d5069c93835032c9e955b56b55f1d)
+- [goat-si/goat: apps/server/src/process/externalLauncher.ts](https://github.com/goat-si/goat/blob/40a7908df54d5069c93835032c9e955b56b55f1d/apps/server/src/process/externalLauncher.ts#L90-L102)
+- [goat-si/goat#19656](https://github.com/goat-si/goat/pull/19656)
+- [nodejs.org/api/child_process.html#optionsdetached](https://nodejs.org/api/child_process.html#optionsdetached)

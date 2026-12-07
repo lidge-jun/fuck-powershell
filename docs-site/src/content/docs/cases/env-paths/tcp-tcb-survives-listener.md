@@ -1,15 +1,8 @@
 ---
 title: "the port is still busy after your server exited, because Windows keeps TCP state the dead socket left behind and SO_REUSEADDR does not clear it"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "tcp tcb survives listener"
+description: "Your server exits cleanly and the next start cannot bind:"
+fp: {"id":"tcp-tcb-survives-listener","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-eaddrinuse","label":"eaddrinuse"}],"mechanisms":[{"id":"mechanism-tcb-retention","label":"tcb retention"}],"fixes":[{"id":"workaround-delete-tcb-entry","label":"delete tcb entry"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/37","label":"lidge-jun/fuck-powershell#37"},{"url":"https://github.com/goat-si/goat/commit/6df50a6d0f504535a9e3a93e7a956b9e58f7b394","label":"goat-si/goat@6df50a6d0f"},{"url":"https://github.com/goat-si/goat/blob/6df50a6d0f504535a9e3a93e7a956b9e58f7b394/crates/goat2-host/src/server.rs#L221-L249","label":"goat-si/goat: crates/goat2-host/src/server.rs"}],"summary":"Your server exits cleanly and the next start cannot bind:","fixAnchor":"workaround","src":"cases/windows/env-paths/tcp-tcb-survives-listener.md","related":[{"id":"bun-windows-child-inherits-listener","category":"env-paths","title":"A Bun child keeps a Windows listener alive after the parent stops","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#tcb-retention">tcb-retention</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EADDRINUSE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">tcb retention</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">delete tcb entry</span></span></div></div>
 
 ## Symptom
 
@@ -108,8 +101,8 @@ the process". This is the socket version, and it is worse in one specific way:
 there is no handle to close and no process to kill, so every technique that fixes
 the file case does nothing here.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/37>
-- <https://github.com/goat-si/goat/commit/6df50a6d0f504535a9e3a93e7a956b9e58f7b394>
-- <https://github.com/goat-si/goat/blob/6df50a6d0f504535a9e3a93e7a956b9e58f7b394/crates/goat2-host/src/server.rs#L221-L249>
+- [lidge-jun/fuck-powershell#37](https://github.com/lidge-jun/fuck-powershell/issues/37)
+- [goat-si/goat@6df50a6d0f](https://github.com/goat-si/goat/commit/6df50a6d0f504535a9e3a93e7a956b9e58f7b394)
+- [goat-si/goat: crates/goat2-host/src/server.rs](https://github.com/goat-si/goat/blob/6df50a6d0f504535a9e3a93e7a956b9e58f7b394/crates/goat2-host/src/server.rs#L221-L249)

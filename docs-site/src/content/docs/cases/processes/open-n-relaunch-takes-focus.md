@@ -1,15 +1,8 @@
 ---
 title: "relaunching a macOS app with open -n brings it to the front, stealing focus from the app the person is using"
-description: "processes landmine — silent (macos · session gui)"
-sidebar:
-  label: "open n relaunch takes focus"
+description: "A background app restarts itself (an automatic update, a crash recovery) while the person works in another app. Focus jumps to Finder when the old instance quits and then to the relaunched app, so keystrokes land in the…"
+fp: {"id":"open-n-relaunch-takes-focus","category":"processes","os":["macos"],"versions":null,"applies":{"session":["gui"]},"appliesSummary":"macos · session gui","verifiedOn":["macos 26.6.2 arm64 · goat-si/goat#4157"],"failure":"silent","context":["agent","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"},{"id":"runtime-electron","label":"electron"}],"invokes":[{"id":"command-open","label":"open"}],"failsAs":[],"mechanisms":[{"id":"mechanism-launchservices-open-activates","label":"launchservices open activates"}],"fixes":[{"id":"workaround-open-in-background","label":"open in background"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4157","label":"goat-si/goat#4157"},{"url":"https://github.com/goat-si/goat/commit/c6050454addf601bdaa7831ca396bba78080b8ed","label":"goat-si/goat@c6050454ad"},{"url":"https://github.com/goat-si/goat/blob/c6050454addf601bdaa7831ca396bba78080b8ed/apps/desktop/src/updates/applyVerifiedUpdate.ts#L96-L97","label":"goat-si/goat: apps/desktop/src/updates/applyVerifiedUpdate.ts"},{"url":"https://github.com/goat-si/goat/blob/c6050454addf601bdaa7831ca396bba78080b8ed/apps/desktop/src/main.ts#L922","label":"goat-si/goat: apps/desktop/src/main.ts"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L14","label":"goat-si/goat: docs/design/macos-first-run-update.md"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L102-L108","label":"goat-si/goat: docs/design/macos-first-run-update.md"}],"summary":"A background app restarts itself (an automatic update, a crash recovery) while the person works in another app. Focus jumps to Finder when the old instance quits and then to the relaunched app, so keystrokes land in the…","fixAnchor":"workaround","src":"cases/macos/processes/open-n-relaunch-takes-focus.md","related":[]}
 ---
-
-<p class="case-eyebrow">processes · case</p>
-
-<div class="case-badges"><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">interactive</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#launchservices-open-activates">launchservices-open-activates</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">macos · session gui</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · goat-si/goat#4157</span></div><div class="row"><span class="k">Affects</span><span class="v">macos, electron</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">launchservices open activates</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">open in background</span></span></div></div>
 
 ## Symptom
 
@@ -44,11 +37,11 @@ Two activations stack up. `open` asks LaunchServices to launch the app and activ
 - The source did not verify the combined fix end to end on a signed build (its NOT RUN list);
   check both activations when you apply it.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4157>
-- <https://github.com/goat-si/goat/commit/c6050454addf601bdaa7831ca396bba78080b8ed>
-- <https://github.com/goat-si/goat/blob/c6050454addf601bdaa7831ca396bba78080b8ed/apps/desktop/src/updates/applyVerifiedUpdate.ts#L96-L97>
-- <https://github.com/goat-si/goat/blob/c6050454addf601bdaa7831ca396bba78080b8ed/apps/desktop/src/main.ts#L922>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L14>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L102-L108>
+- [goat-si/goat#4157](https://github.com/goat-si/goat/pull/4157)
+- [goat-si/goat@c6050454ad](https://github.com/goat-si/goat/commit/c6050454addf601bdaa7831ca396bba78080b8ed)
+- [goat-si/goat: apps/desktop/src/updates/applyVerifiedUpdate.ts](https://github.com/goat-si/goat/blob/c6050454addf601bdaa7831ca396bba78080b8ed/apps/desktop/src/updates/applyVerifiedUpdate.ts#L96-L97)
+- [goat-si/goat: apps/desktop/src/main.ts](https://github.com/goat-si/goat/blob/c6050454addf601bdaa7831ca396bba78080b8ed/apps/desktop/src/main.ts#L922)
+- [goat-si/goat: docs/design/macos-first-run-update.md](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L14)
+- [goat-si/goat: docs/design/macos-first-run-update.md](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L102-L108)

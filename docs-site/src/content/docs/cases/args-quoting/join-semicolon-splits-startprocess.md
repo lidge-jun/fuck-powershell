@@ -1,15 +1,8 @@
 ---
 title: "Joining command fragments with '; ' splits Start-Process mid-call"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "Semicolon splits Start-Process"
+description: "An elevation launcher builds one Start-Process invocation from string fragments and joins them with \"; \". The elevated process starts — but without its arguments and without the UAC verb, so the elevated action silently…"
+fp: {"id":"join-semicolon-splits-startprocess","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-start-process","label":"start process"}],"failsAs":[],"mechanisms":[{"id":"mechanism-statement-terminator","label":"statement terminator"}],"fixes":[{"id":"workaround-space-join-params","label":"space join params"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/ac8c0d2dfdae12904d6ed818763bc069cdb84764","label":"lidge-jun/opencodex@ac8c0d2dfd"},{"url":"https://github.com/lidge-jun/opencodex/commit/ebf947ec579a4750b261e3247aabd7a5675b3764","label":"lidge-jun/opencodex@ebf947ec57"}],"summary":"An elevation launcher builds one Start-Process invocation from string fragments and joins them with \"; \". The elevated process starts — but without its arguments and without the UAC verb, so the elevated action silently…","fixAnchor":"workaround","src":"cases/windows/args-quoting/join-semicolon-splits-startprocess.md","related":[{"id":"cmd-c-newline-not-separator","category":"args-quoting","title":"a newline inside cmd /c does not start a second command, so the half of your script after it never runs","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#statement-terminator">statement-terminator</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">statement terminator</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">space join params</span></span></div></div>
 
 ## Symptom
 
@@ -42,7 +35,7 @@ at worst.
 - The fix joined fragments with "" and kept `;` only after the complete
   `Start-Process ... -Wait`.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/ac8c0d2dfdae12904d6ed818763bc069cdb84764>
-- <https://github.com/lidge-jun/opencodex/commit/ebf947ec579a4750b261e3247aabd7a5675b3764>
+- [lidge-jun/opencodex@ac8c0d2dfd](https://github.com/lidge-jun/opencodex/commit/ac8c0d2dfdae12904d6ed818763bc069cdb84764)
+- [lidge-jun/opencodex@ebf947ec57](https://github.com/lidge-jun/opencodex/commit/ebf947ec579a4750b261e3247aabd7a5675b3764)

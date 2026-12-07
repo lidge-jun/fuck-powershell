@@ -1,15 +1,8 @@
 ---
 title: "Git CRLF checkout can make pnpm reject a dependency patch"
-description: "encoding landmine — hard-error (both)"
-sidebar:
-  label: "autocrlf invalid pnpm patch"
+description: "OBSERVED: the cited .gitattributes comment reports that pnpm refuses patches/.patch with ERRPNPMINVALIDPATCH when core.autocrlf=true converts checkout lines. The commit message records 132 CRLF lines in a patch before…"
+fp: {"id":"autocrlf-invalid-pnpm-patch","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["ci","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[{"id":"error-pnpm-invalid-patch","label":"pnpm invalid patch"}],"mechanisms":[{"id":"mechanism-git-checkout-eol","label":"git checkout eol"}],"fixes":[{"id":"workaround-gitattributes-eol-lf","label":"gitattributes eol lf"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/b4affab6533c80192a5b8543ec7975b12e3b96d6","label":"goat-si/goat@b4affab653"},{"url":"https://github.com/goat-si/goat/blob/b4affab6533c80192a5b8543ec7975b12e3b96d6/.gitattributes#L1-L7","label":"goat-si/goat: .gitattributes"},{"url":"https://github.com/LilMGenius/paperthin/commit/13e63121175a1a348102042c8dd691f52fef8cc9","label":"LilMGenius/paperthin@13e6312117"},{"url":"https://github.com/LilMGenius/paperthin/blob/13e63121175a1a348102042c8dd691f52fef8cc9/skills/coil/re0-tutorial/scripts/attempt.mjs#L36-L46","label":"LilMGenius/paperthin: skills/coil/re0-tutorial/scripts/attempt.mjs"}],"summary":"OBSERVED: the cited .gitattributes comment reports that pnpm refuses patches/.patch with ERRPNPMINVALIDPATCH when core.autocrlf=true converts checkout lines. The commit message records 132 CRLF lines in a patch before…","fixAnchor":"workaround","src":"cases/windows/encoding/autocrlf-invalid-pnpm-patch.md","related":[]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-checkout-eol">git-checkout-eol</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">PNPM INVALID PATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git checkout eol</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">gitattributes eol lf</span></span></div></div>
 
 ## Symptom
 
@@ -33,9 +26,9 @@ Pin LF for patch files in `.gitattributes`, for example `*.patch text eol=lf`, t
 
 No Windows reproduction was run in this lane. The cited commit reports the error and line-ending counts; it does not provide a complete standalone fixture or establish an affected pnpm version range.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/b4affab6533c80192a5b8543ec7975b12e3b96d6>
-- <https://github.com/goat-si/goat/blob/b4affab6533c80192a5b8543ec7975b12e3b96d6/.gitattributes#L1-L7>
-- <https://github.com/LilMGenius/paperthin/commit/13e63121175a1a348102042c8dd691f52fef8cc9>
-- <https://github.com/LilMGenius/paperthin/blob/13e63121175a1a348102042c8dd691f52fef8cc9/skills/coil/re0-tutorial/scripts/attempt.mjs#L36-L46>
+- [goat-si/goat@b4affab653](https://github.com/goat-si/goat/commit/b4affab6533c80192a5b8543ec7975b12e3b96d6)
+- [goat-si/goat: .gitattributes](https://github.com/goat-si/goat/blob/b4affab6533c80192a5b8543ec7975b12e3b96d6/.gitattributes#L1-L7)
+- [LilMGenius/paperthin@13e6312117](https://github.com/LilMGenius/paperthin/commit/13e63121175a1a348102042c8dd691f52fef8cc9)
+- [LilMGenius/paperthin: skills/coil/re0-tutorial/scripts/attempt.mjs](https://github.com/LilMGenius/paperthin/blob/13e63121175a1a348102042c8dd691f52fef8cc9/skills/coil/re0-tutorial/scripts/attempt.mjs#L36-L46)

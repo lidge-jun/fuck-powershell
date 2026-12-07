@@ -1,15 +1,8 @@
 ---
 title: "a Windows excluded TCP port can reject a bind even when no listener appears to own it"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "windows excluded tcp port ranges"
+description: "OBSERVED in GOAT's browser test configuration: its source says Windows reserves blocks for Hyper-V and WinNAT, and that binding within one fails with EACCES, causing the test server startup to fail. A separate commit…"
+fp: {"id":"windows-excluded-tcp-port-ranges","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-excluded-port-bind-eacces","label":"excluded port bind eacces"}],"mechanisms":[{"id":"mechanism-windows-excluded-tcp-port-ranges","label":"windows excluded tcp port ranges"}],"fixes":[{"id":"workaround-choose-bindable-tcp-port","label":"choose bindable tcp port"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/6a4d24db3457dfc9bb74dfaf4932b9ef061c860d","label":"goat-si/goat@6a4d24db34"},{"url":"https://github.com/goat-si/goat/blob/6a4d24db3457dfc9bb74dfaf4932b9ef061c860d/apps/web/vite.config.ts#L106-L128","label":"goat-si/goat: apps/web/vite.config.ts"},{"url":"https://github.com/goat-si/goat/commit/12d329ea9b82beae30e188cc7f4f207415ad3eb1","label":"goat-si/goat@12d329ea9b"},{"url":"https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/packages/tailscale/src/windowsExcludedPorts.ts#L47-L64","label":"goat-si/goat: packages/tailscale/src/windowsExcludedPorts.ts"},{"url":"https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/packages/tailscale/src/windowsExcludedPorts.ts#L81-L95","label":"goat-si/goat: packages/tailscale/src/windowsExcludedPorts.ts"},{"url":"https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/docs/user/remote-access.md#L183-L189","label":"goat-si/goat: docs/user/remote-access.md"}],"summary":"OBSERVED in GOAT's browser test configuration: its source says Windows reserves blocks for Hyper-V and WinNAT, and that binding within one fails with EACCES, causing the test server startup to fail. A separate commit…","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-excluded-tcp-port-ranges.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-excluded-tcp-port-ranges">windows-excluded-tcp-port-ranges</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">EXCLUDED PORT BIND EACCES</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows excluded tcp port ranges</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">choose bindable tcp port</span></span></div></div>
 
 ## Symptom
 
@@ -59,11 +52,11 @@ Historical: the linked source comment and commit describe the failure, while the
 new tests for excluded ranges use fixtures. No Windows reproduction of this
 standalone sketch was run in this drafting round.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/6a4d24db3457dfc9bb74dfaf4932b9ef061c860d>
-- <https://github.com/goat-si/goat/blob/6a4d24db3457dfc9bb74dfaf4932b9ef061c860d/apps/web/vite.config.ts#L106-L128>
-- <https://github.com/goat-si/goat/commit/12d329ea9b82beae30e188cc7f4f207415ad3eb1>
-- <https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/packages/tailscale/src/windowsExcludedPorts.ts#L47-L64>
-- <https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/packages/tailscale/src/windowsExcludedPorts.ts#L81-L95>
-- <https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/docs/user/remote-access.md#L183-L189>
+- [goat-si/goat@6a4d24db34](https://github.com/goat-si/goat/commit/6a4d24db3457dfc9bb74dfaf4932b9ef061c860d)
+- [goat-si/goat: apps/web/vite.config.ts](https://github.com/goat-si/goat/blob/6a4d24db3457dfc9bb74dfaf4932b9ef061c860d/apps/web/vite.config.ts#L106-L128)
+- [goat-si/goat@12d329ea9b](https://github.com/goat-si/goat/commit/12d329ea9b82beae30e188cc7f4f207415ad3eb1)
+- [goat-si/goat: packages/tailscale/src/windowsExcludedPorts.ts](https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/packages/tailscale/src/windowsExcludedPorts.ts#L47-L64)
+- [goat-si/goat: packages/tailscale/src/windowsExcludedPorts.ts](https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/packages/tailscale/src/windowsExcludedPorts.ts#L81-L95)
+- [goat-si/goat: docs/user/remote-access.md](https://github.com/goat-si/goat/blob/12d329ea9b82beae30e188cc7f4f207415ad3eb1/docs/user/remote-access.md#L183-L189)

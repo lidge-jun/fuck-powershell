@@ -1,15 +1,8 @@
 ---
 title: "your CLI prints the right answer and then crashes with 0xC0000409, because process.exit ran while a socket was still closing"
-description: "exit-codes landmine — misleading-error (both)"
-sidebar:
-  label: "process exit fastfail 0xc0000409"
+description: "The command works. The output is correct and complete. Then the process dies with an exit code that means \"the runtime detected corruption\":"
+fp: {"id":"process-exit-fastfail-0xc0000409","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-fastfail","label":"fastfail"}],"mechanisms":[{"id":"mechanism-handle-close-race","label":"handle close race"}],"fixes":[{"id":"workaround-exitcode-not-exit","label":"exitcode not exit"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/28","label":"lidge-jun/fuck-powershell#28"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/fdc875930","label":"lidge-jun/ima2-gen@fdc875930"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/35a703b0d","label":"lidge-jun/ima2-gen@35a703b0d"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/d066ab30d","label":"lidge-jun/ima2-gen@d066ab30d"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/778336c959ed478c845c24eec59407096f766453","label":"lidge-ai/ima2-gen@778336c959"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/89ffbc8547e02ebca07c5061b9f093124e51c0a7","label":"lidge-ai/ima2-gen@89ffbc8547"}],"summary":"The command works. The output is correct and complete. Then the process dies with an exit code that means \"the runtime detected corruption\":","fixAnchor":"workaround","src":"cases/windows/exit-codes/process-exit-fastfail-0xc0000409.md","related":[]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#handle-close-race">handle-close-race</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">FASTFAIL</span></div><div class="row"><span class="k">Mechanism</span><span class="v">handle close race</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">exitcode not exit</span></span></div></div>
 
 ## Symptom
 
@@ -92,11 +85,11 @@ The corpus's other exit-code cases are about a status being lost, faked, or
 misread. This one is about the exit itself being unsafe: the call you use to
 report success is what makes the process report corruption.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/28>
-- <https://github.com/lidge-jun/ima2-gen/commit/fdc875930>
-- <https://github.com/lidge-jun/ima2-gen/commit/35a703b0d>
-- <https://github.com/lidge-jun/ima2-gen/commit/d066ab30d>
-- <https://github.com/lidge-ai/ima2-gen/commit/778336c959ed478c845c24eec59407096f766453>
-- <https://github.com/lidge-ai/ima2-gen/commit/89ffbc8547e02ebca07c5061b9f093124e51c0a7>
+- [lidge-jun/fuck-powershell#28](https://github.com/lidge-jun/fuck-powershell/issues/28)
+- [lidge-jun/ima2-gen@fdc875930](https://github.com/lidge-jun/ima2-gen/commit/fdc875930)
+- [lidge-jun/ima2-gen@35a703b0d](https://github.com/lidge-jun/ima2-gen/commit/35a703b0d)
+- [lidge-jun/ima2-gen@d066ab30d](https://github.com/lidge-jun/ima2-gen/commit/d066ab30d)
+- [lidge-ai/ima2-gen@778336c959](https://github.com/lidge-ai/ima2-gen/commit/778336c959ed478c845c24eec59407096f766453)
+- [lidge-ai/ima2-gen@89ffbc8547](https://github.com/lidge-ai/ima2-gen/commit/89ffbc8547e02ebca07c5061b9f093124e51c0a7)

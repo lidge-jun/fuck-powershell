@@ -1,15 +1,8 @@
 ---
 title: "A detached child dies when its systemd service stops"
-description: "services landmine — hard-error (linux · init systemd)"
-sidebar:
-  label: "systemd service stop kills detached child"
+description: "A background update worker dies when it stops its parent service, leaving the old package and service offline. OBSERVED in the OpenCodex update incident."
+fp: {"id":"systemd-service-stop-kills-detached-child","category":"services","os":["linux"],"versions":null,"applies":{"init":[{"name":"systemd","range":null}]},"appliesSummary":"linux · init systemd","verifiedOn":["linux Ubuntu 24.04.4 systemd 255 · lidge-jun/opencodex#5750"],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"env-linux","label":"linux"}],"invokes":[],"failsAs":[{"id":"error-child-harness-failure","label":"child harness failure"}],"mechanisms":[{"id":"mechanism-systemd-cgroup-stop","label":"systemd cgroup stop"}],"fixes":[{"id":"workaround-systemd-transient-scope","label":"systemd transient scope"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/issues/5750","label":"lidge-jun/opencodex#5750"},{"url":"https://github.com/lidge-jun/opencodex/commit/b97a392e5a469d2310252ed85c2eb4d7e9df349a","label":"lidge-jun/opencodex@b97a392e5a"},{"url":"https://github.com/lidge-jun/opencodex/blob/b97a392e5a469d2310252ed85c2eb4d7e9df349a/src/update/worker-launch.ts#L5-L14","label":"lidge-jun/opencodex: src/update/worker-launch.ts"}],"summary":"A background update worker dies when it stops its parent service, leaving the old package and service offline. OBSERVED in the OpenCodex update incident.","fixAnchor":"workaround","src":"cases/linux/services/systemd-service-stop-kills-detached-child.md","related":[{"id":"child-env-missing-systemroot","category":"env-paths","title":"a minimal Windows child environment can prevent a Bun producer from starting","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">services · case</p>
-
-<div class="case-badges"><span class="badge badge-os">linux</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#systemd-cgroup-stop">systemd-cgroup-stop</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">linux · init systemd</span></div><div class="row"><span class="k">Seen on</span><span class="v">linux Ubuntu 24.04.4 systemd 255 · lidge-jun/opencodex#5750</span></div><div class="row"><span class="k">Affects</span><span class="v">linux</span></div><div class="row"><span class="k">Fails as</span><span class="v">CHILD HARNESS FAILURE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">systemd cgroup stop</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">systemd transient scope</span></span></div></div>
 
 ## Symptom
 
@@ -27,8 +20,8 @@ INFERRED: process detachment changes session relationships but does not move the
 
 Where a user manager is reachable, start the worker in a separate transient scope with `systemd-run --user --scope`, and test that the scope can be created. The cited implementation falls back to a plain detached spawn if the probe fails; under a service that stops itself, that fallback can still leave the worker vulnerable.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/issues/5750>
-- <https://github.com/lidge-jun/opencodex/commit/b97a392e5a469d2310252ed85c2eb4d7e9df349a>
-- <https://github.com/lidge-jun/opencodex/blob/b97a392e5a469d2310252ed85c2eb4d7e9df349a/src/update/worker-launch.ts#L5-L14>
+- [lidge-jun/opencodex#5750](https://github.com/lidge-jun/opencodex/issues/5750)
+- [lidge-jun/opencodex@b97a392e5a](https://github.com/lidge-jun/opencodex/commit/b97a392e5a469d2310252ed85c2eb4d7e9df349a)
+- [lidge-jun/opencodex: src/update/worker-launch.ts](https://github.com/lidge-jun/opencodex/blob/b97a392e5a469d2310252ed85c2eb4d7e9df349a/src/update/worker-launch.ts#L5-L14)

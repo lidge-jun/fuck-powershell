@@ -1,15 +1,8 @@
 ---
 title: "the 260-character path limit is still there, the registry switch alone does not lift it, and the tree you created may be one nothing can delete"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "max PATH 260"
+description: "An install or a checkout dies partway down a nested directory:"
+fp: {"id":"max-path-260","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-python","label":"python"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-enametoolong","label":"enametoolong"}],"mechanisms":[{"id":"mechanism-max-path-ceiling","label":"max path ceiling"}],"fixes":[{"id":"workaround-long-path-optin","label":"long path optin"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/40","label":"lidge-jun/fuck-powershell#40"},{"url":"https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation","label":"learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation"},{"url":"https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests","label":"learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew","label":"learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew"},{"url":"https://github.com/goat-si/goat/commit/2a01f2594dca6c3c62835f37e520e39671a31b9a","label":"goat-si/goat@2a01f2594d"},{"url":"https://github.com/goat-si/goat/commit/4ce6a51a4c4bbc9a2fc9e371ecb446851f953482","label":"goat-si/goat@4ce6a51a4c"},{"url":"https://github.com/goat-si/goat/commit/ac871e6f1b1383183b33e43868596b1cc980decd","label":"goat-si/goat@ac871e6f1b"},{"url":"https://github.com/goat-si/goat/commit/e0dc21a4a0d1e5a8e6e5fecb206fd91ee346e91c","label":"goat-si/goat@e0dc21a4a0"},{"url":"https://github.com/goat-si/goat/commit/f3cb2a1fee65a55a4083c4cfe9317ca0d1e7c1d5","label":"goat-si/goat@f3cb2a1fee"},{"url":"https://github.com/lidge-jun/opencodex/commit/5b65e8e92c0be85ce5ca9de97218895df1285f2b","label":"lidge-jun/opencodex@5b65e8e92c"},{"url":"https://github.com/lidge-jun/opencodex/commit/95cfa30ec72f201818b1c80ff9b03fe70c7a8a0e","label":"lidge-jun/opencodex@95cfa30ec7"}],"summary":"An install or a checkout dies partway down a nested directory:","fixAnchor":"workaround","src":"cases/windows/env-paths/max-path-260.md","related":[{"id":"createprocess-cmdline-32767","category":"args-quoting","title":"os error 206 says the filename is too long when the filename is fine — the command line hit the 32,767-character cap","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#max-path-ceiling">max-path-ceiling</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, python, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENAMETOOLONG</span></div><div class="row"><span class="k">Mechanism</span><span class="v">max path ceiling</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">long path optin</span></span></div></div>
 
 ## Symptom
 
@@ -140,16 +133,16 @@ filename can violate without anyone noticing until Windows. That one fails
 silently; this one usually fails loudly, and its cruelty is in the cleanup rather
 than the create.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/40>
-- <https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation>
-- <https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests>
-- <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew>
-- <https://github.com/goat-si/goat/commit/2a01f2594dca6c3c62835f37e520e39671a31b9a>
-- <https://github.com/goat-si/goat/commit/4ce6a51a4c4bbc9a2fc9e371ecb446851f953482>
-- <https://github.com/goat-si/goat/commit/ac871e6f1b1383183b33e43868596b1cc980decd>
-- <https://github.com/goat-si/goat/commit/e0dc21a4a0d1e5a8e6e5fecb206fd91ee346e91c>
-- <https://github.com/goat-si/goat/commit/f3cb2a1fee65a55a4083c4cfe9317ca0d1e7c1d5>
-- <https://github.com/lidge-jun/opencodex/commit/5b65e8e92c0be85ce5ca9de97218895df1285f2b>
-- <https://github.com/lidge-jun/opencodex/commit/95cfa30ec72f201818b1c80ff9b03fe70c7a8a0e>
+- [lidge-jun/fuck-powershell#40](https://github.com/lidge-jun/fuck-powershell/issues/40)
+- [learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation)
+- [learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests)
+- [learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)
+- [goat-si/goat@2a01f2594d](https://github.com/goat-si/goat/commit/2a01f2594dca6c3c62835f37e520e39671a31b9a)
+- [goat-si/goat@4ce6a51a4c](https://github.com/goat-si/goat/commit/4ce6a51a4c4bbc9a2fc9e371ecb446851f953482)
+- [goat-si/goat@ac871e6f1b](https://github.com/goat-si/goat/commit/ac871e6f1b1383183b33e43868596b1cc980decd)
+- [goat-si/goat@e0dc21a4a0](https://github.com/goat-si/goat/commit/e0dc21a4a0d1e5a8e6e5fecb206fd91ee346e91c)
+- [goat-si/goat@f3cb2a1fee](https://github.com/goat-si/goat/commit/f3cb2a1fee65a55a4083c4cfe9317ca0d1e7c1d5)
+- [lidge-jun/opencodex@5b65e8e92c](https://github.com/lidge-jun/opencodex/commit/5b65e8e92c0be85ce5ca9de97218895df1285f2b)
+- [lidge-jun/opencodex@95cfa30ec7](https://github.com/lidge-jun/opencodex/commit/95cfa30ec72f201818b1c80ff9b03fe70c7a8a0e)

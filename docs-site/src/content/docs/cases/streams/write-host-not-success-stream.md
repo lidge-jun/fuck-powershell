@@ -1,15 +1,8 @@
 ---
 title: "Write-Host output is invisible to 2>&1 | Out-String"
-description: "streams landmine — silent (both)"
-sidebar:
-  label: "write host not success stream"
+description: "A test captures \"everything\" with 2>&1 | Out-String — and the capture is EMPTY, though the script clearly prints when run interactively. Assertions fail against a blank string."
+fp: {"id":"write-host-not-success-stream","category":"streams","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"}],"invokes":[{"id":"command-write-host","label":"write host"},{"id":"command-out-string","label":"out string"}],"failsAs":[],"mechanisms":[{"id":"mechanism-host-vs-pipeline","label":"host vs pipeline"}],"fixes":[{"id":"workaround-write-output","label":"write output"},{"id":"workaround-transcript","label":"transcript"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/b46261a96eda8f51d91aa4eebd8483c564b41b2c","label":"lidge-jun/cli-jaw@b46261a96e"}],"summary":"A test captures \"everything\" with 2>&1 | Out-String — and the capture is EMPTY, though the script clearly prints when run interactively. Assertions fail against a blank string.","fixAnchor":"workaround","src":"cases/windows/streams/write-host-not-success-stream.md","related":[{"id":"return-does-not-mean-return","category":"collections","title":"return does not mean return - a side-effect cmdlet silently makes your function hand back two values","os":["windows"]},{"id":"start-process-no-lastexitcode","category":"exit-codes","title":"Start-Process never sets LASTEXITCODE, so a failed process inherits the previous command's success","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#host-vs-pipeline">host-vs-pipeline</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">host vs pipeline</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">write output</span></span></div></div>
 
 ## Symptom
 
@@ -38,6 +31,6 @@ output needs a different observer entirely.
   Start-Transcript / Stop-Transcript (the referenced fix) to observe host
   output reliably.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/b46261a96eda8f51d91aa4eebd8483c564b41b2c>
+- [lidge-jun/cli-jaw@b46261a96e](https://github.com/lidge-jun/cli-jaw/commit/b46261a96eda8f51d91aa4eebd8483c564b41b2c)

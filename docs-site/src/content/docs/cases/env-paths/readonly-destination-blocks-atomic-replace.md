@@ -1,15 +1,8 @@
 ---
 title: "A read-only destination can block an atomic replacement on Windows"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "readonly destination blocks atomic replace"
+description: "OBSERVED: the source reports catalog sync skipped: EPERM ... while replacing a Windows catalog with a read-only attribute. It describes the diagnosis and retry in the implementation."
+fp: {"id":"readonly-destination-blocks-atomic-replace","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-readonly-destination-blocks-atomic-replace","label":"readonly destination blocks atomic replace"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/a72c52220a49d1a9a9ca37b75ae5c3e7419e6ce2","label":"lidge-jun/opencodex@a72c52220a"},{"url":"https://github.com/lidge-jun/opencodex/blob/a72c52220a49d1a9a9ca37b75ae5c3e7419e6ce2/src/lib/codex-catalog-read-only.ts#L1-L19","label":"lidge-jun/opencodex: src/lib/codex-catalog-read-only.ts"}],"summary":"OBSERVED: the source reports catalog sync skipped: EPERM ... while replacing a Windows catalog with a read-only attribute. It describes the diagnosis and retry in the implementation.","fixAnchor":"workaround","src":"cases/windows/env-paths/readonly-destination-blocks-atomic-replace.md","related":[{"id":"tcc-orphan-becomes-responsible-process","category":"processes","title":"a macOS child whose parent exits loses the parent's privacy grants and prompts or is denied on its own","os":["macos"]},{"id":"tcc-grant-follows-binary-path","category":"permissions","title":"a macOS privacy grant belongs to the binary's path, so an update that renames the folder prompts again and blocks","os":["macos"]},{"id":"windowsapps-alias-eperm","category":"env-paths","title":"a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe","os":["windows"]},{"id":"file-symlink-needs-privilege","category":"env-paths","title":"Creating a Windows file symlink can require a privilege or Developer Mode","os":["windows"]},{"id":"fsync-readonly-handle-eperm","category":"env-paths","title":"fsyncSync on a handle opened with 'r' throws EPERM on Windows, so a durable write that reopens read-only to flush fails only there","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#readonly-destination-blocks-atomic-replace">readonly-destination-blocks-atomic-replace</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">readonly destination blocks atomic replace</span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ For a destination the application owns, inspect the attribute after a permission
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/a72c52220a49d1a9a9ca37b75ae5c3e7419e6ce2>
-- <https://github.com/lidge-jun/opencodex/blob/a72c52220a49d1a9a9ca37b75ae5c3e7419e6ce2/src/lib/codex-catalog-read-only.ts#L1-L19>
+- [lidge-jun/opencodex@a72c52220a](https://github.com/lidge-jun/opencodex/commit/a72c52220a49d1a9a9ca37b75ae5c3e7419e6ce2)
+- [lidge-jun/opencodex: src/lib/codex-catalog-read-only.ts](https://github.com/lidge-jun/opencodex/blob/a72c52220a49d1a9a9ca37b75ae5c3e7419e6ce2/src/lib/codex-catalog-read-only.ts#L1-L19)

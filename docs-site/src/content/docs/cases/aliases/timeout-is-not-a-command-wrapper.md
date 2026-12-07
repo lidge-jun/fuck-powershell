@@ -1,15 +1,8 @@
 ---
 title: "timeout waits for a keypress instead of bounding a command, and Git's GNU timeout shadows it by PATH order"
-description: "aliases landmine — silent (both)"
-sidebar:
-  label: "timeout is not a command wrapper"
+description: "You bound a long-running command with a deadline the way you would anywhere else:"
+fp: {"id":"timeout-is-not-a-command-wrapper","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-start-process","label":"start process"}],"failsAs":[],"mechanisms":[{"id":"mechanism-alias-shadowing","label":"alias shadowing"},{"id":"mechanism-pathext-resolution","label":"pathext resolution"}],"fixes":[{"id":"workaround-native-process-deadline","label":"native process deadline"},{"id":"workaround-kill-process-tree","label":"kill process tree"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/55","label":"lidge-jun/fuck-powershell#55"}],"summary":"You bound a long-running command with a deadline the way you would anywhere else:","fixAnchor":"workaround","src":"cases/windows/aliases/timeout-is-not-a-command-wrapper.md","related":[{"id":"path-dot-hijacks-bare-npm","category":"env-paths","title":"A '.' entry on PATH lets the repo you just opened execute its own npm","os":["windows","macos","linux"]},{"id":"pathext-exe-beats-cmd","category":"env-paths","title":"A sibling .exe silently beats your .cmd shim — PATHEXT rank order","os":["windows"]},{"id":"pathext-bare-name-enoent","category":"env-paths","title":"An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there","os":["windows"]},{"id":"spawn-npm-enoent-einval","category":"aliases","title":"bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies","os":["windows"]},{"id":"curl-alias","category":"aliases","title":"curl silently becomes Invoke-WebRequest","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#alias-shadowing">alias-shadowing</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#pathext-resolution">pathext-resolution</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">alias shadowing, pathext resolution</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">native process deadline</span></span></div></div>
 
 ## Symptom
 
@@ -114,6 +107,6 @@ Windows — but there the substitute at least tries to do the job, and the failu
 loud. Here the substitute succeeds at a different job and reports success.
 `command-v-noop` is the probe-side version: a check that silently answers wrong.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/55>
+- [lidge-jun/fuck-powershell#55](https://github.com/lidge-jun/fuck-powershell/issues/55)

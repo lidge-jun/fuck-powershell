@@ -1,15 +1,8 @@
 ---
 title: "A handled $LASTEXITCODE still fails your CI step"
-description: "exit-codes landmine — misleading-error (windows · macos · linux · shell pwsh · env ci)"
-sidebar:
-  label: "pwsh leaks lastexitcode"
+description: "A shell: pwsh GitHub Actions step runs a native command whose non-zero exit is EXPECTED (e.g. schtasks /query returning 1 because the task was already deleted — which is success for an uninstall check). The script…"
+fp: {"id":"pwsh-leaks-lastexitcode","category":"exit-codes","os":["windows","macos","linux"],"versions":"7.x","applies":{"shell":["pwsh"],"env":["ci"]},"appliesSummary":"windows · macos · linux · shell pwsh · env ci","verifiedOn":["macos not-observed · GitHub documents the pwsh runner wrapper for all platforms","linux not-observed · GitHub documents the pwsh runner wrapper for all platforms"],"failure":"misleading-error","context":["ci"],"source":"first-party","repro":"verified","affects":[{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[{"id":"error-exit-code-leak","label":"exit code leak"}],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-explicit-exit-zero","label":"explicit exit zero"}],"unsafe":[],"refs":[{"url":"https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference","label":"docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference"},{"url":"https://github.com/github/docs/blob/main/data/reusables/actions/supported-shells.md","label":"github/docs: data/reusables/actions/supported-shells.md"},{"url":"https://github.com/lidge-jun/opencodex/commit/d0b5989b7986c22e8539bf82544cfeb9bfebbe8c","label":"lidge-jun/opencodex@d0b5989b79"}],"summary":"A shell: pwsh GitHub Actions step runs a native command whose non-zero exit is EXPECTED (e.g. schtasks /query returning 1 because the task was already deleted — which is success for an uninstall check). The script…","fixAnchor":"workaround","src":"cases/cross-platform/exit-codes/pwsh-leaks-lastexitcode.md","related":[{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]},{"id":"perl-alarm-raw-wait-status","category":"exit-codes","title":"perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches","os":["windows"]},{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux · shell pwsh · env ci</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos not-observed · GitHub documents the pwsh runner wrapper for all platforms<br>linux not-observed · GitHub documents the pwsh runner wrapper for all platforms</span></div><div class="row"><span class="k">Affects</span><span class="v">pwsh 7, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">EXIT CODE LEAK</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">explicit exit zero</span></span></div></div>
 
 ## Symptom
 
@@ -44,8 +37,8 @@ you READ `$LASTEXITCODE` correctly and it still leaks.
 - Treat every `shell: pwsh` step whose last statement is a native command as
   suspect; make the final exit explicit.
 
-## Refs
+## Sources
 
-- <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference>
-- <https://github.com/github/docs/blob/main/data/reusables/actions/supported-shells.md>
-- <https://github.com/lidge-jun/opencodex/commit/d0b5989b7986c22e8539bf82544cfeb9bfebbe8c>
+- [docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference)
+- [github/docs: data/reusables/actions/supported-shells.md](https://github.com/github/docs/blob/main/data/reusables/actions/supported-shells.md)
+- [lidge-jun/opencodex@d0b5989b79](https://github.com/lidge-jun/opencodex/commit/d0b5989b7986c22e8539bf82544cfeb9bfebbe8c)

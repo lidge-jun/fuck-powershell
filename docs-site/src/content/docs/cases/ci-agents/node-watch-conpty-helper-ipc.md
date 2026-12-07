@@ -1,15 +1,8 @@
 ---
 title: "Node watch messages can collide with Windows node-pty helper IPC"
-description: "ci-agents landmine — hard-error (both)"
-sidebar:
-  label: "node watch conpty helper ipc"
+description: "OBSERVED: the cited commit is titled \"prevent Windows PTY helper crashes in watch mode\". Its patch for node-pty 1.2.0-beta.15 says Node watch mode sends messages through helper IPC. It does not record a stack trace,…"
+fp: {"id":"node-watch-conpty-helper-ipc","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-node-pty-helper-crash","label":"node pty helper crash"}],"mechanisms":[{"id":"mechanism-node-watch-helper-ipc","label":"node watch helper ipc"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/b21f3b71913370a1a650a61fd9082f992d40e657","label":"goat-si/goat@b21f3b7191"},{"url":"https://github.com/goat-si/goat/blob/b21f3b71913370a1a650a61fd9082f992d40e657/patches/node-pty@1.2.0-beta.15.patch#L1-L35","label":"goat-si/goat: patches/node-pty@1.2.0-beta.15.patch"}],"summary":"OBSERVED: the cited commit is titled \"prevent Windows PTY helper crashes in watch mode\". Its patch for node-pty 1.2.0-beta.15 says Node watch mode sends messages through helper IPC. It does not record a stack trace,…","fixAnchor":"workaround","src":"cases/windows/ci-agents/node-watch-conpty-helper-ipc.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#node-watch-helper-ipc">node-watch-helper-ipc</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">NODE PTY HELPER CRASH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">node watch helper ipc</span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ For affected versions, isolate protocol helpers from inherited watch configurati
 
 No Windows reproduction was run this round. The commit describes the failure and mitigation but does not establish a minimal standalone reproducer or the affected Node versions.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/b21f3b71913370a1a650a61fd9082f992d40e657>
-- <https://github.com/goat-si/goat/blob/b21f3b71913370a1a650a61fd9082f992d40e657/patches/node-pty@1.2.0-beta.15.patch#L1-L35>
+- [goat-si/goat@b21f3b7191](https://github.com/goat-si/goat/commit/b21f3b71913370a1a650a61fd9082f992d40e657)
+- [goat-si/goat: patches/node-pty@1.2.0-beta.15.patch](https://github.com/goat-si/goat/blob/b21f3b71913370a1a650a61fd9082f992d40e657/patches/node-pty@1.2.0-beta.15.patch#L1-L35)

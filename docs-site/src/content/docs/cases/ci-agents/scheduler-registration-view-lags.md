@@ -1,15 +1,8 @@
 ---
 title: "a newly created scheduled task can appear absent to an immediate standard-token check"
-description: "ci-agents landmine — misleading-error (both)"
-sidebar:
-  label: "scheduler registration view lags"
+description: "OBSERVED as reported by the OpenCodex commit: an elevated schtasks /create finished, but a one-shot non-elevated verification read the task as \"not installed\" and rolled it back before it would have appeared. The source…"
+fp: {"id":"scheduler-registration-view-lags","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[{"id":"error-task-registration-not-visible","label":"task registration not visible"}],"mechanisms":[{"id":"mechanism-scheduler-registration-visibility-delay","label":"scheduler registration visibility delay"}],"fixes":[{"id":"workaround-bounded-task-registration-recheck","label":"bounded task registration recheck"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/d83a07c82a999a12693886d0d3035a16eefe189d","label":"lidge-jun/opencodex@d83a07c82a"},{"url":"https://github.com/lidge-jun/opencodex/blob/d83a07c82a999a12693886d0d3035a16eefe189d/src/service.ts#L978-L1007","label":"lidge-jun/opencodex: src/service.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/d83a07c82a999a12693886d0d3035a16eefe189d/tests/windows-elevation-spawn.test.ts#L744-L801","label":"lidge-jun/opencodex: tests/windows-elevation-spawn.test.ts"}],"summary":"OBSERVED as reported by the OpenCodex commit: an elevated schtasks /create finished, but a one-shot non-elevated verification read the task as \"not installed\" and rolled it back before it would have appeared. The source…","fixAnchor":"workaround","src":"cases/windows/ci-agents/scheduler-registration-view-lags.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#scheduler-registration-visibility-delay">scheduler-registration-visibility-delay</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">TASK REGISTRATION NOT VISIBLE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">scheduler registration visibility delay</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">bounded task registration recheck</span></span></div></div>
 
 ## Symptom
 
@@ -48,8 +41,8 @@ Recheck absence or incomplete registration over a bounded interval, and report a
 
 The commit describes the incident and the source states the delay, but the cited test injects a sequence of fake verification results. This draft has not been independently reproduced on Windows; the timing and cause remain historical claims.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/d83a07c82a999a12693886d0d3035a16eefe189d>
-- <https://github.com/lidge-jun/opencodex/blob/d83a07c82a999a12693886d0d3035a16eefe189d/src/service.ts#L978-L1007>
-- <https://github.com/lidge-jun/opencodex/blob/d83a07c82a999a12693886d0d3035a16eefe189d/tests/windows-elevation-spawn.test.ts#L744-L801>
+- [lidge-jun/opencodex@d83a07c82a](https://github.com/lidge-jun/opencodex/commit/d83a07c82a999a12693886d0d3035a16eefe189d)
+- [lidge-jun/opencodex: src/service.ts](https://github.com/lidge-jun/opencodex/blob/d83a07c82a999a12693886d0d3035a16eefe189d/src/service.ts#L978-L1007)
+- [lidge-jun/opencodex: tests/windows-elevation-spawn.test.ts](https://github.com/lidge-jun/opencodex/blob/d83a07c82a999a12693886d0d3035a16eefe189d/tests/windows-elevation-spawn.test.ts#L744-L801)

@@ -1,15 +1,8 @@
 ---
 title: "editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about"
-description: "encoding landmine — silent (windows · macos)"
-sidebar:
-  label: "lf pure transform mixes eol"
+description: "Your tool edits a config file — injects a section, removes a block, rewrites a key — and the result looks perfect. Then, days later:"
+fp: {"id":"lf-pure-transform-mixes-eol","category":"encoding","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07"],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"},{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-crlf-residue","label":"crlf residue"}],"fixes":[{"id":"workaround-eol-boundary-normalization","label":"eol boundary normalization"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/30","label":"lidge-jun/fuck-powershell#30"},{"url":"https://github.com/lidge-jun/opencodex/commit/22561a4598bb75e7b254474c1f998f025dda7a58","label":"lidge-jun/opencodex@22561a4598"},{"url":"https://github.com/lidge-jun/opencodex/commit/b394b035b","label":"lidge-jun/opencodex@b394b035b"},{"url":"https://github.com/lidge-jun/opencodex/commit/b394b035bfac14b0aac2b9ca439cd7f51b75dea2","label":"lidge-jun/opencodex@b394b035bf"}],"summary":"Your tool edits a config file — injects a section, removes a block, rewrites a key — and the result looks perfect. Then, days later:","fixAnchor":"workaround","src":"cases/cross-platform/encoding/lf-pure-transform-mixes-eol.md","related":[{"id":"cmd-lf-drops-first-byte","category":"encoding","title":"a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell","os":["windows"]},{"id":"split-n-leaves-cr","category":"encoding","title":"splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches","os":["windows","macos"]},{"id":"autocrlf-shebang-cr","category":"encoding","title":"your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing","os":["windows","macos","linux"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">node, bun, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">eol boundary normalization</span></span></div></div>
 
 ## Symptom
 
@@ -107,9 +100,9 @@ comparison and a match fails. This is the write side — the CRs you did not
 consume stay in the file and the ones you add are missing, so the artifact itself
 becomes inconsistent.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/30>
-- <https://github.com/lidge-jun/opencodex/commit/22561a4598bb75e7b254474c1f998f025dda7a58>
-- <https://github.com/lidge-jun/opencodex/commit/b394b035b>
-- <https://github.com/lidge-jun/opencodex/commit/b394b035bfac14b0aac2b9ca439cd7f51b75dea2>
+- [lidge-jun/fuck-powershell#30](https://github.com/lidge-jun/fuck-powershell/issues/30)
+- [lidge-jun/opencodex@22561a4598](https://github.com/lidge-jun/opencodex/commit/22561a4598bb75e7b254474c1f998f025dda7a58)
+- [lidge-jun/opencodex@b394b035b](https://github.com/lidge-jun/opencodex/commit/b394b035b)
+- [lidge-jun/opencodex@b394b035bf](https://github.com/lidge-jun/opencodex/commit/b394b035bfac14b0aac2b9ca439cd7f51b75dea2)

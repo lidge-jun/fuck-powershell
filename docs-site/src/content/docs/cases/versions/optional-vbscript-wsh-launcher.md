@@ -1,15 +1,8 @@
 ---
 title: "A WSH launcher can lack its optional VBScript engine"
-description: "versions landmine — hard-error (both)"
-sidebar:
-  label: "optional vbscript wsh launcher"
+description: "OBSERVED in the project's Windows troubleshooting documentation: \"Some Windows images omit the optional VBScript component.\" Its installer selects a JScript launcher on those images; the documentation says that launcher…"
+fp: {"id":"optional-vbscript-wsh-launcher","category":"versions","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[{"id":"error-wsh-engine-unavailable","label":"wsh engine unavailable"}],"mechanisms":[{"id":"mechanism-optional-vbscript-engine","label":"optional vbscript engine"}],"fixes":[{"id":"workaround-functional-interpreter-probe","label":"functional interpreter probe"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/b6fd05c6703096de763eb7f9206bf194c5821cb7","label":"lidge-jun/opencodex@b6fd05c670"},{"url":"https://github.com/lidge-jun/opencodex/blob/b6fd05c6703096de763eb7f9206bf194c5821cb7/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L36-L39","label":"lidge-jun/opencodex: docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md"},{"url":"https://github.com/lidge-jun/opencodex/blob/b6fd05c6703096de763eb7f9206bf194c5821cb7/src/service/windows-scheduler-launcher.ts#L6-L20","label":"lidge-jun/opencodex: src/service/windows-scheduler-launcher.ts"}],"summary":"OBSERVED in the project's Windows troubleshooting documentation: \"Some Windows images omit the optional VBScript component.\" Its installer selects a JScript launcher on those images; the documentation says that launcher…","fixAnchor":"workaround","src":"cases/windows/versions/optional-vbscript-wsh-launcher.md","related":[]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#optional-vbscript-engine">optional-vbscript-engine</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">WSH ENGINE UNAVAILABLE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">optional vbscript engine</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">functional interpreter probe</span></span></div></div>
 
 ## Symptom
 
@@ -44,8 +37,8 @@ Check that the selected script engine is available and permitted. Where JScript 
 
 The source describes the image condition and includes simulated tests, not a standalone observed Windows failure. This reproduction is a historical sketch, untested here.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/b6fd05c6703096de763eb7f9206bf194c5821cb7>
-- <https://github.com/lidge-jun/opencodex/blob/b6fd05c6703096de763eb7f9206bf194c5821cb7/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L36-L39>
-- <https://github.com/lidge-jun/opencodex/blob/b6fd05c6703096de763eb7f9206bf194c5821cb7/src/service/windows-scheduler-launcher.ts#L6-L20>
+- [lidge-jun/opencodex@b6fd05c670](https://github.com/lidge-jun/opencodex/commit/b6fd05c6703096de763eb7f9206bf194c5821cb7)
+- [lidge-jun/opencodex: docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md](https://github.com/lidge-jun/opencodex/blob/b6fd05c6703096de763eb7f9206bf194c5821cb7/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L36-L39)
+- [lidge-jun/opencodex: src/service/windows-scheduler-launcher.ts](https://github.com/lidge-jun/opencodex/blob/b6fd05c6703096de763eb7f9206bf194c5821cb7/src/service/windows-scheduler-launcher.ts#L6-L20)

@@ -1,15 +1,8 @@
 ---
 title: "your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing"
-description: "encoding landmine — misleading-error (windows · macos · linux)"
-sidebar:
-  label: "autocrlf shebang cr"
+description: "On a machine where /bin/bash exists and runs. Most terminals swallow the ^M, so what you usually see is \"No such file or directory\" pointing at a file that is visibly right there — or at an interpreter you can invoke by…"
+fp: {"id":"autocrlf-shebang-cr","category":"encoding","os":["windows","macos","linux"],"versions":"both","applies":{},"appliesSummary":"windows · macos · linux","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07","linux version-unrecorded · https://github.com/seebom-labs/BOMHort/issues/698"],"failure":"misleading-error","context":["ci","agent","script"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[{"id":"error-bad-interpreter","label":"bad interpreter"}],"mechanisms":[{"id":"mechanism-crlf-residue","label":"crlf residue"}],"fixes":[{"id":"workaround-gitattributes-eol-lf","label":"gitattributes eol lf"}],"unsafe":[],"refs":[{"url":"https://github.com/seebom-labs/BOMHort/issues/698","label":"seebom-labs/BOMHort#698"},{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27","label":"LilMGenius/win-hooks@006716a3e1"}],"summary":"On a machine where /bin/bash exists and runs. Most terminals swallow the ^M, so what you usually see is \"No such file or directory\" pointing at a file that is visibly right there — or at an interpreter you can invoke by…","fixAnchor":"workaround","src":"cases/cross-platform/encoding/autocrlf-shebang-cr.md","related":[{"id":"cmd-lf-drops-first-byte","category":"encoding","title":"a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell","os":["windows"]},{"id":"lf-pure-transform-mixes-eol","category":"encoding","title":"editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about","os":["windows","macos"]},{"id":"split-n-leaves-cr","category":"encoding","title":"splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07<br>linux version-unrecorded · https://github.com/seebom-labs/BOMHort/issues/698</span></div><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">BAD INTERPRETER</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">gitattributes eol lf</span></span></div></div>
 
 ## Symptom
 
@@ -90,8 +83,8 @@ to different files, so the exceptions have to be written down.
 If you cannot change `.gitattributes`, normalizing at the consumer (`sed -i 's/\r$//'`
 in the CI step) works but is a patch on every pipeline instead of one on the repo.
 
-## Refs
+## Sources
 
-- <https://github.com/seebom-labs/BOMHort/issues/698>
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27>
+- [seebom-labs/BOMHort#698](https://github.com/seebom-labs/BOMHort/issues/698)
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@006716a3e1](https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27)

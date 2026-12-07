@@ -1,15 +1,8 @@
 ---
 title: "explorer.exe returns 1 on success — your spawn wrapper calls it failure"
-description: "exit-codes landmine — misleading-error (both)"
-sidebar:
-  label: "explorer exits one"
+description: "\"Reveal in folder\" works — Explorer opens with the file selected — but the app logs an error every time, because execFileSync threw on a non-zero exit code."
+fp: {"id":"explorer-exits-one","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-explorer","label":"explorer"}],"failsAs":[{"id":"error-exit-code-leak","label":"exit code leak"}],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-ignore-handoff-exit","label":"ignore handoff exit"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/0c20c014e4a9940f12a36d9e624e325e4d2fc2a8","label":"lidge-jun/cli-jaw@0c20c014e4"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/2b32f9a1de2f95ec16dacd746b91196024cfd971","label":"lidge-ai/ima2-gen@2b32f9a1de"}],"summary":"\"Reveal in folder\" works — Explorer opens with the file selected — but the app logs an error every time, because execFileSync threw on a non-zero exit code.","fixAnchor":"workaround","src":"cases/windows/exit-codes/explorer-exits-one.md","related":[{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"perl-alarm-raw-wait-status","category":"exit-codes","title":"perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches","os":["windows"]},{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">EXIT CODE LEAK</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">ignore handoff exit</span></span></div></div>
 
 ## Symptom
 
@@ -36,7 +29,7 @@ wrong for this binary.
 - Generalize: for Windows shell-handoff binaries (explorer, start), never
   encode success as exit 0.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/0c20c014e4a9940f12a36d9e624e325e4d2fc2a8>
-- <https://github.com/lidge-ai/ima2-gen/commit/2b32f9a1de2f95ec16dacd746b91196024cfd971>
+- [lidge-jun/cli-jaw@0c20c014e4](https://github.com/lidge-jun/cli-jaw/commit/0c20c014e4a9940f12a36d9e624e325e4d2fc2a8)
+- [lidge-ai/ima2-gen@2b32f9a1de](https://github.com/lidge-ai/ima2-gen/commit/2b32f9a1de2f95ec16dacd746b91196024cfd971)

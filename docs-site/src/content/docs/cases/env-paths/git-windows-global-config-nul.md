@@ -1,15 +1,8 @@
 ---
 title: "Git for Windows can reject NUL as the global config file"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "git windows global config nul"
+description: "OBSERVED: the commit records Git for Windows 2.56 returning fatal: unable to access 'NUL': Invalid argument with GITCONFIGGLOBAL=NUL, breaking fixture setup."
+fp: {"id":"git-windows-global-config-nul","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-einval","label":"einval"}],"mechanisms":[{"id":"mechanism-git-windows-global-config-nul","label":"git windows global config nul"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/9a15cf2d8d5e48891d10830f68981a34be156a4b","label":"lidge-jun/opencodex@9a15cf2d8d"},{"url":"https://github.com/lidge-jun/opencodex/blob/9a15cf2d8d5e48891d10830f68981a34be156a4b/tests/helpers/git-fixture.ts#L14-L22","label":"lidge-jun/opencodex: tests/helpers/git-fixture.ts"}],"summary":"OBSERVED: the commit records Git for Windows 2.56 returning fatal: unable to access 'NUL': Invalid argument with GITCONFIGGLOBAL=NUL, breaking fixture setup.","fixAnchor":"workaround","src":"cases/windows/env-paths/git-windows-global-config-nul.md","related":[{"id":"spawn-npm-enoent-einval","category":"aliases","title":"bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-windows-global-config-nul">git-windows-global-config-nul</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">EINVAL</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git windows global config nul</span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ For this Git configuration override use `/dev/null` on the tested Git for Window
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/9a15cf2d8d5e48891d10830f68981a34be156a4b>
-- <https://github.com/lidge-jun/opencodex/blob/9a15cf2d8d5e48891d10830f68981a34be156a4b/tests/helpers/git-fixture.ts#L14-L22>
+- [lidge-jun/opencodex@9a15cf2d8d](https://github.com/lidge-jun/opencodex/commit/9a15cf2d8d5e48891d10830f68981a34be156a4b)
+- [lidge-jun/opencodex: tests/helpers/git-fixture.ts](https://github.com/lidge-jun/opencodex/blob/9a15cf2d8d5e48891d10830f68981a34be156a4b/tests/helpers/git-fixture.ts#L14-L22)

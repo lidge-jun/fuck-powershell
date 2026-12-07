@@ -1,15 +1,8 @@
 ---
 title: "cmd reports a missing command as exit 9009 instead of a spawn error"
-description: "exit-codes landmine — misleading-error (both)"
-sidebar:
-  label: "CMD command not found exit 9009"
+description: "A program checking for an external CLI handles direct spawn's ENOENT, yet its Windows shell invocation reaches the normal exit handler instead. A missing command can surface as cmd's exit 9009 and an error message, so…"
+fp: {"id":"cmd-command-not-found-exit-9009","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-command-not-recognized","label":"command not recognized"}],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-absolute-spawn","label":"absolute spawn"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/42ea7cfae16dd55eb004314781403386cd6965dc","label":"goat-si/goat@42ea7cfae1"},{"url":"https://github.com/goat-si/goat/blob/42ea7cfae16dd55eb004314781403386cd6965dc/apps/server/src/processRunner.ts#L40-L44","label":"goat-si/goat: apps/server/src/processRunner.ts"},{"url":"https://github.com/goat-si/goat/blob/42ea7cfae16dd55eb004314781403386cd6965dc/apps/server/src/provider/providerSnapshot.ts#L40-L58","label":"goat-si/goat: apps/server/src/provider/providerSnapshot.ts"},{"url":"https://nodejs.org/api/child_process.html","label":"nodejs.org/api/child_process.html"}],"summary":"A program checking for an external CLI handles direct spawn's ENOENT, yet its Windows shell invocation reaches the normal exit handler instead. A missing command can surface as cmd's exit 9009 and an error message, so…","fixAnchor":"workaround","src":"cases/windows/exit-codes/cmd-command-not-found-exit-9009.md","related":[{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]},{"id":"perl-alarm-raw-wait-status","category":"exit-codes","title":"perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">COMMAND NOT RECOGNIZED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">absolute spawn</span></span></div></div>
 
 ## Symptom
 
@@ -41,9 +34,9 @@ Where possible, resolve and directly execute a trusted native executable and han
 
 NOT RUN: Windows reproduction. The commit shows the classifier and integration, not an observed standalone execution. The repro and outcome are inferred from the mechanism.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/42ea7cfae16dd55eb004314781403386cd6965dc>
-- <https://github.com/goat-si/goat/blob/42ea7cfae16dd55eb004314781403386cd6965dc/apps/server/src/processRunner.ts#L40-L44>
-- <https://github.com/goat-si/goat/blob/42ea7cfae16dd55eb004314781403386cd6965dc/apps/server/src/provider/providerSnapshot.ts#L40-L58>
-- <https://nodejs.org/api/child_process.html>
+- [goat-si/goat@42ea7cfae1](https://github.com/goat-si/goat/commit/42ea7cfae16dd55eb004314781403386cd6965dc)
+- [goat-si/goat: apps/server/src/processRunner.ts](https://github.com/goat-si/goat/blob/42ea7cfae16dd55eb004314781403386cd6965dc/apps/server/src/processRunner.ts#L40-L44)
+- [goat-si/goat: apps/server/src/provider/providerSnapshot.ts](https://github.com/goat-si/goat/blob/42ea7cfae16dd55eb004314781403386cd6965dc/apps/server/src/provider/providerSnapshot.ts#L40-L58)
+- [nodejs.org/api/child_process.html](https://nodejs.org/api/child_process.html)

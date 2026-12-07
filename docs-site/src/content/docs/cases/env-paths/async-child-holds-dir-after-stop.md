@@ -1,15 +1,8 @@
 ---
 title: "rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "async child holds dir after stop"
+description: "A test suite that starts a server, stops it with await server.stop(true), and then removes its scratch home fails in the teardown, not in the test:"
+fp: {"id":"async-child-holds-dir-after-stop","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"},{"id":"runtime-node","label":"node"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[],"failsAs":[{"id":"error-eperm","label":"eperm"},{"id":"error-ebusy","label":"ebusy"}],"mechanisms":[{"id":"mechanism-mandatory-file-locking","label":"mandatory file locking"},{"id":"mechanism-unowned-child-lifetime","label":"unowned child lifetime"}],"fixes":[{"id":"workaround-shutdown-owns-children","label":"shutdown owns children"},{"id":"workaround-retry-transient-remove","label":"retry transient remove"}],"unsafe":[{"id":"workaround-retry-transient-remove","label":"retry transient remove"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33590540220","label":"github.com/lidge-jun/opencodex/actions/runs/33590540220"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33290817128","label":"github.com/lidge-jun/opencodex/actions/runs/33290817128"},{"url":"https://github.com/lidge-jun/opencodex/commit/e5d588669","label":"lidge-jun/opencodex@e5d588669"},{"url":"https://github.com/goat-si/goat/commit/895354e9fbf5be90cda4fdcd710dac96496181c4","label":"goat-si/goat@895354e9fb"},{"url":"https://github.com/goat-si/goat/commit/9af5139f5974281a59f5cd62c11d918d62126313","label":"goat-si/goat@9af5139f59"}],"summary":"A test suite that starts a server, stops it with await server.stop(true), and then removes its scratch home fails in the teardown, not in the test:","fixAnchor":"workaround","src":"cases/windows/env-paths/async-child-holds-dir-after-stop.md","related":[{"id":"killed-run-contaminates-next-run","category":"ci-agents","title":"kill -9 on a wedged Windows test run leaves a held fixture directory; the next run reports 22 failures in a file that is green on a clean tree","os":["windows"]},{"id":"unlink-while-open-ebusy","category":"env-paths","title":"npm update fails with EBUSY because your server exited hours ago but its child process still holds the file","os":["windows"]},{"id":"atomic-rename-loses-to-scanner","category":"env-paths","title":"your atomic write fails intermittently on Windows because antivirus opened the file you are replacing, milliseconds ago","os":["windows"]},{"id":"cwd-locked-cannot-unlink","category":"env-paths","title":"A test that chdir()s into a temp dir and deletes it cannot exist on Windows: the process's own cwd is locked","os":["windows"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#mandatory-file-locking">mandatory-file-locking</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#unowned-child-lifetime">unowned-child-lifetime</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun, node, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM, EBUSY</span></div><div class="row"><span class="k">Mechanism</span><span class="v">mandatory file locking, unowned child lifetime</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">shutdown owns children</span></span></div></div>
 
 ## Symptom
 
@@ -102,10 +95,10 @@ This is the "who owns the child" half of the file-lifetime story. `unlink-while-
 is the "who owns the file" half; `kill-hits-one-pid-or-the-whole-tree` is what happens when the
 parent leaves without either.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/33590540220>
-- <https://github.com/lidge-jun/opencodex/actions/runs/33290817128>
-- <https://github.com/lidge-jun/opencodex/commit/e5d588669>
-- <https://github.com/goat-si/goat/commit/895354e9fbf5be90cda4fdcd710dac96496181c4>
-- <https://github.com/goat-si/goat/commit/9af5139f5974281a59f5cd62c11d918d62126313>
+- [github.com/lidge-jun/opencodex/actions/runs/33590540220](https://github.com/lidge-jun/opencodex/actions/runs/33590540220)
+- [github.com/lidge-jun/opencodex/actions/runs/33290817128](https://github.com/lidge-jun/opencodex/actions/runs/33290817128)
+- [lidge-jun/opencodex@e5d588669](https://github.com/lidge-jun/opencodex/commit/e5d588669)
+- [goat-si/goat@895354e9fb](https://github.com/goat-si/goat/commit/895354e9fbf5be90cda4fdcd710dac96496181c4)
+- [goat-si/goat@9af5139f59](https://github.com/goat-si/goat/commit/9af5139f5974281a59f5cd62c11d918d62126313)

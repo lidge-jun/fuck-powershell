@@ -1,15 +1,8 @@
 ---
 title: "a minimal Windows child environment can prevent a Bun producer from starting"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "child env missing systemroot"
+description: "OBSERVED: OpenCodex's commit reports that its Windows CI producer child closed without a protocol line, and the parent reported harnessfailure and inconclusive. The child had a replacement environment with only three…"
+fp: {"id":"child-env-missing-systemroot","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-bun","label":"bun"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-child-harness-failure","label":"child harness failure"}],"mechanisms":[{"id":"mechanism-child-env-missing-bootstrap","label":"child env missing bootstrap"}],"fixes":[{"id":"workaround-forward-windows-bootstrap-env","label":"forward windows bootstrap env"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/6703aba88ec861a10e09d0da13c08427aa1df253","label":"lidge-jun/opencodex@6703aba88e"},{"url":"https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L42-L65","label":"lidge-jun/opencodex: src/lab/fabric/producer-isolate.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L76-L93","label":"lidge-jun/opencodex: src/lab/fabric/producer-isolate.ts"}],"summary":"OBSERVED: OpenCodex's commit reports that its Windows CI producer child closed without a protocol line, and the parent reported harnessfailure and inconclusive. The child had a replacement environment with only three…","fixAnchor":"workaround","src":"cases/windows/env-paths/child-env-missing-systemroot.md","related":[{"id":"systemd-service-stop-kills-detached-child","category":"services","title":"A detached child dies when its systemd service stops","os":["linux"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#child-env-missing-bootstrap">child-env-missing-bootstrap</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">bun, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">CHILD HARNESS FAILURE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">child env missing bootstrap</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">forward windows bootstrap env</span></span></div></div>
 
 ## Symptom
 
@@ -69,8 +62,8 @@ probe and the claimed loader mechanism were not independently verified here.
 The shard contained other fixes, so its result alone does not establish a
 single-variable cause. No particular Bun or Windows version was recorded there.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/6703aba88ec861a10e09d0da13c08427aa1df253>
-- <https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L42-L65>
-- <https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L76-L93>
+- [lidge-jun/opencodex@6703aba88e](https://github.com/lidge-jun/opencodex/commit/6703aba88ec861a10e09d0da13c08427aa1df253)
+- [lidge-jun/opencodex: src/lab/fabric/producer-isolate.ts](https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L42-L65)
+- [lidge-jun/opencodex: src/lab/fabric/producer-isolate.ts](https://github.com/lidge-jun/opencodex/blob/6703aba88ec861a10e09d0da13c08427aa1df253/src/lab/fabric/producer-isolate.ts#L76-L93)

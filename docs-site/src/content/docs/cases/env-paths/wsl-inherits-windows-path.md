@@ -1,15 +1,8 @@
 ---
 title: "WSL can find Windows launchers through inherited PATH entries"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "wsl inherits windows PATH"
+description: "OBSERVED: the source adds a diagnostic refusing to shim a Windows launcher from WSL because a WSL shim would break Windows invocations. This is a preventive diagnostic, not a recorded production failure."
+fp: {"id":"wsl-inherits-windows-path","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-wsl-appended-windows-path","label":"wsl appended windows path"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/18cf8435f7af5e0d2f0970eebefa8bd1ef429c3a","label":"lidge-jun/opencodex@18cf8435f7"},{"url":"https://github.com/lidge-jun/opencodex/blob/18cf8435f7af5e0d2f0970eebefa8bd1ef429c3a/src/codex/shim.ts#L101-L130","label":"lidge-jun/opencodex: src/codex/shim.ts"},{"url":"https://learn.microsoft.com/en-us/windows/wsl/wsl-config","label":"learn.microsoft.com/en-us/windows/wsl/wsl-config"}],"summary":"OBSERVED: the source adds a diagnostic refusing to shim a Windows launcher from WSL because a WSL shim would break Windows invocations. This is a preventive diagnostic, not a recorded production failure.","fixAnchor":"workaround","src":"cases/windows/env-paths/wsl-inherits-windows-path.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#wsl-appended-windows-path">wsl-appended-windows-path</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">wsl appended windows path</span></div></div>
 
 ## Symptom
 
@@ -31,8 +24,8 @@ Identify the actual launcher and its filesystem before modifying it. Install or 
 
 The cited evidence does not establish an observed failure on Windows or Windows CI. The standalone reproduction is a mechanism sketch and has not been run on Windows in this lane.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/18cf8435f7af5e0d2f0970eebefa8bd1ef429c3a>
-- <https://github.com/lidge-jun/opencodex/blob/18cf8435f7af5e0d2f0970eebefa8bd1ef429c3a/src/codex/shim.ts#L101-L130>
-- <https://learn.microsoft.com/en-us/windows/wsl/wsl-config>
+- [lidge-jun/opencodex@18cf8435f7](https://github.com/lidge-jun/opencodex/commit/18cf8435f7af5e0d2f0970eebefa8bd1ef429c3a)
+- [lidge-jun/opencodex: src/codex/shim.ts](https://github.com/lidge-jun/opencodex/blob/18cf8435f7af5e0d2f0970eebefa8bd1ef429c3a/src/codex/shim.ts#L101-L130)
+- [learn.microsoft.com/en-us/windows/wsl/wsl-config](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)

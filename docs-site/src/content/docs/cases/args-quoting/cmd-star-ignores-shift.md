@@ -1,15 +1,8 @@
 ---
 title: "shift renumbers %1 and leaves %* alone, so a batch wrapper cannot drop its own first argument and forward the rest"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "CMD star ignores shift"
+description: "Nothing, for a long time. A .cmd shim that takes a name and forwards everything after it works for months. Then a caller passes nine arguments and the ninth is missing from the child. No error, no truncation notice, no…"
+fp: {"id":"cmd-star-ignores-shift","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[],"mechanisms":[{"id":"mechanism-percent-star-unshifted","label":"percent star unshifted"}],"fixes":[{"id":"workaround-consume-arg-downstream","label":"consume arg downstream"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run-hook.cmd","label":"LilMGenius/win-hooks: hooks/run-hook.cmd"},{"url":"https://github.com/LilMGenius/win-hooks/commit/632c5a8b37703599fbe15dbe85d748352b833352","label":"LilMGenius/win-hooks@632c5a8b37"}],"summary":"Nothing, for a long time. A .cmd shim that takes a name and forwards everything after it works for months. Then a caller passes nine arguments and the ninth is missing from the child. No error, no truncation notice, no…","fixAnchor":"workaround","src":"cases/windows/args-quoting/cmd-star-ignores-shift.md","related":[]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#percent-star-unshifted">percent-star-unshifted</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">percent star unshifted</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">consume arg downstream</span></span></div></div>
 
 ## Symptom
 
@@ -88,7 +81,7 @@ code is 0 and the log looks normal. Nothing in the batch language will tell you;
 the only way to see it is to have the child print its own argv, which is also the
 repro above.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run-hook.cmd>
-- <https://github.com/LilMGenius/win-hooks/commit/632c5a8b37703599fbe15dbe85d748352b833352>
+- [LilMGenius/win-hooks: hooks/run-hook.cmd](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run-hook.cmd)
+- [LilMGenius/win-hooks@632c5a8b37](https://github.com/LilMGenius/win-hooks/commit/632c5a8b37703599fbe15dbe85d748352b833352)

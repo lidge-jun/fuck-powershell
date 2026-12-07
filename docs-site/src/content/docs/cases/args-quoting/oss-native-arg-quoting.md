@@ -1,15 +1,8 @@
 ---
 title: "Embedded quotes and empty args vanish before native commands see them"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "oss native arg quoting"
+description: "A native command receives mangled arguments: embedded double quotes are stripped, empty-string arguments disappear entirely, JSON payloads arrive corrupted. The PowerShell side looks correct; only the receiving program…"
+fp: {"id":"oss-native-arg-quoting","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"third-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-native-argv-rebuild","label":"native argv rebuild"}],"fixes":[{"id":"workaround-ps-native-argument-passing","label":"ps native argument passing"},{"id":"workaround-file-payload","label":"file payload"}],"unsafe":[],"refs":[{"url":"https://github.com/PowerShell/PowerShell/pull/14692","label":"PowerShell/PowerShell#14692"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/77153112420acaadd961defc6a2b9a170ee70d43","label":"lidge-jun/cli-jaw@7715311242"},{"url":"https://github.com/PowerShell/PowerShell/pull/15408","label":"PowerShell/PowerShell#15408"},{"url":"https://github.com/lidge-jun/opencodex/commit/9534c0c94bbdb337a738704989cf7e8f813db47c","label":"lidge-jun/opencodex@9534c0c94b"}],"summary":"A native command receives mangled arguments: embedded double quotes are stripped, empty-string arguments disappear entirely, JSON payloads arrive corrupted. The PowerShell side looks correct; only the receiving program…","fixAnchor":"workaround","src":"cases/windows/args-quoting/oss-native-arg-quoting.md","related":[{"id":"backslash-quote-ends-span","category":"args-quoting","title":"escaping a quote ENDS the quoted span, so one JSON argument silently becomes several","os":["windows"]},{"id":"prose-as-unknown-flags","category":"args-quoting","title":"when a CLI reports your prose as unknown flags, PowerShell shredded the argument - not the CLI","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#native-argv-rebuild">native-argv-rebuild</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">native argv rebuild</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">ps native argument passing</span></span></div></div>
 
 ## Symptom
 
@@ -42,9 +35,9 @@ depended on the broken behavior. The trap is version- and platform-dependent.
   must be supported.
 - Test argument round-trips on every runtime you claim to support.
 
-## Refs
+## Sources
 
-- <https://github.com/PowerShell/PowerShell/pull/14692>
-- <https://github.com/lidge-jun/cli-jaw/commit/77153112420acaadd961defc6a2b9a170ee70d43>
-- <https://github.com/PowerShell/PowerShell/pull/15408>
-- <https://github.com/lidge-jun/opencodex/commit/9534c0c94bbdb337a738704989cf7e8f813db47c>
+- [PowerShell/PowerShell#14692](https://github.com/PowerShell/PowerShell/pull/14692)
+- [lidge-jun/cli-jaw@7715311242](https://github.com/lidge-jun/cli-jaw/commit/77153112420acaadd961defc6a2b9a170ee70d43)
+- [PowerShell/PowerShell#15408](https://github.com/PowerShell/PowerShell/pull/15408)
+- [lidge-jun/opencodex@9534c0c94b](https://github.com/lidge-jun/opencodex/commit/9534c0c94bbdb337a738704989cf7e8f813db47c)

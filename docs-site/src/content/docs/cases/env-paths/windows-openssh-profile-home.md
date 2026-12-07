@@ -1,15 +1,8 @@
 ---
 title: "Windows OpenSSH can read a different SSH home from the one a wrapper prepares"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "windows openssh profile home"
+description: "OBSERVED: GOAT's review found that its preflight used HOME before USERPROFILE, while Windows OpenSSH used the account profile. The review states that when they differ, GOAT checks and writes one tree while SSH reads…"
+fp: {"id":"windows-openssh-profile-home","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-windows-openssh-profile-home","label":"windows openssh profile home"}],"fixes":[{"id":"workaround-openssh-explicit-paths","label":"openssh explicit paths"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/9e7e90e81bd362e4b209af474694593a550a627d","label":"goat-si/goat@9e7e90e81b"},{"url":"https://github.com/goat-si/goat/commit/0267cc6080645f722b32a91c15264d782380e76b","label":"goat-si/goat@0267cc6080"},{"url":"https://github.com/goat-si/goat/blob/0267cc6080645f722b32a91c15264d782380e76b/crates/goat2-host-service/src/config.rs#L309-L329","label":"goat-si/goat: crates/goat2-host-service/src/config.rs"},{"url":"https://github.com/goat-si/goat/blob/9e7e90e81bd362e4b209af474694593a550a627d/docs/lanes/goat2_win_ssh_real_openssh.md#L41-L55","label":"goat-si/goat: docs/lanes/goat2_win_ssh_real_openssh.md"}],"summary":"OBSERVED: GOAT's review found that its preflight used HOME before USERPROFILE, while Windows OpenSSH used the account profile. The review states that when they differ, GOAT checks and writes one tree while SSH reads…","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-openssh-profile-home.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-openssh-profile-home">windows-openssh-profile-home</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows openssh profile home</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">openssh explicit paths</span></span></div></div>
 
 ## Symptom
 
@@ -46,9 +39,9 @@ Resolve the account profile in the same way as the OpenSSH build being invoked, 
 
 The cited review and source describe the mismatch; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/9e7e90e81bd362e4b209af474694593a550a627d>
-- <https://github.com/goat-si/goat/commit/0267cc6080645f722b32a91c15264d782380e76b>
-- <https://github.com/goat-si/goat/blob/0267cc6080645f722b32a91c15264d782380e76b/crates/goat2-host-service/src/config.rs#L309-L329>
-- <https://github.com/goat-si/goat/blob/9e7e90e81bd362e4b209af474694593a550a627d/docs/lanes/goat2_win_ssh_real_openssh.md#L41-L55>
+- [goat-si/goat@9e7e90e81b](https://github.com/goat-si/goat/commit/9e7e90e81bd362e4b209af474694593a550a627d)
+- [goat-si/goat@0267cc6080](https://github.com/goat-si/goat/commit/0267cc6080645f722b32a91c15264d782380e76b)
+- [goat-si/goat: crates/goat2-host-service/src/config.rs](https://github.com/goat-si/goat/blob/0267cc6080645f722b32a91c15264d782380e76b/crates/goat2-host-service/src/config.rs#L309-L329)
+- [goat-si/goat: docs/lanes/goat2_win_ssh_real_openssh.md](https://github.com/goat-si/goat/blob/9e7e90e81bd362e4b209af474694593a550a627d/docs/lanes/goat2_win_ssh_real_openssh.md#L41-L55)

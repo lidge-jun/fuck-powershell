@@ -1,15 +1,8 @@
 ---
 title: "An unquoted Windows Run entry makes an executable path with spaces ambiguous"
-description: "args-quoting landmine — misleading-error (both)"
-sidebar:
-  label: "unquoted run executable PATH"
+description: "OBSERVED: the OpenCodex commit describes its Windows Start at Login registration as an \"ambiguous unquoted executable path\" and adds a writer that quotes it. It does not report a failed login launch or identify an…"
+fp: {"id":"unquoted-run-executable-path","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["interactive","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-start-process","label":"start process"}],"failsAs":[{"id":"error-ambiguous-executable-path","label":"ambiguous executable path"}],"mechanisms":[{"id":"mechanism-unquoted-executable-command-line","label":"unquoted executable command line"}],"fixes":[{"id":"workaround-quote-executable-path","label":"quote executable path"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/b0b884b2c940ed80de3e47256bb2f878882679c1","label":"lidge-jun/opencodex@b0b884b2c9"},{"url":"https://github.com/lidge-jun/opencodex/blob/b0b884b2c940ed80de3e47256bb2f878882679c1/desktop/src-tauri/src/windows_autostart_command.rs#L1-L22","label":"lidge-jun/opencodex: desktop/src-tauri/src/windows_autostart_command.rs"},{"url":"https://github.com/lidge-jun/opencodex/blob/b0b884b2c940ed80de3e47256bb2f878882679c1/desktop/src-tauri/src/login_autostart.rs#L10-L28","label":"lidge-jun/opencodex: desktop/src-tauri/src/login_autostart.rs"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw","label":"learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw"}],"summary":"OBSERVED: the OpenCodex commit describes its Windows Start at Login registration as an \"ambiguous unquoted executable path\" and adds a writer that quotes it. It does not report a failed login launch or identify an…","fixAnchor":"workaround","src":"cases/windows/args-quoting/unquoted-run-executable-path.md","related":[]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">interactive</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#unquoted-executable-command-line">unquoted-executable-command-line</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">AMBIGUOUS EXECUTABLE PATH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">unquoted executable command line</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">quote executable path</span></span></div></div>
 
 ## Symptom
 
@@ -33,9 +26,9 @@ Write a double-quoted executable path, then append separately encoded arguments.
 
 Native Windows registry and upgrade verification remained required according to the commit. No Windows logon experiment or failure was recorded in this evidence; the demonstration and runtime consequences are hypotheses to verify.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/b0b884b2c940ed80de3e47256bb2f878882679c1>
-- <https://github.com/lidge-jun/opencodex/blob/b0b884b2c940ed80de3e47256bb2f878882679c1/desktop/src-tauri/src/windows_autostart_command.rs#L1-L22>
-- <https://github.com/lidge-jun/opencodex/blob/b0b884b2c940ed80de3e47256bb2f878882679c1/desktop/src-tauri/src/login_autostart.rs#L10-L28>
-- <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw>
+- [lidge-jun/opencodex@b0b884b2c9](https://github.com/lidge-jun/opencodex/commit/b0b884b2c940ed80de3e47256bb2f878882679c1)
+- [lidge-jun/opencodex: desktop/src-tauri/src/windows_autostart_command.rs](https://github.com/lidge-jun/opencodex/blob/b0b884b2c940ed80de3e47256bb2f878882679c1/desktop/src-tauri/src/windows_autostart_command.rs#L1-L22)
+- [lidge-jun/opencodex: desktop/src-tauri/src/login_autostart.rs](https://github.com/lidge-jun/opencodex/blob/b0b884b2c940ed80de3e47256bb2f878882679c1/desktop/src-tauri/src/login_autostart.rs#L10-L28)
+- [learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)

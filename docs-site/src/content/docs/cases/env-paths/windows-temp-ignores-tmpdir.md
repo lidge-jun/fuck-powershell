@@ -1,15 +1,8 @@
 ---
 title: "Setting TMPDIR alone may not redirect Windows temporary files"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "windows temp ignores tmpdir"
+description: "OBSERVED: GOAT's commit changes its per-thread environment to set TEMP and TMP as well as TMPDIR; its source says Windows tools read TEMP and TMP. The commit does not include a captured standalone failure. INFERRED: a…"
+fp: {"id":"windows-temp-ignores-tmpdir","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-windows-temp-env-selection","label":"windows temp env selection"}],"fixes":[{"id":"workaround-set-windows-temp-env","label":"set windows temp env"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/689e60903b7260f6f4c810915562d78ab14e3ef8","label":"goat-si/goat@689e60903b"},{"url":"https://github.com/goat-si/goat/blob/689e60903b7260f6f4c810915562d78ab14e3ef8/packages/provider-core/src/server/mcpSession.ts#L198-L218","label":"goat-si/goat: packages/provider-core/src/server/mcpSession.ts"},{"url":"https://nodejs.org/api/os.html#ostmpdir","label":"nodejs.org/api/os.html#ostmpdir"}],"summary":"OBSERVED: GOAT's commit changes its per-thread environment to set TEMP and TMP as well as TMPDIR; its source says Windows tools read TEMP and TMP. The commit does not include a captured standalone failure. INFERRED: a…","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-temp-ignores-tmpdir.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-temp-env-selection">windows-temp-env-selection</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows temp env selection</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">set windows temp env</span></span></div></div>
 
 ## Symptom
 
@@ -51,8 +44,8 @@ When redirecting a child process's scratch space, create the destination and set
 
 The source records the environment change and its author's rationale; no Windows execution of the standalone probe was performed for this case. The behavior described for Node follows the linked API documentation.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/689e60903b7260f6f4c810915562d78ab14e3ef8>
-- <https://github.com/goat-si/goat/blob/689e60903b7260f6f4c810915562d78ab14e3ef8/packages/provider-core/src/server/mcpSession.ts#L198-L218>
-- <https://nodejs.org/api/os.html#ostmpdir>
+- [goat-si/goat@689e60903b](https://github.com/goat-si/goat/commit/689e60903b7260f6f4c810915562d78ab14e3ef8)
+- [goat-si/goat: packages/provider-core/src/server/mcpSession.ts](https://github.com/goat-si/goat/blob/689e60903b7260f6f4c810915562d78ab14e3ef8/packages/provider-core/src/server/mcpSession.ts#L198-L218)
+- [nodejs.org/api/os.html#ostmpdir](https://nodejs.org/api/os.html#ostmpdir)

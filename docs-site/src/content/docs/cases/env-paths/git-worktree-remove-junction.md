@@ -1,15 +1,8 @@
 ---
 title: "Git worktree removal on Windows can follow or leave directory junctions"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "git worktree remove junction"
+description: "OBSERVED: GOAT's later change states that Git for Windows before 2.54 follows junctions during worktree removal and deletes their targets, while later versions leave junctions and their parent folders behind. Its…"
+fp: {"id":"git-worktree-remove-junction","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[],"mechanisms":[{"id":"mechanism-git-worktree-junction-removal","label":"git worktree junction removal"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/fa42465ff6484cad4301e65c40dbf68668fd05a5","label":"goat-si/goat@fa42465ff6"},{"url":"https://github.com/goat-si/goat/blob/fa42465ff6484cad4301e65c40dbf68668fd05a5/apps/server/src/vcs/worktreeRemoval.ts#L12-L23","label":"goat-si/goat: apps/server/src/vcs/worktreeRemoval.ts"},{"url":"https://github.com/goat-si/goat/blob/fa42465ff6484cad4301e65c40dbf68668fd05a5/apps/server/src/vcs/GitVcsDriverCore.test.ts#L3419-L3453","label":"goat-si/goat: apps/server/src/vcs/GitVcsDriverCore.test.ts"},{"url":"https://github.com/goat-si/goat/commit/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec","label":"goat-si/goat@b84f15c03a"},{"url":"https://github.com/goat-si/goat/blob/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec/apps/server/src/vcs/GitVcsDriverCore.test.ts#L4022-L4048","label":"goat-si/goat: apps/server/src/vcs/GitVcsDriverCore.test.ts"},{"url":"https://github.com/goat-si/goat/blob/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec/apps/server/src/vcs/GitVcsDriverCore.ts#L4030-L4036","label":"goat-si/goat: apps/server/src/vcs/GitVcsDriverCore.ts"}],"summary":"OBSERVED: GOAT's later change states that Git for Windows before 2.54 follows junctions during worktree removal and deletes their targets, while later versions leave junctions and their parent folders behind. Its…","fixAnchor":"workaround","src":"cases/windows/env-paths/git-worktree-remove-junction.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-worktree-junction-removal">git-worktree-junction-removal</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git worktree junction removal</span></div></div>
 
 ## Symptom
 
@@ -47,11 +40,11 @@ Protect external targets and check Git's version and behavior in a disposable fi
 
 The source comments and regression tests report or simulate the behavior. No Windows reproduction was run for this draft; the version boundary and proposed repro require independent verification.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/fa42465ff6484cad4301e65c40dbf68668fd05a5>
-- <https://github.com/goat-si/goat/blob/fa42465ff6484cad4301e65c40dbf68668fd05a5/apps/server/src/vcs/worktreeRemoval.ts#L12-L23>
-- <https://github.com/goat-si/goat/blob/fa42465ff6484cad4301e65c40dbf68668fd05a5/apps/server/src/vcs/GitVcsDriverCore.test.ts#L3419-L3453>
-- <https://github.com/goat-si/goat/commit/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec>
-- <https://github.com/goat-si/goat/blob/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec/apps/server/src/vcs/GitVcsDriverCore.test.ts#L4022-L4048>
-- <https://github.com/goat-si/goat/blob/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec/apps/server/src/vcs/GitVcsDriverCore.ts#L4030-L4036>
+- [goat-si/goat@fa42465ff6](https://github.com/goat-si/goat/commit/fa42465ff6484cad4301e65c40dbf68668fd05a5)
+- [goat-si/goat: apps/server/src/vcs/worktreeRemoval.ts](https://github.com/goat-si/goat/blob/fa42465ff6484cad4301e65c40dbf68668fd05a5/apps/server/src/vcs/worktreeRemoval.ts#L12-L23)
+- [goat-si/goat: apps/server/src/vcs/GitVcsDriverCore.test.ts](https://github.com/goat-si/goat/blob/fa42465ff6484cad4301e65c40dbf68668fd05a5/apps/server/src/vcs/GitVcsDriverCore.test.ts#L3419-L3453)
+- [goat-si/goat@b84f15c03a](https://github.com/goat-si/goat/commit/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec)
+- [goat-si/goat: apps/server/src/vcs/GitVcsDriverCore.test.ts](https://github.com/goat-si/goat/blob/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec/apps/server/src/vcs/GitVcsDriverCore.test.ts#L4022-L4048)
+- [goat-si/goat: apps/server/src/vcs/GitVcsDriverCore.ts](https://github.com/goat-si/goat/blob/b84f15c03a4ecbe54956d62bac97bbb4a9d588ec/apps/server/src/vcs/GitVcsDriverCore.ts#L4030-L4036)

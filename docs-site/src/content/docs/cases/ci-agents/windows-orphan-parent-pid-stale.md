@@ -1,15 +1,8 @@
 ---
 title: "A parent PID change watcher misses launcher death on Windows"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "windows orphan parent pid stale"
+description: "A backend that treats a change in process.ppid as proof that its launcher died can keep running after the launcher exits. The PID can still be the original PID, so an unchanged value is not evidence the launcher is…"
+fp: {"id":"windows-orphan-parent-pid-stale","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-windows-stale-parent-pid","label":"windows stale parent pid"}],"fixes":[{"id":"workaround-parent-lifetime-channel","label":"parent lifetime channel"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/ecb8ddd305c5f55228c945c37012b77b3210c00d","label":"goat-si/goat@ecb8ddd305"},{"url":"https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.ts#L7-L22","label":"goat-si/goat: apps/server/src/launcherWatch.ts"},{"url":"https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.ts#L29-L42","label":"goat-si/goat: apps/server/src/launcherWatch.ts"},{"url":"https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.test.ts#L54-L64","label":"goat-si/goat: apps/server/src/launcherWatch.test.ts"}],"summary":"A backend that treats a change in process.ppid as proof that its launcher died can keep running after the launcher exits. The PID can still be the original PID, so an unchanged value is not evidence the launcher is…","fixAnchor":"workaround","src":"cases/windows/ci-agents/windows-orphan-parent-pid-stale.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-stale-parent-pid">windows-stale-parent-pid</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows stale parent pid</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">parent lifetime channel</span></span></div></div>
 
 ## Symptom
 
@@ -85,9 +78,9 @@ No Windows reproduction was run in this round. The cited Windows test mocks the
 platform and parent PID; the sample above is a proposed standalone experiment,
 not an observed run. POSIX reparenting may select a subreaper rather than PID 1.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/ecb8ddd305c5f55228c945c37012b77b3210c00d>
-- <https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.ts#L7-L22>
-- <https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.ts#L29-L42>
-- <https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.test.ts#L54-L64>
+- [goat-si/goat@ecb8ddd305](https://github.com/goat-si/goat/commit/ecb8ddd305c5f55228c945c37012b77b3210c00d)
+- [goat-si/goat: apps/server/src/launcherWatch.ts](https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.ts#L7-L22)
+- [goat-si/goat: apps/server/src/launcherWatch.ts](https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.ts#L29-L42)
+- [goat-si/goat: apps/server/src/launcherWatch.test.ts](https://github.com/goat-si/goat/blob/ecb8ddd305c5f55228c945c37012b77b3210c00d/apps/server/src/launcherWatch.test.ts#L54-L64)

@@ -1,15 +1,8 @@
 ---
 title: "A rooted Windows path can still depend on the current drive"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "windows rooted PATH current drive"
+description: "OBSERVED: the change says \"Windows rooted paths without a drive still depend on the process's current drive\" and rejects them. It records no concrete wrong-file incident."
+fp: {"id":"windows-rooted-path-current-drive","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-win32-path-normalization","label":"win32 path normalization"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/07161c5b951ac94e602e9829536ac711b9bcc03a","label":"lidge-jun/opencodex@07161c5b95"},{"url":"https://github.com/lidge-jun/opencodex/blob/07161c5b951ac94e602e9829536ac711b9bcc03a/src/clients/client-path.ts#L24-L39","label":"lidge-jun/opencodex: src/clients/client-path.ts"},{"url":"https://github.com/goat-si/goat/commit/4499ef2514ae1ab7118a0142b7d8ba224cb22c1f","label":"goat-si/goat@4499ef2514"},{"url":"https://github.com/goat-si/goat/blob/4499ef2514ae1ab7118a0142b7d8ba224cb22c1f/crates/goat2-host-ports/src/mcp/workspace_path.rs#L17-L25","label":"goat-si/goat: crates/goat2-host-ports/src/mcp/workspace_path.rs"},{"url":"https://github.com/goat-si/goat/commit/43ea12e077ed6b644bb47871cdb9b40924c73698","label":"goat-si/goat@43ea12e077"},{"url":"https://github.com/goat-si/goat/blob/43ea12e077ed6b644bb47871cdb9b40924c73698/crates/goat2-host-forge/src/forge/git_actions.rs#L349-L368","label":"goat-si/goat: crates/goat2-host-forge/src/forge/git_actions.rs"},{"url":"https://github.com/goat-si/goat/blob/43ea12e077ed6b644bb47871cdb9b40924c73698/crates/goat2-engine-acp/src/policy.rs#L600-L619","label":"goat-si/goat: crates/goat2-engine-acp/src/policy.rs"}],"summary":"OBSERVED: the change says \"Windows rooted paths without a drive still depend on the process's current drive\" and rejects them. It records no concrete wrong-file incident.","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-rooted-path-current-drive.md","related":[{"id":"windows-dotdot-reparse-lexical","category":"env-paths","title":"A Windows link target containing dot dot can resolve differently from POSIX","os":["windows"]},{"id":"canonicalize-verbatim-path","category":"env-paths","title":"Rust's fs::canonicalize returns a verbatim path on Windows, and Task Scheduler, git and PowerShell each treat it as a different path","os":["windows"]},{"id":"test-path-trailing-whitespace","category":"env-paths","title":"Test-Path says True for a path with trailing whitespace that Node cannot open","os":["windows"]},{"id":"esm-is-main-file-url","category":"env-paths","title":"the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing","os":["windows","macos"]},{"id":"basename-split-slash-only","category":"parsing","title":"your allowlist matches on a basename computed with split slash, so every Windows client silently bypasses it","os":["windows","macos","linux"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div></div>
 
 ## Symptom
 
@@ -40,12 +33,12 @@ Rust exposes a related validation trap for this same drive-dependent path: on Wi
 
 The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/07161c5b951ac94e602e9829536ac711b9bcc03a>
-- <https://github.com/lidge-jun/opencodex/blob/07161c5b951ac94e602e9829536ac711b9bcc03a/src/clients/client-path.ts#L24-L39>
-- <https://github.com/goat-si/goat/commit/4499ef2514ae1ab7118a0142b7d8ba224cb22c1f>
-- <https://github.com/goat-si/goat/blob/4499ef2514ae1ab7118a0142b7d8ba224cb22c1f/crates/goat2-host-ports/src/mcp/workspace_path.rs#L17-L25>
-- <https://github.com/goat-si/goat/commit/43ea12e077ed6b644bb47871cdb9b40924c73698>
-- <https://github.com/goat-si/goat/blob/43ea12e077ed6b644bb47871cdb9b40924c73698/crates/goat2-host-forge/src/forge/git_actions.rs#L349-L368>
-- <https://github.com/goat-si/goat/blob/43ea12e077ed6b644bb47871cdb9b40924c73698/crates/goat2-engine-acp/src/policy.rs#L600-L619>
+- [lidge-jun/opencodex@07161c5b95](https://github.com/lidge-jun/opencodex/commit/07161c5b951ac94e602e9829536ac711b9bcc03a)
+- [lidge-jun/opencodex: src/clients/client-path.ts](https://github.com/lidge-jun/opencodex/blob/07161c5b951ac94e602e9829536ac711b9bcc03a/src/clients/client-path.ts#L24-L39)
+- [goat-si/goat@4499ef2514](https://github.com/goat-si/goat/commit/4499ef2514ae1ab7118a0142b7d8ba224cb22c1f)
+- [goat-si/goat: crates/goat2-host-ports/src/mcp/workspace_path.rs](https://github.com/goat-si/goat/blob/4499ef2514ae1ab7118a0142b7d8ba224cb22c1f/crates/goat2-host-ports/src/mcp/workspace_path.rs#L17-L25)
+- [goat-si/goat@43ea12e077](https://github.com/goat-si/goat/commit/43ea12e077ed6b644bb47871cdb9b40924c73698)
+- [goat-si/goat: crates/goat2-host-forge/src/forge/git_actions.rs](https://github.com/goat-si/goat/blob/43ea12e077ed6b644bb47871cdb9b40924c73698/crates/goat2-host-forge/src/forge/git_actions.rs#L349-L368)
+- [goat-si/goat: crates/goat2-engine-acp/src/policy.rs](https://github.com/goat-si/goat/blob/43ea12e077ed6b644bb47871cdb9b40924c73698/crates/goat2-engine-acp/src/policy.rs#L600-L619)

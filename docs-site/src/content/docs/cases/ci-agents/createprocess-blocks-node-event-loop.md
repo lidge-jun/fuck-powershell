@@ -1,15 +1,8 @@
 ---
 title: "A slow Windows process launch can stall the Node event loop"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "createprocess blocks node event loop"
+description: "OBSERVED in the source: the author states that Windows process creation runs on the calling thread and that antivirus or a busy disk can hold it for seconds. The integration test checks that a child launched through the…"
+fp: {"id":"createprocess-blocks-node-event-loop","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-windows-spawn-caller-block","label":"windows spawn caller block"}],"fixes":[{"id":"workaround-spawn-worker-thread","label":"spawn worker thread"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/e78a836ed2691857c25683b1d867a4c9b79e8c47","label":"goat-si/goat@e78a836ed2"},{"url":"https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.ts#L13-L16","label":"goat-si/goat: apps/server/src/process/SpawnWorker.ts"},{"url":"https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.ts#L81-L122","label":"goat-si/goat: apps/server/src/process/SpawnWorker.ts"},{"url":"https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.integration.test.ts#L11-L28","label":"goat-si/goat: apps/server/src/process/SpawnWorker.integration.test.ts"}],"summary":"OBSERVED in the source: the author states that Windows process creation runs on the calling thread and that antivirus or a busy disk can hold it for seconds. The integration test checks that a child launched through the…","fixAnchor":"workaround","src":"cases/windows/ci-agents/createprocess-blocks-node-event-loop.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-spawn-caller-block">windows-spawn-caller-block</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows spawn caller block</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">spawn worker thread</span></span></div></div>
 
 ## Symptom
 
@@ -60,9 +53,9 @@ Move process creation to a Node worker thread and relay child lifecycle, streams
 
 No Windows reproduction or timing was run in this drafting round. The cited source asserts the mechanism; the test checks handle ownership, not responsiveness under a slow CreateProcess call.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/e78a836ed2691857c25683b1d867a4c9b79e8c47>
-- <https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.ts#L13-L16>
-- <https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.ts#L81-L122>
-- <https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.integration.test.ts#L11-L28>
+- [goat-si/goat@e78a836ed2](https://github.com/goat-si/goat/commit/e78a836ed2691857c25683b1d867a4c9b79e8c47)
+- [goat-si/goat: apps/server/src/process/SpawnWorker.ts](https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.ts#L13-L16)
+- [goat-si/goat: apps/server/src/process/SpawnWorker.ts](https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.ts#L81-L122)
+- [goat-si/goat: apps/server/src/process/SpawnWorker.integration.test.ts](https://github.com/goat-si/goat/blob/e78a836ed2691857c25683b1d867a4c9b79e8c47/apps/server/src/process/SpawnWorker.integration.test.ts#L11-L28)

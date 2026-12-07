@@ -1,15 +1,8 @@
 ---
 title: "where.exe finds python3 and running it offers to install Python: the alias that satisfies every presence check is not an interpreter, and the path test that catches it also rejects the real thing"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "windowsapps python3 stub needs probe"
+description: "A tool that calls python3 fails, and every check you run says Python is installed. where python3 prints a path. The file is there. Running it prints a sentence:"
+fp: {"id":"windowsapps-python3-stub-needs-probe","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-python","label":"python"}],"invokes":[{"id":"command-where","label":"where"}],"failsAs":[{"id":"error-python-not-found","label":"python not found"}],"mechanisms":[{"id":"mechanism-app-execution-alias-stub","label":"app execution alias stub"}],"fixes":[{"id":"workaround-functional-interpreter-probe","label":"functional interpreter probe"}],"unsafe":[{"id":"workaround-skip-windowsapps","label":"skip windowsapps"}],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e","label":"LilMGenius/win-hooks@ed2d8e8332"},{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"}],"summary":"A tool that calls python3 fails, and every check you run says Python is installed. where python3 prints a path. The file is there. Running it prints a sentence:","fixAnchor":"workaround","src":"cases/windows/env-paths/windowsapps-python3-stub-needs-probe.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#app-execution-alias-stub">app-execution-alias-stub</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, python</span></div><div class="row"><span class="k">Fails as</span><span class="v">PYTHON NOT FOUND</span></div><div class="row"><span class="k">Mechanism</span><span class="v">app execution alias stub</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">functional interpreter probe</span></span></div></div>
 
 ## Symptom
 
@@ -105,7 +98,7 @@ So the graph lists the same workaround as a mitigation of one case and an unsafe
 fix for the other. That is not an inconsistency to clean up; it is the finding.
 Pick the test that matches the question you are actually asking.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e>
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
+- [LilMGenius/win-hooks@ed2d8e8332](https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e)
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)

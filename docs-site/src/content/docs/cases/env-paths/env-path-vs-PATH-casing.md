@@ -1,15 +1,8 @@
 ---
 title: "Spreading {...env, PATH} leaves the old Path sitting next to it"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "env PATH vs PATH casing"
+description: "JS code overrides PATH for a child process: {...process.env, PATH: shimDir}. On Windows the child sometimes resolves tools from the ORIGINAL path anyway — the shim directory is ignored, intermittently, depending on…"
+fp: {"id":"env-path-vs-PATH-casing","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-env-casing","label":"env casing"}],"fixes":[{"id":"workaround-env-remerge","label":"env remerge"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/371aa579d61c5772a26c55ecfb907ca4541a5320","label":"lidge-jun/opencodex@371aa579d6"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/35816090505","label":"github.com/lidge-jun/opencodex/actions/runs/35816090505"},{"url":"https://github.com/lidge-jun/opencodex/pull/5634","label":"lidge-jun/opencodex#5634"},{"url":"https://github.com/goat-si/goat/pull/4150","label":"goat-si/goat#4150"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-acp/src/probe_support.rs#L405-L420","label":"goat-si/goat: crates/goat2-engine-acp/src/probe_support.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L398-L411","label":"goat-si/goat: crates/goat2-engine-acp/src/probe_support.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L66","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md"},{"url":"https://github.com/goat-si/goat/commit/d8798dd7e9ae0de05a8b152ccfaca8d7bf2a503d","label":"goat-si/goat@d8798dd7e9"},{"url":"https://github.com/lidge-jun/opencodex/commit/51d9c56210f73c4c3069f7e5c5fa7ef308900144","label":"lidge-jun/opencodex@51d9c56210"}],"summary":"JS code overrides PATH for a child process: {...process.env, PATH: shimDir}. On Windows the child sometimes resolves tools from the ORIGINAL path anyway — the shim directory is ignored, intermittently, depending on…","fixAnchor":"workaround","src":"cases/windows/env-paths/env-path-vs-PATH-casing.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#env-casing">env-casing</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, rust, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">env casing</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">env remerge</span></span></div></div>
 
 ## Symptom
 
@@ -67,15 +60,15 @@ task's environment. PATHEXT exists only in HKLM.
 trap appears once the environment is copied into your own map. PR #4150 looks the
 name up exactly, then, on Windows, as the first key equal to it ignoring ASCII case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/371aa579d61c5772a26c55ecfb907ca4541a5320>
-- <https://github.com/lidge-jun/opencodex/actions/runs/35816090505>
-- <https://github.com/lidge-jun/opencodex/pull/5634>
-- <https://github.com/goat-si/goat/pull/4150>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-acp/src/probe_support.rs#L405-L420>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L398-L411>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L66>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81>
-- <https://github.com/goat-si/goat/commit/d8798dd7e9ae0de05a8b152ccfaca8d7bf2a503d>
-- <https://github.com/lidge-jun/opencodex/commit/51d9c56210f73c4c3069f7e5c5fa7ef308900144>
+- [lidge-jun/opencodex@371aa579d6](https://github.com/lidge-jun/opencodex/commit/371aa579d61c5772a26c55ecfb907ca4541a5320)
+- [github.com/lidge-jun/opencodex/actions/runs/35816090505](https://github.com/lidge-jun/opencodex/actions/runs/35816090505)
+- [lidge-jun/opencodex#5634](https://github.com/lidge-jun/opencodex/pull/5634)
+- [goat-si/goat#4150](https://github.com/goat-si/goat/pull/4150)
+- [goat-si/goat: crates/goat2-engine-acp/src/probe_support.rs](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-acp/src/probe_support.rs#L405-L420)
+- [goat-si/goat: crates/goat2-engine-acp/src/probe_support.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L398-L411)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L66)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81)
+- [goat-si/goat@d8798dd7e9](https://github.com/goat-si/goat/commit/d8798dd7e9ae0de05a8b152ccfaca8d7bf2a503d)
+- [lidge-jun/opencodex@51d9c56210](https://github.com/lidge-jun/opencodex/commit/51d9c56210f73c4c3069f7e5c5fa7ef308900144)

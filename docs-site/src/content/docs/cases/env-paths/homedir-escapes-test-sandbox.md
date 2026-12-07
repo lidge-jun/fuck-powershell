@@ -1,15 +1,8 @@
 ---
 title: "os.homedir() escapes a Windows test sandbox when HOME disagrees with USERPROFILE"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "homedir escapes test sandbox"
+description: "A test puts its temporary home under a sandbox and asserts every service state path begins with that directory. The assertion passes on POSIX but fails on a Windows runner: one state path points into the runner's…"
+fp: {"id":"homedir-escapes-test-sandbox","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["ci","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[{"id":"error-assertion-mismatch","label":"assertion mismatch"}],"mechanisms":[{"id":"mechanism-homedir-uses-userprofile","label":"homedir uses userprofile"}],"fixes":[{"id":"workaround-pin-test-userprofile","label":"pin test userprofile"}],"unsafe":[{"id":"workaround-weaken-assertion","label":"weaken assertion"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/35816970127","label":"github.com/lidge-jun/opencodex/actions/runs/35816970127"},{"url":"https://github.com/lidge-jun/opencodex/pull/5634","label":"lidge-jun/opencodex#5634"},{"url":"https://github.com/goat-si/goat/pull/4150","label":"goat-si/goat#4150"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L7","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md"}],"summary":"A test puts its temporary home under a sandbox and asserts every service state path begins with that directory. The assertion passes on POSIX but fails on a Windows runner: one state path points into the runner's…","fixAnchor":"workaround","src":"cases/windows/env-paths/homedir-escapes-test-sandbox.md","related":[{"id":"killed-child-null-signal","category":"exit-codes","title":"a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails","os":["windows"]},{"id":"ntfs-atime-disabled-by-default","category":"env-paths","title":"A test that proves 'the file was read' by watching atime move cannot see the read on Windows: NTFS last-access updates are disabled by default","os":["windows"]},{"id":"test-path-finds-distro-tool","category":"ci-agents","title":"a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux","os":["linux"]},{"id":"windows-fast-pid-reuse","category":"ci-agents","title":"an exited child's PID can be reused before a Windows recovery test probes it","os":["windows"]},{"id":"bigint-file-identity-on-windows","category":"env-paths","title":"Bun's numeric Windows file IDs can round together and pass a replacement check","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#homedir-uses-userprofile">homedir-uses-userprofile</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">homedir uses userprofile</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">pin test userprofile</span></span></div></div>
 
 ## Symptom
 
@@ -95,10 +88,10 @@ finding). PR #4150 falls back to `USERPROFILE` when `HOME` is unset.
 On Windows, read `USERPROFILE` or the Known Folder API, and treat `HOME` as an
 optional override.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/35816970127>
-- <https://github.com/lidge-jun/opencodex/pull/5634>
-- <https://github.com/goat-si/goat/pull/4150>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L7>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81>
+- [github.com/lidge-jun/opencodex/actions/runs/35816970127](https://github.com/lidge-jun/opencodex/actions/runs/35816970127)
+- [lidge-jun/opencodex#5634](https://github.com/lidge-jun/opencodex/pull/5634)
+- [goat-si/goat#4150](https://github.com/goat-si/goat/pull/4150)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L7)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L81)

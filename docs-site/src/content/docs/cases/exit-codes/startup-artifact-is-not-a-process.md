@@ -1,15 +1,8 @@
 ---
 title: "Windows autostart has no supervisor, so a registered Startup entry reports the service as running when nothing is"
-description: "exit-codes landmine — silent (both)"
-sidebar:
-  label: "startup artifact is not a process"
+description: "You port a background service from launchd or systemd to Windows. status says loaded, stop says stopped, and both are lies. The dashboard is green while the process is dead; the stop command returns success while the…"
+fp: {"id":"startup-artifact-is-not-a-process","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-cmd","label":"cmd"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-pidfile-ownership","label":"pidfile ownership"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/25","label":"lidge-jun/fuck-powershell#25"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93","label":"lidge-jun/cli-jaw@955d2b3f7b"},{"url":"https://github.com/lidge-jun/opencodex/commit/a3169db770ea44054175ba8578cb35b418ae9324","label":"lidge-jun/opencodex@a3169db770"},{"url":"https://github.com/lidge-jun/opencodex/commit/bb95d8c8877f12b262515d755e93e863641be552","label":"lidge-jun/opencodex@bb95d8c887"}],"summary":"You port a background service from launchd or systemd to Windows. status says loaded, stop says stopped, and both are lies. The dashboard is green while the process is dead; the stop command returns success while the…","fixAnchor":"workaround","src":"cases/windows/exit-codes/startup-artifact-is-not-a-process.md","related":[{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, cmd</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">pidfile ownership</span></span></div></div>
 
 ## Symptom
 
@@ -94,9 +87,9 @@ The corpus's other exit-code cases are about a command's own status being lost o
 faked. This one is about a status nobody is tracking at all: there is no process
 supervisor to ask, so any code that assumes one invents an answer.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/25>
-- <https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93>
-- <https://github.com/lidge-jun/opencodex/commit/a3169db770ea44054175ba8578cb35b418ae9324>
-- <https://github.com/lidge-jun/opencodex/commit/bb95d8c8877f12b262515d755e93e863641be552>
+- [lidge-jun/fuck-powershell#25](https://github.com/lidge-jun/fuck-powershell/issues/25)
+- [lidge-jun/cli-jaw@955d2b3f7b](https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93)
+- [lidge-jun/opencodex@a3169db770](https://github.com/lidge-jun/opencodex/commit/a3169db770ea44054175ba8578cb35b418ae9324)
+- [lidge-jun/opencodex@bb95d8c887](https://github.com/lidge-jun/opencodex/commit/bb95d8c8877f12b262515d755e93e863641be552)

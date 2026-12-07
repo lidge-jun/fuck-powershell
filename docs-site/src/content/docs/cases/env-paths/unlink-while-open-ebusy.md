@@ -1,15 +1,8 @@
 ---
 title: "npm update fails with EBUSY because your server exited hours ago but its child process still holds the file"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "unlink while open ebusy"
+description: "A routine operation on a directory fails, and the error blames the filesystem for something you did not do:"
+fp: {"id":"unlink-while-open-ebusy","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["interactive","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-ebusy","label":"ebusy"},{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-mandatory-file-locking","label":"mandatory file locking"}],"fixes":[{"id":"workaround-kill-process-tree","label":"kill process tree"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/26","label":"lidge-jun/fuck-powershell#26"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/19c7335b2","label":"lidge-jun/ima2-gen@19c7335b2"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/513eab41e","label":"lidge-jun/ima2-gen@513eab41e"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/35816090505","label":"github.com/lidge-jun/opencodex/actions/runs/35816090505"},{"url":"https://github.com/lidge-jun/opencodex/pull/5634","label":"lidge-jun/opencodex#5634"},{"url":"https://github.com/goat-si/goat/commit/0844ac9e26ce5dd4f87b0280f68563772596d59c","label":"goat-si/goat@0844ac9e26"},{"url":"https://github.com/goat-si/goat/commit/41a8239849d7e6523c08edb363efdeccfb150be5","label":"goat-si/goat@41a8239849"},{"url":"https://github.com/goat-si/goat/commit/45f5ca03f6139e52965f132b9ce5d0324495dd6a","label":"goat-si/goat@45f5ca03f6"},{"url":"https://github.com/goat-si/goat/commit/a917a4c88b3fc0b7580f62f549528ece528634f8","label":"goat-si/goat@a917a4c88b"},{"url":"https://github.com/lidge-jun/opencodex/commit/000abfce0f2a56057fc036cd4e87b411c445d4fa","label":"lidge-jun/opencodex@000abfce0f"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/043480c4686595f6c8dc2ed2f7f5ea5117833f70","label":"LilMGenius/show-me-the-env@043480c468"}],"summary":"A routine operation on a directory fails, and the error blames the filesystem for something you did not do:","fixAnchor":"workaround","src":"cases/windows/env-paths/unlink-while-open-ebusy.md","related":[{"id":"async-child-holds-dir-after-stop","category":"env-paths","title":"rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory","os":["windows"]},{"id":"atomic-rename-loses-to-scanner","category":"env-paths","title":"your atomic write fails intermittently on Windows because antivirus opened the file you are replacing, milliseconds ago","os":["windows"]},{"id":"cwd-locked-cannot-unlink","category":"env-paths","title":"A test that chdir()s into a temp dir and deletes it cannot exist on Windows: the process's own cwd is locked","os":["windows"]},{"id":"killed-run-contaminates-next-run","category":"ci-agents","title":"kill -9 on a wedged Windows test run leaves a held fixture directory; the next run reports 22 failures in a file that is green on a clean tree","os":["windows"]},{"id":"read-sharing-violation-during-replace","category":"env-paths","title":"A reader can be denied while a Windows file is being replaced","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#mandatory-file-locking">mandatory-file-locking</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EBUSY, EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">mandatory file locking</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">kill process tree</span></span></div></div>
 
 ## Symptom
 
@@ -113,16 +106,16 @@ other lease but left the index open; Windows refused to remove the home with
 rather than a transient antivirus lock. The fix closes the index and clears its
 cache in `afterEach` before cleanup (OpenCodex PR #5634).
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/26>
-- <https://github.com/lidge-jun/ima2-gen/commit/19c7335b2>
-- <https://github.com/lidge-jun/ima2-gen/commit/513eab41e>
-- <https://github.com/lidge-jun/opencodex/actions/runs/35816090505>
-- <https://github.com/lidge-jun/opencodex/pull/5634>
-- <https://github.com/goat-si/goat/commit/0844ac9e26ce5dd4f87b0280f68563772596d59c>
-- <https://github.com/goat-si/goat/commit/41a8239849d7e6523c08edb363efdeccfb150be5>
-- <https://github.com/goat-si/goat/commit/45f5ca03f6139e52965f132b9ce5d0324495dd6a>
-- <https://github.com/goat-si/goat/commit/a917a4c88b3fc0b7580f62f549528ece528634f8>
-- <https://github.com/lidge-jun/opencodex/commit/000abfce0f2a56057fc036cd4e87b411c445d4fa>
-- <https://github.com/LilMGenius/show-me-the-env/commit/043480c4686595f6c8dc2ed2f7f5ea5117833f70>
+- [lidge-jun/fuck-powershell#26](https://github.com/lidge-jun/fuck-powershell/issues/26)
+- [lidge-jun/ima2-gen@19c7335b2](https://github.com/lidge-jun/ima2-gen/commit/19c7335b2)
+- [lidge-jun/ima2-gen@513eab41e](https://github.com/lidge-jun/ima2-gen/commit/513eab41e)
+- [github.com/lidge-jun/opencodex/actions/runs/35816090505](https://github.com/lidge-jun/opencodex/actions/runs/35816090505)
+- [lidge-jun/opencodex#5634](https://github.com/lidge-jun/opencodex/pull/5634)
+- [goat-si/goat@0844ac9e26](https://github.com/goat-si/goat/commit/0844ac9e26ce5dd4f87b0280f68563772596d59c)
+- [goat-si/goat@41a8239849](https://github.com/goat-si/goat/commit/41a8239849d7e6523c08edb363efdeccfb150be5)
+- [goat-si/goat@45f5ca03f6](https://github.com/goat-si/goat/commit/45f5ca03f6139e52965f132b9ce5d0324495dd6a)
+- [goat-si/goat@a917a4c88b](https://github.com/goat-si/goat/commit/a917a4c88b3fc0b7580f62f549528ece528634f8)
+- [lidge-jun/opencodex@000abfce0f](https://github.com/lidge-jun/opencodex/commit/000abfce0f2a56057fc036cd4e87b411c445d4fa)
+- [LilMGenius/show-me-the-env@043480c468](https://github.com/LilMGenius/show-me-the-env/commit/043480c4686595f6c8dc2ed2f7f5ea5117833f70)

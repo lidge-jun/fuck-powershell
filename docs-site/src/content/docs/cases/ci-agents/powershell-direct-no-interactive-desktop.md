@@ -1,15 +1,8 @@
 ---
 title: "PowerShell Direct launches a GUI outside the signed-in desktop"
-description: "ci-agents landmine — hard-error (5.1)"
-sidebar:
-  label: "powershell direct no interactive desktop"
+description: "OBSERVED: the commit message for show-me-the-env's Windows measurement says PowerShell Direct had no window station and WebView2 refused to create the Tauri window with 0x80070578. The code moved the measurement to an…"
+fp: {"id":"powershell-direct-no-interactive-desktop","category":"ci-agents","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-powershell","label":"powershell"},{"id":"command-schtasks","label":"schtasks"}],"failsAs":[{"id":"error-invalid-window-handle","label":"invalid window handle"}],"mechanisms":[{"id":"mechanism-remote-session-separate-desktop","label":"remote session separate desktop"}],"fixes":[{"id":"workaround-interactive-scheduled-task","label":"interactive scheduled task"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/02db325ad1fbe1a631a4933b923360d3a83ef3b5","label":"LilMGenius/show-me-the-env@02db325ad1"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/02db325ad1fbe1a631a4933b923360d3a83ef3b5/test/cases/architecture-evidence.mjs#L90-L108","label":"LilMGenius/show-me-the-env: test/cases/architecture-evidence.mjs"},{"url":"https://learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype","label":"learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype"}],"summary":"OBSERVED: the commit message for show-me-the-env's Windows measurement says PowerShell Direct had no window station and WebView2 refused to create the Tauri window with 0x80070578. The code moved the measurement to an…","fixAnchor":"workaround","src":"cases/windows/ci-agents/powershell-direct-no-interactive-desktop.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#remote-session-separate-desktop">remote-session-separate-desktop</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, powershell 51, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">INVALID WINDOW HANDLE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">remote session separate desktop</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">interactive scheduled task</span></span></div></div>
 
 ## Symptom
 
@@ -52,8 +45,8 @@ Arrange for the GUI workload to run as the already signed-in guest user in an in
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/02db325ad1fbe1a631a4933b923360d3a83ef3b5>
-- <https://github.com/LilMGenius/show-me-the-env/blob/02db325ad1fbe1a631a4933b923360d3a83ef3b5/test/cases/architecture-evidence.mjs#L90-L108>
-- <https://learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype>
+- [LilMGenius/show-me-the-env@02db325ad1](https://github.com/LilMGenius/show-me-the-env/commit/02db325ad1fbe1a631a4933b923360d3a83ef3b5)
+- [LilMGenius/show-me-the-env: test/cases/architecture-evidence.mjs](https://github.com/LilMGenius/show-me-the-env/blob/02db325ad1fbe1a631a4933b923360d3a83ef3b5/test/cases/architecture-evidence.mjs#L90-L108)
+- [learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype](https://learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype)

@@ -1,15 +1,8 @@
 ---
 title: "a logon scheduled task that starts a console program gets a console window, and the manifest fix works only on Windows 11 24H2 and later"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "scheduled console host allocates console"
+description: "A background server is installed as a per-user scheduled task: logon trigger, runs as the signed-in user in that user's session (LogonType InteractiveToken), action pointing straight at the server's exe. The server is…"
+fp: {"id":"scheduled-console-host-allocates-console","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-rust","label":"rust"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[],"mechanisms":[{"id":"mechanism-console-allocation","label":"console allocation"}],"fixes":[{"id":"workaround-console-allocation-policy-detached","label":"console allocation policy detached"},{"id":"workaround-gui-subsystem-launcher","label":"gui subsystem launcher"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4136","label":"goat-si/goat#4136"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-host/windows.manifest#L5","label":"goat-si/goat: crates/goat2-host/windows.manifest"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-host/src/service_console.rs#L1-L31","label":"goat-si/goat: crates/goat2-host/src/service_console.rs"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/backlog/P1.md#L9-L13","label":"goat-si/goat: docs/backlog/P1.md"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/design/devlog/2026-12-07-windows-background-consoles.md#L20-L31","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-background-consoles.md"},{"url":"https://learn.microsoft.com/en-us/windows/console/console-allocation-policy","label":"learn.microsoft.com/en-us/windows/console/console-allocation-policy"},{"url":"https://learn.microsoft.com/en-us/windows/console/creation-of-a-console","label":"learn.microsoft.com/en-us/windows/console/creation-of-a-console"},{"url":"https://learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype","label":"learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype"}],"summary":"A background server is installed as a per-user scheduled task: logon trigger, runs as the signed-in user in that user's session (LogonType InteractiveToken), action pointing straight at the server's exe. The server is…","fixAnchor":"workaround","src":"cases/windows/ci-agents/scheduled-console-host-allocates-console.md","related":[{"id":"windowstyle-hidden-vs-windowshide","category":"args-quoting","title":"-WindowStyle Hidden still flashes a console window","os":["windows"]},{"id":"detached-child-console-windows","category":"ci-agents","title":"a detached background process has no console, so every console program it starts opens its own empty Windows Terminal window","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#console-allocation">console-allocation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">console allocation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">console allocation policy detached</span></span></div></div>
 
 ## Symptom
 
@@ -76,13 +69,13 @@ reported the wrapper's PID, which broke the host's stop, update and rollback che
 and an editor-shim experiment through the wrapper lost a quoted filename (OBSERVED).
 GOAT kept the direct action and the manifest for now.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4136>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-host/windows.manifest#L5>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-host/src/service_console.rs#L1-L31>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/backlog/P1.md#L9-L13>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/design/devlog/2026-12-07-windows-background-consoles.md#L20-L31>
-- <https://learn.microsoft.com/en-us/windows/console/console-allocation-policy>
-- <https://learn.microsoft.com/en-us/windows/console/creation-of-a-console>
-- <https://learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype>
+- [goat-si/goat#4136](https://github.com/goat-si/goat/pull/4136)
+- [goat-si/goat: crates/goat2-host/windows.manifest](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-host/windows.manifest#L5)
+- [goat-si/goat: crates/goat2-host/src/service_console.rs](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-host/src/service_console.rs#L1-L31)
+- [goat-si/goat: docs/backlog/P1.md](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/backlog/P1.md#L9-L13)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-background-consoles.md](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/design/devlog/2026-12-07-windows-background-consoles.md#L20-L31)
+- [learn.microsoft.com/en-us/windows/console/console-allocation-policy](https://learn.microsoft.com/en-us/windows/console/console-allocation-policy)
+- [learn.microsoft.com/en-us/windows/console/creation-of-a-console](https://learn.microsoft.com/en-us/windows/console/creation-of-a-console)
+- [learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype](https://learn.microsoft.com/en-us/windows/win32/taskschd/principal-logontype)

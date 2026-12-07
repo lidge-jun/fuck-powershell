@@ -1,15 +1,8 @@
 ---
 title: "a quoted path at the start of a line is an expression, not a command, so the line your tool emits runs under cmd.exe and dies under both PowerShells"
-description: "args-quoting landmine — hard-error (both)"
-sidebar:
-  label: "ps quoted PATH is expression"
+description: "Every hook your tool patched fails at once. Exit 1, no output, nothing in the log. The line it emitted looks unimpeachable:"
+fp: {"id":"ps-quoted-path-is-expression","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"},{"id":"command-powershell","label":"powershell"}],"failsAs":[{"id":"error-parsererror","label":"parsererror"}],"mechanisms":[{"id":"mechanism-expression-vs-command-mode","label":"expression vs command mode"}],"fixes":[{"id":"workaround-call-operator","label":"call operator"},{"id":"workaround-comspec-dispatch","label":"comspec dispatch"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf","label":"LilMGenius/win-hooks@0be564a1ed"},{"url":"https://github.com/goat-si/goat/commit/d28077e585d5123b9a562f4ebef257969c81aa31","label":"goat-si/goat@d28077e585"},{"url":"https://github.com/lidge-jun/opencodex/commit/9f50bddfe841dde9773b14afdd8d34ba09c0ff06","label":"lidge-jun/opencodex@9f50bddfe8"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/214265b5b0276d50ad0c64370aab2f876d47a189","label":"LilMGenius/show-me-the-env@214265b5b0"}],"summary":"Every hook your tool patched fails at once. Exit 1, no output, nothing in the log. The line it emitted looks unimpeachable:","fixAnchor":"workaround","src":"cases/windows/args-quoting/ps-quoted-path-is-expression.md","related":[{"id":"actions-default-shell","category":"ci-agents","title":"GitHub Actions on Windows defaults to PowerShell — your bash-ism dies quietly","os":["windows"]},{"id":"ps51-no-and-and","category":"versions","title":"PowerShell 5.1 has no && or || — agents loop on parser errors","os":["windows"]},{"id":"prepended-text-displaces-utf8-bom","category":"encoding","title":"Prepending text can move a UTF-8 BOM into a config document","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#expression-vs-command-mode">expression-vs-command-mode</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">PARSERERROR</span></div><div class="row"><span class="k">Mechanism</span><span class="v">expression vs command mode</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">call operator</span></span></div></div>
 
 ## Symptom
 
@@ -89,10 +82,10 @@ mode trades this failure for a path that tokenizes at the first space. An 8.3 sh
 path also removes the quotes and works, right up until it meets a volume with 8.3
 name generation disabled or a directory that has no short name.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf>
-- <https://github.com/goat-si/goat/commit/d28077e585d5123b9a562f4ebef257969c81aa31>
-- <https://github.com/lidge-jun/opencodex/commit/9f50bddfe841dde9773b14afdd8d34ba09c0ff06>
-- <https://github.com/LilMGenius/show-me-the-env/commit/214265b5b0276d50ad0c64370aab2f876d47a189>
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@0be564a1ed](https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf)
+- [goat-si/goat@d28077e585](https://github.com/goat-si/goat/commit/d28077e585d5123b9a562f4ebef257969c81aa31)
+- [lidge-jun/opencodex@9f50bddfe8](https://github.com/lidge-jun/opencodex/commit/9f50bddfe841dde9773b14afdd8d34ba09c0ff06)
+- [LilMGenius/show-me-the-env@214265b5b0](https://github.com/LilMGenius/show-me-the-env/commit/214265b5b0276d50ad0c64370aab2f876d47a189)

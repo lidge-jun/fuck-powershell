@@ -1,15 +1,8 @@
 ---
 title: "one stray quote in PATH makes every entry after it disappear, for your program only — the same shell still finds them"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "PATH unmatched quote swallows"
+description: "Your program cannot find a tool that is unambiguously installed and on PATH:"
+fp: {"id":"path-unmatched-quote-swallows","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[{"id":"error-command-not-recognized","label":"command not recognized"}],"mechanisms":[{"id":"mechanism-quoted-path-entry","label":"quoted path entry"}],"fixes":[{"id":"workaround-split-path-on-semicolon","label":"split path on semicolon"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/42","label":"lidge-jun/fuck-powershell#42"},{"url":"https://github.com/openai/codex/issues/38421","label":"openai/codex#38421"},{"url":"https://github.com/goat-si/goat/commit/12fe2d6d03062c5d7fc3beff168f8c4af1235b50","label":"goat-si/goat@12fe2d6d03"}],"summary":"Your program cannot find a tool that is unambiguously installed and on PATH:","fixAnchor":"workaround","src":"cases/windows/env-paths/path-unmatched-quote-swallows.md","related":[{"id":"cmd-lf-drops-first-byte","category":"encoding","title":"a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell","os":["windows"]},{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]},{"id":"msys-rewrites-slash-args","category":"args-quoting","title":"Git Bash rewrites /c into C:/ before the child sees it, so the cmd hop that fixed PowerShell breaks the moment bash is in the chain","os":["windows"]},{"id":"actions-default-shell","category":"ci-agents","title":"GitHub Actions on Windows defaults to PowerShell — your bash-ism dies quietly","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#quoted-path-entry">quoted-path-entry</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">COMMAND NOT RECOGNIZED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">quoted path entry</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">split path on semicolon</span></span></div></div>
 
 ## Symptom
 
@@ -117,8 +110,8 @@ This is one level deeper: the separator is right, the parse is right, and one
 character of user data makes the stricter parser produce a fictional answer while
 the looser ones carry on.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/42>
-- <https://github.com/openai/codex/issues/38421>
-- <https://github.com/goat-si/goat/commit/12fe2d6d03062c5d7fc3beff168f8c4af1235b50>
+- [lidge-jun/fuck-powershell#42](https://github.com/lidge-jun/fuck-powershell/issues/42)
+- [openai/codex#38421](https://github.com/openai/codex/issues/38421)
+- [goat-si/goat@12fe2d6d03](https://github.com/goat-si/goat/commit/12fe2d6d03062c5d7fc3beff168f8c4af1235b50)

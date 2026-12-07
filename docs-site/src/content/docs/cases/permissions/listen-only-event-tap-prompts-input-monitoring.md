@@ -1,15 +1,8 @@
 ---
 title: "a listen-only, pointer-only CGEvent tap still triggers the macOS Input Monitoring prompt"
-description: "permissions landmine — misleading-error (macos · session gui)"
-sidebar:
-  label: "listen only event tap prompts input monitoring"
+description: "At first run, macOS asks \"<app> would like to receive keystrokes from any application.\" (Input Monitoring), although the app only watches the mouse and never asked for keyboard access. OBSERVED on a fresh macOS 26.6.2…"
+fp: {"id":"listen-only-event-tap-prompts-input-monitoring","category":"permissions","os":["macos"],"versions":null,"applies":{"session":["gui"]},"appliesSummary":"macos · session gui","verifiedOn":["macos 27.0 · goat-si/goat#4154"],"failure":"misleading-error","context":["agent","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"}],"invokes":[],"failsAs":[{"id":"error-input-monitoring-prompt","label":"input monitoring prompt"}],"mechanisms":[{"id":"mechanism-listen-event-tap-tcc","label":"listen event tap tcc"}],"fixes":[{"id":"workaround-preflight-listen-access","label":"preflight listen access"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4154","label":"goat-si/goat#4154"},{"url":"https://github.com/goat-si/goat/commit/63e705c130edfe0fc8efac42aa96e2e38c80174f","label":"goat-si/goat@63e705c130"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L17","label":"goat-si/goat: docs/design/macos-first-run-update.md"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L22-L42","label":"goat-si/goat: docs/design/macos-first-run-update.md"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L66-L67","label":"goat-si/goat: apps/desktop/native/computer-use-helper/HumanInput.swift"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L140","label":"goat-si/goat: apps/desktop/native/computer-use-helper/HumanInput.swift"},{"url":"https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L155-L156","label":"goat-si/goat: apps/desktop/native/computer-use-helper/HumanInput.swift"},{"url":"https://developer.apple.com/documentation/coregraphics/cgpreflightlisteneventaccess()","label":"developer.apple.com/documentation/coregraphics/cgpreflightlisteneventaccess()"}],"summary":"At first run, macOS asks \"<app> would like to receive keystrokes from any application.\" (Input Monitoring), although the app only watches the mouse and never asked for keyboard access. OBSERVED on a fresh macOS 26.6.2…","fixAnchor":"workaround","src":"cases/macos/permissions/listen-only-event-tap-prompts-input-monitoring.md","related":[]}
 ---
-
-<p class="case-eyebrow">permissions · case</p>
-
-<div class="case-badges"><span class="badge badge-os">macos</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">interactive</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#listen-event-tap-tcc">listen-event-tap-tcc</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">macos · session gui</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 27.0 · goat-si/goat#4154</span></div><div class="row"><span class="k">Affects</span><span class="v">macos</span></div><div class="row"><span class="k">Fails as</span><span class="v">INPUT MONITORING PROMPT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">listen event tap tcc</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">preflight listen access</span></span></div></div>
 
 ## Symptom
 
@@ -46,13 +39,13 @@ is checked but does not prompt.
 - Polling cannot read the event's source tag and coalesces events between polls; if your logic
   needs per-event detail, ask for Input Monitoring explicitly at a moment the person expects it.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4154>
-- <https://github.com/goat-si/goat/commit/63e705c130edfe0fc8efac42aa96e2e38c80174f>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L17>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L22-L42>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L66-L67>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L140>
-- <https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L155-L156>
-- <https://developer.apple.com/documentation/coregraphics/cgpreflightlisteneventaccess()>
+- [goat-si/goat#4154](https://github.com/goat-si/goat/pull/4154)
+- [goat-si/goat@63e705c130](https://github.com/goat-si/goat/commit/63e705c130edfe0fc8efac42aa96e2e38c80174f)
+- [goat-si/goat: docs/design/macos-first-run-update.md](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L17)
+- [goat-si/goat: docs/design/macos-first-run-update.md](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/docs/design/macos-first-run-update.md#L22-L42)
+- [goat-si/goat: apps/desktop/native/computer-use-helper/HumanInput.swift](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L66-L67)
+- [goat-si/goat: apps/desktop/native/computer-use-helper/HumanInput.swift](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L140)
+- [goat-si/goat: apps/desktop/native/computer-use-helper/HumanInput.swift](https://github.com/goat-si/goat/blob/63e705c130edfe0fc8efac42aa96e2e38c80174f/apps/desktop/native/computer-use-helper/HumanInput.swift#L155-L156)
+- [developer.apple.com/documentation/coregraphics/cgpreflightlisteneventaccess()](https://developer.apple.com/documentation/coregraphics/cgpreflightlisteneventaccess())

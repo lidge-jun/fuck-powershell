@@ -1,15 +1,8 @@
 ---
 title: "cmd.exe refuses a UNC working directory, so every .cmd shim breaks when your terminal is opened inside a WSL or network path"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "CMD unc cwd not supported"
+description: "An install or a build fails before it does anything, with a warning about the current directory rather than about your command:"
+fp: {"id":"cmd-unc-cwd-not-supported","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["interactive","script","ci"],"source":"third-party","repro":"historical","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-unc-cwd-unsupported","label":"unc cwd unsupported"}],"fixes":[{"id":"workaround-run-shims-from-local-dir","label":"run shims from local dir"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/51","label":"lidge-jun/fuck-powershell#51"},{"url":"https://github.com/openclaw/openclaw/commit/684a9b2e","label":"openclaw/openclaw@684a9b2e"},{"url":"https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd","label":"learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd"}],"summary":"An install or a build fails before it does anything, with a warning about the current directory rather than about your command:","fixAnchor":"workaround","src":"cases/windows/env-paths/cmd-unc-cwd-not-supported.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"msys-path-to-native-process","category":"env-paths","title":"A shell drive path passed as data is not a native Windows path","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#unc-cwd-unsupported">unc-cwd-unsupported</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">unc cwd unsupported</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">run shims from local dir</span></span></div></div>
 
 ## Symptom
 
@@ -89,8 +82,8 @@ own files.
 operation has nothing to act on. Here the path is refused as a working directory
 by one specific shell, and everything that hops through that shell inherits it.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/51>
-- <https://github.com/openclaw/openclaw/commit/684a9b2e>
-- <https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd>
+- [lidge-jun/fuck-powershell#51](https://github.com/lidge-jun/fuck-powershell/issues/51)
+- [openclaw/openclaw@684a9b2e](https://github.com/openclaw/openclaw/commit/684a9b2e)
+- [learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)

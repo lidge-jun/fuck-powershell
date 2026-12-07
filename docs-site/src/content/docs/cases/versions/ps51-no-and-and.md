@@ -1,15 +1,8 @@
 ---
 title: "PowerShell 5.1 has no && or || — agents loop on parser errors"
-description: "versions landmine — hard-error (5.1)"
-sidebar:
-  label: "PS 5.1 no and and"
+description: "An AI agent (or a developer used to bash/pwsh 7) runs build.cmd && deploy.cmd in Windows PowerShell 5.1 and gets \"The token '&&' is not a valid statement separator in this version.\" Agents told to \"retry\" replay the…"
+fp: {"id":"ps51-no-and-and","category":"versions","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","interactive","script"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"}],"invokes":[],"failsAs":[{"id":"error-parsererror","label":"parsererror"}],"mechanisms":[{"id":"mechanism-pipeline-chain-ops","label":"pipeline chain ops"}],"fixes":[{"id":"workaround-lastexitcode-gate","label":"lastexitcode gate"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/d44e5673529e25118f2dd4fef6f396b5612f140d","label":"lidge-jun/opencodex@d44e567352"}],"summary":"An AI agent (or a developer used to bash/pwsh 7) runs build.cmd && deploy.cmd in Windows PowerShell 5.1 and gets \"The token '&&' is not a valid statement separator in this version.\" Agents told to \"retry\" replay the…","fixAnchor":"workaround","src":"cases/windows/versions/ps51-no-and-and.md","related":[{"id":"ps-quoted-path-is-expression","category":"args-quoting","title":"a quoted path at the start of a line is an expression, not a command, so the line your tool emits runs under cmd.exe and dies under both PowerShells","os":["windows"]},{"id":"actions-default-shell","category":"ci-agents","title":"GitHub Actions on Windows defaults to PowerShell — your bash-ism dies quietly","os":["windows"]},{"id":"prepended-text-displaces-utf8-bom","category":"encoding","title":"Prepending text can move a UTF-8 BOM into a config document","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#pipeline-chain-ops">pipeline-chain-ops</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51</span></div><div class="row"><span class="k">Fails as</span><span class="v">PARSERERROR</span></div><div class="row"><span class="k">Mechanism</span><span class="v">pipeline chain ops</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">lastexitcode gate</span></span></div></div>
 
 ## Symptom
 
@@ -43,6 +36,6 @@ like `cd /d` or heredocs also die in PS.
   (Get-Content/Get-ChildItem/Select-String). The referenced fix ships exactly
   that guidance into an agent bridge.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/d44e5673529e25118f2dd4fef6f396b5612f140d>
+- [lidge-jun/opencodex@d44e567352](https://github.com/lidge-jun/opencodex/commit/d44e5673529e25118f2dd4fef6f396b5612f140d)

@@ -1,0 +1,22 @@
+---
+// Starlight override: case pages end with cases that share a cause or an error.
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import { caseUrl, categoryLabel, osLabel } from "../lib/site";
+const fp = Astro.locals.starlightRoute.entry.data.fp as any;
+const related = (fp?.related ?? []) as { id: string; category: string; title: string; os: string[] }[];
+---
+<Default><slot /></Default>
+{related.length > 0 && (
+  <section class="fp-related" aria-labelledby="fp-related-h">
+    <h2 id="fp-related-h">Related cases</h2>
+    <ul class="fp-list">
+      {related.map((r) => (
+        <li>
+          <a href={caseUrl(r)}>{r.title}</a>
+          <span class="fp-meta">{r.os.map(osLabel).join(", ")} · {categoryLabel(r.category)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+

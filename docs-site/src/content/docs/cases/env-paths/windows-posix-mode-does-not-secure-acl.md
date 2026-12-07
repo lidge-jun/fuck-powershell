@@ -1,15 +1,8 @@
 ---
 title: "A POSIX mode on a secret file does not make its Windows ACL private"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "windows posix mode does not secure acl"
+description: "OBSERVED: the source says \"Windows ignores POSIX mode 0600\" and hardens the directory and file before writing secret bytes. It does not record an exposure."
+fp: {"id":"windows-posix-mode-does-not-secure-acl","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-windows-posix-mode-does-not-secure-acl","label":"windows posix mode does not secure acl"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/007dbfd8950a6af778297b15c858863420e69171","label":"lidge-jun/opencodex@007dbfd895"},{"url":"https://github.com/lidge-jun/opencodex/blob/007dbfd8950a6af778297b15c858863420e69171/src/codex/installation-id.ts#L33-L50","label":"lidge-jun/opencodex: src/codex/installation-id.ts"}],"summary":"OBSERVED: the source says \"Windows ignores POSIX mode 0600\" and hardens the directory and file before writing secret bytes. It does not record an exposure.","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-posix-mode-does-not-secure-acl.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-posix-mode-does-not-secure-acl">windows-posix-mode-does-not-secure-acl</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows posix mode does not secure acl</span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ Create and verify an appropriate protected DACL for the directory and file befor
 
 The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/007dbfd8950a6af778297b15c858863420e69171>
-- <https://github.com/lidge-jun/opencodex/blob/007dbfd8950a6af778297b15c858863420e69171/src/codex/installation-id.ts#L33-L50>
+- [lidge-jun/opencodex@007dbfd895](https://github.com/lidge-jun/opencodex/commit/007dbfd8950a6af778297b15c858863420e69171)
+- [lidge-jun/opencodex: src/codex/installation-id.ts](https://github.com/lidge-jun/opencodex/blob/007dbfd8950a6af778297b15c858863420e69171/src/codex/installation-id.ts#L33-L50)

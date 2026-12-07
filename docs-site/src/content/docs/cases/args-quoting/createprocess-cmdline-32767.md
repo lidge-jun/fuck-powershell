@@ -1,15 +1,8 @@
 ---
 title: "os error 206 says the filename is too long when the filename is fine — the command line hit the 32,767-character cap"
-description: "args-quoting landmine — misleading-error (both)"
-sidebar:
-  label: "createprocess cmdline 32767"
+description: "A spawn fails with an error about filenames, naming a path that is nowhere near too long:"
+fp: {"id":"createprocess-cmdline-32767","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script","ci"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-enametoolong","label":"enametoolong"}],"mechanisms":[{"id":"mechanism-command-line-cap","label":"command line cap"}],"fixes":[{"id":"workaround-payload-off-argv","label":"payload off argv"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/44","label":"lidge-jun/fuck-powershell#44"},{"url":"https://github.com/openai/codex/issues/38985","label":"openai/codex#38985"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw","label":"learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw"},{"url":"https://github.com/goat-si/goat/commit/2f653dffee87ba707f1af86fbbf416c7aeb70d4f","label":"goat-si/goat@2f653dffee"},{"url":"https://github.com/goat-si/goat/commit/f3a69c70c6a5bc624e1b5eb80901d8b7c901ad6f","label":"goat-si/goat@f3a69c70c6"},{"url":"https://github.com/lidge-jun/opencodex/commit/ac87703657a18087ad7080b47a4528550d52d34f","label":"lidge-jun/opencodex@ac87703657"}],"summary":"A spawn fails with an error about filenames, naming a path that is nowhere near too long:","fixAnchor":"workaround","src":"cases/windows/args-quoting/createprocess-cmdline-32767.md","related":[{"id":"max-path-260","category":"env-paths","title":"the 260-character path limit is still there, the registry switch alone does not lift it, and the tree you created may be one nothing can delete","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#command-line-cap">command-line-cap</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENAMETOOLONG</span></div><div class="row"><span class="k">Mechanism</span><span class="v">command line cap</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">payload off argv</span></span></div></div>
 
 ## Symptom
 
@@ -91,11 +84,11 @@ separately precisely because Windows reuses the code: one is a 260-character pat
 ceiling with a documented opt-in, the other is a 32,767-character command-line cap
 with none.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/44>
-- <https://github.com/openai/codex/issues/38985>
-- <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw>
-- <https://github.com/goat-si/goat/commit/2f653dffee87ba707f1af86fbbf416c7aeb70d4f>
-- <https://github.com/goat-si/goat/commit/f3a69c70c6a5bc624e1b5eb80901d8b7c901ad6f>
-- <https://github.com/lidge-jun/opencodex/commit/ac87703657a18087ad7080b47a4528550d52d34f>
+- [lidge-jun/fuck-powershell#44](https://github.com/lidge-jun/fuck-powershell/issues/44)
+- [openai/codex#38985](https://github.com/openai/codex/issues/38985)
+- [learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)
+- [goat-si/goat@2f653dffee](https://github.com/goat-si/goat/commit/2f653dffee87ba707f1af86fbbf416c7aeb70d4f)
+- [goat-si/goat@f3a69c70c6](https://github.com/goat-si/goat/commit/f3a69c70c6a5bc624e1b5eb80901d8b7c901ad6f)
+- [lidge-jun/opencodex@ac87703657](https://github.com/lidge-jun/opencodex/commit/ac87703657a18087ad7080b47a4528550d52d34f)

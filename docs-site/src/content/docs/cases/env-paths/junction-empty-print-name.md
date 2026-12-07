@@ -1,15 +1,8 @@
 ---
 title: "a junction created with an empty print name lists as an empty folder, so a PATH entry through it finds nothing"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "junction empty print name"
+description: "A tool's installer puts a stable \"current\" directory on PATH and points it at the versioned payload with a junction. The tool is installed, the junction exists, the target directory exists and holds the executable — and…"
+fp: {"id":"junction-empty-print-name","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-test-path","label":"test path"},{"id":"command-get-command","label":"get command"}],"failsAs":[],"mechanisms":[{"id":"mechanism-empty-print-name","label":"empty print name"}],"fixes":[{"id":"workaround-resolve-versioned-target","label":"resolve versioned target"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/54","label":"lidge-jun/fuck-powershell#54"}],"summary":"A tool's installer puts a stable \"current\" directory on PATH and points it at the versioned payload with a junction. The tool is installed, the junction exists, the target directory exists and holds the executable — and…","fixAnchor":"workaround","src":"cases/windows/env-paths/junction-empty-print-name.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#empty-print-name">empty-print-name</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, cmd, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">empty print name</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">resolve versioned target</span></span></div></div>
 
 ## Symptom
 
@@ -133,6 +126,6 @@ entry resolves to nothing at all and no error is produced, so the tool is simply
 absent. `session-path-stale` and `path-dot-hijacks-bare-npm` are about which PATH
 entry wins; this one is about an entry that silently contains nothing.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/54>
+- [lidge-jun/fuck-powershell#54](https://github.com/lidge-jun/fuck-powershell/issues/54)

@@ -1,15 +1,8 @@
 ---
 title: "command -v silently reports every tool as missing"
-description: "aliases landmine — silent (both)"
-sidebar:
-  label: "command v noop"
+description: "An agent (or a ported bash script) probes for a tool with command -v foo under PowerShell. The probe prints nothing and the script concludes the tool is missing — even though it is installed and on PATH. Installs get…"
+fp: {"id":"command-v-noop","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-command","label":"command"},{"id":"command-get-command","label":"get command"}],"failsAs":[],"mechanisms":[{"id":"mechanism-absent-builtin-noop","label":"absent builtin noop"}],"fixes":[{"id":"workaround-get-command","label":"get command"},{"id":"workaround-lastexitcode-gate","label":"lastexitcode gate"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/ba1c157950b467719ad2d47ae9eda0c2514d67ad","label":"lidge-jun/cli-jaw@ba1c157950"}],"summary":"An agent (or a ported bash script) probes for a tool with command -v foo under PowerShell. The probe prints nothing and the script concludes the tool is missing — even though it is installed and on PATH. Installs get…","fixAnchor":"workaround","src":"cases/windows/aliases/command-v-noop.md","related":[]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#absent-builtin-noop">absent-builtin-noop</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">absent builtin noop</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">get command</span></span></div></div>
 
 ## Symptom
 
@@ -39,6 +32,6 @@ with a plausible-looking negative result.
 - Agent prompts targeting Windows must map `command -v` → `Get-Command`; the
   referenced commit ships that rule as a documented shell-hazard contract.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/ba1c157950b467719ad2d47ae9eda0c2514d67ad>
+- [lidge-jun/cli-jaw@ba1c157950](https://github.com/lidge-jun/cli-jaw/commit/ba1c157950b467719ad2d47ae9eda0c2514d67ad)

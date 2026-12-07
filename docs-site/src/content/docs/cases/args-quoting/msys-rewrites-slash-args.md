@@ -1,15 +1,8 @@
 ---
 title: "Git Bash rewrites /c into C:/ before the child sees it, so the cmd hop that fixed PowerShell breaks the moment bash is in the chain"
-description: "args-quoting landmine — misleading-error (both)"
-sidebar:
-  label: "msys rewrites slash args"
+description: "You added cmd /c in front of a command to make it survive PowerShell (ps-quoted-path-is-expression). It works. Then the same line runs somewhere with Git Bash in the chain, and cmd.exe reports a command it has never…"
+fp: {"id":"msys-rewrites-slash-args","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-command-not-recognized","label":"command not recognized"}],"mechanisms":[{"id":"mechanism-msys-path-conversion","label":"msys path conversion"}],"fixes":[{"id":"workaround-msys-no-pathconv","label":"msys no pathconv"},{"id":"workaround-per-dispatcher-command","label":"per dispatcher command"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf","label":"LilMGenius/win-hooks@0be564a1ed"},{"url":"https://github.com/goat-si/goat/commit/cf758e9a1b10e12481d19520b8ae2559adf63f63","label":"goat-si/goat@cf758e9a1b"}],"summary":"You added cmd /c in front of a command to make it survive PowerShell (ps-quoted-path-is-expression). It works. Then the same line runs somewhere with Git Bash in the chain, and cmd.exe reports a command it has never…","fixAnchor":"workaround","src":"cases/windows/args-quoting/msys-rewrites-slash-args.md","related":[{"id":"cmd-lf-drops-first-byte","category":"encoding","title":"a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell","os":["windows"]},{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]},{"id":"actions-default-shell","category":"ci-agents","title":"GitHub Actions on Windows defaults to PowerShell — your bash-ism dies quietly","os":["windows"]},{"id":"session-path-stale","category":"env-paths","title":"Installed a tool, still 'not found' — your session's PATH is a snapshot","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#msys-path-conversion">msys-path-conversion</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">COMMAND NOT RECOGNIZED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">msys path conversion</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">msys no pathconv</span></span></div></div>
 
 ## Symptom
 
@@ -76,8 +69,8 @@ and an agent that has read only one of them will apply it everywhere and break t
 other half of the matrix. If you are emitting a command that a host will dispatch,
 you need both facts at the same time.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf>
-- <https://github.com/goat-si/goat/commit/cf758e9a1b10e12481d19520b8ae2559adf63f63>
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@0be564a1ed](https://github.com/LilMGenius/win-hooks/commit/0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf)
+- [goat-si/goat@cf758e9a1b](https://github.com/goat-si/goat/commit/cf758e9a1b10e12481d19520b8ae2559adf63f63)

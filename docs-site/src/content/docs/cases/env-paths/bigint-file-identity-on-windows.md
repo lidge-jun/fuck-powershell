@@ -1,15 +1,8 @@
 ---
 title: "Bun's numeric Windows file IDs can round together and pass a replacement check"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "bigint file identity on windows"
+description: "A TOCTOU guard checks that a file still has the same identity between a pre-open check and opening SQLite. On Bun 1.4.0 for Windows, the replacement test failed intermittently: a different regular file at the path…"
+fp: {"id":"bigint-file-identity-on-windows","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["ci","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-bun","label":"bun"},{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[],"failsAs":[{"id":"error-assertion-mismatch","label":"assertion mismatch"}],"mechanisms":[{"id":"mechanism-win32-file-id-number-rounding","label":"win32 file id number rounding"}],"fixes":[{"id":"workaround-bigint-file-identity","label":"bigint file identity"}],"unsafe":[{"id":"workaround-use-birthtime-file-identity","label":"use birthtime file identity"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/pull/5656","label":"lidge-jun/opencodex#5656"},{"url":"https://github.com/lidge-jun/opencodex/commit/4a5b0c697ad07c98d99285efe41b179beba35c2a","label":"lidge-jun/opencodex@4a5b0c697a"},{"url":"https://github.com/lidge-jun/opencodex/commit/ade27f4ebdf30466878eee3234ee15d57e4b39a6","label":"lidge-jun/opencodex@ade27f4ebd"}],"summary":"A TOCTOU guard checks that a file still has the same identity between a pre-open check and opening SQLite. On Bun 1.4.0 for Windows, the replacement test failed intermittently: a different regular file at the path…","fixAnchor":"workaround","src":"cases/windows/env-paths/bigint-file-identity-on-windows.md","related":[{"id":"killed-child-null-signal","category":"exit-codes","title":"a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails","os":["windows"]},{"id":"ntfs-atime-disabled-by-default","category":"env-paths","title":"A test that proves 'the file was read' by watching atime move cannot see the read on Windows: NTFS last-access updates are disabled by default","os":["windows"]},{"id":"test-path-finds-distro-tool","category":"ci-agents","title":"a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux","os":["linux"]},{"id":"windows-fast-pid-reuse","category":"ci-agents","title":"an exited child's PID can be reused before a Windows recovery test probes it","os":["windows"]},{"id":"windows-socket-reset-discards-replies","category":"streams","title":"Closing a Windows Unix socket with unread input can discard replies","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-file-id-number-rounding">win32-file-id-number-rounding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">bun, windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 file id number rounding</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">bigint file identity</span></span></div></div>
 
 ## Symptom
 
@@ -60,8 +53,8 @@ if (info.dev == null || info.ino == null || info.dev === 0n || info.ino === 0n) 
 Do not substitute `birthtime` as identity. NTFS tunneling can retain that time
 when a name is recreated, so the replacement may appear to be the original.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/pull/5656>
-- <https://github.com/lidge-jun/opencodex/commit/4a5b0c697ad07c98d99285efe41b179beba35c2a>
-- <https://github.com/lidge-jun/opencodex/commit/ade27f4ebdf30466878eee3234ee15d57e4b39a6>
+- [lidge-jun/opencodex#5656](https://github.com/lidge-jun/opencodex/pull/5656)
+- [lidge-jun/opencodex@4a5b0c697a](https://github.com/lidge-jun/opencodex/commit/4a5b0c697ad07c98d99285efe41b179beba35c2a)
+- [lidge-jun/opencodex@ade27f4ebd](https://github.com/lidge-jun/opencodex/commit/ade27f4ebdf30466878eee3234ee15d57e4b39a6)

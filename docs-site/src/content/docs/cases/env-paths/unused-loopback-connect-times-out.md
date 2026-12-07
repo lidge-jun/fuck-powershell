@@ -1,15 +1,8 @@
 ---
 title: "a Windows loopback connect can time out or be denied even when a startup probe expects connection refused"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "unused loopback connect times out"
+description: "OBSERVED in OpenCodex's troubleshooting documentation: on some Windows hosts a connection to an unused 127.0.0.1:10100 can time out. Older releases then reported “Proxy ownership is unverified” or “Shared-client owner…"
+fp: {"id":"unused-loopback-connect-times-out","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-loopback-connect-inconclusive","label":"loopback connect inconclusive"}],"mechanisms":[{"id":"mechanism-loopback-connect-inconclusive","label":"loopback connect inconclusive"}],"fixes":[{"id":"workaround-loopback-vacancy-check","label":"loopback vacancy check"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/fc0816c29ac2d9ed8229b55c62c1e758402084b0","label":"lidge-jun/opencodex@fc0816c29a"},{"url":"https://github.com/lidge-jun/opencodex/blob/fc0816c29ac2d9ed8229b55c62c1e758402084b0/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L6-L14","label":"lidge-jun/opencodex: docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md"},{"url":"https://github.com/lidge-jun/opencodex/blob/fc0816c29ac2d9ed8229b55c62c1e758402084b0/src/server/proxy-liveness.ts#L592-L609","label":"lidge-jun/opencodex: src/server/proxy-liveness.ts"},{"url":"https://github.com/lidge-jun/opencodex/commit/7750922d83db4e9147592cfbcb7c61bf7bea7ec1","label":"lidge-jun/opencodex@7750922d83"},{"url":"https://github.com/lidge-jun/opencodex/blob/7750922d83db4e9147592cfbcb7c61bf7bea7ec1/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L6-L18","label":"lidge-jun/opencodex: docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md"},{"url":"https://github.com/lidge-jun/opencodex/commit/e04474b83ae9355a38df5f97c5033087476558a1","label":"lidge-jun/opencodex@e04474b83a"},{"url":"https://github.com/lidge-jun/opencodex/blob/e04474b83ae9355a38df5f97c5033087476558a1/tests/server/proxy-liveness-recovery.test.ts#L216-L239","label":"lidge-jun/opencodex: tests/server/proxy-liveness-recovery.test.ts"}],"summary":"OBSERVED in OpenCodex's troubleshooting documentation: on some Windows hosts a connection to an unused 127.0.0.1:10100 can time out. Older releases then reported “Proxy ownership is unverified” or “Shared-client owner…","fixAnchor":"workaround","src":"cases/windows/env-paths/unused-loopback-connect-times-out.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#loopback-connect-inconclusive">loopback-connect-inconclusive</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">LOOPBACK CONNECT INCONCLUSIVE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">loopback connect inconclusive</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">loopback vacancy check</span></span></div></div>
 
 ## Symptom
 
@@ -67,12 +60,12 @@ configuration or raw capture. The linked tests inject timeouts and EACCES and mo
 bind results; they verify application classification, not a live Windows network
 failure. The diagnostic sketch has not been run on an affected host.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/fc0816c29ac2d9ed8229b55c62c1e758402084b0>
-- <https://github.com/lidge-jun/opencodex/blob/fc0816c29ac2d9ed8229b55c62c1e758402084b0/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L6-L14>
-- <https://github.com/lidge-jun/opencodex/blob/fc0816c29ac2d9ed8229b55c62c1e758402084b0/src/server/proxy-liveness.ts#L592-L609>
-- <https://github.com/lidge-jun/opencodex/commit/7750922d83db4e9147592cfbcb7c61bf7bea7ec1>
-- <https://github.com/lidge-jun/opencodex/blob/7750922d83db4e9147592cfbcb7c61bf7bea7ec1/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L6-L18>
-- <https://github.com/lidge-jun/opencodex/commit/e04474b83ae9355a38df5f97c5033087476558a1>
-- <https://github.com/lidge-jun/opencodex/blob/e04474b83ae9355a38df5f97c5033087476558a1/tests/server/proxy-liveness-recovery.test.ts#L216-L239>
+- [lidge-jun/opencodex@fc0816c29a](https://github.com/lidge-jun/opencodex/commit/fc0816c29ac2d9ed8229b55c62c1e758402084b0)
+- [lidge-jun/opencodex: docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md](https://github.com/lidge-jun/opencodex/blob/fc0816c29ac2d9ed8229b55c62c1e758402084b0/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L6-L14)
+- [lidge-jun/opencodex: src/server/proxy-liveness.ts](https://github.com/lidge-jun/opencodex/blob/fc0816c29ac2d9ed8229b55c62c1e758402084b0/src/server/proxy-liveness.ts#L592-L609)
+- [lidge-jun/opencodex@7750922d83](https://github.com/lidge-jun/opencodex/commit/7750922d83db4e9147592cfbcb7c61bf7bea7ec1)
+- [lidge-jun/opencodex: docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md](https://github.com/lidge-jun/opencodex/blob/7750922d83db4e9147592cfbcb7c61bf7bea7ec1/docs-site/src/content/docs/troubleshooting/windows-loopback-startup.md#L6-L18)
+- [lidge-jun/opencodex@e04474b83a](https://github.com/lidge-jun/opencodex/commit/e04474b83ae9355a38df5f97c5033087476558a1)
+- [lidge-jun/opencodex: tests/server/proxy-liveness-recovery.test.ts](https://github.com/lidge-jun/opencodex/blob/e04474b83ae9355a38df5f97c5033087476558a1/tests/server/proxy-liveness-recovery.test.ts#L216-L239)

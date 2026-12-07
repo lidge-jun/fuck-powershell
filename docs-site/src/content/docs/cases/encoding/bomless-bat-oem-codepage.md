@@ -1,15 +1,8 @@
 ---
 title: "a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently"
-description: "encoding landmine — misleading-error (both)"
-sidebar:
-  label: "bomless bat oem codepage"
+description: "You generate a .cmd wrapper — an autostart shim, a service launcher, a scheduled-task entry — and it works on your machine and fails on someone else's. The exit code is 9009, which cmd.exe means as \"command not…"
+fp: {"id":"bomless-bat-oem-codepage","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"env-korean-codepage","label":"korean codepage"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-command-not-recognized","label":"command not recognized"},{"id":"error-mojibake","label":"mojibake"}],"mechanisms":[{"id":"mechanism-default-encoding","label":"default encoding"}],"fixes":[{"id":"workaround-chcp-first-line","label":"chcp first line"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/22","label":"lidge-jun/fuck-powershell#22"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93","label":"lidge-jun/cli-jaw@955d2b3f7b"}],"summary":"You generate a .cmd wrapper — an autostart shim, a service launcher, a scheduled-task entry — and it works on your machine and fails on someone else's. The exit code is 9009, which cmd.exe means as \"command not…","fixAnchor":"workaround","src":"cases/windows/encoding/bomless-bat-oem-codepage.md","related":[{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"wsh-bomless-vbs-codepage","category":"encoding","title":"A BOM-less UTF-8 VBScript launcher can corrupt non-ASCII paths","os":["windows"]},{"id":"redirected-ps-output-mojibake","category":"encoding","title":"capturing PowerShell output from another program mangles every non-ASCII character, because redirected output is encoded in the console codepage","os":["windows"]},{"id":"oss-outfile-bom","category":"encoding","title":"Out-File writes UTF-16; your POSIX tools read garbage","os":["windows"]},{"id":"ps51-vs-7-split","category":"versions","title":"powershell.exe and pwsh are different languages wearing one syntax","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#default-encoding">default-encoding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows, korean codepage</span></div><div class="row"><span class="k">Fails as</span><span class="v">COMMAND NOT RECOGNIZED, MOJIBAKE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">default encoding</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">chcp first line</span></span></div></div>
 
 ## Symptom
 
@@ -93,7 +86,7 @@ them in as literals.
 read in the ANSI codepage. This is the cmd.exe half, and the fix is inverted — a
 BOM helps PowerShell 5.1 and actively breaks a batch file.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/22>
-- <https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93>
+- [lidge-jun/fuck-powershell#22](https://github.com/lidge-jun/fuck-powershell/issues/22)
+- [lidge-jun/cli-jaw@955d2b3f7b](https://github.com/lidge-jun/cli-jaw/commit/955d2b3f7bbac00874a73a07d130bc09bcf0ec93)

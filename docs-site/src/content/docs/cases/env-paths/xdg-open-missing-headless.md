@@ -1,15 +1,8 @@
 ---
 title: "A missing xdg-open emits an asynchronous spawn error"
-description: "env-paths landmine — hard-error (linux · session headless)"
-sidebar:
-  label: "xdg open missing headless"
+description: "A headless Linux installation may lack xdg-open; a Node child-process error without a listener can terminate the calling process during browser launch. The commit identifies this failure mode; no individual failure log…"
+fp: {"id":"xdg-open-missing-headless","category":"env-paths","os":["linux"],"versions":null,"applies":{"session":["headless"]},"appliesSummary":"linux · session headless","verifiedOn":["linux not-observed · commit describes the failure; lidge-jun/opencodex@ff6916abcd"],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-linux","label":"linux"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-missing-opener-spawn-error","label":"missing opener spawn error"}],"fixes":[{"id":"workaround-handle-opener-spawn-error","label":"handle opener spawn error"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/ff6916abcde01de60a1b1ac4ce7adb4c8efad6de","label":"lidge-jun/opencodex@ff6916abcd"},{"url":"https://github.com/lidge-jun/opencodex/blob/ff6916abcde01de60a1b1ac4ce7adb4c8efad6de/src/open-url.ts#L12-L25","label":"lidge-jun/opencodex: src/open-url.ts"}],"summary":"A headless Linux installation may lack xdg-open; a Node child-process error without a listener can terminate the calling process during browser launch. The commit identifies this failure mode; no individual failure log…","fixAnchor":"workaround","src":"cases/linux/env-paths/xdg-open-missing-headless.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"msys-path-to-native-process","category":"env-paths","title":"A shell drive path passed as data is not a native Windows path","os":["windows"]},{"id":"pathext-bare-name-enoent","category":"env-paths","title":"An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-os">linux</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#missing-opener-spawn-error">missing-opener-spawn-error</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">linux · session headless</span></div><div class="row"><span class="k">Seen on</span><span class="v">linux not-observed · commit describes the failure; lidge-jun/opencodex@ff6916abcd</span></div><div class="row"><span class="k">Affects</span><span class="v">linux</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">missing opener spawn error</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">handle opener spawn error</span></span></div></div>
 
 ## Symptom
 
@@ -27,7 +20,7 @@ INFERRED from the implementation: executable lookup fails with ENOENT and Node d
 
 The fix attaches an error listener to prevent the unhandled error from terminating the process. A caller can also offer the URL for manual opening; installing xdg-utils may supply the command, but does not guarantee a working graphical session.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/ff6916abcde01de60a1b1ac4ce7adb4c8efad6de>
-- <https://github.com/lidge-jun/opencodex/blob/ff6916abcde01de60a1b1ac4ce7adb4c8efad6de/src/open-url.ts#L12-L25>
+- [lidge-jun/opencodex@ff6916abcd](https://github.com/lidge-jun/opencodex/commit/ff6916abcde01de60a1b1ac4ce7adb4c8efad6de)
+- [lidge-jun/opencodex: src/open-url.ts](https://github.com/lidge-jun/opencodex/blob/ff6916abcde01de60a1b1ac4ce7adb4c8efad6de/src/open-url.ts#L12-L25)

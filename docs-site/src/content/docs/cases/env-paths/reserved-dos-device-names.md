@@ -1,15 +1,8 @@
 ---
 title: "writing to nul.txt succeeds and creates nothing, because a handful of MS-DOS device names are still reserved in every directory"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "reserved dos device names"
+description: "A file write reports success and the file is not there. No exception, no error code, nothing in the directory listing:"
+fp: {"id":"reserved-dos-device-names","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-cmd","label":"cmd"},{"id":"runtime-node","label":"node"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-dos-device-namespace","label":"dos device namespace"}],"fixes":[{"id":"workaround-reject-device-names","label":"reject device names"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/39","label":"lidge-jun/fuck-powershell#39"},{"url":"https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file","label":"learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file"},{"url":"https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats","label":"learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew","label":"learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew"},{"url":"https://github.com/goat-si/goat/commit/0701f7b0f3a7d86da29afe3bd90782d85e9ee34a","label":"goat-si/goat@0701f7b0f3"},{"url":"https://github.com/goat-si/goat/commit/073b42e5c0f5b01d752fb3476fade050b01801c3","label":"goat-si/goat@073b42e5c0"},{"url":"https://github.com/goat-si/goat/commit/8170cac3a9c7c479ae004d9931608ec1b1dd5f45","label":"goat-si/goat@8170cac3a9"}],"summary":"A file write reports success and the file is not there. No exception, no error code, nothing in the directory listing:","fixAnchor":"workaround","src":"cases/windows/env-paths/reserved-dos-device-names.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#dos-device-namespace">dos-device-namespace</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, cmd, node, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">dos device namespace</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">reject device names</span></span></div></div>
 
 ## Symptom
 
@@ -123,12 +116,12 @@ This corpus has no Windows host, hence `repro: historical`.
 silently rewrites what you asked for. There a trailing space is stripped; here a
 whole name is redirected to a device.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/39>
-- <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>
-- <https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats>
-- <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew>
-- <https://github.com/goat-si/goat/commit/0701f7b0f3a7d86da29afe3bd90782d85e9ee34a>
-- <https://github.com/goat-si/goat/commit/073b42e5c0f5b01d752fb3476fade050b01801c3>
-- <https://github.com/goat-si/goat/commit/8170cac3a9c7c479ae004d9931608ec1b1dd5f45>
+- [lidge-jun/fuck-powershell#39](https://github.com/lidge-jun/fuck-powershell/issues/39)
+- [learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file)
+- [learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats](https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats)
+- [learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)
+- [goat-si/goat@0701f7b0f3](https://github.com/goat-si/goat/commit/0701f7b0f3a7d86da29afe3bd90782d85e9ee34a)
+- [goat-si/goat@073b42e5c0](https://github.com/goat-si/goat/commit/073b42e5c0f5b01d752fb3476fade050b01801c3)
+- [goat-si/goat@8170cac3a9](https://github.com/goat-si/goat/commit/8170cac3a9c7c479ae004d9931608ec1b1dd5f45)

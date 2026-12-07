@@ -1,15 +1,8 @@
 ---
 title: "WSLENV is shared with the Windows side by design, so the env var everyone reaches for to detect WSL cannot detect it"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "wslenv shared with host"
+description: "Code that branches on \"am I in WSL\" takes the WSL branch on a native Windows machine. Everything downstream is then wrong in a quiet way: paths get translated that should not be, a POSIX tool is preferred over its…"
+fp: {"id":"wslenv-shared-with-host","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-env-derived-identity","label":"env derived identity"}],"fixes":[{"id":"workaround-platform-first-classification","label":"platform first classification"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/24","label":"lidge-jun/fuck-powershell#24"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/4a2bbefd2ca71328dab787e6fad88776d1b9381f","label":"lidge-jun/cli-jaw@4a2bbefd2c"}],"summary":"Code that branches on \"am I in WSL\" takes the WSL branch on a native Windows machine. Everything downstream is then wrong in a quiet way: paths get translated that should not be, a POSIX tool is preferred over its…","fixAnchor":"workaround","src":"cases/windows/env-paths/wslenv-shared-with-host.md","related":[{"id":"env-domain-principal","category":"env-paths","title":"$env:USERDOMAIN is not your identity","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#env-derived-identity">env-derived-identity</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">env derived identity</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">platform first classification</span></span></div></div>
 
 ## Symptom
 
@@ -87,7 +80,7 @@ environment.
 as identity. This one is narrower and nastier: the variable is genuinely set by
 the system, genuinely related to WSL, and still the wrong thing to test.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/24>
-- <https://github.com/lidge-jun/cli-jaw/commit/4a2bbefd2ca71328dab787e6fad88776d1b9381f>
+- [lidge-jun/fuck-powershell#24](https://github.com/lidge-jun/fuck-powershell/issues/24)
+- [lidge-jun/cli-jaw@4a2bbefd2c](https://github.com/lidge-jun/cli-jaw/commit/4a2bbefd2ca71328dab787e6fad88776d1b9381f)

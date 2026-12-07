@@ -1,15 +1,8 @@
 ---
 title: "your allowlist matches on a basename computed with split slash, so every Windows client silently bypasses it"
-description: "parsing landmine — silent (windows · macos · linux)"
-sidebar:
-  label: "basename split slash only"
+description: "A filter works. You tested it, the tests pass, and it does nothing for a subset of your users — the ones on Windows. Blocklists do not block, allowlists do not allow, caches never hit, and routing sends things to the…"
+fp: {"id":"basename-split-slash-only","category":"parsing","os":["windows","macos","linux"],"versions":"both","applies":{},"appliesSummary":"windows · macos · linux","verifiedOn":["macos 26.6.2 · first-party probe 2026-12-07","linux not-observed · Node.js documents POSIX basename behavior"],"failure":"silent","context":["agent","script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-win32-path-normalization","label":"win32 path normalization"}],"fixes":[{"id":"workaround-normalize-separators-first","label":"normalize separators first"}],"unsafe":[],"refs":[{"url":"https://nodejs.org/api/path.html#windows-vs-posix","label":"nodejs.org/api/path.html#windows-vs-posix"},{"url":"https://github.com/lidge-jun/fuck-powershell/issues/31","label":"lidge-jun/fuck-powershell#31"},{"url":"https://github.com/lidge-jun/opencodex/commit/fe1a5ea2cc552f4f46ddfc515d03ea5ac0ab1b3a","label":"lidge-jun/opencodex@fe1a5ea2cc"},{"url":"https://github.com/goat-si/goat/pull/4169","label":"goat-si/goat#4169"},{"url":"https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/threads/threadProject.ts#L12-L13","label":"goat-si/goat: apps/web/src/threads/threadProject.ts"},{"url":"https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/settings/ArchivedThreadsPage.tsx#L42","label":"goat-si/goat: apps/web/src/settings/ArchivedThreadsPage.tsx"}],"summary":"A filter works. You tested it, the tests pass, and it does nothing for a subset of your users — the ones on Windows. Blocklists do not block, allowlists do not allow, caches never hit, and routing sends things to the…","fixAnchor":"workaround","src":"cases/cross-platform/parsing/basename-split-slash-only.md","related":[{"id":"windows-rooted-path-current-drive","category":"env-paths","title":"A rooted Windows path can still depend on the current drive","os":["windows"]},{"id":"windows-dotdot-reparse-lexical","category":"env-paths","title":"A Windows link target containing dot dot can resolve differently from POSIX","os":["windows"]},{"id":"canonicalize-verbatim-path","category":"env-paths","title":"Rust's fs::canonicalize returns a verbatim path on Windows, and Task Scheduler, git and PowerShell each treat it as a different path","os":["windows"]},{"id":"test-path-trailing-whitespace","category":"env-paths","title":"Test-Path says True for a path with trailing whitespace that Node cannot open","os":["windows"]},{"id":"esm-is-main-file-url","category":"env-paths","title":"the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">parsing · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 · first-party probe 2026-12-07<br>linux not-observed · Node.js documents POSIX basename behavior</span></div><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">normalize separators first</span></span></div></div>
 
 ## Symptom
 
@@ -99,11 +92,11 @@ passing).
 
 OBSERVED on macOS 26.6.2: `node -e 'const p = require("node:path"); const s = "C:\\Users\\me\\.claude\\skills\\claude-api"; console.log(JSON.stringify({split:s.split("/").pop(),basename:p.basename(s),win32:p.win32.basename(s)}))'` printed `{"split":"C:\\Users\\me\\.claude\\skills\\claude-api","basename":"C:\\Users\\me\\.claude\\skills\\claude-api","win32":"claude-api"}`. INFERRED on Linux: Node.js documents the same POSIX basename behavior; the Windows-style path is input data.
 
-## Refs
+## Sources
 
-- <https://nodejs.org/api/path.html#windows-vs-posix>
-- <https://github.com/lidge-jun/fuck-powershell/issues/31>
-- <https://github.com/lidge-jun/opencodex/commit/fe1a5ea2cc552f4f46ddfc515d03ea5ac0ab1b3a>
-- <https://github.com/goat-si/goat/pull/4169>
-- <https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/threads/threadProject.ts#L12-L13>
-- <https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/settings/ArchivedThreadsPage.tsx#L42>
+- [nodejs.org/api/path.html#windows-vs-posix](https://nodejs.org/api/path.html#windows-vs-posix)
+- [lidge-jun/fuck-powershell#31](https://github.com/lidge-jun/fuck-powershell/issues/31)
+- [lidge-jun/opencodex@fe1a5ea2cc](https://github.com/lidge-jun/opencodex/commit/fe1a5ea2cc552f4f46ddfc515d03ea5ac0ab1b3a)
+- [goat-si/goat#4169](https://github.com/goat-si/goat/pull/4169)
+- [goat-si/goat: apps/web/src/threads/threadProject.ts](https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/threads/threadProject.ts#L12-L13)
+- [goat-si/goat: apps/web/src/settings/ArchivedThreadsPage.tsx](https://github.com/goat-si/goat/blob/19ae7be1ba644a2cbaf295a4243268a942a20d3e/apps/web/src/settings/ArchivedThreadsPage.tsx#L42)

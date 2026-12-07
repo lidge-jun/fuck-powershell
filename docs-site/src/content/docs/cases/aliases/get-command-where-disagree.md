@@ -1,15 +1,8 @@
 ---
 title: "Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path"
-description: "aliases landmine — misleading-error (both)"
-sidebar:
-  label: "Get-Command vs where.exe"
+description: "You ask PowerShell where a tool lives, spawn what it tells you, and get an error code you have never seen. Ask a different resolver and you get a different path, which fails a different way. Neither answer is runnable."
+fp: {"id":"get-command-where-disagree","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-get-command","label":"get command"},{"id":"command-where","label":"where"},{"id":"command-npm","label":"npm"}],"failsAs":[{"id":"error-eftype","label":"eftype"},{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-pathext-resolution","label":"pathext resolution"},{"id":"mechanism-cmd-reparse","label":"cmd reparse"}],"fixes":[{"id":"workaround-get-command","label":"get command"},{"id":"workaround-comspec-dispatch","label":"comspec dispatch"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/9","label":"lidge-jun/fuck-powershell#9"}],"summary":"You ask PowerShell where a tool lives, spawn what it tells you, and get an error code you have never seen. Ask a different resolver and you get a different path, which fails a different way. Neither answer is runnable.","fixAnchor":"workaround","src":"cases/windows/aliases/get-command-where-disagree.md","related":[{"id":"pathext-bare-name-enoent","category":"env-paths","title":"An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there","os":["windows"]},{"id":"spawn-npm-enoent-einval","category":"aliases","title":"bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies","os":["windows"]},{"id":"path-dot-hijacks-bare-npm","category":"env-paths","title":"A '.' entry on PATH lets the repo you just opened execute its own npm","os":["windows","macos","linux"]},{"id":"pathext-exe-beats-cmd","category":"env-paths","title":"A sibling .exe silently beats your .cmd shim — PATHEXT rank order","os":["windows"]},{"id":"cmd-shim-reparses-argv","category":"args-quoting","title":"argv to a .cmd shim is re-parsed by cmd.exe — untrusted text becomes commands","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#pathext-resolution">pathext-resolution</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cmd-reparse">cmd-reparse</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, cmd, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EFTYPE, ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">pathext resolution, cmd reparse</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">get command</span></span></div></div>
 
 ## Symptom
 
@@ -112,6 +105,6 @@ of which appear in the archive.
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14,
 npm 10.9.2.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/9>
+- [lidge-jun/fuck-powershell#9](https://github.com/lidge-jun/fuck-powershell/issues/9)

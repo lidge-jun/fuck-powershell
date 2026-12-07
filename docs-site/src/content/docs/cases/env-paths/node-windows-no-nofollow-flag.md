@@ -1,15 +1,8 @@
 ---
 title: "Node on Windows omits the no-follow open flag, so a bitmask can silently follow a symlink"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "node windows no nofollow flag"
+description: "OBSERVED: the GOAT fix says Windows has neither ONOFOLLOW nor ONONBLOCK in Node's constants and that OR-ing the undefined values into the mask does nothing. Its guarded reader adds a symlink check. The commit records no…"
+fp: {"id":"node-windows-no-nofollow-flag","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-node-windows-missing-nofollow","label":"node windows missing nofollow"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/781f41ef1f6b5054e75f77237df9eba3b7f61cc9","label":"goat-si/goat@781f41ef1f"},{"url":"https://github.com/goat-si/goat/blob/781f41ef1f6b5054e75f77237df9eba3b7f61cc9/apps/server/src/environmentTheme.ts#L91-L121","label":"goat-si/goat: apps/server/src/environmentTheme.ts"}],"summary":"OBSERVED: the GOAT fix says Windows has neither ONOFOLLOW nor ONONBLOCK in Node's constants and that OR-ing the undefined values into the mask does nothing. Its guarded reader adds a symlink check. The commit records no…","fixAnchor":"workaround","src":"cases/windows/env-paths/node-windows-no-nofollow-flag.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#node-windows-missing-nofollow">node-windows-missing-nofollow</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">node windows missing nofollow</span></div></div>
 
 ## Symptom
 
@@ -44,7 +37,7 @@ Detect flag availability explicitly. When it is missing, GOAT checks the final p
 
 No Windows reproduction was run in this round. The flag behavior is stated by the cited patch; the standalone script and its expected result remain to be checked on Windows.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/781f41ef1f6b5054e75f77237df9eba3b7f61cc9>
-- <https://github.com/goat-si/goat/blob/781f41ef1f6b5054e75f77237df9eba3b7f61cc9/apps/server/src/environmentTheme.ts#L91-L121>
+- [goat-si/goat@781f41ef1f](https://github.com/goat-si/goat/commit/781f41ef1f6b5054e75f77237df9eba3b7f61cc9)
+- [goat-si/goat: apps/server/src/environmentTheme.ts](https://github.com/goat-si/goat/blob/781f41ef1f6b5054e75f77237df9eba3b7f61cc9/apps/server/src/environmentTheme.ts#L91-L121)

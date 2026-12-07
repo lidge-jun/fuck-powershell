@@ -1,15 +1,8 @@
 ---
 title: "Numeric exclusive-create flags can fail to create a file in Bun on Windows"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "bun windows numeric exclusive open ENOENT"
+description: "OBSERVED: the commit reports ENOENT on private config temporary writes with numeric OWRONLY | OCREAT | OEXCL under Bun on Windows. The commit does not identify the affected Bun version."
+fp: {"id":"bun-windows-numeric-exclusive-open-enoent","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-bun-windows-numeric-exclusive-open-enoent","label":"bun windows numeric exclusive open enoent"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/6188458ae3f4fd84ef57344b60cf3ceeed80aa6f","label":"lidge-jun/opencodex@6188458ae3"},{"url":"https://github.com/lidge-jun/opencodex/blob/6188458ae3f4fd84ef57344b60cf3ceeed80aa6f/src/config/atomic-write.ts#L115-L126","label":"lidge-jun/opencodex: src/config/atomic-write.ts"}],"summary":"OBSERVED: the commit reports ENOENT on private config temporary writes with numeric OWRONLY | OCREAT | OEXCL under Bun on Windows. The commit does not identify the affected Bun version.","fixAnchor":"workaround","src":"cases/windows/env-paths/bun-windows-numeric-exclusive-open-enoent.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"msys-path-to-native-process","category":"env-paths","title":"A shell drive path passed as data is not a native Windows path","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-windows-numeric-exclusive-open-enoent">bun-windows-numeric-exclusive-open-enoent</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun windows numeric exclusive open enoent</span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ Use `openSync(path, "wx", 0o600)` for exclusive creation; independently apply Wi
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/6188458ae3f4fd84ef57344b60cf3ceeed80aa6f>
-- <https://github.com/lidge-jun/opencodex/blob/6188458ae3f4fd84ef57344b60cf3ceeed80aa6f/src/config/atomic-write.ts#L115-L126>
+- [lidge-jun/opencodex@6188458ae3](https://github.com/lidge-jun/opencodex/commit/6188458ae3f4fd84ef57344b60cf3ceeed80aa6f)
+- [lidge-jun/opencodex: src/config/atomic-write.ts](https://github.com/lidge-jun/opencodex/blob/6188458ae3f4fd84ef57344b60cf3ceeed80aa6f/src/config/atomic-write.ts#L115-L126)

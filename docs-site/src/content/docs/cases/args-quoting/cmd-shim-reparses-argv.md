@@ -1,15 +1,8 @@
 ---
 title: "argv to a .cmd shim is re-parsed by cmd.exe — untrusted text becomes commands"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "CMD shim reparses argv"
+description: "A tool passes user text (a prompt, a title, a model name) as an argument to a CLI installed as a .cmd shim on Windows. Text containing an ampersand, a pipe, or even a bare newline executes EXTRA COMMANDS at the tool's…"
+fp: {"id":"cmd-shim-reparses-argv","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[],"mechanisms":[{"id":"mechanism-cmd-reparse","label":"cmd reparse"}],"fixes":[{"id":"workaround-stdin-payload","label":"stdin payload"},{"id":"workaround-strip-cmd-separators","label":"strip cmd separators"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/e8c9c53ca118cd6ef7eb43a8a672a9588581aa2d","label":"lidge-jun/cli-jaw@e8c9c53ca1"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/f363a71c043c5dc986081968e3f138a1c94203d0","label":"lidge-jun/cli-jaw@f363a71c04"},{"url":"https://github.com/goat-si/goat/commit/bd2346eda2e2c380d1844869c7fd16c279d2190f","label":"goat-si/goat@bd2346eda2"}],"summary":"A tool passes user text (a prompt, a title, a model name) as an argument to a CLI installed as a .cmd shim on Windows. Text containing an ampersand, a pipe, or even a bare newline executes EXTRA COMMANDS at the tool's…","fixAnchor":"workaround","src":"cases/windows/args-quoting/cmd-shim-reparses-argv.md","related":[{"id":"cmd-start-ampersand-splits","category":"args-quoting","title":"cmd /c start truncates your URL at the first &","os":["windows"]},{"id":"get-command-where-disagree","category":"aliases","title":"Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path","os":["windows"]},{"id":"shell-true-fallback-injects","category":"args-quoting","title":"the shell:true fallback you added to fix a spawn error turns any user text in argv into a second command","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cmd-reparse">cmd-reparse</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">cmd reparse</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">stdin payload</span></span></div></div>
 
 ## Symptom
 
@@ -44,8 +37,8 @@ ComSpec re-open it.
   including CR/LF (the second referenced commit adds newlines to the separator
   set).
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/e8c9c53ca118cd6ef7eb43a8a672a9588581aa2d>
-- <https://github.com/lidge-jun/cli-jaw/commit/f363a71c043c5dc986081968e3f138a1c94203d0>
-- <https://github.com/goat-si/goat/commit/bd2346eda2e2c380d1844869c7fd16c279d2190f>
+- [lidge-jun/cli-jaw@e8c9c53ca1](https://github.com/lidge-jun/cli-jaw/commit/e8c9c53ca118cd6ef7eb43a8a672a9588581aa2d)
+- [lidge-jun/cli-jaw@f363a71c04](https://github.com/lidge-jun/cli-jaw/commit/f363a71c043c5dc986081968e3f138a1c94203d0)
+- [goat-si/goat@bd2346eda2](https://github.com/goat-si/goat/commit/bd2346eda2e2c380d1844869c7fd16c279d2190f)

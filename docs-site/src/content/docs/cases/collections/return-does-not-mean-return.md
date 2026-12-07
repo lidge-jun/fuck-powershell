@@ -1,15 +1,8 @@
 ---
 title: "return does not mean return - a side-effect cmdlet silently makes your function hand back two values"
-description: "collections landmine — silent (both)"
-sidebar:
-  label: "return does not mean return"
+description: "A function with a single, explicit return gives back two values, and the extra one is the output of a cmdlet you called for its side effect."
+fp: {"id":"return-does-not-mean-return","category":"collections","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-return","label":"return"},{"id":"command-write-host","label":"write host"},{"id":"command-test-path","label":"test path"},{"id":"command-new-item","label":"new item"}],"failsAs":[],"mechanisms":[{"id":"mechanism-host-vs-pipeline","label":"host vs pipeline"},{"id":"mechanism-collection-unrolling","label":"collection unrolling"}],"fixes":[{"id":"workaround-out-null","label":"out null"},{"id":"workaround-array-force","label":"array force"}],"unsafe":[{"id":"workaround-gt-null","label":"gt null"}],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/14","label":"lidge-jun/fuck-powershell#14"}],"summary":"A function with a single, explicit return gives back two values, and the extra one is the output of a cmdlet you called for its side effect.","fixAnchor":"workaround","src":"cases/windows/collections/return-does-not-mean-return.md","related":[{"id":"get-content-scalar-collapse","category":"collections","title":"a one-line file makes Get-Content return a String, so [0] gives a character and .Length counts characters","os":["windows"]},{"id":"if-nativecmd-truthiness","category":"exit-codes","title":"if (nativecmd) branches on whether it PRINTED, so a silent success is falsy and a noisy failure is truthy","os":["windows"]},{"id":"start-process-no-lastexitcode","category":"exit-codes","title":"Start-Process never sets LASTEXITCODE, so a failed process inherits the previous command's success","os":["windows"]},{"id":"write-host-not-success-stream","category":"streams","title":"Write-Host output is invisible to 2>&1 | Out-String","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">collections · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#host-vs-pipeline">host-vs-pipeline</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#collection-unrolling">collection-unrolling</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, node, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">host vs pipeline, collection unrolling</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">out null</span></span></div></div>
 
 ## Symptom
 
@@ -103,6 +96,6 @@ different file, written by a different person.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/14>
+- [lidge-jun/fuck-powershell#14](https://github.com/lidge-jun/fuck-powershell/issues/14)

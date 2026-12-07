@@ -1,15 +1,8 @@
 ---
 title: "your ACL hardening fails on a WSL path because a wsl.localhost UNC root has no NTFS security descriptor to harden"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "wsl unc rejects nt acl"
+description: "A routine that locks down directories — a sandbox setting deny-write roots, an installer securing a config directory — fails only for users who work inside WSL:"
+fp: {"id":"wsl-unc-rejects-nt-acl","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-icacls","label":"icacls"}],"failsAs":[{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-unc-provider-semantics","label":"unc provider semantics"}],"fixes":[{"id":"workaround-skip-acl-unsupported-roots","label":"skip acl unsupported roots"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/41","label":"lidge-jun/fuck-powershell#41"},{"url":"https://github.com/openai/codex/commit/8a2bc6d9","label":"openai/codex@8a2bc6d9"}],"summary":"A routine that locks down directories — a sandbox setting deny-write roots, an installer securing a config directory — fails only for users who work inside WSL:","fixAnchor":"workaround","src":"cases/windows/env-paths/wsl-unc-rejects-nt-acl.md","related":[{"id":"tcc-orphan-becomes-responsible-process","category":"processes","title":"a macOS child whose parent exits loses the parent's privacy grants and prompts or is denied on its own","os":["macos"]},{"id":"tcc-grant-follows-binary-path","category":"permissions","title":"a macOS privacy grant belongs to the binary's path, so an update that renames the folder prompts again and blocks","os":["macos"]},{"id":"readonly-destination-blocks-atomic-replace","category":"env-paths","title":"A read-only destination can block an atomic replacement on Windows","os":["windows"]},{"id":"windowsapps-alias-eperm","category":"env-paths","title":"a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe","os":["windows"]},{"id":"file-symlink-needs-privilege","category":"env-paths","title":"Creating a Windows file symlink can require a privilege or Developer Mode","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#unc-provider-semantics">unc-provider-semantics</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">unc provider semantics</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">skip acl unsupported roots</span></span></div></div>
 
 ## Symptom
 
@@ -98,7 +91,7 @@ dependency on a running distribution.
 filesystem that has ACLs. This is the case where the filesystem has none at all,
 and the tell is that elevation changes nothing.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/41>
-- <https://github.com/openai/codex/commit/8a2bc6d9>
+- [lidge-jun/fuck-powershell#41](https://github.com/lidge-jun/fuck-powershell/issues/41)
+- [openai/codex@8a2bc6d9](https://github.com/openai/codex/commit/8a2bc6d9)

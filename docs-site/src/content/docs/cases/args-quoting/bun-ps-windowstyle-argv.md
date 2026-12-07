@@ -1,15 +1,8 @@
 ---
 title: "Bun rejects powershell.exe argv containing -WindowStyle Hidden"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "bun ps windowstyle argv"
+description: "PowerShell-based SID/process lookups and cleanup routines silently do nothing under Bun on Windows. No error surfaces in the happy path; the spawn itself failed before -Command ever ran."
+fp: {"id":"bun-ps-windowstyle-argv","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-bun","label":"bun"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[],"mechanisms":[{"id":"mechanism-bun-windowstyle-argv-reject","label":"bun windowstyle argv reject"}],"fixes":[{"id":"workaround-create-no-window","label":"create no window"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/0a904776160ea2954fbad1276b112f2c06ddfbae","label":"lidge-jun/opencodex@0a90477616"},{"url":"https://github.com/lidge-jun/opencodex/commit/393d72a779e92b3116b854d714916704756d8110","label":"lidge-jun/opencodex@393d72a779"},{"url":"https://github.com/lidge-jun/opencodex/commit/af1229de8ebd463ca5faf70fa7fc02f94c81890c","label":"lidge-jun/opencodex@af1229de8e"}],"summary":"PowerShell-based SID/process lookups and cleanup routines silently do nothing under Bun on Windows. No error surfaces in the happy path; the spawn itself failed before -Command ever ran.","fixAnchor":"workaround","src":"cases/windows/args-quoting/bun-ps-windowstyle-argv.md","related":[]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-windowstyle-argv-reject">bun-windowstyle-argv-reject</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">bun, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun windowstyle argv reject</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">create no window</span></span></div></div>
 
 ## Symptom
 
@@ -41,8 +34,8 @@ windowstyle-hidden-vs-windowshide), keeping it in argv is all cost, no benefit.
   and remains fine.
 - The fix added a sweep test forbidding the argv pair across the codebase.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/0a904776160ea2954fbad1276b112f2c06ddfbae>
-- <https://github.com/lidge-jun/opencodex/commit/393d72a779e92b3116b854d714916704756d8110>
-- <https://github.com/lidge-jun/opencodex/commit/af1229de8ebd463ca5faf70fa7fc02f94c81890c>
+- [lidge-jun/opencodex@0a90477616](https://github.com/lidge-jun/opencodex/commit/0a904776160ea2954fbad1276b112f2c06ddfbae)
+- [lidge-jun/opencodex@393d72a779](https://github.com/lidge-jun/opencodex/commit/393d72a779e92b3116b854d714916704756d8110)
+- [lidge-jun/opencodex@af1229de8e](https://github.com/lidge-jun/opencodex/commit/af1229de8ebd463ca5faf70fa7fc02f94c81890c)

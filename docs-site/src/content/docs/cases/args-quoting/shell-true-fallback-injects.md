@@ -1,15 +1,8 @@
 ---
 title: "the shell:true fallback you added to fix a spawn error turns any user text in argv into a second command"
-description: "args-quoting landmine — silent (windows · macos)"
-sidebar:
-  label: "shell true fallback injects"
+description: "There is no symptom. That is the case."
+fp: {"id":"shell-true-fallback-injects","category":"args-quoting","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 · first-party probe 2026-12-07"],"failure":"silent","context":["agent","script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[],"mechanisms":[{"id":"mechanism-cmd-reparse","label":"cmd reparse"}],"fixes":[{"id":"workaround-refuse-shell-on-untrusted-argv","label":"refuse shell on untrusted argv"}],"unsafe":[{"id":"workaround-shell-true","label":"shell true"}],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/21","label":"lidge-jun/fuck-powershell#21"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/8f294b449a99acee7c0e0f7057898008fef9f441","label":"lidge-jun/cli-jaw@8f294b449a"}],"summary":"There is no symptom. That is the case.","fixAnchor":"workaround","src":"cases/cross-platform/args-quoting/shell-true-fallback-injects.md","related":[{"id":"cmd-shim-reparses-argv","category":"args-quoting","title":"argv to a .cmd shim is re-parsed by cmd.exe — untrusted text becomes commands","os":["windows"]},{"id":"cmd-start-ampersand-splits","category":"args-quoting","title":"cmd /c start truncates your URL at the first &","os":["windows"]},{"id":"get-command-where-disagree","category":"aliases","title":"Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cmd-reparse">cmd-reparse</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">cmd, windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">cmd reparse</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">refuse shell on untrusted argv</span></span></div></div>
 
 ## Symptom
 
@@ -108,7 +101,7 @@ is now interpreted rather than passed.
 
 OBSERVED on macOS 26.6.2: `node -e 'const {spawnSync}=require("node:child_process"); const r=spawnSync("printf",["%s", "hello; printf INJECTED"],{shell:true,encoding:"utf8"}); console.log(JSON.stringify({stdout:r.stdout,status:r.status}));'` printed `{"stdout":"helloINJECTED","status":0}` (and a Node deprecation warning). The Unix shell interprets `;` in the argument as a command separator; the Windows-specific spawn errors and cmd metacharacters differ.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/21>
-- <https://github.com/lidge-jun/cli-jaw/commit/8f294b449a99acee7c0e0f7057898008fef9f441>
+- [lidge-jun/fuck-powershell#21](https://github.com/lidge-jun/fuck-powershell/issues/21)
+- [lidge-jun/cli-jaw@8f294b449a](https://github.com/lidge-jun/cli-jaw/commit/8f294b449a99acee7c0e0f7057898008fef9f441)

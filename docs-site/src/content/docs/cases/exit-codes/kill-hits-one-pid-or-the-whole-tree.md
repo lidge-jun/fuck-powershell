@@ -1,15 +1,8 @@
 ---
 title: "killing a child leaves its grandchildren running, and the fix for that kills the process asking for it"
-description: "exit-codes landmine — silent (both)"
-sidebar:
-  label: "kill hits one pid or the whole tree"
+description: "Two failures that look unrelated and are the same missing abstraction."
+fp: {"id":"kill-hits-one-pid-or-the-whole-tree","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script","ci"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"}],"invokes":[{"id":"command-taskkill","label":"taskkill"}],"failsAs":[],"mechanisms":[{"id":"mechanism-no-process-group","label":"no process group"}],"fixes":[{"id":"workaround-job-object-or-scoped-tree-kill","label":"job object or scoped tree kill"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/50","label":"lidge-jun/fuck-powershell#50"},{"url":"https://github.com/openclaw/openclaw/issues/111900","label":"openclaw/openclaw#111900"},{"url":"https://github.com/openclaw/openclaw/issues/120134","label":"openclaw/openclaw#120134"},{"url":"https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill","label":"learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information","label":"learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information"},{"url":"https://github.com/goat-si/goat/pull/4158","label":"goat-si/goat#4158"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/windows_job.rs#L1-L60","label":"goat-si/goat: crates/goat2-engine-api/src/windows_job.rs"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L16","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L28","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md"},{"url":"https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects","label":"learn.microsoft.com/en-us/windows/win32/procthread/job-objects"},{"url":"https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags","label":"learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/e93c81b4d836641ecebb30f3ba400b2d9f4e8110","label":"lidge-ai/ima2-gen@e93c81b4d8"},{"url":"https://github.com/goat-si/goat/commit/22fd2015276073b82c0ad1ee1cd2f3aae4575421","label":"goat-si/goat@22fd201527"},{"url":"https://github.com/goat-si/goat/commit/b6629dcd68dd26a98250e34087c594592ea55a46","label":"goat-si/goat@b6629dcd68"},{"url":"https://github.com/lidge-jun/opencodex/commit/1da366eaef483b0f2266ca3c69a6347688c99d20","label":"lidge-jun/opencodex@1da366eaef"},{"url":"https://github.com/lidge-jun/opencodex/commit/2a2c01a7102eef506155e6daf4b372ff53fc8d08","label":"lidge-jun/opencodex@2a2c01a710"},{"url":"https://github.com/lidge-jun/opencodex/commit/48b77eecc039576d576c8becc18ac46398cdc457","label":"lidge-jun/opencodex@48b77eecc0"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/09f69dd8ec58c5de3b8085eb2574eb716db25cb7","label":"LilMGenius/show-me-the-env@09f69dd8ec"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b","label":"LilMGenius/show-me-the-env@f1346a3313"},{"url":"https://github.com/lidge-jun/opencodex/commit/3a5658952bcf77e1d8236695ae01b17e5d197a79","label":"lidge-jun/opencodex@3a5658952b"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/84f871f29f173b241264702576830a93af0c40ca","label":"lidge-ai/ima2-gen@84f871f29f"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/e62fd89d3f5c511055dc73b0ee14d3d98b9360dd","label":"lidge-ai/ima2-gen@e62fd89d3f"}],"summary":"Two failures that look unrelated and are the same missing abstraction.","fixAnchor":"workaround","src":"cases/windows/exit-codes/kill-hits-one-pid-or-the-whole-tree.md","related":[{"id":"killed-run-contaminates-next-run","category":"ci-agents","title":"kill -9 on a wedged Windows test run leaves a held fixture directory; the next run reports 22 failures in a file that is green on a clean tree","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#no-process-group">no-process-group</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">no process group</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">job object or scoped tree kill</span></span></div></div>
 
 ## Symptom
 
@@ -127,28 +120,28 @@ The audit that found this (goat-si/goat #4159, WA-3) found the same gap in GOAT'
 provider and package-installer children, where Stop and timeouts end only the direct
 child. As of 2026-12-07 that fix had not landed.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/50>
-- <https://github.com/openclaw/openclaw/issues/111900>
-- <https://github.com/openclaw/openclaw/issues/120134>
-- <https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill>
-- <https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information>
-- <https://github.com/goat-si/goat/pull/4158>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/windows_job.rs#L1-L60>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L16>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L28>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32>
-- <https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects>
-- <https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags>
-- <https://github.com/lidge-ai/ima2-gen/commit/e93c81b4d836641ecebb30f3ba400b2d9f4e8110>
-- <https://github.com/goat-si/goat/commit/22fd2015276073b82c0ad1ee1cd2f3aae4575421>
-- <https://github.com/goat-si/goat/commit/b6629dcd68dd26a98250e34087c594592ea55a46>
-- <https://github.com/lidge-jun/opencodex/commit/1da366eaef483b0f2266ca3c69a6347688c99d20>
-- <https://github.com/lidge-jun/opencodex/commit/2a2c01a7102eef506155e6daf4b372ff53fc8d08>
-- <https://github.com/lidge-jun/opencodex/commit/48b77eecc039576d576c8becc18ac46398cdc457>
-- <https://github.com/LilMGenius/show-me-the-env/commit/09f69dd8ec58c5de3b8085eb2574eb716db25cb7>
-- <https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b>
-- <https://github.com/lidge-jun/opencodex/commit/3a5658952bcf77e1d8236695ae01b17e5d197a79>
-- <https://github.com/lidge-ai/ima2-gen/commit/84f871f29f173b241264702576830a93af0c40ca>
-- <https://github.com/lidge-ai/ima2-gen/commit/e62fd89d3f5c511055dc73b0ee14d3d98b9360dd>
+- [lidge-jun/fuck-powershell#50](https://github.com/lidge-jun/fuck-powershell/issues/50)
+- [openclaw/openclaw#111900](https://github.com/openclaw/openclaw/issues/111900)
+- [openclaw/openclaw#120134](https://github.com/openclaw/openclaw/issues/120134)
+- [learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill)
+- [learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information)
+- [goat-si/goat#4158](https://github.com/goat-si/goat/pull/4158)
+- [goat-si/goat: crates/goat2-engine-api/src/windows_job.rs](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/windows_job.rs#L1-L60)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L16)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L28)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L32)
+- [learn.microsoft.com/en-us/windows/win32/procthread/job-objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)
+- [learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)
+- [lidge-ai/ima2-gen@e93c81b4d8](https://github.com/lidge-ai/ima2-gen/commit/e93c81b4d836641ecebb30f3ba400b2d9f4e8110)
+- [goat-si/goat@22fd201527](https://github.com/goat-si/goat/commit/22fd2015276073b82c0ad1ee1cd2f3aae4575421)
+- [goat-si/goat@b6629dcd68](https://github.com/goat-si/goat/commit/b6629dcd68dd26a98250e34087c594592ea55a46)
+- [lidge-jun/opencodex@1da366eaef](https://github.com/lidge-jun/opencodex/commit/1da366eaef483b0f2266ca3c69a6347688c99d20)
+- [lidge-jun/opencodex@2a2c01a710](https://github.com/lidge-jun/opencodex/commit/2a2c01a7102eef506155e6daf4b372ff53fc8d08)
+- [lidge-jun/opencodex@48b77eecc0](https://github.com/lidge-jun/opencodex/commit/48b77eecc039576d576c8becc18ac46398cdc457)
+- [LilMGenius/show-me-the-env@09f69dd8ec](https://github.com/LilMGenius/show-me-the-env/commit/09f69dd8ec58c5de3b8085eb2574eb716db25cb7)
+- [LilMGenius/show-me-the-env@f1346a3313](https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b)
+- [lidge-jun/opencodex@3a5658952b](https://github.com/lidge-jun/opencodex/commit/3a5658952bcf77e1d8236695ae01b17e5d197a79)
+- [lidge-ai/ima2-gen@84f871f29f](https://github.com/lidge-ai/ima2-gen/commit/84f871f29f173b241264702576830a93af0c40ca)
+- [lidge-ai/ima2-gen@e62fd89d3f](https://github.com/lidge-ai/ima2-gen/commit/e62fd89d3f5c511055dc73b0ee14d3d98b9360dd)

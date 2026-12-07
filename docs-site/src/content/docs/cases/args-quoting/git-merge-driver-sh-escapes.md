@@ -1,15 +1,8 @@
 ---
 title: "git hands merge.<name>.driver to sh, which eats the backslashes, and the driver that never ran looks like a conflict"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "git merge driver sh escapes"
+description: "You register a custom merge driver so that a structured file merges by rule instead of by line:"
+fp: {"id":"git-merge-driver-sh-escapes","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"runtime-python","label":"python"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[],"mechanisms":[{"id":"mechanism-sh-escape-processing","label":"sh escape processing"},{"id":"mechanism-appexeclink","label":"appexeclink"}],"fixes":[{"id":"workaround-normalize-separators-first","label":"normalize separators first"},{"id":"workaround-skip-windowsapps","label":"skip windowsapps"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/57","label":"lidge-jun/fuck-powershell#57"}],"summary":"You register a custom merge driver so that a structured file merges by rule instead of by line:","fixAnchor":"workaround","src":"cases/windows/args-quoting/git-merge-driver-sh-escapes.md","related":[{"id":"windowsapps-alias-eperm","category":"env-paths","title":"a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#sh-escape-processing">sh-escape-processing</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#appexeclink">appexeclink</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows, python</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">sh escape processing, appexeclink</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">normalize separators first</span></span></div></div>
 
 ## Symptom
 
@@ -132,6 +125,6 @@ consequence is a wrong merge rather than a failed command. `windowsapps-alias-ep
 is variant B's root cause — there it surfaces as EPERM at spawn, here as a friendly
 sentence on stdout that a merge driver treats as its output.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/57>
+- [lidge-jun/fuck-powershell#57](https://github.com/lidge-jun/fuck-powershell/issues/57)

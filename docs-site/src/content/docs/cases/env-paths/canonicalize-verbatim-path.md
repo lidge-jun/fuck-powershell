@@ -1,15 +1,8 @@
 ---
 title: "Rust's fs::canonicalize returns a verbatim path on Windows, and Task Scheduler, git and PowerShell each treat it as a different path"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "canonicalize verbatim PATH"
+description: "One call, std::fs::canonicalize, produced three unrelated-looking failures in GOAT 2:"
+fp: {"id":"canonicalize-verbatim-path","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-rust","label":"rust"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-git","label":"git"},{"id":"command-schtasks","label":"schtasks"},{"id":"command-powershell","label":"powershell"}],"failsAs":[{"id":"error-not-a-git-repository","label":"not a git repository"}],"mechanisms":[{"id":"mechanism-verbatim-canonical-path","label":"verbatim canonical path"},{"id":"mechanism-win32-path-normalization","label":"win32 path normalization"}],"fixes":[{"id":"workaround-simplify-verbatim-path","label":"simplify verbatim path"}],"unsafe":[{"id":"workaround-strip-verbatim-prefix-blindly","label":"strip verbatim prefix blindly"}],"refs":[{"url":"https://github.com/goat-si/goat/pull/4129","label":"goat-si/goat#4129"},{"url":"https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452","label":"goat-si/goat: crates/goat2-host-service/src/service/windows.rs"},{"url":"https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L517","label":"goat-si/goat: crates/goat2-host-service/src/service/windows.rs"},{"url":"https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/task.rs#L434-L440","label":"goat-si/goat: crates/goat2-host-service/src/service/task.rs"},{"url":"https://github.com/goat-si/goat/pull/4158","label":"goat-si/goat#4158"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/verbatim.rs#L1-L18","label":"goat-si/goat: crates/goat2-engine-api/src/verbatim.rs"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-host-terminal/src/terminal/service.rs#L807","label":"goat-si/goat: crates/goat2-host-terminal/src/terminal/service.rs"},{"url":"https://doc.rust-lang.org/std/fs/fn.canonicalize.html","label":"doc.rust-lang.org/std/fs/fn.canonicalize.html"},{"url":"https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file","label":"learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file"},{"url":"https://github.com/lidge-jun/opencodex/commit/d9faa0203036392441fdbb331c08ea713de95831","label":"lidge-jun/opencodex@d9faa02030"}],"summary":"One call, std::fs::canonicalize, produced three unrelated-looking failures in GOAT 2:","fixAnchor":"workaround","src":"cases/windows/env-paths/canonicalize-verbatim-path.md","related":[{"id":"windows-rooted-path-current-drive","category":"env-paths","title":"A rooted Windows path can still depend on the current drive","os":["windows"]},{"id":"windows-dotdot-reparse-lexical","category":"env-paths","title":"A Windows link target containing dot dot can resolve differently from POSIX","os":["windows"]},{"id":"test-path-trailing-whitespace","category":"env-paths","title":"Test-Path says True for a path with trailing whitespace that Node cannot open","os":["windows"]},{"id":"esm-is-main-file-url","category":"env-paths","title":"the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing","os":["windows","macos"]},{"id":"basename-split-slash-only","category":"parsing","title":"your allowlist matches on a basename computed with split slash, so every Windows client silently bypasses it","os":["windows","macos","linux"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#verbatim-canonical-path">verbatim-canonical-path</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-path-normalization">win32-path-normalization</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">rust, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">NOT A GIT REPOSITORY</span></div><div class="row"><span class="k">Mechanism</span><span class="v">verbatim canonical path, win32 path normalization</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">simplify verbatim path</span></span></div></div>
 
 ## Symptom
 
@@ -81,15 +74,15 @@ Convert to the plain form at every boundary, and only when the conversion is exa
 A blind string replace of the prefix is unsafe: for the inputs listed above, the plain
 form names a different file or none.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4129>
-- <https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452>
-- <https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L517>
-- <https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/task.rs#L434-L440>
-- <https://github.com/goat-si/goat/pull/4158>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/verbatim.rs#L1-L18>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-host-terminal/src/terminal/service.rs#L807>
-- <https://doc.rust-lang.org/std/fs/fn.canonicalize.html>
-- <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>
-- <https://github.com/lidge-jun/opencodex/commit/d9faa0203036392441fdbb331c08ea713de95831>
+- [goat-si/goat#4129](https://github.com/goat-si/goat/pull/4129)
+- [goat-si/goat: crates/goat2-host-service/src/service/windows.rs](https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452)
+- [goat-si/goat: crates/goat2-host-service/src/service/windows.rs](https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L517)
+- [goat-si/goat: crates/goat2-host-service/src/service/task.rs](https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/task.rs#L434-L440)
+- [goat-si/goat#4158](https://github.com/goat-si/goat/pull/4158)
+- [goat-si/goat: crates/goat2-engine-api/src/verbatim.rs](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-engine-api/src/verbatim.rs#L1-L18)
+- [goat-si/goat: crates/goat2-host-terminal/src/terminal/service.rs](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/crates/goat2-host-terminal/src/terminal/service.rs#L807)
+- [doc.rust-lang.org/std/fs/fn.canonicalize.html](https://doc.rust-lang.org/std/fs/fn.canonicalize.html)
+- [learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file)
+- [lidge-jun/opencodex@d9faa02030](https://github.com/lidge-jun/opencodex/commit/d9faa0203036392441fdbb331c08ea713de95831)

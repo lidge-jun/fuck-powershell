@@ -4,3 +4,4 @@ dist/
 .DS_Store
 ontology/graph.json
 ontology/INDEX.md
+docs-site/src/data/graph.json

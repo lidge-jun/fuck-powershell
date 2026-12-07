@@ -1,15 +1,8 @@
 ---
 title: "systemctl --user from cloud-init or a remote exec cannot reach the user manager, even with linger on"
-description: "services landmine — hard-error (linux · init systemd)"
-sidebar:
-  label: "systemctl user needs runtime dir"
+description: "An installer run from cloud-init, a cloud console's command runner or a non-login remote exec calls systemctl --user to install or remove a per-user service. It fails with \"Failed to connect to bus\", or the installer…"
+fp: {"id":"systemctl-user-needs-runtime-dir","category":"services","os":["linux"],"versions":null,"applies":{"init":[{"name":"systemd","range":null}]},"appliesSummary":"linux · init systemd","verifiedOn":["linux version-unrecorded · goat-si/goat@57cdbbc236"],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-linux","label":"linux"}],"invokes":[{"id":"command-systemctl","label":"systemctl"}],"failsAs":[{"id":"error-failed-to-connect-to-bus","label":"failed to connect to bus"}],"mechanisms":[{"id":"mechanism-systemd-user-bus-runtime-dir","label":"systemd user bus runtime dir"}],"fixes":[{"id":"workaround-point-systemctl-at-user-bus","label":"point systemctl at user bus"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/57cdbbc23611b164a4447d57da949c4d84d7b298","label":"goat-si/goat@57cdbbc236"},{"url":"https://github.com/goat-si/goat/blob/57cdbbc23611b164a4447d57da949c4d84d7b298/apps/pen/internal/cli/service.go#L86-L100","label":"goat-si/goat: apps/pen/internal/cli/service.go"},{"url":"https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html","label":"www.freedesktop.org/software/systemd/man/latest/pam_systemd.html"},{"url":"https://www.freedesktop.org/software/systemd/man/latest/loginctl.html","label":"www.freedesktop.org/software/systemd/man/latest/loginctl.html"}],"summary":"An installer run from cloud-init, a cloud console's command runner or a non-login remote exec calls systemctl --user to install or remove a per-user service. It fails with \"Failed to connect to bus\", or the installer…","fixAnchor":"workaround","src":"cases/linux/services/systemctl-user-needs-runtime-dir.md","related":[]}
 ---
-
-<p class="case-eyebrow">services · case</p>
-
-<div class="case-badges"><span class="badge badge-os">linux</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#systemd-user-bus-runtime-dir">systemd-user-bus-runtime-dir</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">linux · init systemd</span></div><div class="row"><span class="k">Seen on</span><span class="v">linux version-unrecorded · goat-si/goat@57cdbbc236</span></div><div class="row"><span class="k">Affects</span><span class="v">linux</span></div><div class="row"><span class="k">Fails as</span><span class="v">FAILED TO CONNECT TO BUS</span></div><div class="row"><span class="k">Mechanism</span><span class="v">systemd user bus runtime dir</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">point systemctl at user bus</span></span></div></div>
 
 ## Symptom
 
@@ -42,9 +35,9 @@ none, so systemctl cannot connect even though linger keeps the manager and `/run
   session there is no bus to reach, and the installer should say so instead of continuing without
   its service.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/57cdbbc23611b164a4447d57da949c4d84d7b298>
-- <https://github.com/goat-si/goat/blob/57cdbbc23611b164a4447d57da949c4d84d7b298/apps/pen/internal/cli/service.go#L86-L100>
-- <https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html>
-- <https://www.freedesktop.org/software/systemd/man/latest/loginctl.html>
+- [goat-si/goat@57cdbbc236](https://github.com/goat-si/goat/commit/57cdbbc23611b164a4447d57da949c4d84d7b298)
+- [goat-si/goat: apps/pen/internal/cli/service.go](https://github.com/goat-si/goat/blob/57cdbbc23611b164a4447d57da949c4d84d7b298/apps/pen/internal/cli/service.go#L86-L100)
+- [www.freedesktop.org/software/systemd/man/latest/pam_systemd.html](https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html)
+- [www.freedesktop.org/software/systemd/man/latest/loginctl.html](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html)

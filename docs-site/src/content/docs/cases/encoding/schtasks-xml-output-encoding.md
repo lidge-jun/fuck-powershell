@@ -1,15 +1,8 @@
 ---
 title: "schtasks XML output can corrupt task identity when captured using the wrong encoding"
-description: "encoding landmine — misleading-error (both)"
-sidebar:
-  label: "schtasks xml output encoding"
+description: "OBSERVED: commit 52ec0a5 reports that on a Chinese Windows host with code page 936, a CJK account name in captured task XML became U+FFFD when decoded as UTF-8. The repair of a task the application had created failed…"
+fp: {"id":"schtasks-xml-output-encoding","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[{"id":"error-mojibake","label":"mojibake"}],"mechanisms":[{"id":"mechanism-schtasks-output-encoding","label":"schtasks output encoding"}],"fixes":[{"id":"workaround-explicit-subprocess-encoding","label":"explicit subprocess encoding"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/52ec0a5e76a751769095589d78f157bbd2dd7d1b","label":"lidge-jun/opencodex@52ec0a5e76"},{"url":"https://github.com/lidge-jun/opencodex/blob/52ec0a5e76a751769095589d78f157bbd2dd7d1b/src/service/windows-scheduler.ts#L16-L56","label":"lidge-jun/opencodex: src/service/windows-scheduler.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/52ec0a5e76a751769095589d78f157bbd2dd7d1b/tests/windows/windows-scheduler-install-verification.test.ts#L53-L86","label":"lidge-jun/opencodex: tests/windows/windows-scheduler-install-verification.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/commit/b14b741dc2ac22334565cba404c8eec4c2c28277","label":"lidge-jun/opencodex@b14b741dc2"},{"url":"https://github.com/lidge-jun/opencodex/blob/b14b741dc2ac22334565cba404c8eec4c2c28277/src/service.ts#L1994-L2016","label":"lidge-jun/opencodex: src/service.ts"},{"url":"https://github.com/lidge-jun/opencodex/commit/83a21cc71fd850c9dbea7bed67eaad717b445282","label":"lidge-jun/opencodex@83a21cc71f"},{"url":"https://github.com/lidge-jun/opencodex/blob/83a21cc71fd850c9dbea7bed67eaad717b445282/src/service-manager-probe.ts#L65-L75","label":"lidge-jun/opencodex: src/service-manager-probe.ts"}],"summary":"OBSERVED: commit 52ec0a5 reports that on a Chinese Windows host with code page 936, a CJK account name in captured task XML became U+FFFD when decoded as UTF-8. The repair of a task the application had created failed…","fixAnchor":"workaround","src":"cases/windows/encoding/schtasks-xml-output-encoding.md","related":[{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"wsh-bomless-vbs-codepage","category":"encoding","title":"A BOM-less UTF-8 VBScript launcher can corrupt non-ASCII paths","os":["windows"]},{"id":"redirected-ps-output-mojibake","category":"encoding","title":"capturing PowerShell output from another program mangles every non-ASCII character, because redirected output is encoded in the console codepage","os":["windows"]},{"id":"oss-outfile-bom","category":"encoding","title":"Out-File writes UTF-16; your POSIX tools read garbage","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#schtasks-output-encoding">schtasks-output-encoding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">MOJIBAKE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">schtasks output encoding</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">explicit subprocess encoding</span></span></div></div>
 
 ## Symptom
 
@@ -52,12 +45,12 @@ Where loss has already happened, obtain the definition through a Unicode-preserv
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/52ec0a5e76a751769095589d78f157bbd2dd7d1b>
-- <https://github.com/lidge-jun/opencodex/blob/52ec0a5e76a751769095589d78f157bbd2dd7d1b/src/service/windows-scheduler.ts#L16-L56>
-- <https://github.com/lidge-jun/opencodex/blob/52ec0a5e76a751769095589d78f157bbd2dd7d1b/tests/windows/windows-scheduler-install-verification.test.ts#L53-L86>
-- <https://github.com/lidge-jun/opencodex/commit/b14b741dc2ac22334565cba404c8eec4c2c28277>
-- <https://github.com/lidge-jun/opencodex/blob/b14b741dc2ac22334565cba404c8eec4c2c28277/src/service.ts#L1994-L2016>
-- <https://github.com/lidge-jun/opencodex/commit/83a21cc71fd850c9dbea7bed67eaad717b445282>
-- <https://github.com/lidge-jun/opencodex/blob/83a21cc71fd850c9dbea7bed67eaad717b445282/src/service-manager-probe.ts#L65-L75>
+- [lidge-jun/opencodex@52ec0a5e76](https://github.com/lidge-jun/opencodex/commit/52ec0a5e76a751769095589d78f157bbd2dd7d1b)
+- [lidge-jun/opencodex: src/service/windows-scheduler.ts](https://github.com/lidge-jun/opencodex/blob/52ec0a5e76a751769095589d78f157bbd2dd7d1b/src/service/windows-scheduler.ts#L16-L56)
+- [lidge-jun/opencodex: tests/windows/windows-scheduler-install-verification.test.ts](https://github.com/lidge-jun/opencodex/blob/52ec0a5e76a751769095589d78f157bbd2dd7d1b/tests/windows/windows-scheduler-install-verification.test.ts#L53-L86)
+- [lidge-jun/opencodex@b14b741dc2](https://github.com/lidge-jun/opencodex/commit/b14b741dc2ac22334565cba404c8eec4c2c28277)
+- [lidge-jun/opencodex: src/service.ts](https://github.com/lidge-jun/opencodex/blob/b14b741dc2ac22334565cba404c8eec4c2c28277/src/service.ts#L1994-L2016)
+- [lidge-jun/opencodex@83a21cc71f](https://github.com/lidge-jun/opencodex/commit/83a21cc71fd850c9dbea7bed67eaad717b445282)
+- [lidge-jun/opencodex: src/service-manager-probe.ts](https://github.com/lidge-jun/opencodex/blob/83a21cc71fd850c9dbea7bed67eaad717b445282/src/service-manager-probe.ts#L65-L75)

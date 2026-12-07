@@ -1,15 +1,8 @@
 ---
 title: "a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell"
-description: "encoding landmine — misleading-error (both)"
-sidebar:
-  label: "CMD lf drops first byte"
+description: "A batch script fails with errors naming commands that are not in the file:"
+fp: {"id":"cmd-lf-drops-first-byte","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-command-not-recognized","label":"command not recognized"}],"mechanisms":[{"id":"mechanism-crlf-residue","label":"crlf residue"}],"fixes":[{"id":"workaround-write-bat-crlf","label":"write bat crlf"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/49","label":"lidge-jun/fuck-powershell#49"},{"url":"https://github.com/openclaw/openclaw/issues/119484","label":"openclaw/openclaw#119484"}],"summary":"A batch script fails with errors naming commands that are not in the file:","fixAnchor":"workaround","src":"cases/windows/encoding/cmd-lf-drops-first-byte.md","related":[{"id":"lf-pure-transform-mixes-eol","category":"encoding","title":"editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about","os":["windows","macos"]},{"id":"split-n-leaves-cr","category":"encoding","title":"splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches","os":["windows","macos"]},{"id":"autocrlf-shebang-cr","category":"encoding","title":"your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing","os":["windows","macos","linux"]},{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">COMMAND NOT RECOGNIZED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">write bat crlf</span></span></div></div>
 
 ## Symptom
 
@@ -121,7 +114,7 @@ the encoding is misread, here the line terminator is. Both produce a
 "not recognized" error naming something you never wrote, which is why the pair is
 worth knowing together.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/49>
-- <https://github.com/openclaw/openclaw/issues/119484>
+- [lidge-jun/fuck-powershell#49](https://github.com/lidge-jun/fuck-powershell/issues/49)
+- [openclaw/openclaw#119484](https://github.com/openclaw/openclaw/issues/119484)

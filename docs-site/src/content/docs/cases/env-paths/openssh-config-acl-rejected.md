@@ -1,15 +1,8 @@
 ---
 title: "Windows OpenSSH rejects an included config with an inherited writable ACL"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "openssh config acl rejected"
+description: "OBSERVED: commit 5ed2857f2f reports that GOAT's included SSH config inherited a folder ACL allowing other accounts to write and Windows OpenSSH refused it with \"Bad permissions\". The follow-up describes a Windows 11…"
+fp: {"id":"openssh-config-acl-rejected","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["interactive","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[{"id":"error-openssh-bad-permissions","label":"openssh bad permissions"}],"mechanisms":[{"id":"mechanism-openssh-config-inherited-acl","label":"openssh config inherited acl"}],"fixes":[{"id":"workaround-openssh-config-protected-dacl","label":"openssh config protected dacl"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/5ed2857f2f933ff17278e19c1fd792062a35539d","label":"goat-si/goat@5ed2857f2f"},{"url":"https://github.com/goat-si/goat/commit/e15c2e5495c55e077f4f204009f27161bb672ede","label":"goat-si/goat@e15c2e5495"},{"url":"https://github.com/goat-si/goat/blob/5ed2857f2f933ff17278e19c1fd792062a35539d/crates/goat2-host-service/src/ssh/host_key.rs#L437-L443","label":"goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs"},{"url":"https://github.com/goat-si/goat/blob/e15c2e5495c55e077f4f204009f27161bb672ede/docs/lanes/goat2_win_ssh_real_openssh.md#L1-L15","label":"goat-si/goat: docs/lanes/goat2_win_ssh_real_openssh.md"},{"url":"https://github.com/goat-si/goat/blob/e15c2e5495c55e077f4f204009f27161bb672ede/crates/goat2-host-service/src/ssh/connect_tests.rs#L778-L786","label":"goat-si/goat: crates/goat2-host-service/src/ssh/connect_tests.rs"}],"summary":"OBSERVED: commit 5ed2857f2f reports that GOAT's included SSH config inherited a folder ACL allowing other accounts to write and Windows OpenSSH refused it with \"Bad permissions\". The follow-up describes a Windows 11…","fixAnchor":"workaround","src":"cases/windows/env-paths/openssh-config-acl-rejected.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#openssh-config-inherited-acl">openssh-config-inherited-acl</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">OPENSSH BAD PERMISSIONS</span></div><div class="row"><span class="k">Mechanism</span><span class="v">openssh config inherited acl</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">openssh config protected dacl</span></span></div></div>
 
 ## Symptom
 
@@ -33,10 +26,10 @@ For application-managed SSH files, create an appropriate protected DACL and veri
 
 The commit reports the failure, but this standalone reproduction has not been independently run on Windows in this drafting lane.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/5ed2857f2f933ff17278e19c1fd792062a35539d>
-- <https://github.com/goat-si/goat/commit/e15c2e5495c55e077f4f204009f27161bb672ede>
-- <https://github.com/goat-si/goat/blob/5ed2857f2f933ff17278e19c1fd792062a35539d/crates/goat2-host-service/src/ssh/host_key.rs#L437-L443>
-- <https://github.com/goat-si/goat/blob/e15c2e5495c55e077f4f204009f27161bb672ede/docs/lanes/goat2_win_ssh_real_openssh.md#L1-L15>
-- <https://github.com/goat-si/goat/blob/e15c2e5495c55e077f4f204009f27161bb672ede/crates/goat2-host-service/src/ssh/connect_tests.rs#L778-L786>
+- [goat-si/goat@5ed2857f2f](https://github.com/goat-si/goat/commit/5ed2857f2f933ff17278e19c1fd792062a35539d)
+- [goat-si/goat@e15c2e5495](https://github.com/goat-si/goat/commit/e15c2e5495c55e077f4f204009f27161bb672ede)
+- [goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs](https://github.com/goat-si/goat/blob/5ed2857f2f933ff17278e19c1fd792062a35539d/crates/goat2-host-service/src/ssh/host_key.rs#L437-L443)
+- [goat-si/goat: docs/lanes/goat2_win_ssh_real_openssh.md](https://github.com/goat-si/goat/blob/e15c2e5495c55e077f4f204009f27161bb672ede/docs/lanes/goat2_win_ssh_real_openssh.md#L1-L15)
+- [goat-si/goat: crates/goat2-host-service/src/ssh/connect_tests.rs](https://github.com/goat-si/goat/blob/e15c2e5495c55e077f4f204009f27161bb672ede/crates/goat2-host-service/src/ssh/connect_tests.rs#L778-L786)

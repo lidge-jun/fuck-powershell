@@ -1,15 +1,8 @@
 ---
 title: "cmd /c start truncates your URL at the first &"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "CMD start ampersand splits"
+description: "Opening a URL with cmd /c start opens the browser at ...?a=1 — the rest of the query string vanished, and sometimes 'b' is not recognized as a command flashes."
+fp: {"id":"cmd-start-ampersand-splits","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"},{"id":"command-start","label":"start"}],"failsAs":[],"mechanisms":[{"id":"mechanism-cmd-reparse","label":"cmd reparse"}],"fixes":[{"id":"workaround-caret-escape-cmd","label":"caret escape cmd"},{"id":"workaround-runtime-opener","label":"runtime opener"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/0c20c014e4a9940f12a36d9e624e325e4d2fc2a8","label":"lidge-jun/cli-jaw@0c20c014e4"}],"summary":"Opening a URL with cmd /c start opens the browser at ...?a=1 — the rest of the query string vanished, and sometimes 'b' is not recognized as a command flashes.","fixAnchor":"workaround","src":"cases/windows/args-quoting/cmd-start-ampersand-splits.md","related":[{"id":"cmd-shim-reparses-argv","category":"args-quoting","title":"argv to a .cmd shim is re-parsed by cmd.exe — untrusted text becomes commands","os":["windows"]},{"id":"get-command-where-disagree","category":"aliases","title":"Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path","os":["windows"]},{"id":"shell-true-fallback-injects","category":"args-quoting","title":"the shell:true fallback you added to fix a spawn error turns any user text in argv into a second command","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cmd-reparse">cmd-reparse</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">cmd reparse</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">caret escape cmd</span></span></div></div>
 
 ## Symptom
 
@@ -36,6 +29,6 @@ into two commands at the first ampersand.
 - Better: avoid cmd — spawn rundll32 url.dll,FileProtocolHandler <url> or use
   the runtime's opener API.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/0c20c014e4a9940f12a36d9e624e325e4d2fc2a8>
+- [lidge-jun/cli-jaw@0c20c014e4](https://github.com/lidge-jun/cli-jaw/commit/0c20c014e4a9940f12a36d9e624e325e4d2fc2a8)

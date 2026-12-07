@@ -1,0 +1,26 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CaseRow from "../../../components/CaseRow.astro";
+import { getCases, categoriesIn, countBy, OS_ORDER, osLabel, link, type Case } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return categoriesIn(cases).map((cat) => ({
+    params: { category: cat.id },
+    props: { cat, cases: cases.filter((c) => c.category === cat.id) },
+  }));
+}
+const { cat, cases } = Astro.props as { cat: { id: string; label: string; desc: string; count: number }; cases: Case[] };
+const osCount = countBy(cases, (c) => c.os);
+---
+<StarlightPage frontmatter={{ title: cat.label, description: cat.desc || cat.label + " landmines.", tableOfContents: false, pagefind: false }}>
+  <p class="fp-lede">{cat.desc} {cases.length} {cases.length === 1 ? "case" : "cases"}.</p>
+  <p class="fp-filters-inline">
+    <span class="fp-muted">Narrow to</span>
+    {OS_ORDER.filter((o) => osCount[o]).map((o) => (
+      <a href={link("cases/?cat=" + cat.id + "&os=" + o)}>{osLabel(o)} <span class="fp-n">{osCount[o]}</span></a>
+    ))}
+  </p>
+  <ul class="fp-list">{cases.map((c) => <CaseRow c={c} hideCategory />)}</ul>
+</StarlightPage>
+

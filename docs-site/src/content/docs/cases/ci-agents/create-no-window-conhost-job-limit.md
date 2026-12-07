@@ -1,15 +1,8 @@
 ---
 title: "A hidden console can fail to initialize under restrictive process limits"
-description: "ci-agents landmine — hard-error (both)"
-sidebar:
-  label: "create no window conhost job limit"
+description: "OBSERVED: the GOAT commit reports that its sandboxed console cell died before its first protocol frame with STATUSDLLINITFAILED (0xC0000142) when launched with CREATENOWINDOW. The commit attributes this to conhost being…"
+fp: {"id":"create-no-window-conhost-job-limit","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[{"id":"error-dll-init-failed","label":"dll init failed"}],"mechanisms":[{"id":"mechanism-hidden-console-job-process-limit","label":"hidden console job process limit"}],"fixes":[{"id":"workaround-detached-process","label":"detached process"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/60a931ea284f645def3c16bd588ca257e67ecf88","label":"goat-si/goat@60a931ea28"},{"url":"https://github.com/goat-si/goat/blob/60a931ea284f645def3c16bd588ca257e67ecf88/crates/goat2-host-screen/src/screen/win_sandbox.rs#L727-L745","label":"goat-si/goat: crates/goat2-host-screen/src/screen/win_sandbox.rs"},{"url":"https://github.com/goat-si/goat/blob/60a931ea284f645def3c16bd588ca257e67ecf88/crates/goat2-host-screen/src/screen/win_sandbox.rs#L1049-L1096","label":"goat-si/goat: crates/goat2-host-screen/src/screen/win_sandbox.rs"},{"url":"https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags","label":"learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags"}],"summary":"OBSERVED: the GOAT commit reports that its sandboxed console cell died before its first protocol frame with STATUSDLLINITFAILED (0xC0000142) when launched with CREATENOWINDOW. The commit attributes this to conhost being…","fixAnchor":"workaround","src":"cases/windows/ci-agents/create-no-window-conhost-job-limit.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#hidden-console-job-process-limit">hidden-console-job-process-limit</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">DLL INIT FAILED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">hidden console job process limit</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">detached process</span></span></div></div>
 
 ## Symptom
 
@@ -33,9 +26,9 @@ For a console executable that can operate without a console, GOAT switches to `D
 
 No Windows reproduction was run for this draft; the experiment and the isolated roles of the restrictions remain unverified. The version field is a corpus convention; the report does not specify a PowerShell version.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/60a931ea284f645def3c16bd588ca257e67ecf88>
-- <https://github.com/goat-si/goat/blob/60a931ea284f645def3c16bd588ca257e67ecf88/crates/goat2-host-screen/src/screen/win_sandbox.rs#L727-L745>
-- <https://github.com/goat-si/goat/blob/60a931ea284f645def3c16bd588ca257e67ecf88/crates/goat2-host-screen/src/screen/win_sandbox.rs#L1049-L1096>
-- <https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags>
+- [goat-si/goat@60a931ea28](https://github.com/goat-si/goat/commit/60a931ea284f645def3c16bd588ca257e67ecf88)
+- [goat-si/goat: crates/goat2-host-screen/src/screen/win_sandbox.rs](https://github.com/goat-si/goat/blob/60a931ea284f645def3c16bd588ca257e67ecf88/crates/goat2-host-screen/src/screen/win_sandbox.rs#L727-L745)
+- [goat-si/goat: crates/goat2-host-screen/src/screen/win_sandbox.rs](https://github.com/goat-si/goat/blob/60a931ea284f645def3c16bd588ca257e67ecf88/crates/goat2-host-screen/src/screen/win_sandbox.rs#L1049-L1096)
+- [learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)
