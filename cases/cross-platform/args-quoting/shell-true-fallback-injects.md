@@ -2,6 +2,9 @@
 id: shell-true-fallback-injects
 title: "the shell:true fallback you added to fix a spawn error turns any user text in argv into a second command"
 category: args-quoting
+os: [windows, macos]
+verified_on:
+  - "macos 26.6.2 · first-party probe 2026-12-07"
 versions: "both"
 failure: silent
 context: [agent, script, ci]
@@ -112,3 +115,7 @@ case is what that fix costs.
 The distinct reader here is the one who already applied the fix: it worked, the
 error went away, and nothing since has told them that one argument in that call
 is now interpreted rather than passed.
+
+## macOS evidence
+
+OBSERVED on macOS 26.6.2: `node -e 'const {spawnSync}=require("node:child_process"); const r=spawnSync("printf",["%s", "hello; printf INJECTED"],{shell:true,encoding:"utf8"}); console.log(JSON.stringify({stdout:r.stdout,status:r.status}));'` printed `{"stdout":"helloINJECTED","status":0}` (and a Node deprecation warning). The Unix shell interprets `;` in the argument as a command separator; the Windows-specific spawn errors and cmd metacharacters differ.

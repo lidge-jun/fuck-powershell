@@ -61,8 +61,9 @@ const referenced = new Set(g.edges.map(e => e.to));
 for (const n of g.nodes) if (n.type !== "Case" && !referenced.has(n.id)) warns.push("V10 unreferenced: " + n.id);
 const diskStems = [];
 const CASES = join(ROOT, "cases");
-for (const cat of readdirSync(CASES, { withFileTypes: true }).filter(d => d.isDirectory()))
-  for (const f of readdirSync(join(CASES, cat.name)).filter(f => f.endsWith(".md"))) diskStems.push(basename(f, ".md"));
+for (const osDir of readdirSync(CASES, { withFileTypes: true }).filter(d => d.isDirectory()))
+  for (const cat of readdirSync(join(CASES, osDir.name), { withFileTypes: true }).filter(d => d.isDirectory()))
+    for (const f of readdirSync(join(CASES, osDir.name, cat.name)).filter(f => f.endsWith(".md"))) diskStems.push(basename(f, ".md"));
 const graphStems = cases.map(c => c.id.slice(5)).sort();
 if (JSON.stringify(graphStems) !== JSON.stringify(diskStems.sort())) errs.push("V11 case set mismatch");
 

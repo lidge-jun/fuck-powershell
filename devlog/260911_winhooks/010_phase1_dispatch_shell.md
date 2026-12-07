@@ -10,7 +10,7 @@ this machine or explicitly attributed. Raw output: `001_audit_and_measurements.m
 
 ## Files
 
-### NEW `cases/args-quoting/ps-quoted-path-is-expression.md`
+### NEW `cases/windows/args-quoting/ps-quoted-path-is-expression.md`
 
 `repro: verified` — the full three-dispatcher matrix was reproduced here.
 
@@ -65,7 +65,7 @@ ontology:
   on a machine whose user drives the one it never reached. Then point at
   `msys-rewrites-slash-args`: `cmd /c` is not unconditionally safe either.
 
-### NEW `cases/args-quoting/msys-rewrites-slash-args.md`
+### NEW `cases/windows/args-quoting/msys-rewrites-slash-args.md`
 
 `repro: verified`.
 
@@ -113,7 +113,7 @@ ontology:
   win-hooks does exactly that — its Codex hook reference carries `cmd /c` and its Claude
   one deliberately does not, because Claude's chain can include Git Bash.
 
-### NEW `cases/args-quoting/cmd-star-ignores-shift.md`
+### NEW `cases/windows/args-quoting/cmd-star-ignores-shift.md`
 
 `repro: verified`. Retitled after audit: the eight-argument ceiling is a consequence of
 the workaround, not a cmd.exe limit.
@@ -166,7 +166,7 @@ none: the ninth argument simply is not there.
   in `run.mjs`, so nothing shifts and the cap disappears. For anyone keeping the positional
   form, quote each `"%~2"` so an argument containing spaces survives.
 
-### NEW `cases/parsing/cmd-rem-substitutes-parameters.md`
+### NEW `cases/windows/parsing/cmd-rem-substitutes-parameters.md`
 
 `repro: verified`. **This case is the opposite of what both the plan and the reviewer
 expected**, and the measurement is the whole point of it.

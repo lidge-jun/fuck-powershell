@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        One landmine per issue. An issue becomes a case file under `cases/<category>/`,
+        One landmine per issue. An issue becomes a case file under `cases/<os>/<category>/`,
         so the sections below map directly onto the case schema. An issue without a
         reproduction or a citation stays open as a war story until evidence exists.
   - type: input

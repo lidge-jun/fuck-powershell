@@ -265,3 +265,17 @@ These rules override any looser wording above.
 | 4 skill loses evidence | Folded: `Applies`/`Seen on` lines, sync-ontology scope stated. |
 | 5 contracts and CI | Folded: `getCase` shape, `excluded` shape and counting, scoped `full:true`, generator tests and CI drift check. |
 
+
+## Amendment (owner, 2026-12-07): OS folders
+
+D1 is superseded. The owner asked for the corpus to be split by OS once macOS and Linux cases
+arrived: `cases/windows/<category>/`, `cases/macos/<category>/`, `cases/linux/<category>/`, and
+`cases/cross-platform/<category>/` for a case whose `os` names more than one OS. The folder is
+derived from `os` (`osFolder()` in scripts/lib/platform.mjs) and lint fails when they disagree, so
+the field stays the source of truth and the folder cannot drift. `buildGraph`, the corpus signature
+and V11 walk exactly that depth; docs routes stay `/cases/<category>/<id>/`. Before the move, every
+case written before this schema was re-audited for its OS from its own evidence (re-audit lanes per
+category, then a coordinator pass); 15 gained macOS and/or Linux, each with a reproduced run on
+macOS 26.6.2 arm64 or a cited source, and the rest stayed Windows-only with per-case notes.
+The not-observed rule also counts a verified Windows side as an observed OS.
+

@@ -33,13 +33,13 @@ A package installation fails because the repository returns HTTP 404 for an inde
 
 expect(received).toBe(expected) with Expected/Received differing — the test ran to its assertion and the observed value was wrong, as opposed to a crash, timeout, or setup error.
 
-[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux)
+[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
 
 ## bad-interpreter
 
 A POSIX exec layer reports the shebang target as missing, usually 'bad interpreter: No such file or directory', naming an interpreter that exists. A trailing carriage return inside the name is the usual cause.
 
-[autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/)
+[autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/) (windows, macos, linux)
 
 ## bun-placeholder-exit-216
 
@@ -51,7 +51,7 @@ Running Bun's npm executable placeholder on Windows is reported to exit 216 and 
 
 A parent reports a child-process harness failure after the child closes before sending the expected protocol result.
 
-[child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/) · [systemd-service-stop-kills-detached-child](/fuck-powershell/cases/services/systemd-service-stop-kills-detached-child/) (linux)
+[systemd-service-stop-kills-detached-child](/fuck-powershell/cases/services/systemd-service-stop-kills-detached-child/) (linux) · [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
 
 ## clixml-error-stream
 
@@ -111,7 +111,7 @@ Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR
 
 File or command not found — on Windows often a PATHEXT/extension resolution miss, not a missing file.
 
-[get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
+[xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
 
 ## envvar-not-found
 
@@ -123,7 +123,7 @@ Windows error 203 reports a missing environment variable.
 
 Operation not permitted — including WindowsApps appExecLink spawn denials.
 
-[killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/) · [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/) · [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/) · [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/) · [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/) · [wsl-unc-rejects-nt-acl](/fuck-powershell/cases/env-paths/wsl-unc-rejects-nt-acl/) · [tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-grant-follows-binary-path/) (macos) · [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos)
+[tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-grant-follows-binary-path/) (macos) · [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos) · [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/) · [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/) · [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/) · [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/) · [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/) · [wsl-unc-rejects-nt-acl](/fuck-powershell/cases/env-paths/wsl-unc-rejects-nt-acl/)
 
 ## excluded-port-bind-eacces
 
@@ -135,7 +135,7 @@ A TCP bind reports access denied for a port covered by a Windows exclusion, even
 
 A handled or meaningless exit code propagates into step/process failure.
 
-[file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [bun-windows-exit-code-truncation](/fuck-powershell/cases/exit-codes/bun-windows-exit-code-truncation/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [winget-already-installed-nonzero](/fuck-powershell/cases/exit-codes/winget-already-installed-nonzero/)
+[pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) (windows, macos, linux) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [bun-windows-exit-code-truncation](/fuck-powershell/cases/exit-codes/bun-windows-exit-code-truncation/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [winget-already-installed-nonzero](/fuck-powershell/cases/exit-codes/winget-already-installed-nonzero/)
 
 ## failed-to-connect-to-bus
 
@@ -171,7 +171,7 @@ cmd.exe rejects a %~ batch-parameter substitution it cannot resolve, reports the
 
 Downstream JSON parse failure after the shell shredded quoted arguments.
 
-[backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/) · [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/)
+[windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/) (windows, macos) · [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/)
 
 ## invalid-url-scheme
 
@@ -267,7 +267,7 @@ Parameter binding failure — often an alias hijack or interpolated/mangled argu
 
 PowerShell parser rejection — e.g. && on 5.1.
 
-[ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
+[prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/) (windows, macos) · [ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
 
 ## pnpm-invalid-patch
 
@@ -309,7 +309,7 @@ A service query cannot be classified and the caller reports an unknown state des
 
 A Git operation using an SSH transport fails when the SSH command cannot use the intended identity or arguments.
 
-[git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/)
+[git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/) (windows, macos)
 
 ## ssh-invalid-quotes
 
@@ -321,7 +321,7 @@ An SSH client reports invalid quotes while parsing an option or configuration in
 
 An interpreter reports a syntax error in a file that is valid in the language it was actually written in, because something else chose which interpreter would run it.
 
-[caller-picks-interpreter-not-shebang](/fuck-powershell/cases/env-paths/caller-picks-interpreter-not-shebang/)
+[caller-picks-interpreter-not-shebang](/fuck-powershell/cases/env-paths/caller-picks-interpreter-not-shebang/) (windows, macos)
 
 ## tar-extraction-failed
 

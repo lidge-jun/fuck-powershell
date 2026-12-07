@@ -55,8 +55,8 @@ import { writeFileSync } from "node:fs";
 import { MAC_CASE } from "./helpers.mjs";
 function macFixture(t) {
   const root = fixture(t);
-  mkdirSync(join(root, "cases", "processes"), { recursive: true });
-  writeFileSync(join(root, "cases", "processes", "fixture-macos-spawn.md"), MAC_CASE);
+  mkdirSync(join(root, "cases", "macos", "processes"), { recursive: true });
+  writeFileSync(join(root, "cases", "macos", "processes", "fixture-macos-spawn.md"), MAC_CASE);
   return root;
 }
 test("search, errors, preflight and case honor --os and --platform", t => {

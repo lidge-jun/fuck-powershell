@@ -4,6 +4,8 @@
 // Design: devlog/261207_macos_linux/000_design.md.
 
 export const OSES = ["windows", "macos", "linux"];
+// cases/<folder>/<category>/<id>.md: one OS folder per OS, cross-platform when a case names several.
+export const OS_FOLDERS = [...OSES, "cross-platform"];
 export const DEFAULT_OS = ["windows"];
 
 const RANGE_FACETS = { macos: "macos", windows: "windows", kernel: "linux" };
@@ -86,6 +88,9 @@ export function normalizeCase(fm = {}) {
   }
   return { os, applies, verifiedOn: list(fm.verified_on).map(String) };
 }
+export function osFolder(c) {
+  return c.os.length > 1 ? "cross-platform" : c.os[0];
+}
 export function isDefaultCase(c) {
   return c.os.length === 1 && c.os[0] === "windows" && !Object.keys(c.applies).length;
 }
@@ -161,7 +166,8 @@ export function checkCaseSchema(fm, refs = []) {
   for (const o of os.filter(o => o !== "windows")) {
     if (!covered.has(o)) errs.push("verified_on must cover " + o + " (\"" + o + " <version facts> · <provenance>\")");
   }
-  const observed = [...covered.values()].includes("observed");
+  // A verified Windows side counts as an observed OS too (Windows cases carry no verified_on).
+  const observed = [...covered.values()].includes("observed") || (os.includes("windows") && fm.repro === "verified");
   for (const [o, state] of covered) {
     if (state === "not-observed" && fm.repro !== "historical" && !observed) errs.push("verified_on: " + o + " not-observed needs repro: historical or another observed os");
   }

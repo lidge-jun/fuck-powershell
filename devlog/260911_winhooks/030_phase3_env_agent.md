@@ -10,7 +10,7 @@ originally borrowed are defined for a different failure.
 
 ## Files
 
-### NEW `cases/aliases/bash-on-path-may-be-wsl.md`
+### NEW `cases/windows/aliases/bash-on-path-may-be-wsl.md`
 
 Rescoped after audit. The original title claimed the bash on your PATH *is* the WSL
 launcher, which is false on any machine with Git for Windows — including this one, where
@@ -88,7 +88,7 @@ ontology:
 - **Contrast** — `timeout-is-not-a-command-wrapper` is the same shape one binary over: a
   stock Windows executable with a familiar POSIX name that is not that tool.
 
-### NEW `cases/env-paths/windowsapps-python3-stub-needs-probe.md`
+### NEW `cases/windows/env-paths/windowsapps-python3-stub-needs-probe.md`
 
 Re-caused after audit: `mechanism-appexeclink` is defined as a zero-byte reparse point
 that EPERMs on spawn. This stub does the opposite — it runs. `repro: verified`.

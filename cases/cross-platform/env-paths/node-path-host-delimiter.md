@@ -2,12 +2,17 @@
 id: node-path-host-delimiter
 title: "node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux"
 category: env-paths
+os: [windows, macos, linux]
 versions: "both"
 failure: silent
 context: [ci, script, agent]
 source: first-party
 repro: verified
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
+  - "linux version-unrecorded · lidge-jun/codexclaw@5c03acb"
 refs:
+  - https://github.com/lidge-jun/codexclaw/commit/5c03acb
   - https://github.com/lidge-jun/fuck-powershell/issues/5
   - https://github.com/lidge-jun/cli-jaw/commit/80b3d4ab039b9fc9e6d7029734c7cdd573e335e8
   - https://github.com/lidge-jun/opencodex/pull/5634
@@ -25,6 +30,8 @@ ontology:
 # node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux
 
 ## Symptom
+
+OBSERVED: On macOS 26.6.2 arm64 with Node v26.14.0, `node -e 'const p=require("node:path"); console.log(JSON.stringify({host:p.delimiter,windows:p.win32.delimiter,split:"C:\\a;C:\\b".split(p.delimiter)}))'` produced `{"host":":","windows":";","split":["C","\\a;C","\\b"]}`. The host delimiter also splits the drive colons. The Linux/WSL occurrence is reported in the real-world hit below.
 
 Windows PATH-resolution code is correct on Windows and silently resolves
 **nothing** when the same function is exercised from Linux — a unit test, a CI

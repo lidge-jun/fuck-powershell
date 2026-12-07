@@ -73,7 +73,7 @@ Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-mer
 
 Prepending text before a leading BOM moves document metadata into the content.
 
-Cases: [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/)
+Cases: [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/) (windows, macos)
 
 ## bom sniffing
 
@@ -127,13 +127,13 @@ Cases: [bun-ps-windowstyle-argv](/fuck-powershell/cases/args-quoting/bun-ps-wind
 
 On Windows the interpreter is chosen by the caller, by file association, or by PATHEXT, and none of them reads the shebang. A file can be valid in one language and executed as another.
 
-Cases: [caller-picks-interpreter-not-shebang](/fuck-powershell/cases/env-paths/caller-picks-interpreter-not-shebang/)
+Cases: [caller-picks-interpreter-not-shebang](/fuck-powershell/cases/env-paths/caller-picks-interpreter-not-shebang/) (windows, macos)
 
 ## case-insensitive filesystem, case-sensitive containers
 
 NTFS matches paths without regard to case while preserving the casing written, so two spellings name one file, but every ordinary string container treats them as distinct keys and the same lowercasing fix would be wrong on a case-sensitive filesystem.
 
-Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sensitive-map/)
+Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sensitive-map/) (windows, macos)
 
 ## Windows directory case sensitivity
 
@@ -163,7 +163,7 @@ Cases: [cmd-date-parentheses-break-block](/fuck-powershell/cases/parsing/cmd-dat
 
 Any command line routed through cmd.exe is re-tokenized; metacharacters and newlines inside arguments become command syntax.
 
-Cases: [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/) · [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/)
+Cases: [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/) (windows, macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/)
 
 ## cold module autoload discovery
 
@@ -199,7 +199,7 @@ Cases: [windowstyle-hidden-vs-windowshide](/fuck-powershell/cases/args-quoting/w
 
 Windows tools end lines with CRLF, so splitting text on LF alone leaves a trailing CR on every line; exact comparisons and anchored patterns then fail against a character that is invisible in editors, diffs, and terminal output.
 
-Cases: [autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/) · [lf-pure-transform-mixes-eol](/fuck-powershell/cases/encoding/lf-pure-transform-mixes-eol/) · [split-n-leaves-cr](/fuck-powershell/cases/encoding/split-n-leaves-cr/)
+Cases: [autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/) (windows, macos, linux) · [lf-pure-transform-mixes-eol](/fuck-powershell/cases/encoding/lf-pure-transform-mixes-eol/) (windows, macos) · [split-n-leaves-cr](/fuck-powershell/cases/encoding/split-n-leaves-cr/) (windows, macos) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/)
 
 ## culture parsing
 
@@ -301,7 +301,7 @@ Cases: [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/
 
 Exit codes cross process/host boundaries by convention, not guarantee: hosts, wrappers, and CI steps each apply their own rule.
 
-Cases: [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/) · [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [start-process-null-exitcode](/fuck-powershell/cases/exit-codes/start-process-null-exitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
+Cases: [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) (windows, macos, linux) · [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/) · [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [start-process-null-exitcode](/fuck-powershell/cases/exit-codes/start-process-null-exitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
 
 ## Explorer slash switch parsing
 
@@ -349,7 +349,7 @@ Cases: [autocrlf-invalid-pnpm-patch](/fuck-powershell/cases/encoding/autocrlf-in
 
 Git interprets GIT_SSH_COMMAND as a shell command string, so unquoted spaces and shell escapes in an interpolated argument change the arguments received by the SSH program.
 
-Cases: [git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/)
+Cases: [git-ssh-command-windows-key-path](/fuck-powershell/cases/args-quoting/git-ssh-command-windows-key-path/) (windows, macos)
 
 ## Git can check out a symbolic link as a plain file containing its target
 
@@ -391,7 +391,7 @@ Cases: [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-e
 
 node:path join and separator behavior follows the host OS unless posix or win32 is selected explicitly, so host-built fixture paths can disagree with paths for a simulated platform.
 
-Cases: [node-path-host-delimiter](/fuck-powershell/cases/env-paths/node-path-host-delimiter/)
+Cases: [node-path-host-delimiter](/fuck-powershell/cases/env-paths/node-path-host-delimiter/) (windows, macos, linux)
 
 ## host vs pipeline
 
@@ -439,7 +439,7 @@ Cases: [convertto-json-depth-two](/fuck-powershell/cases/parsing/convertto-json-
 
 A leading UTF-8 BOM decoded as U+FEFF is not accepted by JSON.parse as JSON whitespace.
 
-Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/)
+Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/) (windows, macos)
 
 ## launchctl domain query ambiguity
 
@@ -673,13 +673,13 @@ Cases: [if-nativecmd-truthiness](/fuck-powershell/cases/exit-codes/if-nativecmd-
 
 PATH list separator is host-dependent (';' Windows, ':' POSIX); colon-joined lists corrupt drive-letter entries.
 
-Cases: [node-path-host-delimiter](/fuck-powershell/cases/env-paths/node-path-host-delimiter/) · [path-colon-not-delimiter](/fuck-powershell/cases/env-paths/path-colon-not-delimiter/)
+Cases: [node-path-host-delimiter](/fuck-powershell/cases/env-paths/node-path-host-delimiter/) (windows, macos, linux) · [path-colon-not-delimiter](/fuck-powershell/cases/env-paths/path-colon-not-delimiter/)
 
 ## pathext resolution
 
 Windows resolves extensionless command names by walking PATH entries and PATHEXT extensions in order; results differ from POSIX execvp and between resolvers.
 
-Cases: [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [timeout-is-not-a-command-wrapper](/fuck-powershell/cases/aliases/timeout-is-not-a-command-wrapper/) · [path-dot-hijacks-bare-npm](/fuck-powershell/cases/env-paths/path-dot-hijacks-bare-npm/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [pathext-exe-beats-cmd](/fuck-powershell/cases/env-paths/pathext-exe-beats-cmd/)
+Cases: [path-dot-hijacks-bare-npm](/fuck-powershell/cases/env-paths/path-dot-hijacks-bare-npm/) (windows, macos, linux) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [timeout-is-not-a-command-wrapper](/fuck-powershell/cases/aliases/timeout-is-not-a-command-wrapper/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [pathext-exe-beats-cmd](/fuck-powershell/cases/env-paths/pathext-exe-beats-cmd/)
 
 ## percent-star unshifted
 
@@ -733,7 +733,7 @@ Cases: [proxyserver-per-scheme](/fuck-powershell/cases/env-paths/proxyserver-per
 
 Python isolated mode implies ignoring PYTHON-prefixed environment variables, so environment-based encoding overrides do not configure that interpreter.
 
-Cases: [python-isolated-mode-ignores-utf8-env](/fuck-powershell/cases/encoding/python-isolated-mode-ignores-utf8-env/)
+Cases: [python-isolated-mode-ignores-utf8-env](/fuck-powershell/cases/encoding/python-isolated-mode-ignores-utf8-env/) (windows, macos)
 
 ## PATH entries may be quoted
 
@@ -1003,7 +1003,7 @@ Cases: [windows-filename-forbidden-characters](/fuck-powershell/cases/env-paths/
 
 Win32 trims trailing dots/spaces from paths at the API boundary; different runtimes normalize differently, so existence checks disagree.
 
-Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [windows-dotdot-reparse-lexical](/fuck-powershell/cases/env-paths/windows-dotdot-reparse-lexical/) · [windows-rooted-path-current-drive](/fuck-powershell/cases/env-paths/windows-rooted-path-current-drive/) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
+Cases: [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) (windows, macos) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) (windows, macos, linux) · [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [windows-dotdot-reparse-lexical](/fuck-powershell/cases/env-paths/windows-dotdot-reparse-lexical/) · [windows-rooted-path-current-drive](/fuck-powershell/cases/env-paths/windows-rooted-path-current-drive/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
 
 ## Windows child termination metadata lacks POSIX signal identity
 

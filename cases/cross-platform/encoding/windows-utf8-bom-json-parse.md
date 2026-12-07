@@ -2,11 +2,14 @@
 id: windows-utf8-bom-json-parse
 title: "A UTF-8 BOM survives Node decoding and JSON.parse rejects it"
 category: encoding
+os: [windows, macos]
 versions: "both"
 failure: hard-error
 context: [script, agent]
 source: first-party
 repro: historical
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 refs:
   - https://github.com/lidge-jun/opencodex/commit/fc0f24a57bb46ae440d29e8c1128fb9aa5a774cb
   - https://github.com/lidge-jun/opencodex/blob/fc0f24a57bb46ae440d29e8c1128fb9aa5a774cb/src/cli/config-command.ts#L168-L172
@@ -22,6 +25,8 @@ ontology:
 ## Symptom
 
 OBSERVED: the commit adds a leading-BOM removal before JSON.parse and a test for Windows UTF-8 BOM imports; it records no pre-fix Windows exception.
+
+OBSERVED: On macOS 26.6.2 arm64, Node decoded a BOM-prefixed JSON byte sequence and `JSON.parse` raised `SyntaxError`; removing the leading U+FEFF yielded `{"a":1}`.
 
 ## Repro
 

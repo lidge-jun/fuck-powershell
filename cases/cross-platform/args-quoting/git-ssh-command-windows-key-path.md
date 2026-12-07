@@ -2,6 +2,9 @@
 id: git-ssh-command-windows-key-path
 title: "a Windows key path in GIT_SSH_COMMAND is parsed as shell words"
 category: args-quoting
+os: [windows, macos]
+verified_on:
+  - "macos 26.6.2 · first-party probe 2026-12-07"
 versions: "both"
 failure: hard-error
 context: [script, ci]
@@ -81,3 +84,7 @@ using a real remote.
 No Windows execution was performed in this round. The source test verifies a
 constructed string, not the actual invocation of SSH; the local capture repro and
 its expected output are inferred from the cited change.
+
+## macOS evidence
+
+OBSERVED on macOS 26.6.2: `GIT_SSH_COMMAND='printf "<%s>\n" -i /tmp/key with space >&2; false' GIT_SSH_VARIANT=ssh git ls-remote ssh://example.invalid/repo` printed `<-i>`, `</tmp/key>`, `<with>`, `<space>` on separate lines, then Git reported that it could not read the remote repository. The deliberate `false` prevented any network connection. An unquoted Unix path with spaces is likewise split; the Windows backslash-path example differs.

@@ -2,7 +2,7 @@
 
 **A local failure-intelligence engine for coding agents on Windows, macOS and Linux.**
 
-228 reproducible cases of shell & process landmines (207 Windows, 21 macOS and Linux) — alias traps, spawn
+228 reproducible cases of shell & process landmines (192 Windows, 10 macOS, 11 Linux, 15 cross-platform) — alias traps, spawn
 semantics, PATH/PATHEXT resolution, encodings, exit codes, cmd.exe re-parsing,
 mandatory file locking, CRLF residue, localized tool output, process-tree
 termination, PowerShell 5.1 legacy behavior — bound into a typed ontology
@@ -130,8 +130,9 @@ last update attempt is recorded).
 
 ## Platforms
 
-A case without an `os` key is a Windows case, which is how every case before macOS and
-Linux support reads. A macOS or Linux case names its OS, narrows where it applies, and
+A case without an `os` key is a Windows case. Files sit in an OS folder that lint keeps in
+step with `os`: `cases/windows/`, `cases/macos/`, `cases/linux/`, and `cases/cross-platform/` for
+a case that names more than one OS. A macOS or Linux case names its OS, narrows where it applies, and
 records where it was seen:
 
 ```yaml
@@ -185,7 +186,8 @@ rerun the install after any corpus change. `--check` is what tells you it is sta
 ## Browse
 
 - **Cases**: [cases/](cases/) — one markdown file per landmine, organized as
-  `cases/<category>/<id>.md`, YAML frontmatter (category, OS and applicability,
+  `cases/<os>/<category>/<id>.md` (`windows`, `macos`, `linux`, or `cross-platform` when
+  a case names several OSes), YAML frontmatter (category, OS and applicability,
   failure mode, context, ontology edges). 13 categories, from `aliases` to
   `services`.
 - **Docs site**: [lidge-jun.github.io/fuck-powershell](https://lidge-jun.github.io/fuck-powershell/)
@@ -200,7 +202,7 @@ rerun the install after any corpus change. `--check` is what tells you it is sta
 ## Case schema
 
 ```yaml
-id: curl-alias                 # must equal filename stem, unique; file lives in cases/<category>/
+id: curl-alias                 # must equal filename stem, unique; file lives in cases/<os>/<category>/
 title: curl silently becomes Invoke-WebRequest
 category: aliases              # aliases|args-quoting|streams|encoding|exit-codes|versions|env-paths|ci-agents|collections|parsing|permissions|processes|services (must match folder)
 os: [windows]                  # optional; absent means [windows]; see Platforms
@@ -227,7 +229,7 @@ failure you survive is corpus material while the evidence is still on your scree
 2. **File the issue** with `.github/ISSUE_TEMPLATE/landmine.yml` — Symptom /
    Repro / Cause / Workaround, plus a control run that works. One landmine per issue.
    `gh issue create --repo lidge-jun/fuck-powershell --template landmine.yml`
-3. **Convert to a case** under `cases/<category>/<id>.md`, citing the issue URL in
+3. **Convert to a case** under `cases/<os>/<category>/<id>.md`, citing the issue URL in
    `refs`. Then `bun scripts/lint-cases.mjs` and `bun scripts/build-graph.mjs &&
    bun scripts/validate-graph.mjs`.
 4. **Regenerate and reinstall**: `bun scripts/build-skill.mjs` then

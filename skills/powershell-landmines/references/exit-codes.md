@@ -791,6 +791,9 @@ report success is what makes the process report corruption.
 
 # A handled $LASTEXITCODE still fails your CI step
 
+Applies: windows · macos · linux · shell pwsh · env ci
+Seen on: macos not-observed · GitHub documents the pwsh runner wrapper for all platforms; linux not-observed · GitHub documents the pwsh runner wrapper for all platforms
+
 ## Symptom
 
 A `shell: pwsh` GitHub Actions step runs a native command whose non-zero exit is
@@ -807,6 +810,8 @@ correctly, prints the right message... and the step still fails red.
     if ($LASTEXITCODE -ne 0) { Write-Host "task removed - OK" }
     # step exits 1 anyway: the last native exit code leaks into the step result
 ```
+
+INFERRED: On macOS and Linux, a GitHub Actions `pwsh` step using a native command available on that platform can encounter the same handled-status failure; `schtasks` is Windows-specific. GitHub documents `pwsh` for all platforms and the runner’s appended exit-code check.
 
 ## Cause
 

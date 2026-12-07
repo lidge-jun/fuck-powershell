@@ -3,8 +3,9 @@ title: Case schema
 description: The YAML frontmatter schema every case must pass.
 ---
 
-One markdown file per case at `cases/<category>/<id>.md`, validated by
-`bun scripts/lint-cases.mjs` (folder must match the frontmatter category).
+One markdown file per case at `cases/<os>/<category>/<id>.md`, validated by
+`bun scripts/lint-cases.mjs` (the OS folder must match `os`: `windows`, `macos`, `linux`, or
+`cross-platform` for several; the category folder must match `category`).
 
 ```yaml
 id: curl-alias                 # equals filename stem, unique

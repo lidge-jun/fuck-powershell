@@ -2,12 +2,21 @@
 id: pwsh-leaks-lastexitcode
 title: "A handled $LASTEXITCODE still fails your CI step"
 category: exit-codes
+os: [windows, macos, linux]
+applies:
+  shell: [pwsh]
+  env: [ci]
+verified_on:
+  - "macos not-observed · GitHub documents the pwsh runner wrapper for all platforms"
+  - "linux not-observed · GitHub documents the pwsh runner wrapper for all platforms"
 versions: "7.x"
 failure: misleading-error
 context: [ci]
 source: first-party
 repro: verified
 refs:
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference
+  - https://github.com/github/docs/blob/main/data/reusables/actions/supported-shells.md
   - https://github.com/lidge-jun/opencodex/commit/d0b5989b7986c22e8539bf82544cfeb9bfebbe8c
 ontology:
   affects: [shell-pwsh-7, env-actions-runner]
@@ -35,6 +44,8 @@ correctly, prints the right message... and the step still fails red.
     if ($LASTEXITCODE -ne 0) { Write-Host "task removed - OK" }
     # step exits 1 anyway: the last native exit code leaks into the step result
 ```
+
+INFERRED: On macOS and Linux, a GitHub Actions `pwsh` step using a native command available on that platform can encounter the same handled-status failure; `schtasks` is Windows-specific. GitHub documents `pwsh` for all platforms and the runner’s appended exit-code check.
 
 ## Cause
 

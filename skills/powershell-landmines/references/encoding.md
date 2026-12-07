@@ -29,6 +29,9 @@ No Windows reproduction was run in this lane. The cited commit reports the error
 
 # your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing
 
+Applies: windows · macos · linux
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07; linux version-unrecorded · https://github.com/seebom-labs/BOMHort/issues/698
+
 ## Symptom
 
 ```
@@ -42,6 +45,8 @@ of the same shell.
 
 It appears on the CI runner, in the container, or under WSL. It never appears on
 the Windows machine that produced it, and that asymmetry is the real subject here.
+
+OBSERVED: On macOS 26.6.2 arm64, a CRLF shebang targeting `/bin/sh` failed with `bad interpreter: /bin/sh^M` (exit 127). A Linux container incident likewise reported `/bin/bash^M: bad interpreter` after a Windows CRLF checkout.
 
 ## Repro
 
@@ -472,6 +477,9 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 
 # editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 Your tool edits a config file — injects a section, removes a block, rewrites a
@@ -485,6 +493,8 @@ key — and the result looks perfect. Then, days later:
   reports success and removes nothing
 
 The file is now half CRLF and half LF, and nothing in your editor shows it.
+
+OBSERVED: On macOS 26.6.2 arm64, the same Node string transform produced mixed CRLF and LF: `"a=1\r\ninjected=true\nb=2\r\n"`.
 
 ## Repro
 
@@ -609,9 +619,14 @@ default to BOM-less UTF-8, so the same script writes different bytes per runtime
 
 # Prepending text can move a UTF-8 BOM into a config document
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 OBSERVED: the source says generated lines moved a TOML BOM to byte 58 and the next parse failed with `Expected a key but found (0xEF)` after a write reported success. The commit does not establish that this occurred on Windows.
+
+OBSERVED: On macOS 26.6.2 arm64, Bun rejected the same inserted U+FEFF with `SyntaxError TOML Parse error: Expected a key but found (0xEF)`.
 
 ## Repro
 
@@ -635,11 +650,16 @@ The cited evidence does not establish an observed failure on Windows or Windows 
 
 # Python isolated mode ignores the UTF-8 environment override
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 OBSERVED: The cited source comment says the Azure CLI launcher's `-I` implies `-E`, so `PYTHONUTF8` and `PYTHONIOENCODING` are ignored, and that the ANSI code page loses text it cannot encode. The change invokes a known installation's Python with `-X utf8`. The commit does not record a live Windows failure or exact output.
 
 INFERRED: Setting `PYTHONUTF8=1` in the parent can appear to work for ordinary Python launches but not for a launcher using `-I`. On a Windows system whose default is not UTF-8, output may therefore use an unexpected encoding.
+
+OBSERVED: On macOS 26.6.2 arm64, `PYTHONUTF8=1` yielded UTF-8 mode flags `1`, `0`, and `1` for ordinary, isolated, and explicitly UTF-8 isolated Python respectively; actual output encoding still depends on configuration.
 
 ## Repro
 
@@ -1005,6 +1025,9 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 
 # splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 A line parser that works on every file you wrote yourself silently mis-parses a
@@ -1016,6 +1039,8 @@ lines later.
 Nothing errors. The text is right there in your editor, the closing line looks
 identical to the one you are matching, and `console.log` prints it back looking
 correct. Diff views, terminals, and log aggregators all render CR as nothing.
+
+OBSERVED: On macOS 26.6.2 arm64, splitting CRLF input on LF in Node left `"BEGIN\r"`, and comparison with `"BEGIN"` returned `false`.
 
 ## Repro
 
@@ -1241,9 +1266,14 @@ It is a correction to that case's workaround section as much as a new landmine.
 
 # A UTF-8 BOM survives Node decoding and JSON.parse rejects it
 
+Applies: windows · macos
+Seen on: macos 26.6.2 arm64 · first-party probe 2026-12-07
+
 ## Symptom
 
 OBSERVED: the commit adds a leading-BOM removal before JSON.parse and a test for Windows UTF-8 BOM imports; it records no pre-fix Windows exception.
+
+OBSERVED: On macOS 26.6.2 arm64, Node decoded a BOM-prefixed JSON byte sequence and `JSON.parse` raised `SyntaxError`; removing the leading U+FEFF yielded `{"a":1}`.
 
 ## Repro
 

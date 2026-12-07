@@ -2,11 +2,14 @@
 id: split-n-leaves-cr
 title: "splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches"
 category: encoding
+os: [windows, macos]
 versions: "both"
 failure: silent
 context: [script, ci, agent]
 source: first-party
 repro: historical
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/20
   - https://github.com/lidge-jun/codexclaw/commit/2c3801a1bf2a72aa83cdbf15a71fd0fbf224de25
@@ -31,6 +34,8 @@ lines later.
 Nothing errors. The text is right there in your editor, the closing line looks
 identical to the one you are matching, and `console.log` prints it back looking
 correct. Diff views, terminals, and log aggregators all render CR as nothing.
+
+OBSERVED: On macOS 26.6.2 arm64, splitting CRLF input on LF in Node left `"BEGIN\r"`, and comparison with `"BEGIN"` returned `false`.
 
 ## Repro
 

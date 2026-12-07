@@ -2,6 +2,9 @@
 id: esm-is-main-file-url
 title: "the is-main guard built by concatenating file:// with argv[1] can never be true on Windows, so your CLI exits 0 doing nothing"
 category: env-paths
+os: [windows, macos]
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 versions: "both"
 failure: silent
 context: [script, ci, agent]
@@ -115,3 +118,11 @@ Worth its own entry because the failure is silent and exit-0. The corpus's other
 path traps are about *finding* things — `node-path-host-delimiter` is the PATH-list
 separator, `pathext-bare-name-enoent` is extension resolution. This one is about
 *identity*: two spellings of the same file that Windows makes unequal.
+
+## macOS observation (2026-12-07)
+
+OBSERVED: On macOS a space in the script path makes the concatenated file URL differ because import.meta.url percent-encodes it; plain POSIX paths without special characters can still match. On macOS 26.6.2 arm64 with Node v26.14.0, the following isolated probe returned `guard: false exit: 0`:
+
+```sh
+node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"main.mjs");fs.writeFileSync(f,"console.log(import.meta.url === `file://${process.argv[1]}`)\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("guard:",r.stdout.trim(),"exit:",r.status);fs.rmSync(d,{recursive:true,force:true})'
+```

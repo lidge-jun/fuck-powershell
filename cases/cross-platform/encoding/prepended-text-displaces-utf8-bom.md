@@ -2,11 +2,14 @@
 id: prepended-text-displaces-utf8-bom
 title: "Prepending text can move a UTF-8 BOM into a config document"
 category: encoding
+os: [windows, macos]
 versions: "both"
 failure: hard-error
 context: [script, agent]
 source: first-party
 repro: historical
+verified_on:
+  - "macos 26.6.2 arm64 · first-party probe 2026-12-07"
 refs:
   - https://github.com/lidge-jun/opencodex/commit/583f5a2717277902e478fac68ae3d5489f2e0b6c
   - https://github.com/lidge-jun/opencodex/blob/583f5a2717277902e478fac68ae3d5489f2e0b6c/src/codex/prompt-layers.ts#L538-L553
@@ -21,6 +24,8 @@ ontology:
 ## Symptom
 
 OBSERVED: the source says generated lines moved a TOML BOM to byte 58 and the next parse failed with `Expected a key but found (0xEF)` after a write reported success. The commit does not establish that this occurred on Windows.
+
+OBSERVED: On macOS 26.6.2 arm64, Bun rejected the same inserted U+FEFF with `SyntaxError TOML Parse error: Expected a key but found (0xEF)`.
 
 ## Repro
 

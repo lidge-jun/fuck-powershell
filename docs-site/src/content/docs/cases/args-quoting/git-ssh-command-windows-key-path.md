@@ -1,15 +1,15 @@
 ---
 title: "a Windows key path in GIT_SSH_COMMAND is parsed as shell words"
-description: "args-quoting landmine — hard-error (both)"
+description: "args-quoting landmine — hard-error (windows · macos)"
 sidebar:
   label: "git ssh command windows key PATH"
 ---
 
 <p class="case-eyebrow">args quoting · case</p>
 
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-ssh-command-shell">git-ssh-command-shell</a></div>
+<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-ssh-command-shell">git-ssh-command-shell</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">SSH COMMAND FAILURE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git ssh command shell</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">quote git ssh argument</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">SSH COMMAND FAILURE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git ssh command shell</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">quote git ssh argument</span></span></div></div>
 
 ## Symptom
 
@@ -70,6 +70,10 @@ using a real remote.
 No Windows execution was performed in this round. The source test verifies a
 constructed string, not the actual invocation of SSH; the local capture repro and
 its expected output are inferred from the cited change.
+
+## macOS evidence
+
+OBSERVED on macOS 26.6.2: `GIT_SSH_COMMAND='printf "<%s>\n" -i /tmp/key with space >&2; false' GIT_SSH_VARIANT=ssh git ls-remote ssh://example.invalid/repo` printed `<-i>`, `</tmp/key>`, `<with>`, `<space>` on separate lines, then Git reported that it could not read the remote repository. The deliberate `false` prevented any network connection. An unquoted Unix path with spaces is likewise split; the Windows backslash-path example differs.
 
 ## Refs
 
