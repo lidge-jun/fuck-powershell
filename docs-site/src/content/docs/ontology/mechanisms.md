@@ -399,6 +399,24 @@ On Windows fsync is FlushFileBuffers, which requires a handle opened with GENERI
 
 Cases: [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/)
 
+## mechanism-fsevents-delayed-delivery
+
+Asynchronous FSEvents notifications may arrive after a short deadline, making an event-driven test time out.
+
+Cases: [macos-fsevents-delayed-delivery](/fuck-powershell/cases/env-paths/macos-fsevents-delayed-delivery/) (macos)
+
+## mechanism-fsevents-start-gap
+
+A newly installed FSEvents watch may not yet deliver callbacks, allowing an immediate change to be missed.
+
+Cases: [macos-fsevents-startup-race](/fuck-powershell/cases/env-paths/macos-fsevents-startup-race/) (macos)
+
+## mechanism-fsevents-watch-restart
+
+A watcher backend that restarts an FSEvents stream from now when its watch set changes may lose changes during the gap.
+
+Cases: [macos-fsevents-watch-set-restart](/fuck-powershell/cases/env-paths/macos-fsevents-watch-set-restart/) (macos)
+
 ## git checkout eol
 
 Git checkout can convert LF text to CRLF, changing the bytes hashed on different machines.
@@ -597,6 +615,18 @@ A socket-owner lookup using lsof can stall while accessing filesystem metadata o
 
 Cases: [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos)
 
+## macOS ACL display names are not UIDs
+
+A resolved macOS ACL principal display name is a directory record name and does not independently establish a numeric UID.
+
+Cases: [macos-acl-display-names-not-uid](/fuck-powershell/cases/permissions/macos-acl-display-names-not-uid/) (macos)
+
+## macOS dynamic proxy store
+
+Effective session proxy settings can differ from per-network-service proxy preferences.
+
+Cases: [macos-dynamic-system-proxy-not-networksetup](/fuck-powershell/cases/env-paths/macos-dynamic-system-proxy-not-networksetup/) (macos)
+
 ## mandatory file locking
 
 Windows enforces file locks at the OS level: a handle opened without FILE_SHARE_DELETE blocks deletes and renames until it closes, where POSIX unlink only removes a name and lets the data outlive its last reference.
@@ -789,6 +819,12 @@ Cases: [cmd-star-ignores-shift](/fuck-powershell/cases/args-quoting/cmd-star-ign
 
 Cases: [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
 
+## platform executable layout
+
+An executable path available on one platform may be absent on another.
+
+Cases: [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos)
+
 ## port probe race
 
 Closing a probe socket before a later bind leaves the port available to competing binders.
@@ -969,6 +1005,24 @@ A process may catch or ignore SIGTERM, so delivery does not guarantee its exit.
 
 Cases: [sigterm-ignored-needs-kill-escalation](/fuck-powershell/cases/processes/sigterm-ignored-needs-kill-escalation/) (linux)
 
+## mechanism-sqlite-nofollow-parent
+
+SQLite no-follow opening rejects a symlink in a database path, including a symlinked parent component.
+
+Cases: [sqlite-nofollow-macos-var-symlink](/fuck-powershell/cases/env-paths/sqlite-nofollow-macos-var-symlink/) (macos)
+
+## mechanism-sqlite-symlink-sidecars
+
+SQLite sidecars for a database opened through a symlink can be located beside its resolved target rather than beside the link.
+
+Cases: [sqlite-wal-symlink-realpath](/fuck-powershell/cases/env-paths/sqlite-wal-symlink-realpath/) (macos, linux)
+
+## mechanism-sqlite-wal-missing-shm
+
+A read-only SQLite connection to a WAL database can fail when shared-memory sidecars are absent and cannot be initialized.
+
+Cases: [sqlite-wal-readonly-missing-shm](/fuck-powershell/cases/env-paths/sqlite-wal-readonly-missing-shm/) (macos)
+
 ## stale apt package index
 
 A cached apt index can refer to package archives that the repository no longer serves.
@@ -1004,6 +1058,12 @@ Cases: [strictmode-missing-property](/fuck-powershell/cases/versions/strictmode-
 Double-quoted PowerShell strings interpolate $tokens; backslash is not an escape — backtick is.
 
 Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+
+## Swift SDK compiler mismatch
+
+A Swift SDK module interface can require language features unavailable in the installed compiler.
+
+Cases: [macos-swift-sdk-compiler-version-mismatch](/fuck-powershell/cases/versions/macos-swift-sdk-compiler-version-mismatch/) (macos)
 
 ## symlinked parent of new file
 
