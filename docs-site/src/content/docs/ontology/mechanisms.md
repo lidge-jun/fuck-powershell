@@ -75,6 +75,12 @@ WindowsApps store aliases are zero-byte IO_REPARSE_TAG_APPEXECLINK files that pa
 
 Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-merge-driver-sh-escapes/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/)
 
+## Apple Silicon Intel translation
+
+An Intel-only macOS executable requires Rosetta translation to run on Apple Silicon.
+
+Cases: [apple-silicon-x64-needs-rosetta](/fuck-powershell/cases/versions/apple-silicon-x64-needs-rosetta/) (macos)
+
 ## asynchronous pipe stream error
 
 An in-flight pipe write can report failure via an asynchronous stream error event.
@@ -194,6 +200,12 @@ Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sens
 A Windows directory can use case-sensitive name lookup, allowing entries that differ only by case to name distinct objects.
 
 Cases: [windows-case-sensitive-directory-lowercase](/fuck-powershell/cases/env-paths/windows-case-sensitive-directory-lowercase/)
+
+## cgroup memory limit
+
+A Linux cgroup and its ancestors can constrain memory independently of machine-wide available memory.
+
+Cases: [linux-cgroup-memory-availability](/fuck-powershell/cases/processes/linux-cgroup-memory-availability/) (linux)
 
 ## character device is not necessarily a terminal
 
@@ -530,6 +542,24 @@ Cases: [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-wind
 Git for Windows worktree cleanup is reported to follow directory junctions in older versions and leave them behind in later versions, rather than consistently unlinking them without traversing their targets.
 
 Cases: [git-worktree-remove-junction](/fuck-powershell/cases/env-paths/git-worktree-remove-junction/)
+
+## glibc-specific allocator API
+
+A native program references an allocator API available in glibc but absent from another platform runtime.
+
+Cases: [macos-glibc-malloc-trim-link](/fuck-powershell/cases/versions/macos-glibc-malloc-trim-link/) (macos)
+
+## glibc retains freed heap
+
+Freed allocations may remain in glibc allocator arenas rather than being returned immediately to the operating system.
+
+Cases: [linux-glibc-freed-memory-retained](/fuck-powershell/cases/processes/linux-glibc-freed-memory-retained/) (linux)
+
+## glibc symbol version floor
+
+Versioned glibc imports impose a minimum compatible runtime version on a Linux ELF binary.
+
+Cases: [glibc-symbol-version-runtime-floor](/fuck-powershell/cases/versions/glibc-symbol-version-runtime-floor/) (linux)
 
 ## gtk4 no atspi collection
 
@@ -993,6 +1023,12 @@ A native command in a PowerShell expression evaluates to its captured OUTPUT; if
 
 Cases: [if-nativecmd-truthiness](/fuck-powershell/cases/exit-codes/if-nativecmd-truthiness/)
 
+## package resource layout
+
+A package can install resources in a directory separate from its executable, so lookup relative to the executable alone can miss installed assets.
+
+Cases: [tauri-package-resource-path](/fuck-powershell/cases/env-paths/tauri-package-resource-path/) (linux)
+
 ## path delimiter
 
 PATH list separator is host-dependent (';' Windows, ':' POSIX); colon-joined lists corrupt drive-letter entries.
@@ -1076,6 +1112,12 @@ Cases: [detached-powershell-exits-success-without-command](/fuck-powershell/case
 At a .NET string argument boundary, Windows PowerShell can convert a null value to an empty string, changing the meaning of APIs that distinguish null from an empty path.
 
 Cases: [powershell-nullstring-file-replace](/fuck-powershell/cases/args-quoting/powershell-nullstring-file-replace/)
+
+## proc executable link after unlink
+
+Linux procfs exposes a running process executable through /proc/self/exe even if the original directory entry was unlinked, subject to procfs and access permissions.
+
+Cases: [linux-proc-self-exe-survives-unlink](/fuck-powershell/cases/processes/linux-proc-self-exe-survives-unlink/) (linux)
 
 ## variable proc TCP table size
 
@@ -1220,6 +1262,12 @@ Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-mer
 A POSIX shell drive-mount path such as /c/tool, passed as data to a native Windows process, is not automatically interpreted as C:/tool; native path resolution or executable search uses Windows path rules.
 
 Cases: [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/)
+
+## shim path recursion
+
+A saved launcher can resolve its command name through PATH back to the wrapper that invokes it, creating a cycle of exec calls.
+
+Cases: [unix-version-manager-shim-exec-recursion](/fuck-powershell/cases/processes/unix-version-manager-shim-exec-recursion/) (macos)
 
 ## signal zero permission checks
 
@@ -1381,7 +1429,7 @@ Cases: [tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-gr
 
 TCC attributes a request to the responsible process, normally the app or daemon that started the chain. When that process exits, a surviving child becomes its own responsible process and is judged by its own binary.
 
-Cases: [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos)
+Cases: [macos-disclaimed-executable-external-volume-hang](/fuck-powershell/cases/permissions/macos-disclaimed-executable-external-volume-hang/) (macos) · [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos)
 
 ## TCP send buffer hides backpressure
 
@@ -1478,6 +1526,12 @@ Cases: [sandbox-home-does-not-isolate-registry](/fuck-powershell/cases/env-paths
 Rust's std::fs::canonicalize on Windows returns extended-length \\?\C:\ or \\?\UNC\ paths. Task Scheduler, git and shells store or expect the plain Win32 form, so string comparisons fail and some tools cannot open the path.
 
 Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/)
+
+## whitespace command ambiguity
+
+A flattened process command string does not reliably mark where an executable path containing spaces ends and arguments begin.
+
+Cases: [macos-process-argv-spaces](/fuck-powershell/cases/processes/macos-process-argv-spaces/) (macos)
 
 ## win32 file id number rounding
 

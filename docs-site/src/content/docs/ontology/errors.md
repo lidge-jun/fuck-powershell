@@ -5,6 +5,12 @@ description: Symptom-first reverse index.
 
 Saw an error? Find the landmine.
 
+## abi-floor-failure
+
+A build or audit fails because a binary requires a symbol outside the supported runtime ABI.
+
+[glibc-symbol-version-runtime-floor](/fuck-powershell/cases/versions/glibc-symbol-version-runtime-floor/) (linux)
+
 ## access-denied
 
 Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1.
@@ -27,13 +33,19 @@ A socket bind fails because the requested address and port conflict with an exis
 
 An unquoted command line admits multiple possible executable paths, risking a failed launch or an unintended program.
 
-[unquoted-run-executable-path](/fuck-powershell/cases/args-quoting/unquoted-run-executable-path/)
+[macos-process-argv-spaces](/fuck-powershell/cases/processes/macos-process-argv-spaces/) (macos) · [unquoted-run-executable-path](/fuck-powershell/cases/args-quoting/unquoted-run-executable-path/)
 
 ## apt-download-404
 
 A package installation fails because the repository returns HTTP 404 for an indexed archive.
 
 [apt-package-index-stale-or-missing](/fuck-powershell/cases/env-paths/apt-package-index-stale-or-missing/) (linux)
+
+## architecture-translation-unavailable
+
+A program cannot start because its executable architecture needs a translation layer that is unavailable on the host.
+
+[apple-silicon-x64-needs-rosetta](/fuck-powershell/cases/versions/apple-silicon-x64-needs-rosetta/) (macos)
 
 ## assertion-mismatch
 
@@ -183,7 +195,7 @@ Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR
 
 File or command not found — on Windows often a PATHEXT/extension resolution miss, not a missing file.
 
-[spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux) · [debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
+[spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux) · [debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [linux-proc-self-exe-survives-unlink](/fuck-powershell/cases/processes/linux-proc-self-exe-survives-unlink/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
 
 ## envvar-not-found
 
@@ -329,6 +341,12 @@ The process is killed at start; syspolicyd logs "Terminating process due to Malw
 
 [syspolicyd-kills-binary-replaced-after-exec](/fuck-powershell/cases/permissions/syspolicyd-kills-binary-replaced-after-exec/) (macos)
 
+## missing-link-symbol
+
+A linker cannot resolve a required symbol for the target platform.
+
+[macos-glibc-malloc-trim-link](/fuck-powershell/cases/versions/macos-glibc-malloc-trim-link/) (macos)
+
 ## missing-shared-library
 
 A dynamic loader cannot find a shared library required by an executable, preventing it from starting.
@@ -339,7 +357,7 @@ A dynamic loader cannot find a shared library required by an executable, prevent
 
 A runtime reports 'Cannot find module' for a path the author never wrote, because a layer between the config and the loader rewrote it.
 
-[config-string-eats-windows-path](/fuck-powershell/cases/parsing/config-string-eats-windows-path/)
+[tauri-package-resource-path](/fuck-powershell/cases/env-paths/tauri-package-resource-path/) (linux) · [config-string-eats-windows-path](/fuck-powershell/cases/parsing/config-string-eats-windows-path/)
 
 ## mojibake
 

@@ -112,6 +112,31 @@ Distinguish ESRCH from EPERM and other errors. Preserve an unknown holder unless
 ---
 
 
+# Host available memory can overstate a cgroup allocation budget
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat@8dcff9fd71
+
+## Symptom
+
+OBSERVED on a Linux KVM VM: host `MemAvailable` was 12.4 GB while a cgroup working-set estimate left 4.7 GB under a 15.7 GB limit. The estimate counted active file cache as used and is not a precise allocation limit.
+
+## Repro
+
+Not run here. In a cgroup v2 environment compare `/proc/meminfo`'s `MemAvailable` with the applicable cgroup's `memory.max`, `memory.current`, `memory.stat` and `memory.pressure`; resolve the process membership and cgroup mount first.
+
+## Cause
+
+INFERRED: machine-wide memory availability does not encode each cgroup's hierarchical limit or its memory pressure. Reclaimable cache makes simple limit-minus-usage calculations estimates, not guarantees.
+
+## Workaround
+
+Consider all limiting ancestor cgroups as well as machine availability; expose the estimated headroom and monitor cgroup PSI. Handle unlimited `max` and missing or inaccessible controller files explicitly.
+
+
+---
+
+
 # A forked child can keep an executable writable and cause ETXTBSY
 
 Applies: linux
@@ -132,6 +157,56 @@ Linux refuses execution while the file is open for writing. The commit explains 
 ## Workaround
 
 The project writes a source file and copies it to the executable path using `cp`, waiting for that process to exit before running the target. A bounded retry limited to ETXTBSY can also handle a transient conflict, but does not fix a writer held indefinitely.
+
+
+---
+
+
+# Freed glibc heap pages can remain resident until trimmed
+
+Applies: linux · libc glibc
+Seen on: linux kernel=6.12 glibc 2.39 · goat-si/goat@53accadd75
+
+## Symptom
+
+OBSERVED on Linux: after unloading a model, the probe recorded RSS of 355–469 MB until `malloc_trim(0)` reduced it to 67 MB. This is a probe measurement, not a whole-host before-and-after result.
+
+## Repro
+
+Not run here. The linked probe runs the real model code and reports `/proc/self/status` RSS before and after unload; compare with `PROBE_TRIM=1` as described in its documentation. The exact workload and allocator state matter.
+
+## Cause
+
+INFERRED: freed allocations can stay in glibc arenas for reuse instead of immediately returning all pages to the kernel. High RSS alone does not establish a live-object leak.
+
+## Workaround
+
+Release the large live objects first, then consider `malloc_trim(0)` at an infrequent release point on Linux glibc. It only attempts to return free memory and does not guarantee a particular RSS reduction; measure the cost and result.
+
+
+---
+
+
+# A deleted running test binary cannot be relaunched by its old pathname
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat@a41dc9cf5db65220bb9ccc668f740303d35f1642
+
+## Symptom
+
+OBSERVED on Linux: a running test binary was deleted during its run, and launching the path returned by `current_exe()` failed with NotFound. The commit reports 24/24 passing runs with deletion after switching the child launch to `/proc/self/exe`.
+
+## Repro
+
+The historical test starts a test binary, unlinks its executable while it is running, then has it spawn a copy of itself using `std::env::current_exe()`. That path no longer exists. Repeat using `/proc/self/exe` from the running process. This reproduction was not run in this drafting session.
+
+## Cause
+
+The directory entry is gone, even though the running process still has its executable open. On Linux, procfs exposes that running executable at `/proc/self/exe`. The old pathname and the procfs link are different ways of locating it.
+
+## Workaround
+
+Use `/proc/self/exe` for this Linux self-relaunch when procfs is mounted and accessible. Other platforms need their own strategy; this does not preserve arbitrary files deleted from disk.
 
 
 ---
@@ -287,6 +362,31 @@ The recorded implementation creates the descriptor and applies close-on-exec in 
 ## Workaround
 
 For the policy payload the project switched to an unlinked file created with `O_CLOEXEC`. For pipes and socketpairs its backlog proposes a process-wide protocol that serializes creation through setting the flag against every participating spawn; that broader fix was still open. A lock cannot protect against spawns that bypass it.
+
+
+---
+
+
+# Splitting a process command at spaces can misidentify its executable
+
+Applies: macos
+Seen on: macos 26.6.2 arm64 · lidge-jun/opencodex#6291
+
+## Symptom
+
+OBSERVED on macOS 26.6.2: a process inventory reported 15 Electron helpers as CLI clients. A path under `Codex Framework.framework` was cut at the space, leaving a basename that matched the CLI name. The issue concerns a diagnostic list; its destructive restart selector used a different, narrower matcher.
+
+## Repro
+
+Given a flattened command beginning `/Applications/Codex.app/Contents/Frameworks/Codex Framework.framework/...`, split on whitespace and take the first token. The apparent basename becomes `Codex`, not the real helper executable. The issue records both the live process list and a direct classifier check. Not rerun here.
+
+## Cause
+
+A space is legal inside an executable path. A flattened command string does not necessarily preserve an unambiguous boundary between the path and the arguments; splitting on whitespace invents one.
+
+## Workaround
+
+Use an independently obtained executable path or a process API that retains argument boundaries, and classify that identity. Do not assume shell-style quoting is present in a process listing. The report tracks a diagnostic fix in PR 6393.
 
 
 ---
@@ -604,6 +704,31 @@ own responsible process from the start.
   a stable path (see tcc-grant-follows-binary-path).
 - Treat an immediate EPERM from a system tool after a parent restart as this case, not as a
   file permission problem.
+
+
+---
+
+
+# A saved version-manager launcher can resolve back to its wrapper
+
+Applies: macos
+Seen on: macos 26.5.2 arm64 · lidge-jun/opencodex#1439
+
+## Symptom
+
+OBSERVED on macOS 26.5.2: a `codex --help` process repeatedly executed a wrapper and a saved mise launcher without reaching the real program. It retained one PID for almost four days while accumulating CPU time.
+
+## Repro
+
+With a PATH launcher that executes `mise exec -- codex "$@"`, and no distinct concrete `codex` in the active mise toolset, rename that launcher to a backup and replace its old path with a wrapper that executes the backup. Invoking the wrapper cycles through command-name resolution back to itself. The reported run was observed; this recipe was not rerun here and can spin indefinitely.
+
+## Cause
+
+The saved launcher dynamically resolves the same command name through PATH. After wrapping, resolution can find the new wrapper; repeated `exec` replaces the process image while retaining the PID.
+
+## Workaround
+
+Resolve a distinct concrete target where possible. The issue reports a fix that combines a bounded behavioral probe, rollback, and runtime recursion guards. Ensure a failed installation preserves the original launcher.
 
 
 ---
