@@ -58,6 +58,6 @@ a Windows behavior the evidence shows. Ledger: REJECT:no-windows-mechanism with 
 | unquoted-run-executable-path | opencodex b0b884b; CreateProcessW |
 
 Citations added: redirected-ps-output-mojibake += opencodex 85a5706 (reg.exe output decoded as UTF-8:
-same mechanism, a stock tool instead of PowerShell); dot-sh-association-exits-zero += opencodex afb011f
-(the association's verb was an editor, so every probe opened the script in it).
+same mechanism, a stock tool instead of PowerShell); caller-picks-interpreter-not-shebang += opencodex afb011f
+(an extensionless shim backup went down the association path and opened in the user's editor).
 
