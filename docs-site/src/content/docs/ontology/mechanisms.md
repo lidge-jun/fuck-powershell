@@ -45,6 +45,12 @@ A Microsoft Store App Execution Alias is a real file that resolves by name and, 
 
 Cases: [windowsapps-python3-stub-needs-probe](/fuck-powershell/cases/env-paths/windowsapps-python3-stub-needs-probe/)
 
+## append handle lacks truncate access
+
+On Windows a Rust append-only file handle lacks FILE_WRITE_DATA, which SetEndOfFile requires to change the file length; appending can work while set_len is denied.
+
+Cases: [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/)
+
 ## appexeclink
 
 WindowsApps store aliases are zero-byte IO_REPARSE_TAG_APPEXECLINK files that pass stat probes but EPERM on spawn.
@@ -68,6 +74,12 @@ Cases: [bun-windows-deleted-env-stale](/fuck-powershell/cases/env-paths/bun-wind
 The Bun npm package initially contains a small executable placeholder that its postinstall replaces with the runtime. A concurrent launcher can see the path before the runtime is ready, or the placeholder can persist when scripts do not run.
 
 Cases: [bun-npm-placeholder-exit-216](/fuck-powershell/cases/versions/bun-npm-placeholder-exit-216/)
+
+## Numeric exclusive-create flags can fail to create a file in Bun on Windows
+
+Bun on Windows was reported to open a numeric O_WRONLY or O_CREAT or O_EXCL flag combination without the create bit, so an exclusive create of a new file fails with ENOENT. The string flag wx is the usual equivalent; affected Bun versions are not recorded.
+
+Cases: [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/)
 
 ## Bun Windows unreferenced drain timer
 
@@ -183,6 +195,12 @@ CI runners pick a default shell per OS (pwsh on windows-latest); unmarked run: s
 
 Cases: [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [npm-script-runs-under-cmd](/fuck-powershell/cases/ci-agents/npm-script-runs-under-cmd/)
 
+## deleted directory watch can repeat removal events
+
+A Windows directory watcher can continue reporting removals after its watched directory has disappeared, so a consumer that assumes disappearance terminates the stream can repeatedly process notifications.
+
+Cases: [windows-deleted-watch-repeats](/fuck-powershell/cases/env-paths/windows-deleted-watch-repeats/)
+
 ## detached process no console
 
 DETACHED_PROCESS (Node detached:true) starts a child with no console. CREATE_NO_WINDOW is ignored alongside it, so every console program that child later starts without its own flag gets a new, visible console.
@@ -279,6 +297,18 @@ With core.symlinks disabled, Git preserves the link text as a regular file rathe
 
 Cases: [git-symlink-checkout-plain-file](/fuck-powershell/cases/env-paths/git-symlink-checkout-plain-file/)
 
+## Git for Windows can reject NUL as the global config file
+
+Git for Windows 2.56 was reported to reject GIT_CONFIG_GLOBAL=NUL with "unable to access NUL: Invalid argument", while /dev/null, which its compatibility layer maps to the null device, works.
+
+Cases: [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
+
+## Git worktree cleanup handles Windows junctions inconsistently
+
+Git for Windows worktree cleanup is reported to follow directory junctions in older versions and leave them behind in later versions, rather than consistently unlinking them without traversing their targets.
+
+Cases: [git-worktree-remove-junction](/fuck-powershell/cases/env-paths/git-worktree-remove-junction/)
+
 ## exit races a closing handle
 
 An immediate process exit tears the runtime down without waiting for libuv to finish closing handles; a handle still in the closing state trips an assertion, which Windows surfaces as a fastfail while POSIX teardown absorbs the same race silently.
@@ -308,6 +338,12 @@ Cases: [return-does-not-mean-return](/fuck-powershell/cases/collections/return-d
 A shared windows-latest job runs several Bun/Node pools on one machine, so identical work takes 2x or more longer from one run to the next (8.5 s vs 18.7 s measured for one three-child test). Any budget sized from a single observation, and especially from a developer laptop, is inside that spread.
 
 Cases: [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/)
+
+## icacls retains explicit grants to other principals
+
+Removing inheritance and replacing grants for one principal leaves explicit ACEs for other principals in the Windows DACL.
+
+Cases: [icacls-grant-retains-other-explicit-aces](/fuck-powershell/cases/env-paths/icacls-grant-retains-other-explicit-aces/)
 
 ## iex session
 
@@ -386,6 +422,18 @@ Cases: [encodedcommand-clixml-stderr-pipe](/fuck-powershell/cases/streams/encode
 Windows offers termination of one process or of a live parent-PID tree, with no group you opted into, so killing a child orphans its descendants while a tree kill sweeps up any caller that happens to descend from the target.
 
 Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [kill-hits-one-pid-or-the-whole-tree](/fuck-powershell/cases/exit-codes/kill-hits-one-pid-or-the-whole-tree/)
+
+## Node X OK does not test a POSIX execute bit on Windows
+
+Windows Node access checks do not implement the POSIX execute mode bit, so passing X_OK is not proof that the file can be launched as a program.
+
+Cases: [node-access-x-ok-windows](/fuck-powershell/cases/env-paths/node-access-x-ok-windows/)
+
+## Node on Windows omits the no-follow open constant
+
+When a platform does not expose Node's O_NOFOLLOW constant, JavaScript bitwise coercion turns the undefined value into zero, so OR-ing it into open flags does not request refusal of a symbolic link.
+
+Cases: [node-windows-no-nofollow-flag](/fuck-powershell/cases/env-paths/node-windows-no-nofollow-flag/)
 
 ## nonspace prefix kills label
 
@@ -621,6 +669,12 @@ A Task Scheduler logon trigger without a UserId applies to any user's logon; reg
 
 Cases: [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/)
 
+## user registry is independent of redirected home
+
+Changing HOME, USERPROFILE or temporary directory variables redirects process path lookups but does not redirect the current user's Windows registry hive.
+
+Cases: [sandbox-home-does-not-isolate-registry](/fuck-powershell/cases/env-paths/sandbox-home-does-not-isolate-registry/)
+
 ## verbatim canonical path
 
 Rust's std::fs::canonicalize on Windows returns extended-length \\?\C:\ or \\?\UNC\ paths. Task Scheduler, git and shells store or expect the plain Win32 form, so string comparisons fail and some tools cannot open the path.
@@ -656,6 +710,18 @@ Cases: [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child
 On Windows Node's process kill operation emulates selected signals by terminating the target rather than delivering a catchable POSIX signal to its handler.
 
 Cases: [windows-sigterm-skips-handler](/fuck-powershell/cases/exit-codes/windows-sigterm-skips-handler/)
+
+## A POSIX mode on a secret file does not make its Windows ACL private
+
+Windows access is governed by the security descriptor and inherited DACL; the POSIX group and other bits in a Node creation mode do not encode a private Windows ACL.
+
+Cases: [windows-posix-mode-does-not-secure-acl](/fuck-powershell/cases/env-paths/windows-posix-mode-does-not-secure-acl/)
+
+## Windows temp directory environment selection differs
+
+Some runtimes choose the Windows temporary directory from TEMP or TMP rather than TMPDIR, so redirecting only TMPDIR can leave temporary files in the inherited location.
+
+Cases: [windows-temp-ignores-tmpdir](/fuck-powershell/cases/env-paths/windows-temp-ignores-tmpdir/)
 
 ## winget update not applicable status
 

@@ -9,7 +9,7 @@ Saw an error? Find the landmine.
 
 Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1.
 
-[schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
+[schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
 
 ## account-sid-mapping
 
@@ -81,7 +81,7 @@ Wrong file type for execution — e.g. attempting to CreateProcess a .ps1 script
 
 Invalid argument from spawn — on Windows typically the .cmd/.bat hardening or malformed argv.
 
-[spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/)
+[spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
 
 ## enametoolong
 
@@ -93,7 +93,7 @@ Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR
 
 File or command not found — on Windows often a PATHEXT/extension resolution miss, not a missing file.
 
-[get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
+[get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
 
 ## eperm
 

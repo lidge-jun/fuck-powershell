@@ -94,3 +94,20 @@ Updated: path-case-sensitive-map += opencodex 4dfc2d6, 5252744 (Log Guard: 22 Wi
 spellings) and ima2-gen 6e1ba16, 9f3a549; atomic-rename-loses-to-scanner: the "never retry a directory move"
 line is now a qualified warning, with goat 40a1384 and opencodex 49a0231 as directory publishes that retry.
 
+
+### Batch 5 — permissions, file APIs and environment (11 cases)
+
+| case | evidence |
+|---|---|
+| windows-posix-mode-does-not-secure-acl | opencodex 007dbfd |
+| icacls-grant-retains-other-explicit-aces | goat 860d0de (Windows test: an explicit Everyone grant survives inheritance removal + grant:r) |
+| node-access-x-ok-windows | opencodex 88c4f15 (Windows CI expected a 0644 file to be non-executable) |
+| node-windows-no-nofollow-flag | goat 781f41e |
+| bun-windows-numeric-exclusive-open-enoent | opencodex 6188458 (ENOENT on O_WRONLY or O_CREAT or O_EXCL under Bun) |
+| rust-append-handle-cannot-truncate | goat 4150381 |
+| git-windows-global-config-nul | opencodex 9a15cf2 (Git for Windows 2.56: fatal: unable to access 'NUL') |
+| git-worktree-remove-junction | goat fa42465, b84f15c |
+| windows-temp-ignores-tmpdir | goat 689e609; Node os.tmpdir docs |
+| sandbox-home-does-not-isolate-registry | opencodex 2d96107, a19511f (fake home's .local/bin landed on the real user PATH) |
+| windows-deleted-watch-repeats | goat 20e5950 (worktree removal spun the server until it hung) |
+
