@@ -417,6 +417,12 @@ Windows built-in command-line tools translate their column headings, status word
 
 Cases: [localized-cli-output-parsing](/fuck-powershell/cases/parsing/localized-cli-output-parsing/)
 
+## inconclusive loopback connection attempt
+
+A loopback connection can time out or be denied before it establishes whether a service is listening; host-specific filtering is one reported source of access denial, while the timeout's underlying cause is not established.
+
+Cases: [unused-loopback-connect-times-out](/fuck-powershell/cases/env-paths/unused-loopback-connect-times-out/)
+
 ## loose string escape layer
 
 A loose string or config layer consumes a backslash as an escape introducer and keeps the letter after it, so a Windows path silently loses its separators. A strict parser refuses the same input instead, which is why the failure arrives late.
@@ -494,6 +500,30 @@ Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/kille
 Windows Node access checks do not implement the POSIX execute mode bit, so passing X_OK is not proof that the file can be launched as a program.
 
 Cases: [node-access-x-ok-windows](/fuck-powershell/cases/env-paths/node-access-x-ok-windows/)
+
+## failed ConPTY connection double close
+
+A node-pty Windows failed-connect cleanup path can close the same pseudoconsole twice and corrupt the process heap.
+
+Cases: [node-pty-failed-conpty-double-close](/fuck-powershell/cases/exit-codes/node-pty-failed-conpty-double-close/)
+
+## node-pty ConPTY name does not set TERM
+
+The node-pty Windows ConPTY backend does not set the child TERM variable from the name option, unlike its Unix backend.
+
+Cases: [node-pty-conpty-term-not-set](/fuck-powershell/cases/env-paths/node-pty-conpty-term-not-set/)
+
+## Windows node-pty defers process creation
+
+Some node-pty versions defer Windows process creation until named-pipe setup completes, so the spawn result can exist before it contains a usable process ID.
+
+Cases: [node-pty-windows-pid-deferred](/fuck-powershell/cases/env-paths/node-pty-windows-pid-deferred/)
+
+## Node watch messages share helper IPC
+
+Node watch dependency reporting can send messages on a worker or fork IPC channel also used for a helper's application protocol, so consumers must distinguish the two kinds of message.
+
+Cases: [node-watch-conpty-helper-ipc](/fuck-powershell/cases/ci-agents/node-watch-conpty-helper-ipc/)
 
 ## Node on Windows omits the no-follow open constant
 
@@ -807,6 +837,12 @@ A Windows process termination is represented by an exit code rather than POSIX s
 
 Cases: [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/)
 
+## Windows excludes TCP port ranges
+
+Windows networking components can exclude TCP port ranges from ordinary application binds, making a port unavailable even without an ordinary listener on it.
+
+Cases: [windows-excluded-tcp-port-ranges](/fuck-powershell/cases/env-paths/windows-excluded-tcp-port-ranges/)
+
 ## Windows forced signal termination
 
 On Windows Node's process kill operation emulates selected signals by terminating the target rather than delivering a catchable POSIX signal to its handler.
@@ -818,6 +854,12 @@ Cases: [windows-sigterm-skips-handler](/fuck-powershell/cases/exit-codes/windows
 Node returns zero load averages on Windows where the Unix load-average metric is unavailable, so a consumer may mistake the sentinel for an idle host.
 
 Cases: [windows-load-average-always-zero](/fuck-powershell/cases/ci-agents/windows-load-average-always-zero/)
+
+## Windows pipes lack POSIX poll
+
+Windows anonymous pipe handles cannot be used with the Unix poll file descriptor readiness interface.
+
+Cases: [windows-pipes-cannot-use-posix-poll](/fuck-powershell/cases/streams/windows-pipes-cannot-use-posix-poll/)
 
 ## A POSIX mode on a secret file does not make its Windows ACL private
 
@@ -842,6 +884,24 @@ Cases: [windows-orphan-parent-pid-stale](/fuck-powershell/cases/ci-agents/window
 Some runtimes choose the Windows temporary directory from TEMP or TMP rather than TMPDIR, so redirecting only TMPDIR can leave temporary files in the inherited location.
 
 Cases: [windows-temp-ignores-tmpdir](/fuck-powershell/cases/env-paths/windows-temp-ignores-tmpdir/)
+
+## A working Windows Unix socket can be listed while lstat denies access
+
+A Windows AF_UNIX socket file is a reparse point. On Windows 11 with Bun 1.3.14 the socket served requests while lstat on its path failed with EACCES, existsSync returned false and readdir still listed it, so existence checks on the socket path lie.
+
+Cases: [windows-unix-socket-lstat-eacces](/fuck-powershell/cases/env-paths/windows-unix-socket-lstat-eacces/)
+
+## pending Windows Unix socket read misses close
+
+A pending AF_UNIX read on Windows may fail to return when the peer closes or half-closes, leaving a protocol waiting for an end-of-stream notification.
+
+Cases: [windows-af-unix-missed-close](/fuck-powershell/cases/streams/windows-af-unix-missed-close/)
+
+## unread Unix socket input leads to reset and lost reply
+
+A Windows AF_UNIX connection closed with inbound data unread can reset, discarding replies the peer has not yet read.
+
+Cases: [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
 
 ## winget update not applicable status
 

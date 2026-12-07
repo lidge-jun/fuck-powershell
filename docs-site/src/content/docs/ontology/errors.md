@@ -9,7 +9,7 @@ Saw an error? Find the landmine.
 
 Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1.
 
-[schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
+[schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/) · [windows-unix-socket-lstat-eacces](/fuck-powershell/cases/env-paths/windows-unix-socket-lstat-eacces/)
 
 ## account-sid-mapping
 
@@ -27,7 +27,7 @@ An unquoted command line admits multiple possible executable paths, risking a fa
 
 expect(received).toBe(expected) with Expected/Received differing — the test ran to its assertion and the observed value was wrong, as opposed to a crash, timeout, or setup error.
 
-[windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/)
+[windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
 
 ## bad-interpreter
 
@@ -119,6 +119,12 @@ Operation not permitted — including WindowsApps appExecLink spawn denials.
 
 [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/) · [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/) · [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/) · [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/) · [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/) · [wsl-unc-rejects-nt-acl](/fuck-powershell/cases/env-paths/wsl-unc-rejects-nt-acl/)
 
+## excluded-port-bind-eacces
+
+A TCP bind reports access denied for a port covered by a Windows exclusion, even when no ordinary listener explains the port's unavailability. Access denial alone does not establish this cause.
+
+[windows-excluded-tcp-port-ranges](/fuck-powershell/cases/env-paths/windows-excluded-tcp-port-ranges/)
+
 ## exit-code-leak
 
 A handled or meaningless exit code propagates into step/process failure.
@@ -161,6 +167,12 @@ HRESULT 0x80070578, corresponding to Win32 error 1400 (invalid window handle), s
 
 [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
 
+## loopback-connect-inconclusive
+
+A local TCP connect times out or fails with connect EACCES instead of producing a usable refusal or connection, leaving the listener's presence undetermined.
+
+[unused-loopback-connect-times-out](/fuck-powershell/cases/env-paths/unused-loopback-connect-times-out/)
+
 ## module-not-found
 
 A runtime reports 'Cannot find module' for a path the author never wrote, because a layer between the config and the loader rewrote it.
@@ -184,6 +196,12 @@ A native program cannot execute as expected on a target lacking a required runti
 PS 5.1 wrapper around native stderr lines when redirected under strict error preference.
 
 [native-stderr-errorrecord](/fuck-powershell/cases/streams/native-stderr-errorrecord/)
+
+## node-pty-helper-crash
+
+A Windows node-pty helper crashes while its host is running under Node watch mode; the cited fix does not give an error message or stack trace.
+
+[node-watch-conpty-helper-ipc](/fuck-powershell/cases/ci-agents/node-watch-conpty-helper-ipc/)
 
 ## not-a-git-repository
 
@@ -279,7 +297,7 @@ The user's interactive session terminates because script text ran in-session (ie
 
 "this test timed out after N ms" from the test runner: the body was aborted, not an assertion. Children it spawned are still running until the runner reaps them at the end.
 
-[aside-sync-resources-outlive-isolate-file](/fuck-powershell/cases/ci-agents/aside-sync-resources-outlive-isolate-file/) · [bun-windows-unref-drain-timer](/fuck-powershell/cases/ci-agents/bun-windows-unref-drain-timer/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/)
+[aside-sync-resources-outlive-isolate-file](/fuck-powershell/cases/ci-agents/aside-sync-resources-outlive-isolate-file/) · [bun-windows-unref-drain-timer](/fuck-powershell/cases/ci-agents/bun-windows-unref-drain-timer/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [windows-af-unix-missed-close](/fuck-powershell/cases/streams/windows-af-unix-missed-close/)
 
 ## unexpected-at-this-time
 
@@ -310,6 +328,12 @@ StrictMode 'variable cannot be retrieved' from unintended string interpolation.
 A test reports pass but its assertion cannot fail on this platform: the property it checks is never observed, so a broken implementation would pass identically. Worse than a failure because it is invisible.
 
 [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/)
+
+## windows-heap-corruption
+
+A Windows process terminates with STATUS_HEAP_CORRUPTION, 0xC0000374.
+
+[node-pty-failed-conpty-double-close](/fuck-powershell/cases/exit-codes/node-pty-failed-conpty-double-close/)
 
 ## windows-invalid-filename
 
