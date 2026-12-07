@@ -379,6 +379,32 @@ The behavior was observed in the cited Windows CI run with Bun 1.4.0 and is repo
 ---
 
 
+# Numeric exclusive-create flags can fail to create a file in Bun on Windows
+
+## Symptom
+
+OBSERVED: the commit reports `ENOENT` on private config temporary writes with numeric `O_WRONLY | O_CREAT | O_EXCL` under Bun on Windows. The commit does not identify the affected Bun version.
+
+## Repro
+
+On an affected Bun for Windows, use `fs.openSync` on a nonexistent temporary path with `fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL`; compare a separate nonexistent path using the string flag `wx`. Close any returned descriptor and clean up. This standalone reproduction is inferred, and the affected Bun version needs confirmation.
+
+## Cause
+
+The commit attributes the failure to Bun translating the numeric flag combination without the creation bit. The affected version and internal implementation are not established in this lane.
+
+## Workaround
+
+Use `openSync(path, "wx", 0o600)` for exclusive creation; independently apply Windows ACL protections where needed. The extra truncation flag cannot truncate an already existing entry when exclusive creation rejects it.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
 # the caller picks the interpreter and never reads your shebang, so a bash script handed to node dies as a SyntaxError in a language it was never written in
 
 ## Symptom
@@ -1544,6 +1570,74 @@ The cited change records the behavior or a test design; this standalone reproduc
 ---
 
 
+# Git for Windows can reject NUL as the global config file
+
+## Symptom
+
+OBSERVED: the commit records Git for Windows 2.56 returning `fatal: unable to access 'NUL': Invalid argument` with `GIT_CONFIG_GLOBAL=NUL`, breaking fixture setup.
+
+## Repro
+
+In a disposable PowerShell session with Git for Windows 2.56, run `$env:GIT_CONFIG_GLOBAL='NUL'; git config --global --list`, then set it to `/dev/null` and repeat. Restore the original environment value afterward. This independent sketch has not been executed in this lane.
+
+## Cause
+
+The commit reports that Git for Windows rejects the Windows device spelling in this config-path use while its compatibility layer maps `/dev/null` to its null device; it does not identify the exact rejection implementation.
+
+## Workaround
+
+For this Git configuration override use `/dev/null` on the tested Git for Windows version, and check command success. A nonexistent file is not always equivalent to an empty global config.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
+# Git worktree removal on Windows can follow or leave directory junctions
+
+## Symptom
+
+OBSERVED: GOAT's later change states that Git for Windows before 2.54 follows junctions during worktree removal and deletes their targets, while later versions leave junctions and their parent folders behind. Its regression test checks that an external sentinel survives its own removal implementation. An earlier test explicitly simulates Git returning success while leaving junctions; it is not a recorded native Git run. Neither source provides a captured Windows reproduction or identifies exact tested Git builds.
+
+## Repro
+
+Use a disposable Windows machine and a scratch directory; the external sentinel below may be deleted. With Git for Windows installed, in PowerShell:
+
+```powershell
+$base = Join-Path $env:TEMP ("junction-repro-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path "$base\repo", "$base\outside" -Force | Out-Null
+Set-Content "$base\outside\keep.txt" 'disposable sentinel'
+git -C "$base\repo" init
+git -C "$base\repo" -c user.name=Test -c user.email=test@example.invalid commit --allow-empty -m init
+git -C "$base\repo" worktree add -b test-junction "$base\linked"
+cmd /c mklink /J "$base\linked\shared" "$base\outside"
+git --version
+git -C "$base\repo" worktree remove --force "$base\linked"
+Test-Path "$base\outside\keep.txt"
+Test-Path "$base\linked"
+```
+
+Compare the sentinel and worktree paths after removal; behavior can vary by Git build. This sketch has not been independently run.
+
+## Cause
+
+INFERRED from the source comments: Git's Windows recursive worktree cleanup handles directory junctions differently across versions, either traversing a junction or leaving its entry behind. This is a cleanup issue, distinct from the malformed print-name lookup in `junction-empty-print-name`.
+
+## Workaround
+
+Protect external targets and check Git's version and behavior in a disposable fixture. GOAT's later implementation checks worktree registration, locks, modified or untracked content and submodules before using a junction-safe Node removal and asking Git to unregister the missing worktree. Preserve Git's refusal conditions and do not recursively follow links; forced removal can discard work. The earlier approach unlinked remaining links and removed only empty directories after Git reported success, preserving ordinary files, but cannot prevent target damage if Git has already followed a junction.
+
+## Verification note
+
+The source comments and regression tests report or simulate the behavior. No Windows reproduction was run for this draft; the version boundary and proposed repro require independent verification.
+
+
+---
+
+
 # os.homedir() escapes a Windows test sandbox when HOME disagrees with USERPROFILE
 
 ## Symptom
@@ -1629,6 +1723,45 @@ finding). PR #4150 falls back to `USERPROFILE` when `HOME` is unset.
 
 On Windows, read `USERPROFILE` or the Known Folder API, and treat `HOME` as an
 optional override.
+
+
+---
+
+
+# An icacls grant for the current user leaves other explicit grants in place
+
+## Symptom
+
+A script hardens a previously used secrets directory by removing inheritance and replacing the current user's grant. The command can succeed while a separate explicit grant to another principal remains; a secret stored there may be accessible more broadly than intended.
+
+OBSERVED: GOAT's source states that a reopened folder keeps explicit grants for other accounts when only a user grant and inheritance removal are applied. Its Windows test adds an explicit Everyone grant and checks that the replacement DACL removes it. The commit does not record an actual secret exposure.
+
+## Repro
+
+On Windows PowerShell, use a disposable directory on an ACL-capable filesystem and a non-sensitive test file. This sketch has not been independently run in this lane.
+
+```powershell
+$dir = Join-Path $env:TEMP ('acl-demo-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $dir | Out-Null
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+icacls $dir /grant '*S-1-1-0:(R)'
+icacls $dir /grant:r "*$($sid):(F)" /inheritance:r
+icacls $dir
+```
+
+Inspect the DACL: the explicit Everyone (`S-1-1-0`, possibly displayed as a localized name) grant is expected to remain. This tests the ACL entries, not actual effective access for any particular account. Remove the disposable directory after inspection.
+
+## Cause
+
+`/inheritance:r` removes inherited ACEs, not explicit ones. `/grant:r` replaces previously granted explicit permissions for the specified SID; it does not remove grants to other SIDs. INFERRED: a successful command therefore cannot establish an owner-only DACL on an existing directory with unknown explicit entries.
+
+## Workaround
+
+Define the required principals, replace the DACL with a protected DACL that contains exactly the intended entries, and read back and verify the owner and DACL before storing sensitive data. GOAT uses Windows security APIs for a single-user DACL and refuses operation on a failed set or verification. Account for service and recovery access where required; review existing children separately. An empty DACL and a null DACL have very different consequences.
+
+## Verification note
+
+The cited test exercises adding and removing an explicit Everyone grant using the new implementation; it does not run the standalone icacls sequence above. No Windows reproduction was run in this drafting lane. PowerShell version is not implicated by the cited Windows ACL behavior.
 
 
 ---
@@ -2177,6 +2310,32 @@ The cited test injects the NotFound condition and verifies the application fallb
 ---
 
 
+# Node X OK does not test a POSIX execute bit on Windows
+
+## Symptom
+
+OBSERVED: the commit says the Windows CI fixture expected a 0644 file to be non-executable, but `accessSync(path, X_OK)` succeeds because Windows does not have the POSIX execute bit; the test is skipped on Windows.
+
+## Repro
+
+Create a disposable file with Node `fs.writeFileSync('probe.txt', 'x', {mode: 0o644})`, then call `fs.accessSync('probe.txt', fs.constants.X_OK)`. Compare the result on Windows and a POSIX system where the mode is applied. This standalone sketch is inferred and has not been run here.
+
+## Cause
+
+Windows Node access checks do not implement the POSIX execute mode bit, so passing X_OK is not proof that the file can be launched as a program.
+
+## Workaround
+
+Use platform-appropriate executable discovery and handle process-launch failures. Do not use a POSIX mode bit as a Windows executability test.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
 # node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux
 
 ## Symptom
@@ -2244,6 +2403,45 @@ Discovery fell back to the Linux home and three assertions flipped. The fix uses
 
 The WSL occurrence is caused by `mechanism-host-path-separator`: unlike the
 PATH-list issue above, the mismatched value here is each path's slash direction.
+
+
+---
+
+
+# Node on Windows omits the no-follow open flag, so a bitmask can silently follow a symlink
+
+## Symptom
+
+OBSERVED: the GOAT fix says Windows has neither `O_NOFOLLOW` nor `O_NONBLOCK` in Node's constants and that OR-ing the undefined values into the mask does nothing. Its guarded reader adds a symlink check. The commit records no captured exploit or Windows run.
+
+INFERRED: a caller relying on that mask to reject a final-component symbolic link can instead read the link's target without an error.
+
+## Repro
+
+On Windows with Node, in a disposable directory, run the script below. Creating a file symlink may require Developer Mode or the appropriate privilege; if creation fails, the open behavior has not been tested.
+
+```js
+const fs = require('node:fs');
+fs.writeFileSync('target.txt', 'target contents');
+fs.symlinkSync('target.txt', 'link.txt', 'file');
+console.log('O_NOFOLLOW:', fs.constants.O_NOFOLLOW);
+const fd = fs.openSync('link.txt', fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+try { console.log(fs.readFileSync(fd, 'utf8')); } finally { fs.closeSync(fd); }
+```
+
+The source predicts an undefined constant and a successful read of the target on Windows; on a system that supports `O_NOFOLLOW`, opening the link with that flag should fail. This standalone sketch is unverified here.
+
+## Cause
+
+JavaScript bitwise operations coerce `undefined` to zero, so including a missing constant in a numeric open mask does not request a no-follow operation. The source also says `O_NONBLOCK` is absent; it addresses a different property and cannot supply no-follow protection. The source's descriptor checks ensure the opened object is a small regular file, but do not prove that the path was never swapped to a symlink.
+
+## Workaround
+
+Detect flag availability explicitly. When it is missing, GOAT checks the final path with `lstat` before opening and validates the opened descriptor; the commit explicitly acknowledges the swap window between those operations. Treat this as a best-effort check, not an atomic security boundary. If untrusted parties can change the path, use a platform-specific handle-based design that refuses reparse-point traversal under the required threat model, or fail closed when that guarantee cannot be provided.
+
+## Verification note
+
+No Windows reproduction was run in this round. The flag behavior is stated by the cited patch; the standalone script and its expected result remain to be checked on Windows.
 
 
 ---
@@ -3077,6 +3275,90 @@ verification. The limit is attributed to Microsoft's Run-key documentation.
 ---
 
 
+# A Rust append handle cannot truncate a file on Windows
+
+## Symptom
+
+A logger can append to its file but fails when it tries to shorten it to recover a torn record or roll back a partial write. GOAT's source comment says Windows `append(true)` omits `FILE_WRITE_DATA` and `set_len` fails with `ERROR_ACCESS_DENIED` during these operations. The comment is source evidence for the behavior; it does not establish an independently observed incident or a specific Windows version.
+
+## Repro
+
+INFERRED standalone sketch, using Rust on Windows. Run in a scratch directory; it overwrites `append-probe.txt`:
+
+```rust
+use std::{fs::{self, OpenOptions}, io};
+
+fn main() -> io::Result<()> {
+    let path = "append-probe.txt";
+    fs::write(path, b"partial record")?;
+    let append = OpenOptions::new().read(true).append(true).open(path)?;
+    println!("append handle set_len: {:?}", append.set_len(0));
+    drop(append);
+    let write = OpenOptions::new().read(true).write(true).open(path)?;
+    println!("write handle set_len: {:?}", write.set_len(0));
+    Ok(())
+}
+```
+
+The expected contrast is an access-denied error for the append handle and success for the write handle, subject to filesystem permissions. This sketch has not been run on Windows in this lane.
+
+## Cause
+
+GOAT's checked-in comment attributes the failure to the append handle lacking `FILE_WRITE_DATA`. Windows `SetEndOfFile`, used for changing the end of a file, requires that access right. Having append permission does not by itself grant permission to change existing file length.
+
+## Workaround
+
+If the program must truncate as well as append, open the file with write access and seek to the end before each append. GOAT serializes writers under a lock before doing so. All cooperating writers must use the same lock: a separate seek and write does not preserve atomic append semantics in the presence of concurrent writers. Keep read access if recovery needs to inspect the tail.
+
+## Verification note
+
+No Windows reproduction was run in this drafting lane. The cited commit's source comment describes the failure; the standalone sketch and expected control remain to be verified on Windows.
+
+
+---
+
+
+# Redirecting a test home does not redirect the Windows user registry
+
+## Symptom
+
+A test redirects its home and temporary folders, yet a user-scope PATH update persists in the actual user's registry. Removing the disposable home leaves the PATH entry behind.
+
+OBSERVED: the source comment for show-me-the-env records that a sandboxed load put its fake home's `.local\bin` first on the real user PATH. An earlier commit reports a test inserted another directory into the real PATH twice and removed it each time. The later regression tests stub the registry writer.
+
+## Repro
+
+On Windows with Node, compare the same registry value before and after redirecting the child process's home. This reads the registry without modifying it:
+
+```js
+const { execFileSync } = require('node:child_process');
+const os = require('node:os');
+const query = env => execFileSync('reg.exe', ['query', 'HKCU\\Environment'], { env, encoding: 'utf8' });
+const before = query(process.env);
+const fake = { ...process.env, HOME: 'C:\\sandbox-home', USERPROFILE: 'C:\\sandbox-home' };
+const after = query(fake);
+console.log('same HKCU environment:', before === after);
+console.log('process token home:', os.userInfo().homedir);
+```
+
+INFERRED: absent concurrent registry changes, the two queries return the same account's environment; changing these variables alone does not select a different registry hive. An actual user-scope write under that fake environment would still target that account.
+
+## Cause
+
+The process environment controls path lookups such as Node's `os.homedir()`, whereas `HKEY_CURRENT_USER` refers to the current user's registry mapping. A guard comparing a redirected home with `os.homedir()` can therefore mistake the fake home for the real one while the registry remains real. This differs from a HOME and USERPROFILE disagreement and from copying the merged process PATH into User PATH.
+
+## Workaround
+
+Inject or mock registry reads and writes in tests, including failure tests, and assert that no real write was attempted. Treat home-variable overrides as path redirection rather than registry isolation. For production safeguards, compare the intended target with independently established user identity and reject foreign-home or temporary-path writes; the cited fix uses `os.userInfo().homedir` and guards before invoking the writer.
+
+## Verification note
+
+The reported PATH changes are from the cited commit and source comment; the shown read-only reproduction is derived from the mechanism and was not run on Windows for this draft. The source tests use a stub, not a live registry write. `both` is the corpus PowerShell-version field, not a claim of testing either shell version.
+
+
+---
+
+
 # Installed a tool, still 'not found' — your session's PATH is a snapshot
 
 ## Symptom
@@ -3520,6 +3802,46 @@ The cited change records the behavior or a test design; this standalone reproduc
 ---
 
 
+# A Windows directory watch can keep reporting removals after the directory disappears
+
+## Symptom
+
+OBSERVED: GOAT's commit says removing a worktree on Windows could spin its server until it hung. Its watch code says Windows can keep reporting removals after the watched directory is gone. The accompanying test uses a simulated watcher and injects a removal; it verifies closure but does not itself demonstrate repeated Windows notifications.
+
+## Repro
+
+INFERRED probe: save the following as `watch.cjs` and run `node watch.cjs` on Windows with Node. The probe watches a fresh directory, removes it, counts notifications and closes after five seconds. Event delivery depends on runtime and filesystem; this probe may not reproduce the reported repetition.
+
+```js
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'watch-probe-'));
+let count = 0;
+const watcher = fs.watch(dir, (event, name) => {
+  console.log(++count, event, name, 'exists:', fs.existsSync(dir));
+});
+watcher.on('error', error => console.log('watch error:', error.message));
+setTimeout(() => fs.rmSync(dir, { recursive: true, force: true }), 500);
+setTimeout(() => { watcher.close(); console.log('events:', count); }, 5500);
+```
+
+## Cause
+
+The source reports that the watcher can continue emitting removal events after its directory disappears. INFERRED: a consumer that continues processing these notifications without ending the watch can repeatedly do unnecessary work. This is distinct from a watcher triggering itself by changing an existing ancestor's child list.
+
+## Workaround
+
+On a removal notification, check whether the watched directory itself still exists; if it is gone, close the watch and update the dependent state. Do not close merely because an ordinary child such as `HEAD.lock` was removed. Account for races if the same path can be recreated.
+
+## Verification note
+
+The commit and test supply the reported incident and simulated behavior. The standalone Node probe has not been run on Windows; repetition is not guaranteed for every filesystem or watcher.
+
+
+---
+
+
 # A Windows link target containing dot dot can resolve differently from POSIX
 
 ## Symptom
@@ -3580,6 +3902,32 @@ The cited diff and Microsoft's naming rules support the restriction. The reprodu
 ---
 
 
+# A POSIX mode on a secret file does not make its Windows ACL private
+
+## Symptom
+
+OBSERVED: the source says "Windows ignores POSIX mode 0600" and hardens the directory and file before writing secret bytes. It does not record an exposure.
+
+## Repro
+
+In a disposable directory with a deliberately inherited grant to a test principal, create a file with Node `fs.openSync(path, 'w', 0o600)` and inspect its permissions with `icacls`. Compare the DACL with the inherited grant. Use a non-sensitive file and controlled test principals. This standalone sketch has not been run here.
+
+## Cause
+
+Windows access is governed by the security descriptor and inherited DACL; the POSIX group and other bits in a Node creation mode do not encode a private Windows ACL.
+
+## Workaround
+
+Create and verify an appropriate protected DACL for the directory and file before writing secrets, preserving the principals required by the deployment. Fail closed if hardening fails.
+
+## Verification note
+
+The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
+
+
+---
+
+
 # A rooted Windows path can still depend on the current drive
 
 ## Symptom
@@ -3610,6 +3958,52 @@ Rust exposes a related validation trap for this same drive-dependent path: on Wi
 ## Verification note
 
 The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
+
+
+---
+
+
+# Setting TMPDIR alone may not redirect Windows temporary files
+
+## Symptom
+
+OBSERVED: GOAT's commit changes its per-thread environment to set `TEMP` and `TMP` as well as `TMPDIR`; its source says Windows tools read `TEMP` and `TMP`. The commit does not include a captured standalone failure. INFERRED: a child that selects the Windows temp directory can write outside the intended scratch directory when only `TMPDIR` is redirected.
+
+## Repro
+
+On Windows with Node installed, save as `temp-probe.cjs` and run `node temp-probe.cjs`. It starts separate processes so each reads its own environment. It prints the requested and selected paths; compare the first and second child results.
+
+```js
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-probe-'));
+try {
+  for (const [label, extra] of [
+    ['TMPDIR only', { TMPDIR: dir }],
+    ['all three', { TMPDIR: dir, TEMP: dir, TMP: dir }],
+  ]) {
+    const child = spawnSync(process.execPath,
+      ['-e', "console.log(require('node:os').tmpdir())"],
+      { env: { ...process.env, ...extra }, encoding: 'utf8' });
+    if (child.error || child.status !== 0) throw child.error || new Error(child.stderr);
+    console.log(label, 'requested:', dir, 'selected:', child.stdout.trim());
+  }
+} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+```
+
+## Cause
+
+Node documents platform-specific selection in `os.tmpdir()`: on Windows it checks `TEMP` and `TMP`, while on non-Windows systems it checks `TMPDIR` among other variables. Different applications can implement their own selection rules; setting a POSIX variable does not guarantee they honor it on Windows.
+
+## Workaround
+
+When redirecting a child process's scratch space, create the destination and set `TMPDIR`, `TEMP`, and `TMP` in that child's environment. Check each relevant runtime's behavior, and preserve the original system temp path separately when another service depends on it. Temp isolation does not also isolate home or known-folder lookup.
+
+## Verification note
+
+The source records the environment change and its author's rationale; no Windows execution of the standalone probe was performed for this case. The behavior described for Node follows the linked API documentation.
 
 
 ---
