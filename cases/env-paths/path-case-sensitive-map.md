@@ -13,10 +13,16 @@ refs:
   - https://github.com/lidge-jun/fuck-powershell/issues/43
   - https://github.com/openai/codex/issues/40002
   - https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity
+  - https://github.com/lidge-jun/opencodex/commit/4dfc2d69bc488b28c8f79dd15a9cb40a8e4b4822
+  - https://github.com/lidge-jun/opencodex/commit/525274485777a10da5ad73ff58239d1d704bf1e2
+  - https://github.com/lidge-jun/opencodex/blob/525274485777a10da5ad73ff58239d1d704bf1e2/src/codex/log-guard/path-safety.ts#L43-L87
+  - https://github.com/lidge-ai/ima2-gen/commit/6e1ba16fad82691652f43ed8420ee08c9bc173bd
+  - https://github.com/lidge-ai/ima2-gen/commit/9f3a54947c50d6ebcdde3fa14b0096534ffaed6d
 ontology:
   affects: [env-windows, runtime-node, runtime-bun]
   caused_by: [mechanism-case-insensitive-filesystem]
   mitigated_by: [workaround-canonical-path-key]
+  related_to: [case:windows-case-sensitive-directory-lowercase]
 ---
 
 # the filesystem says two paths are the same file and your config map says they are two keys, so a trusted project reads as untrusted
@@ -85,6 +91,8 @@ usually runs on Linux, where lowercasing makes two genuinely different files
 collide. The correct key depends on the platform, which means it has to be
 computed rather than assumed.
 
+OpenCodex's Log Guard encountered the same 8.3 spelling mismatch in a security check: its commit reports 22 Windows CI failures with `unsafe_path` when a short temporary-directory spelling expanded to the long spelling. Its first fix compared two resolved paths, which its later code says also accepted a symlink; the corrected code separately checks path components for links. Canonical identity alone does not establish that a path contains no link, and a separate link check is not by itself an atomic defense against concurrent path changes. Two ima2-gen tests also use consistent resolution or retain a native-expanded temporary root to account for differing spellings.
+
 ## Workaround
 
 Canonicalize before using a path as a key, and make the canonicalization
@@ -101,6 +109,13 @@ function pathKey(p) {
 
 Normalize the separators too, or `C:/x` and `C:\x` become the next pair of keys
 that should have matched.
+
+Lowercasing is a default, not a guarantee. A Windows directory can be made
+case-sensitive (`fsutil file setCaseSensitiveInfo`, WSL-created folders), and inside
+one, `PROJECT` and `project` are different entries. For a cache key the folded key
+is fine; for a trust or allowlist decision, compare the real path the filesystem
+returns, or check case sensitivity first. See
+`windows-case-sensitive-directory-lowercase`.
 
 When the key is persisted — a config file, a database, a lock file — canonicalize
 on WRITE as well as on read, and migrate existing entries. A store that already

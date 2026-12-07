@@ -90,8 +90,18 @@ failure is a property of the platform, not of that call site, so a codebase with
 one hardened writer and eight bare `renameSync` calls has one hardened writer and
 eight latent bugs.
 
-And do not use this for directory moves. Those fail on Windows for different
-reasons and retrying will not help.
+Be careful with directory moves. They have failure modes a file replace does not
+have (a handle open anywhere inside the tree, the destination already existing),
+and a retry only helps when the hold is transient. Two directory publishes do
+retry: GOAT's Windows Git Bash runtime install reported `mv: cannot move
+.staging-XXXX ... Permission denied` while publishing an extracted directory,
+which its authors attribute to antivirus holding the new executable; the script
+retries the move with a bound and first checks that the old destination is gone,
+so `mv` cannot nest the staging folder inside it (goat 40a1384). OpenCodex
+retries a staging-directory rename on EPERM and checks after each refusal whether
+a competitor already published the destination (opencodex 49a0231; its test
+injects EPERM rather than observing a scanner). Classify the error first, keep
+the retry budget finite, and do not expect a retry to fix a permanent hold.
 
 ---
 
@@ -105,3 +115,7 @@ than cleanup.
 - <https://github.com/lidge-jun/fuck-powershell/issues/33>
 - <https://github.com/lidge-jun/opencodex/commit/c5c6644d7>
 - <https://github.com/lidge-jun/opencodex/commit/fcc9e5022>
+- <https://github.com/goat-si/goat/commit/40a1384379b654cac8211679fddbefe0c52fcf69>
+- <https://github.com/goat-si/goat/blob/40a1384379b654cac8211679fddbefe0c52fcf69/packages/ssh/src/runtimeInstallScripts.ts#L53-L66>
+- <https://github.com/lidge-jun/opencodex/commit/49a023147efc7a58db578770239fec80a313bdd8>
+- <https://github.com/lidge-jun/opencodex/blob/49a023147efc7a58db578770239fec80a313bdd8/src/lib/owner-directory.mjs#L74-L85>

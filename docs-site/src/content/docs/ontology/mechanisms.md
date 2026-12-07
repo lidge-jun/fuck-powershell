@@ -93,6 +93,12 @@ NTFS matches paths without regard to case while preserving the casing written, s
 
 Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sensitive-map/)
 
+## Windows directory case sensitivity
+
+A Windows directory can use case-sensitive name lookup, allowing entries that differ only by case to name distinct objects.
+
+Cases: [windows-case-sensitive-directory-lowercase](/fuck-powershell/cases/env-paths/windows-case-sensitive-directory-lowercase/)
+
 ## child environment missing Windows bootstrap state
 
 A spawn given a replacement environment drops OS variables a Windows child may need, such as SystemRoot, windir, TEMP and TMP. One project's authors attributed a child that died before its first output to missing SystemRoot (system DLL loading); its Windows shard passed after several changes that included forwarding these variables.
@@ -249,6 +255,12 @@ powershell/pwsh -File dispatches on filename extension; non-.ps1 files are rejec
 
 Cases: [ps-file-extension-dispatch](/fuck-powershell/cases/args-quoting/ps-file-extension-dispatch/)
 
+## Creating a Windows file symlink can require a privilege or Developer Mode
+
+Windows restricts symbolic-link creation based on privilege and configuration; support cannot be inferred merely from the filesystem.
+
+Cases: [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/)
+
 ## file url scheme path
 
 A file: URL's pathname keeps the leading slash and treats the drive letter as the first segment (/D:/a/...), which is a valid URL path but not a Windows filesystem path; only fileURLToPath converts and decodes it.
@@ -260,6 +272,12 @@ Cases: [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url
 On Windows fsync is FlushFileBuffers, which requires a handle opened with GENERIC_WRITE; a read-only handle is refused with ERROR_ACCESS_DENIED (EPERM), where POSIX fsync accepts any descriptor for the file.
 
 Cases: [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/)
+
+## Git can check out a symbolic link as a plain file containing its target
+
+With core.symlinks disabled, Git preserves the link text as a regular file rather than creating a working-tree symbolic link.
+
+Cases: [git-symlink-checkout-plain-file](/fuck-powershell/cases/env-paths/git-symlink-checkout-plain-file/)
 
 ## exit races a closing handle
 
@@ -331,7 +349,7 @@ Cases: [config-string-eats-windows-path](/fuck-powershell/cases/parsing/config-s
 
 Windows enforces file locks at the OS level: a handle opened without FILE_SHARE_DELETE blocks deletes and renames until it closes, where POSIX unlink only removes a name and lets the data outlive its last reference.
 
-Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-cannot-unlink/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/)
+Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-cannot-unlink/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/)
 
 ## MAX_PATH is an API ceiling, not a filesystem limit
 
@@ -350,6 +368,12 @@ Cases: [msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewri
 PowerShell historically rebuilds one command-line string for native processes, re-quoting heuristically; quotes and empty args are lost.
 
 Cases: [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/) · [oss-native-arg-quoting](/fuck-powershell/cases/args-quoting/oss-native-arg-quoting/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+
+## native realpath fails on some removable volumes
+
+On some Windows removable drives a native realpath lookup is reported to return ENOENT even when the file is readable and Node's JavaScript realpath can resolve it; the underlying cause is unknown.
+
+Cases: [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/)
 
 ## nested PowerShell CLIXML on stderr
 
@@ -446,6 +470,18 @@ Cases: [proxyserver-per-scheme](/fuck-powershell/cases/env-paths/proxyserver-per
 A Windows PATH entry may be wrapped in quotes so a directory name can contain a semicolon, which forces correct parsers to be quote-aware; an unmatched quote then opens a span that swallows every later entry into one fictional path.
 
 Cases: [path-unmatched-quote-swallows](/fuck-powershell/cases/env-paths/path-unmatched-quote-swallows/)
+
+## A read-only destination can block an atomic replacement on Windows
+
+The destination read-only file attribute can prevent replacement on Windows, independently of an open-handle sharing conflict.
+
+Cases: [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/)
+
+## recursive mkdir on a Windows drive root can fail
+
+A recursive directory creation request directed at an already existing Windows drive root can fail with EPERM instead of behaving like recursive creation of an ordinary existing directory.
+
+Cases: [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/)
 
 ## registry env snapshot
 
@@ -597,11 +633,17 @@ Bun 1.4.0 Windows stats expose 64-bit dev and ino values as JavaScript numbers, 
 
 Cases: [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/)
 
+## Win32 filename character restrictions
+
+Ordinary Windows path components cannot contain certain reserved characters, including question mark, even when those characters are valid filename data on POSIX filesystems.
+
+Cases: [windows-filename-forbidden-characters](/fuck-powershell/cases/env-paths/windows-filename-forbidden-characters/)
+
 ## win32 path normalization
 
 Win32 trims trailing dots/spaces from paths at the API boundary; different runtimes normalize differently, so existence checks disagree.
 
-Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
+Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [windows-dotdot-reparse-lexical](/fuck-powershell/cases/env-paths/windows-dotdot-reparse-lexical/) · [windows-rooted-path-current-drive](/fuck-powershell/cases/env-paths/windows-rooted-path-current-drive/) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
 
 ## Windows child termination metadata lacks POSIX signal identity
 
