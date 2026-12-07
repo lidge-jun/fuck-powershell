@@ -59,6 +59,12 @@ An error reporting that PowerShell cannot process XML from the error stream, obs
 
 [encodedcommand-clixml-stderr-pipe](/fuck-powershell/cases/streams/encodedcommand-clixml-stderr-pipe/)
 
+## command-not-found
+
+A shell cannot locate the requested executable on its command search path.
+
+[macos-lacks-setsid-command](/fuck-powershell/cases/env-paths/macos-lacks-setsid-command/) (macos)
+
 ## command-not-recognized
 
 'X is not recognized as an internal or external command' — stale PATH snapshot or wrong-shell syntax.
@@ -257,6 +263,12 @@ OpenSSH reports bad permissions when a security check rejects permissions on an 
 
 [openssh-config-acl-rejected](/fuck-powershell/cases/env-paths/openssh-config-acl-rejected/)
 
+## owner-unverified
+
+Startup refuses because the process recorded as owner cannot be verified.
+
+[pid-reuse-stale-process-identity](/fuck-powershell/cases/processes/pid-reuse-stale-process-identity/) (linux)
+
 ## parameterbinding
 
 Parameter binding failure — often an alias hijack or interpolated/mangled arguments.
@@ -304,6 +316,12 @@ The Microsoft Store alias exits 9009 printing 'Python was not found; run without
 A service query cannot be classified and the caller reports an unknown state despite a missing-service diagnostic.
 
 [sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-stdout/)
+
+## signal-permission
+
+A process signal probe fails because the caller lacks permission.
+
+[kill-zero-eperm-not-dead](/fuck-powershell/cases/processes/kill-zero-eperm-not-dead/) (linux)
 
 ## ssh-command-failure
 
