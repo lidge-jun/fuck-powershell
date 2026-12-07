@@ -14,7 +14,7 @@ refs:
   - https://github.com/PowerShell/PowerShell/issues/5421
   - https://github.com/PowerShell/PowerShell/issues/20400
 ontology:
-  affects: [shell-powershell-51, env-windows]
+  affects: [shell-powershell-51, shell-pwsh-7, env-windows]
   invokes: [command-start-process]
   caused_by: [mechanism-exit-code-propagation]
   mitigated_by: [workaround-reject-null-process-exitcode]
@@ -28,7 +28,7 @@ ontology:
 OBSERVED in the OpenCodex source comment: Windows PowerShell 5.1's process
 `ExitCode` "can otherwise stay $null after -Wait" and `exit $null` "becomes exit 0
 (false success)". The comment accompanies an elevated `Start-Process` wrapper;
-the commit records no captured failing run. PowerShell's own tracker has the same symptom from other users: issue 5421 ("Process objects created with Start-Process never report their exit code on Windows") and issue 20400 (exit code not populated with -NoNewWindow); the commonly reported workaround is to read $p.Handle before waiting. A missing status is distinct from a
+the commit records no captured failing run. PowerShell's own tracker has the same symptom from other users: issue 5421 (Start-Process with -NoNewWindow or -RedirectStandard* and a separate Wait-Process never reports an exit code) and issue 20400 (exit code not populated with -NoNewWindow); the commonly reported workaround is to read $p.Handle before waiting. A missing status is distinct from a
 known successful status, even if the wrapper returns zero.
 
 ## Repro
