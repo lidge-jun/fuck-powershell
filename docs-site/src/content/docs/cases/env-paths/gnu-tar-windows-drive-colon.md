@@ -17,7 +17,21 @@ OBSERVED: the commit reports the Windows native build broke with GNU tar earlier
 
 ## Repro
 
-With Git for Windows installed, select its GNU tar explicitly and run `tar -xf C:\temp\sample.tar -C C:\temp\out` against an existing archive and directory. Compare Windows System32 tar. This sketch has not been independently run; behavior depends on the tar build.
+With Git for Windows installed, in PowerShell (everything happens in a new temporary folder):
+
+```powershell
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-tar-" + [guid]::NewGuid().ToString("N")))
+Set-Content -LiteralPath (Join-Path $d 'hello.txt') -Value 'hello'
+& "$env:SystemRoot\System32\tar.exe" -cf (Join-Path $d 'sample.tar') -C $d hello.txt
+$gnuOut = New-Item -ItemType Directory (Join-Path $d 'gnu-out')
+$bsdOut = New-Item -ItemType Directory (Join-Path $d 'bsd-out')
+& "$env:ProgramFiles\Git\usr\bin\tar.exe" -xf (Join-Path $d 'sample.tar') -C $gnuOut   # GNU tar
+& "$env:SystemRoot\System32\tar.exe" -xf (Join-Path $d 'sample.tar') -C $bsdOut       # bsdtar control
+Get-ChildItem $gnuOut, $bsdOut
+Remove-Item -LiteralPath $d -Recurse
+```
+
+The GNU tar call is expected to treat `C:` in the archive path as a remote host; the System32 bsdtar control extracts normally. This sketch has not been independently run; behavior depends on the tar build (GNU tar accepts `--force-local` to disable the host interpretation).
 
 ## Cause
 
