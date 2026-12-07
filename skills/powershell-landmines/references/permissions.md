@@ -397,3 +397,28 @@ A creation umask removes permission bits from the requested mode; it does not in
 ## Workaround
 
 For new private files, request mode 0600 and check existing files separately. The cited change improves the refusal message and documentation; the application advises `chmod 600` on a verified owned regular file to clear the mode refusal; ownership and symlink checks remain necessary.
+
+
+---
+
+
+# Host root ownership can appear unmapped inside a user namespace
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat@92bc15f067
+
+## Symptom
+
+OBSERVED: in proof run 44062651705, server test shards had 11 and 23 failures when host root-owned ancestors appeared as uid 65534 in the bubblewrap user namespace.
+
+## Repro
+
+Not run here: run an ownership-checking test inside an unprivileged bubblewrap user namespace with a host-root-owned ancestor, and compare `stat` inside and outside. User namespace support and mappings determine the result.
+
+## Cause
+
+Host uid 0 is not mapped into this unprivileged user namespace; the kernel exposes an overflow uid for the unmapped owner. The application’s root-or-current-user ownership check therefore rejects the ancestor.
+
+## Workaround
+
+The change runs server tests on the host and confines only browser tests to the network namespace. Preserve the ownership check rather than treating the overflow uid as root.

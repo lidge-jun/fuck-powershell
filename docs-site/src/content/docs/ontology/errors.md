@@ -143,6 +143,12 @@ an Electron app can fail to start when its Linux sandbox helper lacks its expect
 
 [electron-chrome-sandbox-setuid-root](/fuck-powershell/cases/permissions/electron-chrome-sandbox-setuid-root/) (linux)
 
+## emfile-open-files
+
+Opening a file or socket fails with EMFILE when the process runs out of available file descriptors.
+
+[open-file-soft-limit-emfile](/fuck-powershell/cases/processes/open-file-soft-limit-emfile/) (macos)
+
 ## empty-backup-path
 
 A file replacement operation receives an empty backup path where a null backup name was intended, and fails; the cited incident does not record the exception text.
@@ -269,6 +275,12 @@ A local TCP connect times out or fails with connect EACCES instead of producing 
 
 [unused-loopback-connect-times-out](/fuck-powershell/cases/env-paths/unused-loopback-connect-times-out/)
 
+## macos-lsof-missing-from-path
+
+OBSERVED: a Mac login PATH omitted `/usr/sbin`; a remote upgrade failed with “this host needs /proc or lsof” and stopped the old server, although `/usr/sbin/lsof` existed.
+
+[macos-lsof-missing-from-path](/fuck-powershell/cases/env-paths/macos-lsof-missing-from-path/) (macos)
+
 ## malware-rejection-kill
 
 The process is killed at start; syspolicyd logs "Terminating process due to Malware rejection".
@@ -358,6 +370,12 @@ Parameter binding failure — often an alias hijack or interpolated/mangled argu
 PowerShell parser rejection — e.g. && on 5.1.
 
 [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/) (windows, macos) · [ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
+
+## playwright-unsupported-platform
+
+Playwright reports that a browser build is unsupported for the detected host platform.
+
+[playwright-ubuntu-unsupported-distro](/fuck-powershell/cases/versions/playwright-ubuntu-unsupported-distro/) (linux)
 
 ## pnpm-invalid-patch
 
@@ -502,6 +520,12 @@ A CLI reports prose words as unknown flags because the shell split one argument 
 StrictMode 'variable cannot be retrieved' from unintended string interpolation.
 
 [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/)
+
+## user-namespace-unmapped-root-ownership
+
+OBSERVED: in proof run 44062651705, server test shards had 11 and 23 failures when host root-owned ancestors appeared as uid 65534 in the bubblewrap user namespace.
+
+[user-namespace-unmapped-root-ownership](/fuck-powershell/cases/permissions/user-namespace-unmapped-root-ownership/) (linux)
 
 ## vacuous-pass
 

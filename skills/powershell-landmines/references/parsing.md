@@ -614,6 +614,31 @@ host mangles comma-decimal data exactly as shown above.
 ---
 
 
+# A printf format that escapes double quotes produces invalid JSON under dash
+
+Applies: linux
+Seen on: linux not-observed · commit describes behavior without a recorded failing run; goat-si/goat@7f60b6c686
+
+## Symptom
+
+INFERRED from the commit: remote launch output containing refresh fields can be unparseable on Linux remotes using dash. The commit reports a passing dash suite after the fix but no specific failing run.
+
+## Repro
+
+Not run here: in dash, compare `printf '%s\n' '\"'` with `printf '\"\n'` and the same format under bash. Inspect the bytes and use literal double quotes in the format.
+
+## Cause
+
+As described in the commit, single-quoted shell strings pass the backslash to printf. Dash retains this unsupported escape in the format, while Bash drops it; the stray backslash makes the generated JSON invalid.
+
+## Workaround
+
+The fix puts literal double quotes in the single-quoted format and exercises fixtures under dash.
+
+
+---
+
+
 # parsing schtasks or sc output works until the machine is not English, because Windows tools translate their column headings and status words
 
 ## Symptom
