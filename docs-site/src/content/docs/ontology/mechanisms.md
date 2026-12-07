@@ -519,6 +519,12 @@ Win32 caps a pathname at 260 characters including drive, separators, and the ter
 
 Cases: [max-path-260](/fuck-powershell/cases/env-paths/max-path-260/)
 
+## missing opener spawn error
+
+A missing browser-opening executable causes a child-process spawn error that must be handled asynchronously.
+
+Cases: [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux)
+
 ## dynamic MSVC runtime dependency
 
 An executable linked dynamically to a Microsoft C runtime requires a compatible runtime DLL on the target machine at load time.
@@ -807,6 +813,12 @@ A general-purpose URL type percent-encodes a backslash because it is an ordinary
 
 Cases: [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/)
 
+## service environment differs from shell
+
+Services and desktop processes inherit a manager environment that is separate from changes made in shell startup files.
+
+Cases: [service-manager-shell-environment](/fuck-powershell/cases/env-paths/service-manager-shell-environment/) (linux)
+
 ## service executable path goes stale
 
 A persistent service definition points into a versioned installation directory that an upgrade removes.
@@ -824,6 +836,12 @@ Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-mer
 A POSIX shell drive-mount path such as /c/tool, passed as data to a native Windows process, is not automatically interpreted as C:/tool; native path resolution or executable search uses Windows path rules.
 
 Cases: [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/)
+
+## stale apt package index
+
+A cached apt index can refer to package archives that the repository no longer serves.
+
+Cases: [apt-package-index-stale-or-missing](/fuck-powershell/cases/env-paths/apt-package-index-stale-or-missing/) (linux)
 
 ## statement terminator
 
@@ -854,6 +872,18 @@ Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backsl
 On first exec syspolicyd assesses the binary file. If the file is replaced or moved within about 0.3 s of the exec, the check cannot read it and the process is killed as a malware rejection.
 
 Cases: [syspolicyd-kills-binary-replaced-after-exec](/fuck-powershell/cases/permissions/syspolicyd-kills-binary-replaced-after-exec/) (macos)
+
+## systemd service cgroup termination
+
+Stopping a service with control-group kill mode terminates remaining processes in its cgroup, including detached children.
+
+Cases: [systemd-service-stop-kills-detached-child](/fuck-powershell/cases/services/systemd-service-stop-kills-detached-child/) (linux)
+
+## systemd manager uses its own environment
+
+A running user manager determines its unit search paths from its own configuration and environment, not the environment of a later client.
+
+Cases: [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux)
 
 ## systemd user bus runtime dir
 
@@ -1088,4 +1118,10 @@ Cases: [bash-on-path-may-be-wsl](/fuck-powershell/cases/aliases/bash-on-path-may
 WSL interop uses WSLENV to select and optionally translate environment variables crossing between Windows and Linux; an ordinary Windows variable is not automatically passed merely because it exists in the launcher environment.
 
 Cases: [wslenv-cross-boundary-env](/fuck-powershell/cases/env-paths/wslenv-cross-boundary-env/)
+
+## XDG config override
+
+An XDG-aware application uses XDG_CONFIG_HOME when set instead of the default configuration directory under HOME.
+
+Cases: [xdg-config-home-overrides-home](/fuck-powershell/cases/env-paths/xdg-config-home-overrides-home/) (linux)
 
