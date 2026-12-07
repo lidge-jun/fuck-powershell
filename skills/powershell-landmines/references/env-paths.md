@@ -1544,6 +1544,32 @@ std::fs::File::open(dir)?.sync_all()?;      // POSIX: make the rename durable
 ---
 
 
+# Replacing PATH while keeping MSYSTEM can break Git subprocesses
+
+## Symptom
+
+OBSERVED: the test comment reports Git 2.55.0.windows.5 died with 0xC0000005 and no output starting git-receive-pack after PATH was replaced while MSYSTEM remained inherited.
+
+## Repro
+
+From Git Bash, run Node with a temporary local Git repository and local bare remote. Spawn Git for a push with an environment that retains MSYSTEM but replaces PATH with only the Git executable directory and Node directory, excluding Git usr/bin and mingw64/bin. Compare a run with MSYSTEM removed. This minimal sketch is unverified and depends on Git version and installation layout.
+
+## Cause
+
+The commit attributes the failure to Git not adding its shell directories when MSYSTEM is already set. The precise causal chain has not been independently checked.
+
+## Workaround
+
+When constructing a reduced environment, clear MSYSTEM or preserve the matching Git Bash directories. Test the actual push on the supported Git installation.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
+
+
+---
+
+
 # Git can check out a symbolic link as a plain file containing its target
 
 ## Symptom
@@ -1633,6 +1659,48 @@ Protect external targets and check Git's version and behavior in a disposable fi
 ## Verification note
 
 The source comments and regression tests report or simulate the behavior. No Windows reproduction was run for this draft; the version boundary and proposed repro require independent verification.
+
+
+---
+
+
+# GNU tar can interpret a Windows drive colon as a remote archive
+
+## Symptom
+
+OBSERVED: the commit reports the Windows native build broke with GNU tar earlier on PATH, and reports a local reproduction with Git usr/bin first. It does not record the error text.
+
+## Repro
+
+With Git for Windows installed, in PowerShell (everything happens in a new temporary folder):
+
+```powershell
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-tar-" + [guid]::NewGuid().ToString("N")))
+Set-Content -LiteralPath (Join-Path $d 'hello.txt') -Value 'hello'
+& "$env:SystemRoot\System32\tar.exe" -cf (Join-Path $d 'sample.tar') -C $d hello.txt
+$gnuOut = New-Item -ItemType Directory (Join-Path $d 'gnu-out')
+$bsdOut = New-Item -ItemType Directory (Join-Path $d 'bsd-out')
+& "$env:ProgramFiles\Git\usr\bin\tar.exe" -xf (Join-Path $d 'sample.tar') -C $gnuOut   # GNU tar
+& "$env:SystemRoot\System32\tar.exe" -xf (Join-Path $d 'sample.tar') -C $bsdOut       # bsdtar control
+Get-ChildItem $gnuOut, $bsdOut
+Remove-Item -LiteralPath $d -Recurse
+```
+
+The GNU tar call is expected to treat `C:` in the archive path as a remote host; the System32 bsdtar control extracts normally. This sketch has not been independently run; behavior depends on the tar build (GNU tar accepts `--force-local` to disable the host interpretation).
+
+## Cause
+
+The commit attributes the failure to GNU tar treating `C:` as a remote host rather than part of a local archive path.
+
+## Workaround
+
+Select the System32 tar executable explicitly, as the source does. If using GNU tar, check support for `--force-local` and verify the intended archive is read.
+
+GOAT's release workflow separately reports that tsdown's cross-target Node download runs GNU tar on a Windows drive-letter path, which tar reads as a remote host; it builds with the runner's own Node instead. The comment records no error output or independent reproduction.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
 
 ---
@@ -2261,6 +2329,58 @@ per runtime, not observed throws; this corpus has no Windows host, hence
 filename can violate without anyone noticing until Windows. That one fails
 silently; this one usually fails loudly, and its cruelty is in the cleanup rather
 than the create.
+
+
+---
+
+
+# Git for Windows OpenSSH can misinterpret Windows SSH paths
+
+## Symptom
+
+OBSERVED: GOAT's source comment reports that Git for Windows' MSYS ssh, when first on PATH, refused the quoted Windows paths used for host-key pinning with "invalid quotes" and treated absolute drive-letter Include paths as relative to ~/.ssh. The comment does not contain a full failing command or client version.
+
+## Repro
+
+Historical sketch, not independently run: on Windows with Git for Windows and Windows OpenSSH installed, create a disposable SSH config containing an absolute Windows drive-form `Include` pointing to a file that sets a distinctive `HostName` for a test alias. Run each client's `ssh -G -F <config> <alias>` by its explicit executable path and compare the resulting hostname and debug output. Separately try the quoted Windows known-hosts path in the same form as your application passes it. No connection is needed. The source does not specify the exact quoted invocation, so the precise error is not guaranteed by this sketch.
+
+## Cause
+
+INFERRED: the MSYS and native clients use different path conventions when interpreting these inputs. Selecting an executable merely by the name `ssh` can select the MSYS implementation even when the caller emitted Windows-form paths. This is distinct from MSYS rewriting arguments for native children.
+
+## Workaround
+
+For configuration generated with Windows paths, explicitly select the installed Windows OpenSSH client and verify that it reads the intended config and known-hosts file. GOAT selects it from the OS system directory and reports an error when it is unavailable. If using another client, validate paths and quoting for that client rather than assuming the formats are interchangeable.
+
+## Verification note
+
+The source reports the behavior; this reproduction has not been run on Windows in this round.
+
+
+---
+
+
+# A shell drive path passed as data is not a native Windows path
+
+## Symptom
+
+OBSERVED: GOAT's Windows release workflow recorded `spawn makensis ENOENT` after an NSIS directory in `/c/...` form was added to `GITHUB_PATH`: the workflow comment says Bash could use the entry but native Node spawn could not. Another commit explains that Node resolves `/c/...` against the current drive, for example as `C:\c\...`, rather than as the Git Bash drive mount.
+
+## Repro
+
+Historical sketch: on Windows, run native Node from PowerShell with `node -e "console.log(require('node:path').resolve('/c/example'))"`. Compare the result with `C:\example`; the actual current drive affects the result. This supplies the path as a JavaScript string, avoiding MSYS argument conversion. For the CI variant, put an existing native executable's directory in Git Bash `/c/...` form into `GITHUB_PATH` on a Windows GitHub Actions runner, and in a later step use native Node to spawn the executable by name. Compare with a run writing the directory using `cygpath -w`; ensure no other PATH entry supplies the executable.
+
+## Cause
+
+INFERRED: an MSYS or Cygwin mount path transported through a file, environment, or other data channel does not automatically gain the shell's mount interpretation in a native Windows process. A rooted `/c/example` is instead handled under native Windows path rules. This differs from the separate automatic rewriting of arguments when an MSYS process launches a native child.
+
+## Workaround
+
+Convert shell paths at the boundary using `cygpath -w` before storing them for native consumers, including `GITHUB_PATH`. If implementing conversion without the shell, handle only mount forms you can identify; arbitrary shell mounts require the actual mount table. Preserve the intended drive and test the consumer's resulting path.
+
+## Verification note
+
+The release workflow and source comments report the behavior; these sketches have not been run on Windows in this round.
 
 
 ---
@@ -4194,6 +4314,96 @@ Pick the test that matches the question you are actually asking.
 ---
 
 
+# WSL drive mounts can use a custom automount root
+
+## Symptom
+
+OBSERVED: the cited test classifies `/custom/c` as Windows interop under a custom root and `/mnt/c` as not matching it; it uses simulated inputs rather than a live WSL run.
+
+## Repro
+
+In a disposable WSL distro, set `[automount]` and `root = /custom` in `/etc/wsl.conf`, restart WSL, and inspect the actual drive mount. A program hardcoding `/mnt/c` will miss a C drive mounted at `/custom/c`. Configuration and a WSL restart are required.
+
+## Cause
+
+The root is configurable, so the default path is not a platform invariant. Mounts may also be disabled or manually arranged.
+
+## Workaround
+
+Read the WSL automount configuration and inspect actual mounts, or use `wslpath` for supported conversions; do not classify every Windows path solely by a hardcoded `/mnt` prefix.
+
+OBSERVED: GOAT's source describes a distro with `[automount] enabled=false` where an archive cannot be reached through a drive mount, and its test simulates a failed `wslpath` conversion before streaming the archive into the distro. A separate mocked test expects `wslpath -w` to translate a mounted Linux path to a Windows drive path instead of always constructing a distro UNC path. INFERRED: callers must account for the actual mount configuration and check both conversion results and file accessibility; a translated string alone does not establish that a drive is mounted. When the host file is not accessible through a mount, copying its bytes to a distro-local path is one option.
+
+## Verification note
+
+The cited evidence does not establish an observed failure on Windows or Windows CI. The standalone reproduction is a mechanism sketch and has not been run on Windows in this lane.
+
+
+---
+
+
+# WSL can find Windows launchers through inherited PATH entries
+
+## Symptom
+
+OBSERVED: the source adds a diagnostic refusing to shim a Windows launcher from WSL because a WSL shim would break Windows invocations. This is a preventive diagnostic, not a recorded production failure.
+
+## Repro
+
+With WSL Windows PATH interop enabled, add a directory containing a recognizable executable to Windows PATH, open a new WSL session, and use `command -v` for that executable. Compare the result with a Linux installation. Inherited entries are typically appended, so PATH order and actual files matter.
+
+## Cause
+
+The shared Windows filesystem exposes the same launcher to both environments. INFERRED: a tool that discovers and rewrites that file with Linux-only paths can damage Windows invocations.
+
+## Workaround
+
+Identify the actual launcher and its filesystem before modifying it. Install or select a Linux-side tool in WSL, or perform Windows-side changes from Windows; WSL configuration can also disable PATH appending.
+
+## Verification note
+
+The cited evidence does not establish an observed failure on Windows or Windows CI. The standalone reproduction is a mechanism sketch and has not been run on Windows in this lane.
+
+
+---
+
+
+# WSL inherits the Windows launcher's working directory
+
+## Symptom
+
+OBSERVED: a GOAT source comment says that WSL otherwise inherits the Windows-mounted desktop working directory; the change adds `--cd ~` to the launcher arguments. The cited change does not record an actual failure or output from Windows.
+
+INFERRED: a program launched this way that assumes its current directory is the Linux home can look for relative files in the Windows-mounted directory instead.
+
+## Repro
+
+On Windows with WSL installed and a distro with the launching Windows directory accessible through a drive mount, run in PowerShell:
+
+```powershell
+Set-Location $env:USERPROFILE
+wsl.exe --exec pwd
+wsl.exe --cd '~' --exec pwd
+```
+
+Compare the two paths. The first is expected to refer to the launch directory in the distro; the second requests the Linux user's home. The result depends on the distro and mount configuration; the paths can coincide in some setups.
+
+## Cause
+
+The launcher carries the caller's working directory across the Windows-to-WSL boundary when possible. A caller that needs a particular guest directory must choose it explicitly rather than assume the guest starts in its home.
+
+## Workaround
+
+Pass `--cd '~'` to `wsl.exe` when the Linux user's home is intended, as in the cited change. Pass an appropriate explicit directory when launching in a project instead.
+
+## Verification note
+
+The source comment and argument change are historical evidence, not a recorded Windows reproduction. The commands above have not been run on Windows in this lane.
+
+
+---
+
+
 # your ACL hardening fails on a WSL path because a wsl.localhost UNC root has no NTFS security descriptor to harden
 
 ## Symptom
@@ -4282,6 +4492,52 @@ dependency on a running distribution.
 `icacls-inheritance-r-empty-dacl` is about getting the ACL sequence wrong on a
 filesystem that has ACLs. This is the case where the filesystem has none at all,
 and the tell is that elevation changes nothing.
+
+
+---
+
+
+# A Windows environment variable may not reach a WSL process
+
+## Symptom
+
+OBSERVED: The source says environment variables needed by its WSL backend will not cross `wsl.exe` without `WSLENV`. The commit adds telemetry variables to a forwarding list; a test checks the generated environment and `WSLENV` entries, not a live WSL launch.
+
+INFERRED: A Linux program launched by Windows can use its defaults because a custom Windows-side configuration variable is missing, despite that variable being set in the launching PowerShell session.
+
+## Repro
+
+With WSL installed and a working default distro, run in PowerShell. The chosen test name must not also be set by Linux startup configuration:
+
+```powershell
+$oldList = $env:WSLENV
+$oldValue = $env:FPX_CASE_DEMO
+try {
+    $env:FPX_CASE_DEMO = 'sample'
+    $entries = @($oldList -split ':' | Where-Object { $_ -and ($_ -split '/')[0] -ne 'FPX_CASE_DEMO' })
+    $env:WSLENV = $entries -join ':'
+    wsl.exe -- sh -c 'printenv FPX_CASE_DEMO || echo missing'
+    $env:WSLENV = (@($entries) + 'FPX_CASE_DEMO') -join ':'
+    wsl.exe -- sh -c 'printenv FPX_CASE_DEMO || echo missing'
+} finally {
+    $env:WSLENV = $oldList
+    $env:FPX_CASE_DEMO = $oldValue
+}
+```
+
+INFERRED: The first invocation prints `missing` and the second prints `sample`. This tests an ordinary custom variable; WSL also handles some environment and path state specially.
+
+## Cause
+
+Windows-to-WSL interop does not automatically copy every Windows environment variable into Linux. `WSLENV` names the variables to share and can specify direction or value translation. Its own presence on Windows is therefore not evidence that a process is running in WSL.
+
+## Workaround
+
+Preserve existing `WSLENV` entries and append the needed variable names before launching `wsl.exe`. Use unflagged entries for ordinary values; use the documented path, list, and direction flags only when their conversions are intended. Verify at the receiving process, especially when a variable has a pre-existing entry with flags.
+
+## Verification note
+
+No Windows or WSL reproduction was run in this lane. The source and simulated configuration test establish the intended fix; the standalone commands and results are inferred.
 
 
 ---

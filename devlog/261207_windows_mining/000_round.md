@@ -126,3 +126,17 @@ line is now a qualified warning, with goat 40a1384 and opencodex 49a0231 as dire
 paperthin 13e6312 (proposed as git-crlf-content-digest-mismatch) folded into autocrlf-invalid-pnpm-patch: same
 mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
 
+
+### Batch 7 — MSYS, Git Bash and WSL interop (8 cases)
+
+| case | evidence |
+|---|---|
+| git-bash-msystem-path-mismatch | show-me-the-env ede422f (Git 2.55.0.windows.5 died with 0xC0000005 starting git-receive-pack) |
+| msys-path-to-native-process | goat 36ab02f (spawn makensis ENOENT from a /c/ GITHUB_PATH entry), 9260c1e, 520855b |
+| gnu-tar-windows-drive-colon | show-me-the-env 9515672; goat eb8f6f4 |
+| wsl-custom-automount-root | opencodex 1330dd6; goat 16d164c, 5bd96a4 |
+| wsl-inherits-windows-path | opencodex 18cf843 |
+| wsl-inherits-windows-working-directory | goat 6ce5f31 |
+| wslenv-cross-boundary-env | goat 2598ce7 |
+| msys-openssh-windows-paths | goat 374cbf0, 6401f7b, 56f553c (MSYS ssh: "invalid quotes", drive-letter Include read relative to ~/.ssh) |
+

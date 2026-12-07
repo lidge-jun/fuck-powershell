@@ -417,11 +417,23 @@ MSYS2, which Git for Windows is built on, rewrites arguments that look like POSI
 
 Cases: [msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewrites-slash-args/)
 
+## MSYS OpenSSH and Windows config paths
+
+Git for Windows MSYS OpenSSH and Windows OpenSSH can interpret Windows-form SSH configuration paths differently; a drive-qualified Include may be treated as relative by the MSYS client.
+
+Cases: [msys-openssh-windows-paths](/fuck-powershell/cases/env-paths/msys-openssh-windows-paths/)
+
 ## msys textmode crlf
 
 A text-mode filter can remove carriage returns before a downstream byte-sensitive check sees them.
 
 Cases: [git-bash-text-mode-hides-crlf](/fuck-powershell/cases/encoding/git-bash-text-mode-hides-crlf/)
+
+## msystem path mismatch
+
+An inherited MSYSTEM marker and a replaced PATH can describe inconsistent Git for Windows environments.
+
+Cases: [git-bash-msystem-path-mismatch](/fuck-powershell/cases/env-paths/git-bash-msystem-path-mismatch/)
 
 ## native argv rebuild
 
@@ -621,6 +633,12 @@ Git runs commands supplied through configuration by handing them to its bundled 
 
 Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-merge-driver-sh-escapes/)
 
+## shell drive path passed to native Windows
+
+A POSIX shell drive-mount path such as /c/tool, passed as data to a native Windows process, is not automatically interpreted as C:/tool; native path resolution or executable search uses Windows path rules.
+
+Cases: [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/)
+
 ## statement terminator
 
 ';' terminates a PowerShell statement; joining fragments of ONE call with ';' splits it into broken statements.
@@ -644,6 +662,12 @@ Cases: [strictmode-missing-property](/fuck-powershell/cases/versions/strictmode-
 Double-quoted PowerShell strings interpolate $tokens; backslash is not an escape — backtick is.
 
 Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+
+## tar drive colon
+
+A tar implementation using host:archive syntax can interpret a Windows drive letter as a remote host.
+
+Cases: [gnu-tar-windows-drive-colon](/fuck-powershell/cases/env-paths/gnu-tar-windows-drive-colon/)
 
 ## scheduled task battery conditions
 
@@ -765,9 +789,33 @@ winget install can return a nonzero update-not-applicable status when a package 
 
 Cases: [winget-already-installed-nonzero](/fuck-powershell/cases/exit-codes/winget-already-installed-nonzero/)
 
+## wsl appended windows path
+
+WSL may append Windows PATH directories to the Linux PATH, exposing Windows-side launchers.
+
+Cases: [wsl-inherits-windows-path](/fuck-powershell/cases/env-paths/wsl-inherits-windows-path/)
+
+## wsl custom automount
+
+WSL can mount Windows drives under a configured root instead of the default /mnt.
+
+Cases: [wsl-custom-automount-root](/fuck-powershell/cases/env-paths/wsl-custom-automount-root/)
+
+## WSL inherits the launcher working directory
+
+The WSL launcher can start a Linux command in the Windows caller's translated working directory, so relative paths need not resolve from the Linux user's home.
+
+Cases: [wsl-inherits-windows-working-directory](/fuck-powershell/cases/env-paths/wsl-inherits-windows-working-directory/)
+
 ## wsl launcher path translation
 
 The WSL launcher on PATH is not a POSIX shell. It starts a guest with no C: drive and consumes the backslashes of a Windows path handed to it, so the path cannot resolve. Its callers have reported it exiting 0 on that failure.
 
 Cases: [bash-on-path-may-be-wsl](/fuck-powershell/cases/aliases/bash-on-path-may-be-wsl/)
+
+## WSL interop selectively forwards environment variables
+
+WSL interop uses WSLENV to select and optionally translate environment variables crossing between Windows and Linux; an ordinary Windows variable is not automatically passed merely because it exists in the launcher environment.
+
+Cases: [wslenv-cross-boundary-env](/fuck-powershell/cases/env-paths/wslenv-cross-boundary-env/)
 
