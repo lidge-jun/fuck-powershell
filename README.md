@@ -2,11 +2,11 @@
 
 **A local failure-intelligence engine for coding agents on Windows, macOS and Linux.**
 
-222 reproducible cases of shell & process landmines (207 Windows, 15 macOS and Linux) — alias traps, spawn
+228 reproducible cases of shell & process landmines (207 Windows, 21 macOS and Linux) — alias traps, spawn
 semantics, PATH/PATHEXT resolution, encodings, exit codes, cmd.exe re-parsing,
 mandatory file locking, CRLF residue, localized tool output, process-tree
 termination, PowerShell 5.1 legacy behavior — bound into a typed ontology
-(720 nodes, 1461 edges) that an agent can QUERY BEFORE PATCHING instead of
+(739 nodes, 1483 edges) that an agent can QUERY BEFORE PATCHING instead of
 debugging after the explosion. PowerShell is the brand; the corpus is the
 cross-platform shell and process minefield. It started with Windows and now takes
 macOS and Linux cases too: privacy prompts that follow a binary's path, services
@@ -35,7 +35,7 @@ constraints:
 
 | layer | what it is | where |
 |---|---|---|
-| Cases | 222 markdown files, canonical source of truth | [cases/](cases/) |
+| Cases | 228 markdown files, canonical source of truth | [cases/](cases/) |
 | Ontology | typed graph generated from case frontmatter, V1-V12 validated | [ontology/](ontology/) + `scripts/build-graph.mjs` |
 | fp engine | graph-walking lookup CLI: preflight / search / errors / case | `scripts/fp.mjs` |
 | MCP server | the same four lookups as read-only MCP tools, zero dependencies, updates itself from git | `scripts/mcp.mjs` |

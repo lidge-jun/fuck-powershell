@@ -110,6 +110,31 @@ No Windows reproduction was run. The commit reports the failure; the standalone 
 ---
 
 
+# A stale apt index can make a package install fetch a removed version
+
+Applies: linux · distro ubuntu
+Seen on: linux Ubuntu 24.04 · LilMGenius/show-me-the-env@5a635392a4
+
+## Symptom
+
+OBSERVED on an Ubuntu 24.04 guest: apt attempted to fetch tmux 3.4-1ubuntu0.1 from a stale index, but the mirror had replaced it, so installation returned 404.
+
+## Repro
+
+On an apt-based system with a stale package index, run `apt-get install tmux` after the mirror has removed the indexed package version. This is a historical condition, not rerun here.
+
+## Cause
+
+INFERRED: The locally cached package index names the version and archive path to fetch; the remote repository can change independently.
+
+## Workaround
+
+Run `apt-get update` successfully before `apt-get install`, and surface errors from either step. A current index does not remedy a broken repository or network.
+
+
+---
+
+
 # rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory
 
 ## Symptom
@@ -3721,6 +3746,31 @@ The reported PATH changes are from the cited commit and source comment; the show
 ---
 
 
+# A desktop launch can miss PATH changes made only in a login shell
+
+Applies: linux · init systemd
+Seen on: linux Ubuntu 24.04 · LilMGenius/show-me-the-env@af97e42a7b
+
+## Symptom
+
+OBSERVED on Ubuntu 24.04: a login-shell PATH change made the terminal probe find the intended command while a desktop launch still missed it. The desktop probe passed after the user manager environment was configured.
+
+## Repro
+
+Add a directory containing a command to a login shell startup file, then compare `command -v` in a fresh login shell with a desktop process launched by the user manager. Illustrative; not rerun here.
+
+## Cause
+
+INFERRED: In the tested launch path the desktop process inherits the user manager’s environment; a subsequent shell-only PATH change does not update that manager. Other desktop session launch paths can have different environment sources.
+
+## Workaround
+
+Configure the systemd user environment with an appropriate environment.d file and reload or restart the relevant user session as needed. File precedence matters: the source measured a later system file overriding an earlier filename.
+
+
+---
+
+
 # Installed a tool, still 'not found' — your session's PATH is a snapshot
 
 ## Symptom
@@ -5042,3 +5092,53 @@ environment.
 `env-domain-principal` is the other case where an environment variable is treated
 as identity. This one is narrower and nastier: the variable is genuinely set by
 the system, genuinely related to WSL, and still the wrong thing to test.
+
+
+---
+
+
+# An inherited XDG_CONFIG_HOME can bypass a test HOME
+
+Applies: linux
+Seen on: linux not-observed · fixture change only; LilMGenius/paperthin@50704c42d2
+
+## Symptom
+
+A test with a temporary HOME can read configuration from the runner’s original XDG_CONFIG_HOME instead. The fixture change removes that variable; a specific failed run is not recorded.
+
+## Repro
+
+Set `HOME` to a temporary directory while leaving `XDG_CONFIG_HOME` set to a different directory; run an XDG-aware application and inspect which config it reads. Illustrative; not run here.
+
+## Cause
+
+INFERRED: XDG-aware applications use the configured XDG_CONFIG_HOME in preference to the default under HOME; replacing HOME alone leaves that override intact.
+
+## Workaround
+
+Unset XDG_CONFIG_HOME for a fixture expecting the default, or set it explicitly to a directory inside the fixture. Preserve the variable in production when its override is intentional.
+
+
+---
+
+
+# A missing xdg-open emits an asynchronous spawn error
+
+Applies: linux · session headless
+Seen on: linux not-observed · commit describes the failure; lidge-jun/opencodex@ff6916abcd
+
+## Symptom
+
+A headless Linux installation may lack xdg-open; a Node child-process error without a listener can terminate the calling process during browser launch. The commit identifies this failure mode; no individual failure log is recorded.
+
+## Repro
+
+With xdg-open absent from PATH, spawn it with Node without an `error` listener. Illustrative; not run here.
+
+## Cause
+
+INFERRED from the implementation: executable lookup fails with ENOENT and Node delivers that failure as an asynchronous child error event.
+
+## Workaround
+
+The fix attaches an error listener to prevent the unhandled error from terminating the process. A caller can also offer the URL for manual opening; installing xdg-utils may supply the command, but does not guarantee a working graphical session.

@@ -134,3 +134,53 @@ none, so systemctl cannot connect even though linger keeps the manager and `/run
 - This does not start a user manager: without linger (`loginctl enable-linger`) or a login
   session there is no bus to reach, and the installer should say so instead of continuing without
   its service.
+
+
+---
+
+
+# A detached child dies when its systemd service stops
+
+Applies: linux · init systemd
+Seen on: linux Ubuntu 24.04.4 systemd 255 · lidge-jun/opencodex#5750
+
+## Symptom
+
+A background update worker dies when it stops its parent service, leaving the old package and service offline. OBSERVED in the OpenCodex update incident.
+
+## Repro
+
+Start a detached worker from a systemd user service and have it stop that same service. This illustrative reproduction was not run here.
+
+## Cause
+
+INFERRED: process detachment changes session relationships but does not move the child out of the service cgroup. With the default control-group kill mode systemd kills the remaining members when stopping the unit.
+
+## Workaround
+
+Where a user manager is reachable, start the worker in a separate transient scope with `systemd-run --user --scope`, and test that the scope can be created. The cited implementation falls back to a plain detached spawn if the probe fails; under a service that stops itself, that fallback can still leave the worker vulnerable.
+
+
+---
+
+
+# Changing HOME in a client does not relocate the running systemd user manager
+
+Applies: linux · init systemd
+Seen on: linux version-unrecorded · lidge-jun/opencodex@eca432d6a8
+
+## Symptom
+
+OBSERVED on a disposable Linux systemd host: an installer wrote its unit under a fake HOME, then `systemctl --user enable` reported that the unit file did not exist. Using the real account home succeeded.
+
+## Repro
+
+In a disposable account with an active user manager, set HOME to a temporary directory in the installer, write a unit under `$HOME/.config/systemd/user`, and try `systemctl --user enable name.service`. Illustrative; not rerun here.
+
+## Cause
+
+INFERRED: The already-running user manager resolves its unit search paths using its own environment, not the HOME of a later systemctl client. Changing the client environment does not reconfigure that manager.
+
+## Workaround
+
+Use the manager’s configured unit search path; the source used the real account home. A separately configured manager may be another option. Tests touching the real account must use a disposable host and guard against existing registrations.
