@@ -2566,6 +2566,85 @@ PATH-list issue above, the mismatched value here is each path's slash direction.
 ---
 
 
+# node-pty name does not set TERM for a Windows ConPTY child
+
+## Symptom
+
+OBSERVED: GOAT's adapter comment says the Windows ConPTY path leaves the environment untouched and children inherit "a missing or 16-color TERM" unless explicitly set. Its adapter test uses a mocked node-pty spawn, so it demonstrates the supplied options, not a native Windows run. Programs that select colors from TERM can consequently choose fewer colors; the appearance is inferred rather than measured in the cited change.
+
+## Repro
+
+INFERRED standalone probe: on Windows with Node and `node-pty@1.1.0` installed in a temporary directory, save and run this script with `node probe.js`. It removes TERM from the child environment without removing other variables needed by Windows. The child prints the value it received; compare the second spawn with the first.
+
+```js
+const pty = require('node-pty');
+const env = { ...process.env };
+for (const key of Object.keys(env)) if (key.toUpperCase() === 'TERM') delete env[key];
+function run(childEnv, label, next) {
+  const p = pty.spawn(process.execPath, ['-e', 'console.log("TERM=" + String(process.env.TERM))'], {
+    name: 'xterm-256color', cols: 80, rows: 24, cwd: process.cwd(), env: childEnv
+  });
+  p.onData(data => process.stdout.write(label + ': ' + data));
+  p.onExit(next);
+}
+run(env, 'name only', () => run({ ...env, TERM: 'xterm-256color' }, 'explicit', () => {}));
+```
+
+The expected contrast is `undefined` versus `xterm-256color`; this probe is not independently verified here.
+
+## Cause
+
+The cited source states node-pty assigns `name` to TERM on its Unix path, while its ConPTY path does not alter the supplied environment. Setting the terminal name alone therefore does not establish the child's environment on Windows. This is a library backend distinction, not a claim that every Windows terminal behaves this way.
+
+## Workaround
+
+When the terminal actually supports the advertised capabilities, pass an explicit TERM in the child environment. GOAT sets `xterm-256color` only if TERM is absent, preserving a caller-provided value. Choose a value consistent with the terminal's capabilities; preserve other required environment variables.
+
+## Verification note
+
+No Windows reproduction was run this round. The cited test mocks node-pty and does not establish the standalone probe's result or a Windows PowerShell version.
+
+
+---
+
+
+# Windows node-pty can return before the child PID is ready
+
+## Symptom
+
+A terminal manager that expects a positive PID immediately after node-pty spawn can fail to start its Windows terminal. OBSERVED: the cited commit is titled "restore Windows terminal startup after node-pty upgrade". Its test models a process initially reporting PID 0 and checks that startup waits until a positive PID is available, without requiring terminal output. The test uses a mock, not a native Windows process.
+
+## Repro
+
+Candidate experiment on Windows with Node and node-pty 1.2.0-beta.15, in a scratch directory after `npm install node-pty@1.2.0-beta.15`:
+
+```js
+const pty = require('node-pty');
+const p = pty.spawn('powershell.exe', ['-NoLogo'], { cols: 80, rows: 24, cwd: process.cwd(), env: process.env });
+console.log('immediate PID:', p.pid);
+p.onData(() => console.log('PID on output:', p.pid));
+p.onExit(e => console.log('exit:', e.exitCode));
+setTimeout(() => p.write('Write-Output ready; exit\r'), 1000);
+```
+
+Compare the immediate PID with the PID when the shell emits output. This sketch records the timing; it is not a confirmed reproduction, and output is not a reliable readiness signal for a quiet shell.
+
+## Cause
+
+OBSERVED: the adapter comments say node-pty defers Windows process creation to avoid blocking on named pipes and that this version's public API has no readiness event. Its private `ready_datapipe` handler sets the PID before the adapter's listener runs. INFERRED: a caller treating the returned object as proof of a ready child can consume a placeholder PID.
+
+## Workaround
+
+Wait for an appropriate readiness signal and a positive integer PID, handling exit, errors, cancellation and a bounded startup deadline. Preserve an exit that occurs during the handoff. The cited fix listens to the private socket event; that depends on node-pty internals and must be checked against the installed version. Do not rely solely on first output: a valid shell can remain quiet.
+
+## Verification note
+
+No Windows reproduction was run this round. The test uses a simulated node-pty object; actual initial PID values and timing need verification on the target Windows and Node versions.
+
+
+---
+
+
 # Node on Windows omits the no-follow open flag, so a bitmask can silently follow a symlink
 
 ## Symptom
@@ -3860,6 +3939,68 @@ cache in `afterEach` before cleanup (OpenCodex PR #5634).
 ---
 
 
+# a Windows loopback connect can time out or be denied even when a startup probe expects connection refused
+
+## Symptom
+
+OBSERVED in OpenCodex's troubleshooting documentation: on some Windows hosts a
+connection to an unused `127.0.0.1:10100` can time out. Older releases then
+reported “Proxy ownership is unverified” or “Shared-client owner could not be
+verified.” The documentation also gives `connect EACCES ::1:10100` as an example
+when IPv6 loopback traffic is filtered. It does not establish that this IPv6 port
+was vacant for that particular error.
+
+## Repro
+
+On a Windows host exhibiting the reported behavior, with Node installed, choose a
+port independently confirmed to have no listener on the tested address. Save this
+as `probe.js` in a new empty temporary folder and run `node probe.js 127.0.0.1 10100`, substituting that port. Use
+`::1` to investigate the separately reported IPv6 access-denied case.
+
+```js
+const net = require('node:net');
+const host = process.argv[2];
+const port = Number(process.argv[3]);
+const socket = net.createConnection({ host, port });
+socket.setTimeout(3000, () => { console.log('connect timed out'); socket.destroy(); });
+socket.on('connect', () => { console.log('connected'); socket.destroy(); });
+socket.on('error', e => console.log(e.code, e.syscall, e.message));
+```
+
+A normal refusal may appear instead. This is a diagnostic sketch, not a known
+reliable trigger; the source does not identify the configuration required for the
+timeout or the exact filtering setup for EACCES.
+
+## Cause
+
+INFERRED: a timeout or denied connection leaves listener presence unresolved;
+neither proves that the port is busy or vacant. The source attributes the EACCES
+example to filtered IPv6 loopback traffic, but does not identify a filter or
+establish the underlying cause of the timeout. No universal Windows socket behavior
+or PowerShell-version dependence is established.
+
+## Workaround
+
+Keep timeout and connect-phase EACCES as unknown, not as refusal or proof of a
+listener. Inspect endpoint ownership and local filtering; only proceed when separate
+ownership evidence supports the decision. OpenCodex uses bounded bind checks on the
+literal loopback address and the same-family wildcard, and retains its ownership
+checks; a failed or inconclusive check remains unknown. Its source notes that a
+specific bind alone can coexist with an earlier wildcard listener. Bind checks are
+momentary and subject to races, so retain an ownership fence through publication and
+handle a subsequent bind failure. Consider both IPv4 and IPv6 when applicable.
+
+## Verification note
+
+Historical: the documentation reports the symptoms but does not provide a host
+configuration or raw capture. The linked tests inject timeouts and EACCES and mock
+bind results; they verify application classification, not a live Windows network
+failure. The diagnostic sketch has not been run on an affected host.
+
+
+---
+
+
 # a scheduled task whose action names a versioned folder must be rewritten on every update, and a standard-token updater cannot rewrite a task registered elevated
 
 ## Symptom
@@ -4026,6 +4167,60 @@ The cited change records the behavior or a test design; this standalone reproduc
 ---
 
 
+# a Windows excluded TCP port can reject a bind even when no listener appears to own it
+
+## Symptom
+
+OBSERVED in GOAT's browser test configuration: its source says Windows reserves
+blocks for Hyper-V and WinNAT, and that binding within one fails with `EACCES`,
+causing the test server startup to fail. A separate commit reports that a
+Hyper-V excluded port made its Tailscale HTTPS startup retry indefinitely. These
+are source and commit reports, not a reproduced error log.
+
+## Repro
+
+On a Windows machine with Node, inspect the relevant ranges and choose a TCP port
+inside a listed IPv4 range that has no ordinary listener:
+
+```powershell
+netsh int ipv4 show excludedportrange protocol=tcp
+netsh int ipv6 show excludedportrange protocol=tcp
+node -e "const s=require('node:net').createServer(); s.on('error',e=>console.log(e.code,e.syscall,e.message)); s.listen(Number(process.argv[1]),'127.0.0.1',()=>{console.log('bound');s.close()})" 61000
+```
+
+Replace `61000` with the chosen port. Host configuration and the particular
+reservation matter; an excluded range does not guarantee this sketch reproduces
+`EACCES` for every host, address or reservation. A successful bind is a valid
+result and does not establish that another endpoint or family is available.
+
+## Cause
+
+INFERRED from the source reports: a Windows TCP exclusion can make a port
+unavailable independently of an ordinary listening process. A process list alone
+therefore cannot establish that a candidate is bindable. This is different from
+retained connection state after a listener exits and from a connect-phase timeout
+or access denial. The reports do not establish that every bind `EACCES` is caused
+by a reservation.
+
+## Workaround
+
+Inspect both IPv4 and IPv6 exclusion lists as relevant, choose another candidate,
+and actually bind the intended address and family. Prefer binding port `0` and
+publishing the assigned port when a fixed port is unnecessary. Keep the resulting
+socket open: closing a probe before the real server binds leaves a race. A port
+outside the listed ranges can still be occupied or unavailable for other reasons;
+handle bind errors explicitly.
+
+## Verification note
+
+Historical: the linked source comment and commit describe the failure, while the
+new tests for excluded ranges use fixtures. No Windows reproduction of this
+standalone sketch was run in this drafting round.
+
+
+---
+
+
 # A question mark in a generated directory name is rejected by Windows
 
 ## Symptom
@@ -4162,6 +4357,32 @@ When redirecting a child process's scratch space, create the destination and set
 ## Verification note
 
 The source records the environment change and its author's rationale; no Windows execution of the standalone probe was performed for this case. The behavior described for Node follows the linked API documentation.
+
+
+---
+
+
+# A working Windows Unix socket can be listed while lstat denies access
+
+## Symptom
+
+OBSERVED: the project measured on Windows 11 with Bun 1.3.14: socket requests returned 200, `lstat` returned `EACCES`, `existsSync` returned false, and `readdirSync` listed the name. An ordinary file in the directory could be statted.
+
+## Repro
+
+On Windows with Bun, create an empty temporary directory, bind `Bun.serve({ unix: socketPath, fetch: () => new Response('ok') })` to a short path in it, then compare `readdirSync(dir)`, `lstatSync(socketPath)` and `existsSync(socketPath)` from `node:fs`; stop the server afterward. The project report is a measured result; this independent sketch has not been run here.
+
+## Cause
+
+The source identifies the socket entry as an AF_UNIX reparse point; the observed metadata failure is specific to the reported host and runtime combination.
+
+## Workaround
+
+Handle the metadata failure explicitly, and use directory listing as additional evidence. EACCES alone does not prove an entry is a socket or safe to remove; secure and validate the containing directory and ownership.
+
+## Verification note
+
+The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
 
 ---

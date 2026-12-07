@@ -157,3 +157,19 @@ mechanism, a hash instead of a patch parser as the byte-sensitive consumer.
 | appcontainer-missing-localappdata | goat 8cb485e (ERROR_ENVVAR_NOT_FOUND 203) |
 | rust-msvc-runtime-missing | show-me-the-env 3929195 (native Rust floor printed nothing on a fresh Windows 11 VM) |
 
+
+### Batch 9 — ConPTY, pipes and sockets (10 cases)
+
+| case | evidence |
+|---|---|
+| node-pty-conpty-term-not-set | goat c14bcca |
+| node-pty-windows-pid-deferred | goat b528a70 (restore Windows terminal startup after node-pty upgrade) |
+| node-pty-failed-conpty-double-close | goat de452bf, de53d4b (server child died with STATUS_HEAP_CORRUPTION 0xC0000374) |
+| node-watch-conpty-helper-ipc | goat b21f3b7 (node-pty 1.2.0-beta.15 helper crashes in watch mode) |
+| windows-pipes-cannot-use-posix-poll | goat d7dcc1e |
+| windows-af-unix-missed-close | goat 7785d9e (hang on a Windows test host) |
+| windows-unix-socket-lstat-eacces | opencodex a16e380 (measured on Windows 11, Bun 1.3.14) |
+| windows-socket-reset-discards-replies | goat f4b6593 (a test lost its one answer on a Windows test host) |
+| windows-excluded-tcp-port-ranges | goat 6a4d24d, 12d329e (EACCES binding inside a Hyper-V/WinNAT excluded range) |
+| unused-loopback-connect-times-out | opencodex fc0816c, 7750922, e04474b |
+

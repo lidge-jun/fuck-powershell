@@ -295,6 +295,84 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 ---
 
 
+# A pending Windows Unix socket read can miss a peer close
+
+## Symptom
+
+OBSERVED: the project's regression test describes "a hang on goat-test-pen-windows". Its documentation reports that a pending AF_UNIX read may not return after the peer closes or half-closes. The regression test uses a fake to model a peer that misses the half-close; it does not reproduce the underlying socket behavior.
+
+## Repro
+
+On Windows with Go, create a local `net.Listen("unix", path)` listener and connect using `net.Dial("unix", path)`. Start a blocking read on one end before the peer calls `CloseWrite` or closes. Bound the read with a deadline and record whether it returns EOF or reaches the deadline; repeat because the timing and conditions for the reported hang are not established. Close both connections and the listener. This independent sketch is not a guaranteed reproducer.
+
+## Cause
+
+INFERRED from the project's account: a read already pending when the other end closes can fail to report the end of the stream. The underlying Windows or runtime cause is not established, and the report does not establish that starting a fresh read will see the close.
+
+## Workaround
+
+Bound individual reads and preserve partially received messages when retrying. Where the protocol knows shutdown has begun, use an independent overall deadline and report incomplete work when it expires. A retry alone cannot guarantee detection of a missed close; also handle write failures and explicit shutdown.
+
+## Verification note
+
+No Windows reproduction was run for this draft. The cited source reports a Windows hang and models a missed close; the minimal repro and its triggering conditions remain unverified.
+
+
+---
+
+
+# Windows stdout pipes do not support POSIX poll
+
+## Symptom
+
+OBSERVED: a GOAT source comment says Windows stdout pipes cannot be poll()ed; its implementation uses a bounded queue and a writer thread. It records no failed poll call or error string.
+
+## Repro
+
+INFERRED probe, not run: on Windows with Python installed run python -c "import select; print(hasattr(select, 'poll'))" and compare with a Unix Python build. A missing poll prevents that POSIX readiness implementation from running unchanged. This probes Python API availability, not the behavior of a native pipe handle.
+
+## Cause
+
+INFERRED: Windows pipe handles are not POSIX pollable file descriptors. Socket readiness APIs cannot be assumed to accept anonymous pipe handles.
+
+## Workaround
+
+Use a bounded queue feeding a dedicated writer thread and track deadlines and errors as in the cited source. A deadline does not itself cancel an in-progress blocking write; arrange explicit shutdown and resource ownership.
+
+## Verification note
+
+No Windows reproduction was run. The source is a platform comment, not a captured failed poll call; the illustrative Python probe was not verified. Windows and PowerShell versions were not recorded.
+
+
+---
+
+
+# Closing a Windows Unix socket with unread input can discard replies
+
+## Symptom
+
+OBSERVED: the commit reports that `TestAnOpLineOf4096BytesIsReadAndALongerOneEndsTheRegistration` lost its one answer on `goat-test-pen-windows`. The daemon closed the registration after writing while input remained unread. The commit reports that Linux delivered the answer before a connection reset in the old behavior.
+
+## Repro
+
+On Windows with Go, connect two endpoints through `net.Listen("unix", path)` and `net.Dial("unix", path)`. Have the client send more request bytes than the server consumes; after reading only part, the server writes a response and closes with remaining input unread. Have the client read the response and record any error. Repeat and compare with a server that calls `CloseWrite`, drains input with a deadline and byte limit, then closes. Timing matters; this independent sketch has not been verified to reproduce the loss. Clean up the listener and connections.
+
+## Cause
+
+OBSERVED: the implementation says closing with unread input resets the connection and that on Windows the reset can discard lines the peer has not yet read. INFERRED: the reset can race delivery of a reply; the evidence concerns this AF_UNIX connection and does not establish the same result for other transports or all Windows versions.
+
+## Workaround
+
+When the protocol permits, send the final reply, half-close the write side, drain remaining inbound data, and then close. Bound the drain by time and bytes, and handle failed half-close or deadlines: the bound avoids waiting indefinitely but cannot guarantee delivery when exceeded.
+
+## Verification note
+
+No Windows reproduction was run for this draft. The cited commit reports the observed test failure; the standalone sketch, precise trigger, and cross-transport behavior remain unverified.
+
+
+---
+
+
 # Write-Host output is invisible to 2>&1 | Out-String
 
 ## Symptom
