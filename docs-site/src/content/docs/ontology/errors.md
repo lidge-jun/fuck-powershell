@@ -75,7 +75,7 @@ Running Bun's npm executable placeholder on Windows is reported to exit 216 and 
 
 A parent reports a child-process harness failure after the child closes before sending the expected protocol result.
 
-[systemd-service-stop-kills-detached-child](/fuck-powershell/cases/services/systemd-service-stop-kills-detached-child/) (linux) · [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
+[systemd-service-stop-kills-detached-child](/fuck-powershell/cases/services/systemd-service-stop-kills-detached-child/) (linux) · [macos-multithreaded-fork-libsystem-abort](/fuck-powershell/cases/processes/macos-multithreaded-fork-libsystem-abort/) (macos) · [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
 
 ## child-stdin-epipe
 
@@ -147,7 +147,7 @@ A filesystem or runtime operation reports an illegal byte sequence, including an
 
 Invalid argument from spawn — on Windows typically the .cmd/.bat hardening or malformed argv.
 
-[macos-unix-socket-path-limit](/fuck-powershell/cases/env-paths/macos-unix-socket-path-limit/) (macos) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
+[macos-unix-socket-path-limit](/fuck-powershell/cases/env-paths/macos-unix-socket-path-limit/) (macos) · [macos-fd-duplication-floor-soft-limit](/fuck-powershell/cases/processes/macos-fd-duplication-floor-soft-limit/) (macos) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
 
 ## electron-sandbox-startup-failure
 
@@ -183,7 +183,7 @@ Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR
 
 File or command not found — on Windows often a PATHEXT/extension resolution miss, not a missing file.
 
-[debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
+[spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux) · [debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
 
 ## envvar-not-found
 
@@ -196,6 +196,12 @@ Windows error 203 reports a missing environment variable.
 Operation not permitted — including WindowsApps appExecLink spawn denials.
 
 [tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-grant-follows-binary-path/) (macos) · [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos) · [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [file-symlink-needs-privilege](/fuck-powershell/cases/env-paths/file-symlink-needs-privilege/) · [fsync-readonly-handle-eperm](/fuck-powershell/cases/env-paths/fsync-readonly-handle-eperm/) · [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/) · [readonly-destination-blocks-atomic-replace](/fuck-powershell/cases/env-paths/readonly-destination-blocks-atomic-replace/) · [recursive-mkdir-drive-root-eperm](/fuck-powershell/cases/env-paths/recursive-mkdir-drive-root-eperm/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/) · [wsl-unc-rejects-nt-acl](/fuck-powershell/cases/env-paths/wsl-unc-rejects-nt-acl/)
+
+## etxtbsy
+
+An attempt to execute a file open for writing fails with ETXTBSY, or text file busy.
+
+[linux-fork-inherited-executable-writer-etxtbsy](/fuck-powershell/cases/processes/linux-fork-inherited-executable-writer-etxtbsy/) (linux)
 
 ## excluded-port-bind-eacces
 
@@ -293,6 +299,12 @@ A local TCP connect times out or fails with connect EACCES instead of producing 
 
 [unused-loopback-connect-times-out](/fuck-powershell/cases/env-paths/unused-loopback-connect-times-out/)
 
+## macos-ditto-zip-appledouble
+
+OBSERVED: a macOS release dry run failed artifact verification because the ZIP contained AppleDouble ._ entries; the commit reports a real ditto check.
+
+[macos-ditto-zip-appledouble](/fuck-powershell/cases/env-paths/macos-ditto-zip-appledouble/) (macos)
+
 ## macos-lsof-missing-from-path
 
 OBSERVED: a Mac login PATH omitted `/usr/sbin`; a remote upgrade failed with “this host needs /proc or lsof” and stopped the old server, although `/usr/sbin/lsof` existed.
@@ -328,6 +340,12 @@ Corrupted text output from encoding mismatches (UTF-16/BOM/ANSI vs UTF-8).
 container root can lack permission to create a bind mount
 
 [container-root-without-mount-capability](/fuck-powershell/cases/permissions/container-root-without-mount-capability/) (linux)
+
+## multicall-process-name
+
+OBSERVED on Ubuntu 26.04 with uutils 0.10.0: a test symlink named codex to /bin/sleep exited immediately with a requested utility mismatch, breaking two identity tests. The revised fixture also passed on macOS.
+
+[multicall-process-name](/fuck-powershell/cases/processes/multicall-process-name/) (linux, macos)
 
 ## native-runtime-unavailable
 

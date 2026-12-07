@@ -62,6 +62,31 @@ Explicitly unlock before closing the owning guard as in the fix, and control des
 ---
 
 
+# A forked child can keep a closed listener accepting connections
+
+Applies: macos
+Seen on: macos not-observed · source does not identify the test host OS
+
+## Symptom
+
+The project reports that a connect could succeed after the parent dropped its listener under load, defeating a stale-socket fixture. The cited evidence does not identify the test host OS; applicability to macOS is inferred from fork descriptor inheritance.
+
+## Repro
+
+Not run here. Bind and listen on a Unix socket, fork a child before closing the parent's listener, then connect before the child closes the inherited descriptor or execs. A connection can succeed even though the parent closed its copy.
+
+## Cause
+
+A fork copies open descriptors into the child; closing only the parent's descriptor does not close the child's copy. Close-on-exec takes effect at exec, leaving a pre-exec interval. The project identifies this interval as the cause of the test flake; the specific descriptor holder was not traced in the cited evidence.
+
+## Workaround
+
+For a stale-socket test, bind a socket and close it without ever calling `listen`; the project changed its fixture this way. For real listeners, account for all inherited copies and coordinate child creation and closure instead of treating parent close as proof that the listener is gone.
+
+
+---
+
+
 # A signal-zero permission error does not mean a process has exited
 
 Applies: linux
@@ -82,6 +107,31 @@ INFERRED: signal zero checks existence and permission without delivering a signa
 ## Workaround
 
 Distinguish ESRCH from EPERM and other errors. Preserve an unknown holder unless independent creation identity and namespace evidence prove the record stale; permissions can also prevent that comparison.
+
+
+---
+
+
+# A forked child can keep an executable writable and cause ETXTBSY
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat@14929e6ca3
+
+## Symptom
+
+OBSERVED: Linux parallel tests intermittently failed to start freshly written fake executables with `ETXTBSY` (text file busy); the recorded test environment did not specify a Linux version.
+
+## Repro
+
+Not run here. In a multithreaded test, write an executable while another thread forks; close the parent's writer and immediately try executing the file while the forked child still holds the inherited writer before exec. The timing is intermittent.
+
+## Cause
+
+Linux refuses execution while the file is open for writing. The commit explains that a concurrent fork may retain the writer until its own exec; this inheritance is the inferred explanation for the observed test flakes, not a traced holder in each failure.
+
+## Workaround
+
+The project writes a source file and copies it to the executable path using `cp`, waiting for that process to exit before running the target. A bounded retry limited to ETXTBSY can also handle a transient conflict, but does not fix a writer held indefinitely.
 
 
 ---
@@ -112,6 +162,131 @@ The table includes entries other than listeners, including TIME_WAIT. INFERRED: 
 ## Workaround
 
 Stream both IPv4 and IPv6 tables row by row with bounded per-row memory; inspect all entries so a public listener is not missed. Preserve read errors and deadlines.
+
+
+---
+
+
+# A descriptor duplication floor above the soft limit fails
+
+Applies: macos
+Seen on: macos not-observed · limit issue inferred from code and Linux validation
+
+## Symptom
+
+INFERRED from the source: a test that duplicates a descriptor at a fixed floor of 900 can fail with `EINVAL` when the file descriptor soft limit is 256. The source identifies this as a macOS concern; no macOS failure run is recorded in the commit. A Linux run with the 256 limit passed after the change.
+
+## Repro
+
+Not run here. With `RLIMIT_NOFILE` set to 256, open a descriptor and call `fcntl(fd, F_DUPFD_CLOEXEC, 900)`. Inspect the return value and errno; the requested floor lies outside the allowed range.
+
+## Cause
+
+INFERRED from the code and limit: `F_DUPFD_CLOEXEC` must allocate a descriptor at or above its requested minimum, but the soft limit bounds descriptor numbers. A fixed floor that reaches or exceeds that bound cannot succeed.
+
+## Workaround
+
+Read `RLIMIT_NOFILE` and choose a floor below the current soft limit with enough space for the intended test slots; the project uses a limit-aware floor. Handle very low limits and occupied descriptor ranges explicitly rather than assuming spare slots exist.
+
+
+---
+
+
+# Short host_statistics samples can repeat CPU counters and yield no utilization
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@274ad5da73
+
+## Symptom
+
+OBSERVED on a Mac: host CPU tick readings 200 ms apart were often identical and a utilization field was empty, in the reported sampler failure.
+
+## Repro
+
+Not run: call host_statistics with HOST_CPU_LOAD_INFO twice 200 ms apart and compare tick counters; repeat under load and across calls from other processes.
+
+## Cause
+
+INFERRED by the change: machine-wide rate limiting returns cached host_statistics counters. With zero total tick delta, a utilization ratio is undefined.
+
+## Workaround
+
+Sample per-CPU PROCESSOR_CPU_LOAD_INFO with host_processor_info and sum counters, using wrapping 32-bit differences. Treat a zero delta as unavailable rather than zero load.
+
+
+---
+
+
+# A fork from a multithreaded macOS host can kill a child before exec
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@a3761402c1
+
+## Symptom
+
+OBSERVED in the project: agents died during initialization under parallel load on macOS, with a child killed before exec. The macOS version was not recorded. The nine additional spawn sites in the audit had no observed failure.
+
+## Repro
+
+Not run here. Exercise many concurrent agent starts from a multithreaded Rust host using a `Command::pre_exec` hook while other threads perform user or name lookups; the recorded failure was timing dependent.
+
+## Cause
+
+INFERRED by the audit: it attributes the failure to Rust's `pre_exec` forcing fork plus exec while another thread is in a libSystem once-initializer; the forked child aborts in `_notify_fork_child`. This causal explanation is reported by the project rather than independently traced here.
+
+## Workaround
+
+Remove the pre-exec hook where the required operation can safely be moved to the parent, allowing the runtime to use `posix_spawn`. The project lowers priority after spawn; this introduces a window when the child runs at the original priority. Not all hooks, such as session or controlling-terminal setup, have equivalent parent-side replacements.
+
+
+---
+
+
+# A concurrent spawn can inherit a pipe before close-on-exec is set
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat@a3761402c1
+
+## Symptom
+
+A macOS proof reported OBSERVED descriptor inheritance in 252 of 1,500 adversarial spawns. An unrelated child may hold a pipe open or receive a socket it should not have. The OS version was not recorded.
+
+## Repro
+
+Not run here. In a multithreaded macOS process repeatedly create a pipe or socketpair and set `FD_CLOEXEC` separately while another thread repeatedly spawns a child that enumerates its inherited descriptors. Look for a descriptor present in the spawned program.
+
+## Cause
+
+The recorded implementation creates the descriptor and applies close-on-exec in a later call. INFERRED: if another thread spawns between those operations, the child can inherit the descriptor through exec. This is a creation-to-flag race, not a guarantee that every spawn leaks.
+
+## Workaround
+
+For the policy payload the project switched to an unlinked file created with `O_CLOEXEC`. For pipes and socketpairs its backlog proposes a process-wide protocol that serializes creation through setting the flag against every participating spawn; that broader fix was still open. A lock cannot protect against spawns that bypass it.
+
+
+---
+
+
+# A renamed multicall sleep executable can exit instead of keeping a test process alive
+
+Applies: linux · macos
+Seen on: linux ubuntu 26.04 · goat-si/goat@4e1da57513; macos not-observed · revised fixture passed; failure observed on Linux
+
+## Symptom
+
+OBSERVED on Ubuntu 26.04 with uutils 0.10.0: a test symlink named codex to /bin/sleep exited immediately with a requested utility mismatch, breaking two identity tests. The revised fixture also passed on macOS.
+
+## Repro
+
+Not run; on an affected uutils installation create a symlink named codex pointing to /bin/sleep and run it with argument 30. The multicall binary may reject the requested name.
+
+## Cause
+
+The multicall binary selects its utility from the invocation name. A symlink with an unrelated name is not necessarily a usable alias for sleep. On macOS the cited test notes that ps identifies scripts by their interpreter, so the Linux script fixture does not provide the same identity there.
+
+## Workaround
+
+Choose a platform-appropriate fixture: on Linux the change uses a named shell script that does not exec sleep; on macOS it uses a named symlink to sleep. Assert the child stays alive and inspect its actual process identity.
 
 
 ---
@@ -179,6 +354,31 @@ Two activations stack up. `open` asks LaunchServices to launch the app and activ
   their work.
 - The source did not verify the combined fix end to end on a signed build (its NOT RUN list);
   check both activations when you apply it.
+
+
+---
+
+
+# OpenSSH can end a ProxyCommand with SIGHUP before it flushes its final state
+
+Applies: macos · linux
+Seen on: macos not-observed · synthetic hangup test passed; incident platform unrecorded; linux not-observed · platform of OpenSSH incident unrecorded
+
+## Symptom
+
+OBSERVED: OpenSSH 10.5p1 ended a running proxy command with SIGHUP; the application recorded that sessions shorter than its reporting interval could lose their final usage report. A child-process hangup test passed on a Mac. The OpenSSH incident platform itself was not recorded.
+
+## Repro
+
+Not run: start a long-running proxy helper that buffers a final report, connect through it with ssh ProxyCommand, and close the SSH session while the helper is running. Inspect whether the report was flushed.
+
+## Cause
+
+OpenSSH sends SIGHUP to a still-running ProxyCommand as the session ends. Default signal termination bypasses application cleanup; merely handling SIGTERM does not handle this path.
+
+## Workaround
+
+Handle SIGHUP as a graceful stop and flush pending state. Respect an inherited ignored SIGHUP disposition, such as under nohup, rather than replacing it unconditionally.
 
 
 ---
@@ -254,6 +454,31 @@ INFERRED: SIGTERM can be caught or ignored, so successfully sending it does not 
 ## Workaround
 
 A general mitigation, not demonstrated by the cited fix: keep ownership until exit is observed; send SIGTERM, wait a bounded grace period, then send SIGKILL to a still-owned child and reap it. Guard against PID reuse and do not assume killing one PID kills descendants.
+
+
+---
+
+
+# A missing working directory can make an installed executable fail to spawn
+
+Applies: macos · linux
+Seen on: macos not-observed · platform of incident unrecorded; linux version-unrecorded · goat-si/goat#2408
+
+## Symptom
+
+OBSERVED on Linux: an installed executable failed to spawn with EACCES when its inherited working directory was /root and inaccessible to the process user. The diagnosis incorrectly reported the executable as missing. The change also covers deleted working directories.
+
+## Repro
+
+Not run: configure a subprocess with a nonexistent cwd and launch an existing executable, such as /bin/echo. Compare with a launch using an accessible cwd.
+
+## Cause
+
+INFERRED: process creation must establish the requested working directory before executing the command; failure of that step can surface through the same spawn error channel as a missing executable. A deleted inherited directory can also make cwd resolution fail.
+
+## Workaround
+
+Check the working directory separately from executable lookup. Choose an accessible home directory or root for background launches, and report the actual failing path. Changing cwd can alter relative path semantics.
 
 
 ---
