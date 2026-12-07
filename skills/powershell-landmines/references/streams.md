@@ -1,4 +1,34 @@
 
+# Character device status does not imply a terminal
+
+Applies: macos · linux
+Seen on: macos not-observed · platform not recorded in evidence; linux not-observed · platform not recorded in evidence
+
+## Symptom
+
+The commit reports that redirected /dev/null was mistaken for a terminal and caused a paste prompt. The OS of the observed run is not recorded.
+
+## Repro
+
+Not run: compare a character-device mode check on stdin redirected from /dev/null with an isatty check on that same descriptor.
+
+
+```sh
+python3 -c 'import os,stat; s=os.fstat(0); print("character device:", stat.S_ISCHR(s.st_mode), "terminal:", os.isatty(0))' </dev/null
+```
+
+## Cause
+
+INFERRED: /dev/null has character-device mode but does not implement terminal attributes. Character-device classification covers more than terminals.
+
+## Workaround
+
+Use isatty or a terminal-attributes ioctl on the actual input descriptor before showing an interactive prompt.
+
+
+---
+
+
 # > /dev/null creates a literal file (or kills CI) on Windows
 
 ## Symptom
@@ -111,6 +141,39 @@ The behavior is reported in the cited commit and its tests or comments; the Repr
 ---
 
 
+# A child closing stdin can emit an asynchronous EPIPE
+
+Applies: linux
+Seen on: linux version-unrecorded · lidge-jun/opencodex@83cf732a53123e6d0aab8c99d240a4ef0e18b054
+
+## Symptom
+
+OBSERVED: a Linux test shard failed when a child exited without reading and its stdin stream emitted an unhandled EPIPE; a try/catch around the write did not catch the event.
+
+## Repro
+
+Not run: spawn a child that exits without reading, write a payload larger than the pipe buffer to child.stdin, and observe the stream error; timing affects reproduction.
+
+
+```js
+const { spawn } = require('node:child_process');
+const child = spawn('true', [], { stdio: ['pipe', 'ignore', 'ignore'] });
+child.stdin.on('error', err => console.error(err.code));
+child.stdin.end(Buffer.alloc(4 * 1024 * 1024));
+```
+
+## Cause
+
+INFERRED: the stream reports an in-flight broken pipe through an asynchronous error event, outside the synchronous try/catch.
+
+## Workaround
+
+Attach an error listener before writing. The cited executor ignores EPIPE and ERR_STREAM_DESTROYED only because child exit and stdout determine its contract; propagate unexpected errors and do not discard EPIPE if input delivery is required.
+
+
+---
+
+
 # PS 5.1 turns native stderr into NativeCommandError
 
 ## Symptom
@@ -144,6 +207,36 @@ PowerShell 7.2+ no longer wraps native stderr this way.
 - Temporarily set `$ErrorActionPreference='Continue'` around the call, then check
   `$LASTEXITCODE`.
 - The cli-jaw installer documents this exact hazard in its 5.1-safe install path.
+
+
+---
+
+
+# An orphan child can keep a runner waiting for pipe EOF
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex@832c07d1fd97600c631d4987a2a2601163102119
+
+## Symptom
+
+OBSERVED: a macOS CI job timed out after 30 minutes and cleaned up one orphaned Bun process. The PR attributes the hang to an orphaned fake server holding the worker stdout pipe open; that specific causal link is INFERRED.
+
+## Repro
+
+Not run: start a worker with piped stdout, have it spawn a child inheriting stdout, then terminate the worker while the child remains alive. A reader waiting for EOF remains blocked until the child closes its copy.
+
+
+```sh
+time sh -c 'sleep 3 &' | cat
+```
+
+## Cause
+
+INFERRED: EOF requires every writer of the pipe to close; worker exit alone does not close a descendant’s inherited descriptor.
+
+## Workaround
+
+The fake uses a parent-death watchdog to exit when its spawner disappears. Account for PID reuse and permissions if adapting a PID-based check.
 
 
 ---

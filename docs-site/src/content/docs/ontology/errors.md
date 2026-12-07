@@ -17,6 +17,12 @@ Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied'
 
 [env-domain-principal](/fuck-powershell/cases/env-paths/env-domain-principal/)
 
+## address-in-use
+
+A socket bind fails because the requested address and port conflict with an existing binding.
+
+[reserve-port-then-bind-race](/fuck-powershell/cases/env-paths/reserve-port-then-bind-race/) (macos)
+
 ## ambiguous-executable-path
 
 An unquoted command line admits multiple possible executable paths, risking a failed launch or an unintended program.
@@ -52,6 +58,12 @@ Running Bun's npm executable placeholder on Windows is reported to exit 216 and 
 A parent reports a child-process harness failure after the child closes before sending the expected protocol result.
 
 [systemd-service-stop-kills-detached-child](/fuck-powershell/cases/services/systemd-service-stop-kills-detached-child/) (linux) · [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
+
+## child-stdin-epipe
+
+A child stdin stream emits EPIPE when its reader has closed.
+
+[linux-child-stdin-epipe-async](/fuck-powershell/cases/streams/linux-child-stdin-epipe-async/) (linux)
 
 ## clixml-error-stream
 
@@ -149,6 +161,12 @@ systemctl --user reports "Failed to connect to bus" (no XDG_RUNTIME_DIR or no us
 
 [systemctl-user-needs-runtime-dir](/fuck-powershell/cases/services/systemctl-user-needs-runtime-dir/) (linux)
 
+## false-listener-refusal
+
+A listener inspection rejects a valid listener because its input exceeds an assumed limit.
+
+[linux-proc-tcp-table-unbounded](/fuck-powershell/cases/processes/linux-proc-tcp-table-unbounded/) (linux)
+
 ## fastfail
 
 Windows reports a runtime that aborted itself with the fastfail code 0xC0000409, whose documented meaning is stack buffer overrun; a libuv assertion during teardown surfaces this way and misdescribes the cause.
@@ -196,6 +214,12 @@ HRESULT 0x80070578, corresponding to Win32 error 1400 (invalid window handle), s
 launchctl bootstrap reports an error, including Bootstrap failed: 5: Input/output error.
 
 [launchctl-bootout-bootstrap-race](/fuck-powershell/cases/services/launchctl-bootout-bootstrap-race/) (macos)
+
+## lock-busy
+
+A nonblocking lock attempt fails because a conflicting lock remains held.
+
+[flock-inherited-description-survives-close](/fuck-powershell/cases/processes/flock-inherited-description-survives-close/) (linux, macos)
 
 ## loopback-connect-inconclusive
 
@@ -291,7 +315,7 @@ pnpm reports that a dependency patch is invalid or cannot be applied.
 
 A caller reports that a subprocess or CLI operation exceeded its deadline.
 
-[powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
+[orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
 
 ## propertynotfound
 
@@ -376,6 +400,12 @@ The user's interactive session terminates because script text ran in-session (ie
 cmd.exe reports a token it cannot place as '<token> was unexpected at this time', naming the token rather than whatever displaced the line that produced it.
 
 [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/) · [cmd-date-parentheses-break-block](/fuck-powershell/cases/parsing/cmd-date-parentheses-break-block/)
+
+## unexpected-prompt
+
+A program incorrectly prompts for interactive input when stdin is not a terminal.
+
+[char-device-is-not-terminal](/fuck-powershell/cases/streams/char-device-is-not-terminal/) (macos, linux)
 
 ## unhandled-rejection
 

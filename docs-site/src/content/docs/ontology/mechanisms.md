@@ -69,6 +69,12 @@ WindowsApps store aliases are zero-byte IO_REPARSE_TAG_APPEXECLINK files that pa
 
 Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-merge-driver-sh-escapes/) · [windowsapps-alias-eperm](/fuck-powershell/cases/env-paths/windowsapps-alias-eperm/)
 
+## asynchronous pipe stream error
+
+An in-flight pipe write can report failure via an asynchronous stream error event.
+
+Cases: [linux-child-stdin-epipe-async](/fuck-powershell/cases/streams/linux-child-stdin-epipe-async/) (linux)
+
 ## bom displaced by prepend
 
 Prepending text before a leading BOM moves document metadata into the content.
@@ -140,6 +146,12 @@ Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sens
 A Windows directory can use case-sensitive name lookup, allowing entries that differ only by case to name distinct objects.
 
 Cases: [windows-case-sensitive-directory-lowercase](/fuck-powershell/cases/env-paths/windows-case-sensitive-directory-lowercase/)
+
+## character device is not necessarily a terminal
+
+A character-device file type includes devices that do not support terminal operations.
+
+Cases: [char-device-is-not-terminal](/fuck-powershell/cases/streams/char-device-is-not-terminal/) (macos, linux)
 
 ## child environment missing Windows bootstrap state
 
@@ -429,6 +441,18 @@ A file extension is registered but its association carries no executing verb, so
 
 Cases: [dot-sh-association-exits-zero](/fuck-powershell/cases/env-paths/dot-sh-association-exits-zero/)
 
+## inherited flock description
+
+A flock associated with an open file description can persist while an inherited duplicate remains open.
+
+Cases: [flock-inherited-description-survives-close](/fuck-powershell/cases/processes/flock-inherited-description-survives-close/) (linux, macos)
+
+## inherited pipe writer
+
+A descendant retains a pipe write descriptor, delaying EOF until every writer closes.
+
+Cases: [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos)
+
 ## interactive shell startup output
 
 Interactive shell startup files can write to stdout before the requested command, contaminating a caller’s captured output.
@@ -699,6 +723,12 @@ Cases: [cmd-star-ignores-shift](/fuck-powershell/cases/args-quoting/cmd-star-ign
 
 Cases: [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
 
+## port probe race
+
+Closing a probe socket before a later bind leaves the port available to competing binders.
+
+Cases: [reserve-port-then-bind-race](/fuck-powershell/cases/env-paths/reserve-port-then-bind-race/) (macos)
+
 ## posix dev null
 
 /dev/null is a POSIX device path; Windows treats it as a relative file path under the current drive.
@@ -722,6 +752,12 @@ Cases: [detached-powershell-exits-success-without-command](/fuck-powershell/case
 At a .NET string argument boundary, Windows PowerShell can convert a null value to an empty string, changing the meaning of APIs that distinguish null from an empty path.
 
 Cases: [powershell-nullstring-file-replace](/fuck-powershell/cases/args-quoting/powershell-nullstring-file-replace/)
+
+## variable proc TCP table size
+
+The Linux proc TCP tables grow with socket entries, including non-listening states.
+
+Cases: [linux-proc-tcp-table-unbounded](/fuck-powershell/cases/processes/linux-proc-tcp-table-unbounded/) (linux)
 
 ## prose as argument
 
