@@ -1,4 +1,79 @@
 
+# Canceling an async Bun stream can crash the process
+
+Applies: macos · linux
+Seen on: macos 15.7.7 arm64 · https://github.com/oven-sh/bun/issues/32111; linux version-unrecorded arm64 · lidge-jun/opencodex@6c8dda3f87
+
+## Symptom
+
+OBSERVED: the upstream issue records a segmentation fault on macOS 15.7.7 arm64 with Bun 1.3.14 and a bus error on 1.4.0-canary.1. It also reports reproduction on Linux arm64 in the Bun 1.3.14 Docker image.
+
+## Repro
+
+Exercise cancellation of an async-pull response while the producer is active, as in upstream Bun issue #32111. Not rerun here; the cited record does not provide a minimal standalone command.
+
+## Cause
+
+The upstream PR diagnoses callback user-data type confusion on abort, plus a sink signal lifetime bug; its ASAN run recorded a heap-buffer-overflow. This crash is distinct from RSS retention.
+
+## Workaround
+
+The project gated its eager stream path and kept the existing tee path by default on Darwin. Upstream merged a fix in #32120; verify the actual Bun build and its release notes before relying on it. The documented 402-abort opt-in probe did not prove every cancellation schedule safe.
+
+
+---
+
+
+# A slow tee branch can amplify macOS Bun streaming memory
+
+Applies: macos
+Seen on: macos version-unrecorded arm64 · lidge-jun/opencodex@4c8bc612f0
+
+## Symptom
+
+OBSERVED: on Bun 1.3.14 macOS arm64, a lagging tee branch peaked at 249.8 MiB external memory versus 4.1 MiB for a single reader in an isolated experiment. RSS remained high after GC; HTTP single-reader runs also retained substantial RSS.
+
+## Repro
+
+The recorded experiment fed 4,000 64-KiB chunks through a tee with one lagging branch and compared a single reader, three runs each. The temporary harness was not preserved at the cited path; not rerun here.
+
+## Cause
+
+A faster tee consumer permits chunks to accumulate for the slower branch. INFERRED: allocator or HTTP buffering contributes to retained RSS; the single-reader HTTP control shows removing tee alone does not explain all of it.
+
+## Workaround
+
+Bound inspection buffers and use a single reader with inline inspection where its cancellation semantics are acceptable. Measure peak external memory and RSS separately; the evidence does not establish that this alone returns RSS to the OS.
+
+
+---
+
+
+# An unread HTTP client may not backpressure a Bun response stream
+
+Applies: macos
+Seen on: macos version-unrecorded arm64 · lidge-jun/opencodex@d59d0c19cf
+
+## Symptom
+
+OBSERVED: on Bun 1.3.14 macOS arm64, a test with an unread HTTP client produced its full 4 MiB stream without observing a producer park in 67 attempts. The native response sink absorbed the data.
+
+## Repro
+
+Run the cited revision's `scripts/darwin-eager-abort-stress.ts` and examine its backpressure-unreachable counts. Not rerun here; its probe covers a finite 4 MiB schedule, not arbitrary stream lengths.
+
+## Cause
+
+In this experiment the native HTTP response sink drained the JS stream despite the unread client. A JS queue bound alone therefore did not bound the native sink's buffering.
+
+## Workaround
+
+Instrument actual producer parking and native memory in backpressure tests; report an unobserved park rather than treating delivered bytes as proof. Bound application queues and validate memory under realistic stream lengths; the experiment does not establish a runtime fix.
+
+
+---
+
+
 # Character device status does not imply a terminal
 
 Applies: macos · linux

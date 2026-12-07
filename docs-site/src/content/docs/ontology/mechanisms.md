@@ -87,11 +87,29 @@ Windows PowerShell 5.1 decides a script file's encoding by BOM presence; no BOM 
 
 Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/)
 
+## Bun asynchronous pull cancellation crash
+
+Canceling a stream while an asynchronous pull is active can coincide with a Bun runtime crash.
+
+Cases: [bun-async-pull-cancel-segfault](/fuck-powershell/cases/streams/bun-async-pull-cancel-segfault/) (macos, linux)
+
+## Bun empty child PATH substitution
+
+An explicitly empty PATH is replaced by an inherited nonempty PATH in the observed Bun version.
+
+Cases: [bun-empty-path-child-inheritance](/fuck-powershell/cases/env-paths/bun-empty-path-child-inheritance/) (macos)
+
 ## Bun Windows deleted environment property remains readable
 
 In the reported Bun Windows version a deleted process.env key disappears from enumeration while direct lookup still returns the old value.
 
 Cases: [bun-windows-deleted-env-stale](/fuck-powershell/cases/env-paths/bun-windows-deleted-env-stale/)
+
+## Bun native HTTP response buffering
+
+The native response sink can drain a JavaScript stream while an HTTP client is not reading.
+
+Cases: [bun-native-http-sink-eager-buffering](/fuck-powershell/cases/streams/bun-native-http-sink-eager-buffering/) (macos)
 
 ## Bun child inherits a Windows listener handle
 
@@ -104,6 +122,12 @@ Cases: [bun-windows-child-inherits-listener](/fuck-powershell/cases/env-paths/bu
 The Bun npm package initially contains a small executable placeholder that its postinstall replaces with the runtime. A concurrent launcher can see the path before the runtime is ready, or the placeholder can persist when scripts do not run.
 
 Cases: [bun-npm-placeholder-exit-216](/fuck-powershell/cases/versions/bun-npm-placeholder-exit-216/)
+
+## Bun spawnSync finalizer poll drift
+
+A finalizer changes a cached synchronous spawn loop poll count, preventing later child exits from being observed.
+
+Cases: [bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux)
 
 ## Reported Bun Windows child exit status truncation
 
@@ -453,6 +477,12 @@ A descendant retains a pipe write descriptor, delaying EOF until every writer cl
 
 Cases: [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos)
 
+## inode reuse after unlink
+
+A filesystem may assign the inode number of an unlinked file to a newly created file, so device and inode alone do not establish identity across deletion.
+
+Cases: [ext4-inode-reuse](/fuck-powershell/cases/env-paths/ext4-inode-reuse/) (linux)
+
 ## interactive shell startup output
 
 Interactive shell startup files can write to stdout before the requested command, contaminating a caller’s captured output.
@@ -536,6 +566,12 @@ Cases: [unused-loopback-connect-times-out](/fuck-powershell/cases/env-paths/unus
 A loose string or config layer consumes a backslash as an escape introducer and keeps the letter after it, so a Windows path silently loses its separators. A strict parser refuses the same input instead, which is why the failure arrives late.
 
 Cases: [config-string-eats-windows-path](/fuck-powershell/cases/parsing/config-string-eats-windows-path/)
+
+## lsof metadata stall
+
+A socket-owner lookup using lsof can stall while accessing filesystem metadata on a busy removable volume, exceeding a caller deadline.
+
+Cases: [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos)
 
 ## mandatory file locking
 
@@ -741,6 +777,12 @@ VAR=value cmd per-command environment is POSIX shell syntax; cmd.exe executes th
 
 Cases: [cmd-posix-env-prefix](/fuck-powershell/cases/ci-agents/cmd-posix-env-prefix/)
 
+## filesystem path alias
+
+Distinct path strings can resolve through symbolic links to the same filesystem location, making literal comparisons disagree with physical identity.
+
+Cases: [macos-temp-path-realpath-alias](/fuck-powershell/cases/env-paths/macos-temp-path-realpath-alias/) (macos)
+
 ## detached Windows PowerShell command not run
 
 A reported Windows PowerShell launch with DETACHED_PROCESS exits successfully without executing the supplied command. The internal cause and applicable environments are not established.
@@ -909,6 +951,12 @@ Cases: [apt-package-index-stale-or-missing](/fuck-powershell/cases/env-paths/apt
 
 Cases: [cmd-c-newline-not-separator](/fuck-powershell/cases/args-quoting/cmd-c-newline-not-separator/) · [join-semicolon-splits-startprocess](/fuck-powershell/cases/args-quoting/join-semicolon-splits-startprocess/)
 
+## Stream tee slow branch buffering
+
+A tee can retain chunks for a slow branch while a faster branch keeps the source flowing.
+
+Cases: [bun-macos-rss-retention-stream-tee](/fuck-powershell/cases/streams/bun-macos-rss-retention-stream-tee/) (macos)
+
 ## stream wrapping
 
 5.1 wraps redirected native stderr lines in ErrorRecord objects, converting output into error-stream objects.
@@ -926,6 +974,12 @@ Cases: [strictmode-missing-property](/fuck-powershell/cases/versions/strictmode-
 Double-quoted PowerShell strings interpolate $tokens; backslash is not an escape — backtick is.
 
 Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+
+## symlinked parent of new file
+
+A nonexistent leaf may remain unresolved even though a symlink in its parent path redirects file creation into a different directory.
+
+Cases: [symlinked-parent-new-file-guard-bypass](/fuck-powershell/cases/env-paths/symlinked-parent-new-file-guard-bypass/) (macos, linux)
 
 ## syspolicyd first exec check
 
@@ -998,6 +1052,12 @@ Cases: [test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-
 A test finishes without clearing its deadline or awaiting request/socket teardown, leaving timers or handles active in the shared test process after the file ends.
 
 Cases: [aside-sync-resources-outlive-isolate-file](/fuck-powershell/cases/ci-agents/aside-sync-resources-outlive-isolate-file/)
+
+## umask filters requested mode
+
+A process umask clears bits from requested creation permissions; a permissive mask can leave group-write enabled when the requested mode includes it.
+
+Cases: [umask-private-file-group-writable](/fuck-powershell/cases/permissions/umask-private-file-group-writable/) (linux, macos)
 
 ## cmd.exe cannot hold a UNC current directory
 

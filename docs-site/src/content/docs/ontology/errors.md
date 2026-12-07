@@ -9,7 +9,7 @@ Saw an error? Find the landmine.
 
 Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1.
 
-[schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/) · [windows-unix-socket-lstat-eacces](/fuck-powershell/cases/env-paths/windows-unix-socket-lstat-eacces/)
+[umask-private-file-group-writable](/fuck-powershell/cases/permissions/umask-private-file-group-writable/) (linux, macos) · [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/) · [read-sharing-violation-during-replace](/fuck-powershell/cases/env-paths/read-sharing-violation-during-replace/) · [rust-append-handle-cannot-truncate](/fuck-powershell/cases/env-paths/rust-append-handle-cannot-truncate/) · [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/) · [windows-unix-socket-lstat-eacces](/fuck-powershell/cases/env-paths/windows-unix-socket-lstat-eacces/)
 
 ## account-sid-mapping
 
@@ -39,13 +39,19 @@ A package installation fails because the repository returns HTTP 404 for an inde
 
 expect(received).toBe(expected) with Expected/Received differing — the test ran to its assertion and the observed value was wrong, as opposed to a crash, timeout, or setup error.
 
-[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
+[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux) · [macos-temp-path-realpath-alias](/fuck-powershell/cases/env-paths/macos-temp-path-realpath-alias/) (macos) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
 
 ## bad-interpreter
 
 A POSIX exec layer reports the shebang target as missing, usually 'bad interpreter: No such file or directory', naming an interpreter that exists. A trailing carriage return inside the name is the usual cause.
 
 [autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/) (windows, macos, linux)
+
+## bun-async-stream-crash
+
+A process crashes while an asynchronous stream response is canceled.
+
+[bun-async-pull-cancel-segfault](/fuck-powershell/cases/streams/bun-async-pull-cancel-segfault/) (macos, linux)
 
 ## bun-placeholder-exit-216
 
@@ -315,7 +321,7 @@ pnpm reports that a dependency patch is invalid or cannot be applied.
 
 A caller reports that a subprocess or CLI operation exceeded its deadline.
 
-[orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
+[bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux) · [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos) · [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
 
 ## propertynotfound
 

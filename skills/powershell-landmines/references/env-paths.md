@@ -393,6 +393,31 @@ when a name is recreated, so the replacement may appear to be the original.
 ---
 
 
+# Bun can replace an empty child PATH with the parent PATH
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex@68137e2000
+
+## Symptom
+
+OBSERVED: a child printed the parent's nonempty PATH despite its Bun 1.3.14 parent setting `process.env.PATH = ""`. The 1.4.0 canary passed the empty value instead. Tests then failed because their shell scripts depended on `dirname` and `cat`.
+
+## Repro
+
+Set `process.env.PATH = ""` in a Bun process and spawn `/bin/sh` to print its PATH; compare Bun 1.3.14 with 1.4.0-canary.1. Not rerun here; ensure the launching parent initially has a nonempty PATH.
+
+## Cause
+
+Bun 1.3.14 substituted the inherited PATH for the explicitly empty value in this observation; the canary propagated the value. Do not assume empty PATH isolates executable lookup on the affected runtime.
+
+## Workaround
+
+Use an explicit controlled nonempty PATH and verify it in the child. The tests used `/usr/bin:/bin` to keep required utilities while excluding their target executable; adapt that list to the host.
+
+
+---
+
+
 # A Bun child keeps a Windows listener alive after the parent stops
 
 ## Symptom
@@ -1405,6 +1430,31 @@ sample commands and the precise parser explanation remain to be verified on Wind
 ---
 
 
+# ext4 can reuse a deleted file inode immediately
+
+Applies: linux
+Seen on: linux version-unrecorded · lidge-jun/opencodex@1f83564a828acdbc4e246a87db8dc872cd742501
+
+## Symptom
+
+OBSERVED: a Linux CI test failed because its inode-based guard assumed a replacement would have a different inode. A recorded ext4 probe reused the inode in 100 of 100 unlink and recreate cycles; ctime differed in those trials. The source infers that the prior memo could credit the replacement with the original file’s hardening.
+
+## Repro
+
+On an ext4 filesystem, repeatedly stat a file, unlink it, create a new file at the same path, and compare device and inode numbers. Reuse depends on filesystem allocation; this sketch was not run here.
+
+## Cause
+
+Once an unlinked inode is free, the filesystem may reuse its number. INFERRED: a cached `dev:ino` pair cannot establish that a later pathname names the original file.
+
+## Workaround
+
+The cited memo adds nanosecond ctime and repeats hardening on changes or unverifiable identity. This was effective in the recorded trials, but timestamps and inode numbers are not a universal proof against replacement; hold an open descriptor or use a stronger synchronization protocol when identity is security-critical.
+
+
+---
+
+
 # Creating a Windows file symlink can require a privilege or Developer Mode
 
 ## Symptom
@@ -2385,6 +2435,56 @@ INFERRED: the `setsid` executable is a separate utility, distinct from the opera
 ## Workaround
 
 Check `command -v setsid` before using it. The cited script falls back to `nohup`, redirected standard streams, backgrounding and shell disown; that fallback does not create a new session and is not equivalent process-group isolation.
+
+
+---
+
+
+# macOS lsof can stall during removable volume activity
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex#9319
+
+## Symptom
+
+OBSERVED: the cited change reports that during USB writes a macOS `lsof` socket-owner lookup stalled on filesystem metadata and exceeded a two-second tunnel-owner deadline, producing a 503 response.
+
+## Repro
+
+Run a bounded `lsof` socket-owner lookup while a removable volume is busy with writes. The recorded incident does not establish that all volumes or invocations stall. This sketch was not run here.
+
+## Cause
+
+The source attributes the delay to filesystem metadata access by `lsof` while the volume is busy. The precise filesystem and operating-system internals are not established.
+
+## Workaround
+
+For this specific loopback TCP ownership check, the application switched to a bounded `netstat -anv -p tcp` lookup and validates the table and owner. Treat missing or unrecognized output as an unknown lookup, not proof that a socket has no owner.
+
+
+---
+
+
+# macOS temporary path aliases break literal path comparisons
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex@50cbf5162748dbf539d4b40544dda92ccb4585c1
+
+## Symptom
+
+OBSERVED: an OpenCodex test failed on macOS when a temporary directory returned under `/var` was compared to the `/private/var` path obtained after changing directory.
+
+## Repro
+
+On a macOS host where the temporary path has this alias, create a directory under `/var`, change into it, and compare the original string with the physical current directory. This sketch was not run here; the exact temporary path depends on the host.
+
+## Cause
+
+The `/var` spelling can refer to the same location as `/private/var`; resolving a path can change its spelling. INFERRED: raw string equality then mistakes the same directory for two different directories.
+
+## Workaround
+
+Resolve both existing paths with `realpath` before comparing them, as recommended in the cited record; that record does not establish that the change was applied. Resolution requires the paths to exist and does not by itself guard against later filesystem changes.
 
 
 ---
@@ -3904,6 +4004,31 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' +
 Re-merge from the registry after any install step (the referenced installer does
 exactly this between winget and the first node call). Scope-read before writing,
 per envpath-pollutes-user — the two traps are mirror images.
+
+
+---
+
+
+# a new file under a symlinked parent can bypass a literal path guard
+
+Applies: macos · linux
+Seen on: macos not-observed · source does not identify the test host; linux not-observed · source does not identify the test host
+
+## Symptom
+
+OBSERVED in a reviewer reproduction with OS unrecorded: a first write through a symlinked directory created a protected file despite a guard on the literal path. Applicability to macOS and Linux is inferred from POSIX symlink behavior.
+
+## Repro
+
+Create a symlink from an allowed directory to a protected directory, then attempt a first write to a nonexistent file through that symlink. A guard comparing only the literal destination can approve it. This sketch was not run here.
+
+## Cause
+
+A missing leaf cannot itself be resolved by ordinary `realpath`, but the operating system follows symlinked parent components when creating the file. INFERRED: leaving the nonexistent target literal makes a guard miss the destination directory.
+
+## Workaround
+
+Resolve the existing parent and apply the guard to that directory before the write, as in the cited fix. If an adversary can change the path concurrently, this check alone is subject to a race; use directory handles and appropriate no-follow controls for a security boundary.
 
 
 ---
