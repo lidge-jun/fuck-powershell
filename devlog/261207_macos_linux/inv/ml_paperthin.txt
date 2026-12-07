@@ -1,0 +1,62 @@
+142f45053cbf12069136bfc9e49537b1af26fbd4	2026-09-18	feat(ssotize-local): add kernel-linked ssotize with a reverse path
+17158013f710028a939674482e7d53842ec9aa7c	2026-11-13	chore(release): ship paperthin 1.0.1 without llms-full.txt (#26)
+1b7a96b01cde81a8196a09a28312a4b514a7de51	2026-11-02	refactor(ssotize-local): rewrite the body around one ssotize audit
+1d1d6414bb8d21452246de809add9784a350d6f6	2026-11-01	feat(re0-upgrade): keep skills.sh installs current with a daily os job
+1e7294b41845658e8ef3fa75229f62144ebeb5de	2026-11-01	docs(install): give each agent one self-updating install route
+23187844c103262a02d03a236451c8123087c744	2026-12-04	feat(re0-readme): lead a readme with what a shipped tool shows first
+26348b4386e24276b7b73de43be151381e26955e	2026-10-28	docs(skills): name what five rewritten bodies left implicit
+26913ab2afc2f665244d0d230aa2862e1eb42b6e	2026-09-18	feat(re0-work): add the archive-then-restart repository procedure
+2a564bcb7c521112b3a5dab5d253ec0b3f66b03e	2026-11-02	docs(install): join each install route into one line
+2ce613c4210de570c3d8d33a9adb64b76ea7f9e6	2026-10-10	feat(re0-watch): re-arm a thread goal through a scripted supersede
+2e1748c43bbbd9069745bf397b08f5f4f31efe31	2026-10-27	refactor(skills): restart renamed skills' bodies from their contracts
+33b57ab0f2996fe3f6c6fe1688d99a700d65afa6	2026-09-28	docs(agents): fold the upstream contributor guide into AGENTS.md
+35d171aaff6a6a944747418a5e699168a0e14b02	2026-12-03	fix(labelchk): close the gaps its cold read and gauntlet found
+366f27fe289fe09476b6067f1a3fb69b4344f31a	2026-10-29	docs(skills): name scripts by input and output in two bodies
+3bc72ef7472df7c6eefc92c97d271f04c60111d8	2026-11-02	ci(ssotize-local): measure the link rungs on ubuntu, macos and windows
+3bfa5c15466b0e130aa569450123a147a255e6ed	2026-11-02	docs(agents): rebuild the vendored contracts on mattpocock's wording
+3e212c188baffec00135a4b85c8eec1618b9fb3f	2026-09-28	chore(agents): link CLAUDE.md to AGENTS.md
+3e678bb85f046c979674cd12f87497d1911f7fcc	2026-11-09	feat(brand): render every brand image from one layout
+4451730b157eba46873cb51f72d0e3b30d47d071	2026-09-28	feat(install): keep one install block that hands updates to re0-upgrade
+483a566835da9ae7f33fc91ab42baa6c855fd320	2026-10-27	refactor(skills): restart renamed skills' bodies from their contracts
+4b8bf9adec686f5b3b50c35265cc9a635075e30a	2026-07-15	feat(check-skill-refs): catch skill-name typos and orphans
+4e1c4976304f2bfdd01089a4a6fc6d8d97e14929	2026-11-01	docs(install): give each agent one self-updating install route
+50704c42d2ca1a9a6d46b8d27d16b939abc7ec62	2026-11-02	fix(re0-upgrade): keep the wiring test off the runner's own config home
+516015a71c511e66e54881eaa24564d6e3a22620	2026-11-01	feat(llms): ship llms.txt and llms-full.txt for web chats
+57703723b1a6f95e03be1fa3b3a27aa088421154	2026-12-03	fix(re0-upgrade): close the gaps its cold read and gauntlet found
+6902ded713338d572f1f51aef95f89452fbbd860	2026-11-08	feat(elon): question running commitments against the goal they serve
+6b23a268f55ad7c4e658ec2bee46bbe28721ed36	2026-12-04	fix(re0-upgrade): status reports the skills the daily job holds back
+705d6445d18d231efc6774036772b3300ba91ea6	2026-11-08	feat(elon): check the item table and read the add-back rate
+791042c0b9b420a644e673a3534d137aa7df6899	2026-12-03	fix(re0-upgrade): keep declined skills out of the daily job
+7dbb82e05b73e7c21bad37b8e263497cbcde15f3	2026-11-08	feat(elon): check the item table and read the add-back rate
+7f798739dfa4a294dcae5dc8ed98f381d7b2731a	2026-11-08	feat(elon): question running commitments against the goal they serve
+804632c77fa20bb4190c8f71cbf7dafa2a7a87cb	2026-10-25	feat(re0-work): check restart messages and hand over a prepared branch
+85c8011967c903697045317dbb7398d4e5559f19	2026-10-25	feat(re0-work): check restart messages and hand over a prepared branch
+88bc7fac32fb089b5eb806679e2b0136eeeed7fe	2026-09-28	feat(install): keep one install block that hands updates to re0-upgrade
+8faee5a4fb22b5f99335cad0c57c85596ee3b405	2026-11-09	docs(install): trim the install block and lead every list with Codex
+927f64b28c3f6fe0233d6494fbf39a616460f383	2026-11-02	ci(ssotize-local): measure the link rungs on ubuntu, macos and windows
+9400af1a42dc9c107d12f5540daa8acd1e365adc	2026-11-02	feat(re0-readme): audit grouped and status tables
+9d1e60e4a0b9cc2be5156c17ce5eb337a16dc121	2026-11-09	feat(brand): render every brand image from one layout
+9d3994a6f5623e1cbacab4f000f0e46147af68ff	2026-11-09	docs(install): trim the install block and lead every list with Codex
+9f039c646493b0023a23a69d51d643e6d4d3be81	2026-11-02	fix(re0-upgrade): read the latest release from the github.com redirect
+a5b23c4059f8df6b14acd44dbbd7b145c0ff33ab	2026-11-13	chore(release): ship paperthin 1.0.1 without llms-full.txt (#26)
+a80b5a2a2fe4dbcc9d0dc08adfa309909e8f33d6	2026-11-01	feat(re0-upgrade): keep skills.sh installs current with a daily os job
+a9ca3f2aad40ad1f152a35b2a194de1972cd390f	2026-11-02	refactor(ssotize-local): rewrite the body around one ssotize audit
+ab8480d9a9d705a122908ddc5cd1750967c5901e	2026-11-02	fix(re0-upgrade): read the latest release from the github.com redirect
+b0edba8d7fb29d4175ffdb0b61c72289c130d09a	2026-10-10	feat(re0-watch): re-arm a thread goal through a scripted supersede
+b3049749df22f091b694f5b908711af06d895e71	2026-11-02	ci(schedule-e2e): run the daily job under each OS scheduler
+b4429d1ccccbf57469af35ace390ccd2658165e4	2026-11-02	fix(re0-upgrade): keep the wiring test off the runner's own config home
+b445549d08f9923421a79ff8fd633e774a10e21d	2026-11-01	feat(llms): ship llms.txt and llms-full.txt for web chats
+bb615fbf39e49a135301f444ae2db63e271cb3b3	2026-09-18	feat(re0-work): add the archive-then-restart repository procedure
+bd7aba989311480de19d32505ba44742b77e9f94	2026-09-28	docs(agents): fold the upstream contributor guide into AGENTS.md
+c5ea8348e34271e947aa21fba176dc3b3ac8536f	2026-10-29	docs(skills): name scripts by input and output in two bodies
+c6ccc8bf51537f1acf466db1e24982b875fd3afd	2026-11-02	ci(schedule-e2e): run the daily job under each OS scheduler
+c8b28706b684d90f0385701a08ebc5464fe97b97	2026-09-18	feat(ssotize-local): add kernel-linked ssotize with a reverse path
+ca5045c58be016855a64b1d5e013c443a169b29e	2026-11-02	docs(install): join each install route into one line
+db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd	2026-12-03	fix(re0-readme): close the gaps its reread found
+e03028b47cbaa681ac47d2160565ba128a0e2de0	2026-09-28	chore(agents): link CLAUDE.md to AGENTS.md
+e0e4d03680d243a7de04e2fcad6b75fc483fed35	2026-12-03	chore(re0-readme): give the readme fixtures a made-up product
+e161188a73e60e1ecac14c0486887dae11647d1b	2026-11-02	docs(agents): rebuild the vendored contracts on mattpocock's wording
+e7212a9ca0d100ac18d11f35bee0aae36e6c5986	2026-12-03	fix(re0-work): close the gaps its second reread found
+ed8df4ee8024921818f165ada37e7b61fe5cae82	2026-10-28	docs(skills): name what five rewritten bodies left implicit
+f04420e353e996f055c44d6be08ac6c89fdd272f	2026-11-02	feat(re0-readme): audit grouped and status tables
+ff89ee8323298dc7b5079ac69c35ed9ade55c565	2026-12-04	fix(skills): say when to use a skill in its first 150 characters

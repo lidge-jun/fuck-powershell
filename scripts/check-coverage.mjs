@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // Coverage gate for a mining work-phase.
 //
-// Compares the full SHAs in devlog/<unit>/inv/win_<repo>.txt against the SHA
+// Compares the full SHAs in devlog/<unit>/inv/win_<repo>.txt (Windows rounds) or
+// devlog/<unit>/inv/ml_<repo>.txt (the macOS/Linux round) against the SHA
 // prefixes that appear in that repo's decade-doc disposition table. Exits 1 and
 // lists every inventory SHA with no disposition row.
 //
@@ -10,7 +11,7 @@
 // Prefix matching is deliberate: disposition tables are written with short SHAs
 // for readability, so a row matches when the inventory's full SHA starts with any
 // hex token of length >= 7 found in the doc.
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
@@ -22,7 +23,9 @@ if (!repo) {
 }
 
 const unitDir = join(ROOT, "devlog", unit);
-const invPath = join(unitDir, "inv", `win_${repo}.txt`);
+const invPath = ["win_", "ml_"]
+  .map(prefix => join(unitDir, "inv", `${prefix}${repo}.txt`))
+  .find(p => existsSync(p)) ?? join(unitDir, "inv", `win_${repo}.txt`);
 
 let inventory;
 try {

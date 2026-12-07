@@ -1,0 +1,207 @@
+0177e2d6075a19ee00a07e63453f641aff5906ba	2026-11-04	feat(grok-build): lifecycle support lacked explicit boundaries
+02db325ad1fbe1a631a4933b923360d3a83ef3b5	2026-11-04	fix(qa): the Windows measurement opened windows outside a desktop
+030d66a8e67929a255d69d0612168789525f973f	2026-12-07	refactor(lists): keepRunning integration lived in the list registry
+036d752f01e73a683b119a89147a575418a1c5c1	2026-11-30	fix(docs): Codex truncates the root instructions
+045e874e62565025c91843ffac6bc68d25d341b6	2026-11-04	docs(install): the native route named no installer or Linux prerequisite
+0a26f06f1c70478122f4bfe04b852b7714d5610a	2026-12-07	test(runtime): macOS deadline checks counted zombies as alive
+0acda785d6809f913a7e496f2614061b9a6d783c	2026-11-04	feat(openclaw): service ownership lacked lifecycle verification
+0b3f4ec5f6c6fe9822e8027e31743fdffe707672	2026-11-04	feat(lazycodex): augmentation ownership was implicit
+0be564a1ed7d8d35e61d31e8b1a5a76d924a33bf	2026-08-31	refactor: dispatch every hook through node instead of searching for bash
+0c9acf027c93cf3f83a905cdbe561b88b50e99f5	2026-12-07	test(claude-code): copied Node binaries failed to launch
+0ce51611ffd2cc993e696dec0de70ebf6c3afed9	2026-11-04	test(follow): the local-edit defect was never planted on Linux
+0d93e4f0ed878ff9525b81e86fe964e3931ff9ab	2026-12-02	feat(machines): runner skill folders follow the sources every hour
+0f532441b416a513a14c31315294b012ed7b36fe	2026-08-20	refactor: keep one file for the patch surface, since a skill is a superset of a command
+0fc39467d4e198a072f5d26c0bf452f6933355bf	2026-11-04	feat(windows-terminal): Windows Terminal settings had no owner
+10a6ab25643816dec20a2a8d98bff341a7d1006f	2026-11-03	test(qa): scenario receipts could not prove their execution
+147cb9f45ab465c3476f4612d384eec23b84855a	2026-11-04	feat(follow): profile adoption implicitly trusted future changes
+1858ca77f3989651b39992392328ffe885e71d07	2026-11-03	fix(path): an 8.3 temp path hid the intended command on Windows CI
+193085e50555456a2240031d3d877501ecfdc429	2026-12-07	test(claude-code): copied Node binaries failed to launch
+1c5ba436e40b9011b86a357c1bdfbcda799bcaa3	2026-11-04	fix(qa): Electron on the Ubuntu guest refused to start unsandboxed
+1c88e22fd32df78e980cc2bafdd798c55a77b244	2026-12-03	test(runtime): the tree test read a killed zombie grandchild as alive
+1d1a34a4ece49058304e240c4c0a0c11b17015c3	2026-11-04	feat(kiro): the founder's Kiro had no adapter to reproduce it
+214265b5b0276d50ad0c64370aab2f876d47a189	2026-12-02	feat(codex): user hooks opening with a quoted path failed in PowerShell
+219be6bab57b8a974f98e9636286165123da511d	2026-11-04	fix(lifecycle): a failed offers check read as an unavailable version
+243cd7f8af8253adabeaa1448d72773ddb5ba881	2026-11-04	fix(qa): desktop-shell live pushed its candidate to a drive root
+24e76cda783b9bad4560e9e314859db694ee5b1d	2026-11-03	feat(prerequisites): empty-machine dependencies were assumed
+25246b398af37ae4790f57f0784ed3529b8abfa5	2026-12-07	refactor(lists): separate the keep-running list handler
+279b7a9a9abb26a92b2744991bc40a28101c82b7	2026-12-07	chore(release): v0.105.8
+27c312cbd088318cadddf65198189d97efcb4fcb	2026-11-06	fix(load): agenv load and save left every manifest list to bootstrap
+28d85c705932dcf0cedf0667093b200127077f5b	2026-12-05	feat(load): restore profile-owned Windows logon tasks
+2988284eeb766b8203b46051f8f9bb9ace019812	2026-11-03	chore(release): v0.20.1
+2a0a37a8d282fbca5e979ca4a17b0627b0ce18ed	2026-11-27	feat(launchers): a Desktop table of CPA account limits and tickets
+2a7d16625d32775c2c766a64be40ed2565686231	2026-11-03	fix(packaging): private profile data lacked a release boundary
+2cffb2468e0a05fca7b4ea6a5ba593f882c5f62c	2026-11-04	test(qa): the plan's F3 guest journeys had no cases
+2d96107a4f32740ef459b4dc4719498b16f17547	2026-11-09	fix(load): a sandboxed run wrote the real user PATH and environment
+2f5ff4932489fe540f228a8a27723c52623e607f	2026-11-04	feat(claude): installation routes lacked verified lifecycle support
+3059b0e2fdb8a1d0bc144bb273f8cdd2d3c6800b	2026-11-04	feat(aside): the release the founder runs had no pinned installer
+30cdcb6dc235a7f250f590f2fb6986bb0b2977b9	2026-08-31	refactor: replace generated wrapper scripts with one descriptor per patched hook
+30e3d02dae2b432189372623b5954df29a8e1230	2026-12-07	refactor(lists): separate the keep-running list handler
+32a54b60e9665f4265f9d98869293576c2750a59	2026-11-04	feat(qa): the F1 compliance audit had no report to run
+32ac4af881850fbb43f3910ee7fa4228def5a135	2026-11-04	fix(follow): an update overwrote a setting the person had changed
+3492da3ed9eea96ec0900a1151eedeef50133a80	2026-11-21	feat(verify): fail Live when headless shells start at normal priority
+34b7c6e21b2145610b1444b669fc0d2dc76b7ce9	2026-11-06	docs(contract): the platform table claimed a macOS CI run
+37cc88f287d84dc36369280eea11ab5c446b36c4	2026-12-06	feat(lists): keep the profile's background programs running
+382b5b5d14152258fc2bc8f56a2dd474cf021213	2026-12-06	fix(win-hooks): stop orphaned scheduled watcher processes
+3a58301adb6a6d081516a6dcf793b817288c863f	2026-08-20	feat: collapse status and fix into one /win-hooks:patch
+3b1c3e1ae60d470978b460cb6631e30d55584dec	2026-12-07	test(snapshot): temp aliases hid the canonical profile root
+3c2c6df2f6a342b9b3c2a6a5f626ae2e23ecae12	2026-11-04	fix(adapters): Windows app detection failed where no PowerShell exists
+3e59eb876a43154c140546b8c79fcc2e4e797761	2026-12-07	chore(release): v0.105.7
+40f967724f9116a6d8346bff20025a8b44c21930	2026-08-19	docs: let the README paragraphs wrap themselves
+4242450cdad92cd705657341e0750902b39428b9	2026-11-04	docs(support): the PC window had no support cells or install line
+44bff59f3127dce14e83c182f3211390224b26b6	2026-12-07	fix(docs): the install and approval guidance overstated behavior
+44e2cd8621faf63f01c1af113c3715b2e3facee3	2026-12-06	chore(release): v0.103.0
+453c2270587bec8cdc803095f40d38a7e9b26ef4	2026-12-07	test(maintain): verify CPA Apply retains the previous release
+4564e74d9ccf56d16608c054d37c3a754a780099	2026-12-07	fix(install): link the agenv command from a checkout
+461c610a4e58808368ba873d8db049bdfbd35d0b	2026-11-04	feat(desktop): application readiness lacked separate evidence
+474eb754c4b1f7bac360cd82c0da42c7d4d9df5d	2026-11-04	feat(profiles): reusable environments lacked a safe public recipe
+48d6479b94df5afc962b71fe0de00998d67a179f	2026-08-19	docs: give the engineering notes one home
+49a35fe79f49a9147bd21a90720c75a7d6ee11b5	2026-11-05	feat(adapters): rhwp had no adapter or support row
+500d0df0ac1a2bc688831071e3bb763c5118925a	2026-11-04	test(qa): a journey capture showed the guest but not what agenv did
+517e78f6de0c73f2c3cc25e23da86f6a5702b0f5	2026-11-04	feat(ui): catalog profiles could only be adopted from a terminal
+51a5ed2202d7cb651f1acd5426ab7fda89a25bf0	2026-12-07	test(maintain): CPA rollback files lacked an upgrade check
+53f8169458dd614cacfc0ecda2150ca1402b1f28	2026-11-04	fix(lifecycle): a failed detection or offer read as absent or unpinnable
+5630c0ddd9c959a9ef0f57df97a100daf1232f62	2026-11-03	refactor(runtime): application and profile roots were coupled
+5709ff1c751c3837dd62982a3c0339ce9bdf0f9c	2026-08-19	docs: lead the README with the install, and give every release one shape
+570d8a9408efe5ab98516dedcaf9a30f6d688dd2	2026-11-04	feat(gemini): Gemini CLI and its settings had no adapter
+58abae09ef721d395d812bd71bd139aaadf4af52	2026-11-04	test(qa): the shipped binary's journeys had no end-to-end surface check
+59dceb0ce1a92c548f3228aa8a65f6c1b1fbd8ca	2026-11-04	feat(lifecycle): owned installs and person-only steps had no route
+5a08930c8405ca42f07b47b1488f2829bf1823f3	2026-12-06	fix(lists): keepRunning refuses product task names
+5a168c986713c30a991a3864f19ea44a7b065dd2	2026-11-03	fix(lab): the Ubuntu marker path read as a personal home path
+5a635392a4b0a74fd0772d6fdb4ee459ff77719e	2026-11-04	fix(prerequisites): apt installs failed on a machine with a stale index
+5da6238a743448072cc646482e7684f194d9459b	2026-11-04	fix(adapters): PowerShell probes wrote a module cache into the caller
+5dc783c915d898f8d5d1b03de1293eeb88dbe2e2	2026-11-06	test(lists): most list managers and connectors had no load or save test
+5dd0211bfdc840908c33a4cadec21b9926c9bdf5	2026-11-06	test(lists): the Git for Windows gpg test planned as win32 on Linux
+5e4de6f82a25a1f2902e57d6cc6ad314725bd257	2026-12-07	fix(runtime): report an incomplete procfs timeout sweep
+5eb614989ec049798e8c863425d61a34984e7cb7	2026-12-07	ci(macos): a weekly macOS run turned main red with nothing to check it
+5f41726ef0eaeb9d1feb1d735c1a35c3a5010f86	2026-11-04	ci(qa): macOS runs spent 10x minutes on every push
+6164bbe31232c20ae07176ee1e28b63db0884bc5	2026-06-20	docs: slim and realign the case catalog, README, and diagnostics
+66505eb362fa51ab5c737926c386d3802baffcc8	2026-11-04	test(lazycodex): the git-path test failed wherever git sat in /usr/bin
+67fc778cb3657a786d1838afc89e22c0d3849c54	2026-11-03	fix(qa): load and skill-links cases failed on other runners' paths
+682c39c53751b2e0403028a39465d7246d56b496	2026-11-03	feat(lab): cases could not copy a file into a guest
+6884a85afc5f16ce5038c70b655111005d1e5322	2026-12-07	test(runner): taskkill coverage assumed Windows on macOS
+68b56d457ed788372fb8398832e22fe918d12ce9	2026-11-04	feat(lifecycle): a tool could not run after another without requiring it
+6948c55a1b63a3f9bda8c881c7a430c366b2235f	2026-11-04	feat(codex): runtime readiness was conflated with installation
+6966595888fffc5b632fd8448a6456e4f8c3ed6e	2026-11-04	fix(adapters): a Windows probe path threw on the Linux runner
+69ccc143a6a27c8b374d73377382c2dbcedebf72	2026-11-03	fix(path): persisted Windows commands were not launch-verified
+6a25743fb3c4ec250e8bb2d2c31f3d62e9c59a13	2026-12-05	feat(lists): keep the profile's background programs running
+6ddd88898bf83e9a50d0ccaf9aaca71b4941aff8	2026-11-04	fix(claude): Windows runners' 8.3 temp paths hid the native route
+6f9dae4e3f84df3d8af417cab8e7f2f618a09509	2026-11-04	feat(release): a candidate could not carry the PC window
+6fb6c740e7b96902a8d20b2d109d3bd7be232d5b	2026-11-04	docs(product): adoption claims lacked release evidence
+70748923ac0eda751245eb56fbc5dd51bf97a0ab	2026-11-04	fix(executor): an action past its deadline freed its locks mid-write
+70b5a6124a924c5f954326cdd10da0ac5a5872cc	2026-12-03	chore(release): v0.92.0
+70d9a5ee52b39ff4df647a125f8953bd5bb67b14	2026-11-03	fix(save): a file rewritten during a save could still be captured
+719e815e1e66a60a2e32b806e86888108b5cf1da	2026-11-03	feat(lab): the lab had no clean Linux guest to restore and run
+72d180e2425b3de39ac5977268252683c93860c0	2026-12-07	test(runner): taskkill coverage assumed Windows on macOS
+78e97f0220a3dbc29f64862205e0047619b9bd8e	2026-11-04	docs(support): the PC window passed its clean-guest runs
+7b921d71fc1b6c2b86e2726183b9ea287c982812	2026-11-04	fix(qa): the Ubuntu measurement found no package index
+7ccc5f9249ad1471b6ec9a7e13ad509e7d911376	2026-11-04	feat(aside): the Aside CLI and its settings had no adapter
+7cfbb32ffef5ee93d5f1a60eb12b3525b4ae6b45	2026-11-04	fix(proxy): cli-proxy-api asked for permissions plans cannot carry
+7e10a99939a466de4b1405b7508b92b7ee2bedab	2026-11-04	feat(vscode): editor installation lacked command verification
+81a4a4f868723b061cb0aaffd4ec89b88343e65a	2026-12-04	fix(machines): a fallback model cooling down still took units
+82a4c71bbe592922728eb5559f6dc79c0daed0d3	2026-11-04	fix(load): a pinned version the manager no longer offers failed the load
+82bf6bf8072cf03436c433a16acf7ce5a31b59ef	2026-12-07	test(maintain): CPA rollback files lacked an upgrade check
+85210ac3ab7005a9cd41dc07d687e08eb0e07661	2026-11-06	fix(load): a long winget install wrote no line and read as a stall
+85d19ad08e7f430438c2997ef20bf04e06a679af	2026-03-15	feat: auto-patch plugin hooks for Windows compatibility
+861776d962be99e43ba9d620ef1cf01ff7cd4191	2026-08-20	docs: compress AGENTS.md and give its case list one ordering principle
+8633db6269c002b78641bf1de88cfbff97ff0f9a	2026-11-04	feat(distribution): releases depended on the source checkout
+86350e0545ba5d3321df63f6808cbafa702c6741	2026-11-03	chore(release): v0.10.1
+865e64186a79cfca0acc770c5e100dd404197e47	2026-12-05	fix(lists): a kept-running program stays up after its task starts
+865f5d1b8368438b58e6eac76932f9a42c6bd0da	2026-11-06	test(load): the Windows Terminal drift test planned as win32 on Linux
+8689bb70142401c1e52f41a6916d9b9b4dbd4e7f	2026-12-07	test(snapshot): temp aliases hid the canonical profile root
+86fde89bffbab3f407320faf34dca862e98e1cf3	2026-12-07	test(runtime): macOS deadline checks counted zombies as alive
+871f83dadd52dabc0783709804d0cc8953dd1fb5	2026-12-03	test(win-hooks): no test here proved CASE-01
+8953d6d1a01b185980d585fa79167905892d0a0e	2026-11-04	feat(distribution): a candidate could not be installed without Node
+8a449121d876e785e26877cece1d891492eb8464	2026-11-03	test(qa): the package boundary had no repeatable scenario
+8b1384ad5c5a1bdd88199a1fd47c6ff63b060ab4	2026-07-21	docs: add CHANGELOG for the 1.10.0 launch
+8cdb2c4b60e0055101079228144df412e229bdc0	2026-11-04	fix(vscode): code.cmd paths kept backslashes on Linux and macOS
+91338fe3b560d1fa9c6f143a0d8299305331d7dc	2026-11-03	feat(inventory): installed state obscured the active route
+93cc7cba48d11043fc843742877ec39412e1bc9f	2026-11-04	feat(wsl): WSL and its .wslconfig had no adapter
+950b1e3d7f4714e3df59b2a891f84848d624769c	2026-11-04	feat(opencode): OpenCode and its settings had no adapter
+97824dc3823b49e416dba792b22ee2fe821a3825	2026-07-03	feat: re-heal plugin hooks mid-session, not only at SessionStart
+97925297cbec260a8353eec0c52e3800070c0007	2026-11-03	fix(qa): package-boundary demanded a Windows-only line on every OS
+98473a353d0d9ecf79ea2122e896b6c51cd58aa8	2026-12-06	fix(queue): reserve disk space for each runner session
+99191c9b503bdce089baeaa0aa4d4bbd9914e329	2026-12-06	fix(lists): a kept-running program stays up after its task starts
+9a136a71d286080ccc2498db0b369e95e831977f	2026-11-04	feat(win-hooks): reusable repair had no explicit capability adapter
+9a140d220543726d2353267f6ef5e4ecf7ac8bb7	2026-11-04	feat(opencodex): provider selection lacked an owned adapter
+9bbba028e637e6fd9335144981ad64ab0e01d920	2026-11-04	feat(gjc): command discovery lacked a verified adapter
+9c8ad4e87bdde40efc1bf9f62fbd787ba334fb10	2026-07-08	docs: realign public README
+9f363196bcf1f5180dcd2d684e5d6e43764254dc	2026-11-04	fix(lifecycle): routes could not use a manager a prerequisite brings
+a078d9f25c7c08cd11a7f125cbc55a18a922ca0a	2026-12-04	fix(win-hooks): agenv installed win-hooks from npm, not the CLI it ships
+a11efb842eb7b05b60f8d324d73186eb2307ac5a	2026-11-03	fix(qa): one GitHub 504 made the repository-split case inconclusive
+a227e93e05f4b504934f7ce69ab2f3beed48f577	2026-12-07	fix(docs): the quickstart hid the switch between machines
+a362503597ab473efa08a90ecf8caa79497a0eea	2026-11-04	feat(cursor): CLI and desktop capabilities were conflated
+a3f303ed72ee38b1753ff4ca731df606a226b1f0	2026-11-30	feat(machine): set BrowserSkill up on a machine, with one hand left
+a40cb4ec01b110c587dc43d60e853412f46470bc	2026-12-07	fix(install): link the agenv command from a checkout
+a429d055de4fd3400f988c149b5c4ea41ea5e3fe	2026-11-04	docs(support): no support cell said when its evidence was recorded
+a5251bd072fc519bf1260c28f4acca83cd12dfd7	2026-12-04	test(qa): repo-split gave up on gh after one hang
+a7d9ad375946f7b0af1a97c0717ba110246c7268	2026-11-03	fix(startup): version changes left stale launch targets
+a8dd80a8e402c3259eff933890ea6c09f9d4975c	2026-07-21	feat: publish win-hooks as an npm CLI (npx win-hooks)
+ab2b93609a8d0ee28b93f83be08475536576f101	2026-11-04	docs(channels): installation instructions had competing owners
+acf704d193050d6ef9e56ecf6d173af3a0926b5d	2026-11-04	feat(hermes): environment boundaries lacked support evidence
+ae0adede6fc1906f9246b9877663758e3345cd81	2026-12-03	test(win-hooks): no test here proved CASE-28
+ae6dcc5fd0060aa7b5726e22991d0ddf2f4b0d32	2026-11-04	test(distribution): candidate installs had no clean-guest proof
+af97e42a7b61ea7c0c285ad41f52a43cb38c0902	2026-11-03	fix(path): POSIX launch contexts were conflated
+b1a2c86c06c05dd7e13430f389283c649722ed96	2026-11-04	ci(verify): every push queued a macOS job the account cannot afford
+b1ea85bcb055134feeb576496a73027aa5d9beb2	2026-11-03	feat(load): restores did not reconcile an owned state difference
+b30b59c8d0d34aa9e6e7753837941c81b33c3550	2026-11-06	fix(skills): the load skill had no undo or blocked-action guidance
+b31670076d328abc18076010555ef2363b22bf09	2026-11-06	test(claims): completion marks named no evidence that drives the CLI
+b501edb8a767aedbea93d88cd11295b94b9e8764	2026-11-06	fix(skills): the contribute skill checked the engine with genv --help
+b5b9624675b7fd380e1c4c7fa251b9a7f031d5e8	2026-11-03	fix(save): two save tests failed on macOS and Linux runners
+b639fcbf55f3d5fd7ddb7416b30ee43da85434b3	2026-11-30	refactor(openness): name clean guests by role, cite receipts by id
+b75fd22ff6ebb7c46771796bd1f14fab4c178299	2026-10-20	chore(floor): the agent contract and commit checks drifted from repokit
+b772ed10485305e13a6d2bbdf6a4a4d62fc8d56a	2026-11-03	test(packaging): native delivery lacked a clean-host proof
+b9714e52b2e139e0d9de8c8df4736bff7acf6c8f	2026-11-27	feat(launchers): a POSIX table of CPA account limits and tickets
+ba59f42327fc11a906a759dc165919d9c9af3b4d	2026-11-03	feat(cli): environment commands followed different execution paths
+bc82103e50fd1c9fa575370576822e6b946889a1	2026-12-07	docs(contract): codex drift checks stopped at Windows Update
+bf3ce85ff48cba8a0532531102b3b301d8d7ee25	2026-11-04	fix(git): a clean Windows load stopped because git had no version
+bf556143c48a08ba2e839a183a1109ef3c013b91	2026-11-04	feat(gh): GitHub CLI could only be detected, so a load left it out
+c01da6e84a4e44cf994229ca4f808f0fc2fa638b	2026-11-04	test(qa): the quickstart failed on Linux where Codex was missing
+c0364563df7bcfe03cfd38f96edba281f40ebd89	2026-11-04	test(architecture): language and shell choices lacked measurements
+c2d90d11c69ab56b68b53010959d217b8c194672	2026-08-20	docs: give win-hooks one sentence, and one place that owns it
+c4f735da0fd23c1912474c0163a7c67d625ed575	2026-11-04	fix(distribution): assembly failed under the CI runner's Node 22
+c5ad45256e6e51b83e820669445332ec78fd2174	2026-11-04	fix(adapters): a failed detection probe read as an absent tool
+c6d390329ff0856df3e712a42cf02701a34332d0	2026-12-02	fix(queue): a relaunch pinned to its cut work started from main instead
+c6ddcaa1de7a7f891de4ea29d70be9a101dd8a10	2026-11-04	perf(environment): end-to-end setup speed was unmeasured
+c7e73107ddeea42051524ea240169a7a47a3aa5c	2026-11-04	test(qa): the quickstart's Codex stand-in read as a foreign install
+c7e8b28680605ebd0f9186e24c825672ab8e074d	2026-11-03	chore(repo): start show-me-the-env from the product half of vibeghost
+c96526cf258d2ad461b9de662004f17c595a5f5c	2026-12-04	chore(release): v0.96.5
+ca4a09e7918792c1e23148b2b6ea7994d907c152	2026-07-10	Make win-hooks usable from Codex on Windows
+ca5e47a7143a36b524a46f32735ae070628d00e5	2026-11-04	feat(proxy): updates did not reconcile persistent launch routes
+cbf2deac232fd0d2d20b4f426a53548367b4513f	2026-11-04	ci(workflows): jobs had no runner while hosted minutes were blocked
+cdd7cffaed02d808822adf9c5a36e533b936b786	2026-11-03	fix(packaging): the Linux binary could not start on a clean Ubuntu guest
+ce6f6ef4ab5b3200909d1de2fc18578682f6d999	2026-12-03	feat(win-hooks): this repository could not serve the win-hooks plugin
+d24a36995f34e8fbdef8637aefefc76ae8e834b4	2026-11-04	refactor(adapters): adapters exported helpers nothing imported
+d301fdc599a9715ea751287436f413547ff90f52	2026-07-21	docs: align the README pitch with dual-host (Claude Code / Codex) support
+d34267d6e6077ed6e7e1c808665c3b51a33c79b2	2026-08-19	refactor!: rebuild win-hooks as a single Node engine
+d47a59a0589f4c6b7af094f98fcc19104179a006	2026-11-06	test(load): the fake gpg called touch on a PATH holding only gpg
+d47fecd6ff3db2b5f8886b1bff9871241cbd2d6a	2026-11-04	fix(path): a fresh ~/.config left group-writable broke user services
+d769ca95a93d4ea450cd910e4fa0e975d3bd49e5	2026-11-04	test(qa): a failed quickstart step hid which action failed
+d7ed16a1835415469dadc93f7ac7b590724e4519	2026-11-03	fix(inventory): a linked temp home read user tools as system ones
+d8163fa5139cbd91cbe0768fb110a9251b88fb8e	2026-12-07	ci(macos): public macOS checks lost their weekly run
+d90f79aa7c835e641132824bb203e9dcd4202a3b	2026-12-06	docs(contract): name the programs a profile keeps running
+d911abe8e8f28ceecb0e083805dd3fbad0720f59	2026-11-04	test(prerequisites): selected routes lacked clean-guest proof
+da2a536ed983eb1565d5b1481c75abbac2a58c8a	2026-12-06	fix(queue): document routing for runs that need a named model
+da661424e86780cd564d3cb49ed5971f06c2c312	2026-11-04	docs(architecture): language migration lacked measured justification
+da7b97f93e9a95d0b2e435383d200f3b313ed1b4	2026-12-07	fix(install): register agenv from a checkout and verify by route
+ddf3c8d7d68351ec59ebf2ccb5566a86bf2e3d04	2026-11-04	feat(ui): environment actions required terminal knowledge
+df3294d08446157953ce438786e94f9b1a6879cd	2026-11-04	docs(support): G's adapter cells did not say when they were recorded
+dfab3f31b4ec945eb1362555031fb476e1aa170a	2026-12-02	feat(quota): a guard warns before the proxy's Claude accounts run dry
+e3f1fce8afd4dcec573443a8d3f1636af92f8fd0	2026-12-04	docs(readme): install, skills and support sat buried in internal history
+e8e2a95485bedccd615a575ae374eca840c64d31	2026-11-04	feat(contribute): capability gaps lacked a safe contribution path
+eb1fb8b0aef0b3a67995ab53c520d72d285d5979	2026-11-03	feat(plan): environment changes lacked reproducible plans
+eb5907ac96ab979130bbd0bd5eba0466164afea6	2026-11-27	feat(launchers): a Desktop restart clears CPA's in-memory cooldowns
+ecfdd81600f183a39ffaa3b65ce20a1330219e57	2026-12-05	docs(contract): name the programs a profile keeps running
+ed539ff0568a29120a28067e3ba37f8b119704dd	2026-11-04	feat(support): clean-guest installs were still marked unverified
+ee0ce7d710b769110740781a76e8062d3aa2c266	2026-12-04	feat(release): versions never reached npm, so npx could not run agenv
+ee15babee950b8292dd1d662529ef0523e87a1c1	2026-12-06	fix(test): keep-running test held absolute home paths
+ee9e592e83d31391c64dbf71575d3b73233a0f03	2026-12-07	chore(release): v0.105.9
+eec3ec74da3f57a21294e809d2b4d9404a89493c	2026-09-01	feat: delete the pre-descriptor wrappers the map replaced (CASE-34)
+ef5a1f2cc7163b57af2aec55c99992c3f451df31	2026-11-03	feat(schema): environment actions lacked a typed boundary
+f1346a3313ed9e0d9d78c5bf7a0750766c18f40b	2026-11-04	fix(runtime): a deadline left part of a growing process tree running
+f4d8ca668919e1dfb1309f5af66ebffc1193e0a0	2026-12-07	chore(docs): the web-chat guide lacked a checked full copy
+f55d210efec208ed0bf58a3b6423fbae7a80fa40	2026-12-06	fix(runtime): Linux deadlines missed late detached descendants
+f570d47c2a13064e7c861aa4d134faaf08ae6ce8	2026-12-01	feat(verify): fail a local plugin checkout behind its release
+f6e90729d4b2e1ece07718480c2e0e147f77562a	2026-12-03	docs(release): release bodies had no stored bullets to render
+faedd2462a87cf3f845094c248f9b412593fd904	2026-11-04	feat(terminals): session tools lacked platform-aware recommendations
+fb1aa769cd145799b8a7670d8518cb19cbf785ba	2026-12-07	docs(contract): codex drift checks stopped at Windows Update
+fdd175ab91202f0a12c3b0640955b5f0e308e748	2026-11-04	fix(cli): Ctrl+C killed a load mid-step instead of cancelling it
