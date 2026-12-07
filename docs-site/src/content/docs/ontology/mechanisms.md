@@ -105,11 +105,23 @@ Node CVE-2024-27980 hardening: spawning .bat/.cmd without shell errors EINVAL (1
 
 Cases: [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/)
 
+## cmd percent expansion affects block syntax
+
+In a parenthesized cmd batch block, percent expansion can introduce a closing parenthesis into the parsed command text, closing the block early and disrupting the script.
+
+Cases: [cmd-date-parentheses-break-block](/fuck-powershell/cases/parsing/cmd-date-parentheses-break-block/)
+
 ## cmd reparse
 
 Any command line routed through cmd.exe is re-tokenized; metacharacters and newlines inside arguments become command syntax.
 
 Cases: [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/) · [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/)
+
+## cold module autoload discovery
+
+Resolving an unloaded PowerShell command can require module discovery; with a cold module analysis cache, that work can consume a bounded invocation's deadline before the requested operation completes.
+
+Cases: [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/)
 
 ## collection unrolling
 
@@ -157,7 +169,7 @@ Cases: [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-ca
 
 5.1 cmdlets default to UTF-16LE or ANSI when writing; 7 defaults to BOM-less UTF-8 — same code, different bytes.
 
-Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [utf8-bom-still-breaks-grep](/fuck-powershell/cases/encoding/utf8-bom-still-breaks-grep/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
+Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [utf8-bom-still-breaks-grep](/fuck-powershell/cases/encoding/utf8-bom-still-breaks-grep/) · [wsh-bomless-vbs-codepage](/fuck-powershell/cases/encoding/wsh-bomless-vbs-codepage/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
 
 ## default shell selection
 
@@ -339,6 +351,12 @@ PowerShell historically rebuilds one command-line string for native processes, r
 
 Cases: [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/) · [oss-native-arg-quoting](/fuck-powershell/cases/args-quoting/oss-native-arg-quoting/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
 
+## nested PowerShell CLIXML on stderr
+
+An inner Windows PowerShell process emits serialized progress to stderr, which passes through a native wrapper into an outer PowerShell error-stream parser; a parsing failure can interrupt pipe draining.
+
+Cases: [encodedcommand-clixml-stderr-pipe](/fuck-powershell/cases/streams/encodedcommand-clixml-stderr-pipe/)
+
 ## no POSIX process group
 
 Windows offers termination of one process or of a live parent-PID tree, with no group you opted into, so killing a child orphans its descendants while a tree kill sweeps up any caller that happens to descend from the target.
@@ -362,6 +380,12 @@ Cases: [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-glo
 NTFS does not update a file's last-access time on ordinary reads: client SKUs have had NtfsDisableLastAccessUpdate=1 since Vista/7, and Windows 10 1803+/Server 2019+ use a "system managed" mode (fsutil DisableLastAccess = 2/3) that enables updates only on small volumes and coalesces them to once per hour. atime is therefore not evidence that a read happened.
 
 Cases: [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/)
+
+## optional VBScript engine
+
+A Windows installation can omit the optional VBScript component, leaving WSH scripts that depend on that language engine unable to execute.
+
+Cases: [optional-vbscript-wsh-launcher](/fuck-powershell/cases/versions/optional-vbscript-wsh-launcher/)
 
 ## output truthiness
 
@@ -434,6 +458,12 @@ Cases: [envpath-pollutes-user](/fuck-powershell/cases/env-paths/envpath-pollutes
 REM and :: suppress command parsing, so operators and quotes inside a batch comment are inert. They do not suppress batch parameter substitution, which runs earlier, so a %~ form the parser cannot resolve aborts the script instead of being skipped.
 
 Cases: [cmd-rem-substitutes-parameters](/fuck-powershell/cases/parsing/cmd-rem-substitutes-parameters/)
+
+## remote session separate from signed-in desktop
+
+A remote logon executes in its own session and does not automatically share the signed-in console user's interactive desktop, so GUI processes launched there cannot be assumed to appear or operate on that desktop.
+
+Cases: [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
 
 ## Run registry command line length limit
 
@@ -584,6 +614,12 @@ Cases: [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child
 On Windows Node's process kill operation emulates selected signals by terminating the target rather than delivering a catchable POSIX signal to its handler.
 
 Cases: [windows-sigterm-skips-handler](/fuck-powershell/cases/exit-codes/windows-sigterm-skips-handler/)
+
+## winget update not applicable status
+
+winget install can return a nonzero update-not-applicable status when a package is already installed and no newer version applies, although the caller's presence goal may already be met.
+
+Cases: [winget-already-installed-nonzero](/fuck-powershell/cases/exit-codes/winget-already-installed-nonzero/)
 
 ## wsl launcher path translation
 

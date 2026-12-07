@@ -35,6 +35,43 @@ The source commit states the exit and dialog behavior, but the checked Windows t
 ---
 
 
+# A WSH launcher can lack its optional VBScript engine
+
+## Symptom
+
+OBSERVED in the project's Windows troubleshooting documentation: "Some Windows images omit the optional VBScript component." Its installer selects a JScript launcher on those images; the documentation says that launcher requires Windows Script Host and JScript. The commit records no specific error text or real-host failure transcript.
+
+## Repro
+
+On a Windows installation where the optional VBScript component is absent and WSH is available, create and run two scripts:
+
+```powershell
+[IO.File]::WriteAllText('check.vbs', 'WScript.Quit 0')
+[IO.File]::WriteAllText('check.js', 'WScript.Quit(0);')
+cscript.exe //nologo check.vbs
+$LASTEXITCODE
+cscript.exe //nologo check.js
+$LASTEXITCODE
+```
+
+The first requires the VBScript engine; the second requires JScript. Compare results on the affected image with an image that has VBScript installed. An unavailable or policy-disabled WSH or JScript invalidates the control.
+
+## Cause
+
+INFERRED: the host executable and its language engines are separate dependencies. A launcher that assumes VBScript exists cannot execute its VBS body on an installation without that component, even if WSH is present. Exact errors and exit codes are not established by the cited commit.
+
+## Workaround
+
+Check that the selected script engine is available and permitted. Where JScript and WSH are available, provide a JScript launcher; otherwise install the optional component or report the missing dependency. The cited implementation selects JScript if its `vbscript.dll` file probe reports ENOENT, and propagates other probe errors rather than treating them as absence. A file presence check alone does not prove an engine is registered or usable.
+
+## Verification note
+
+The source describes the image condition and includes simulated tests, not a standalone observed Windows failure. This reproduction is a historical sketch, untested here.
+
+
+---
+
+
 # PowerShell 5.1 has no && or || — agents loop on parser errors
 
 ## Symptom
