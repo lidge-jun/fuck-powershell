@@ -35,8 +35,9 @@ is available. The report does not name those three runtimes or the winget versio
 ## Repro
 
 The guest observation above is recorded in the commit; the test in that commit
-uses a simulated winget. The following is an INFERRED reproduction to try on a
-Windows machine with winget and a current package from the winget source. Choose
+uses a simulated winget. The following is an INFERRED reproduction. `winget install`
+can upgrade or install software and accepts agreements, so run it only in a disposable
+VM or guest with winget and a current package from the winget source. Choose
 the exact ID of a package already installed on the machine:
 
 ```powershell

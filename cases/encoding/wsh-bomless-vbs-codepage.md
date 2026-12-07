@@ -30,14 +30,16 @@ OBSERVED in the source comment: "a BOM-less UTF-8 VBS mis-decodes non-ASCII (e.g
 On Windows with Windows Script Host, create two scripts that compare the same literal with Unicode character codes. Run on a system whose script decoding does not default to UTF-8:
 
 ```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-wsh-" + [guid]::NewGuid().ToString("N")))
 $literal = [string][char]0xD55C
 $body = 'If AscW("' + $literal + '") = 54620 Then WScript.Quit 0 Else WScript.Quit 1'
-[IO.File]::WriteAllText("$PWD\u8.vbs", $body, [Text.UTF8Encoding]::new($false))
-[IO.File]::WriteAllText("$PWD\u16.vbs", $body, [Text.UnicodeEncoding]::new($false, $true))
-cscript.exe //nologo u8.vbs
+[IO.File]::WriteAllText("$dir\u8.vbs", $body, [Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText("$dir\u16.vbs", $body, [Text.UnicodeEncoding]::new($false, $true))
+cscript.exe //nologo "$dir\u8.vbs"
 $LASTEXITCODE
-cscript.exe //nologo u16.vbs
+cscript.exe //nologo "$dir\u16.vbs"
 $LASTEXITCODE
+Remove-Item -LiteralPath $dir -Recurse
 ```
 
 Compare exit codes; the UTF-16LE version is the control. Results depend on the Windows code page and WSH configuration.

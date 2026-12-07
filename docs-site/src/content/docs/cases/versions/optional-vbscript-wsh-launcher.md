@@ -20,12 +20,14 @@ OBSERVED in the project's Windows troubleshooting documentation: "Some Windows i
 On a Windows installation where the optional VBScript component is absent and WSH is available, create and run two scripts:
 
 ```powershell
-[IO.File]::WriteAllText('check.vbs', 'WScript.Quit 0')
-[IO.File]::WriteAllText('check.js', 'WScript.Quit(0);')
-cscript.exe //nologo check.vbs
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-wsh-" + [guid]::NewGuid().ToString("N")))
+[IO.File]::WriteAllText("$dir\check.vbs", 'WScript.Quit 0')
+[IO.File]::WriteAllText("$dir\check.js", 'WScript.Quit(0);')
+cscript.exe //nologo "$dir\check.vbs"
 $LASTEXITCODE
-cscript.exe //nologo check.js
+cscript.exe //nologo "$dir\check.js"
 $LASTEXITCODE
+Remove-Item -LiteralPath $dir -Recurse
 ```
 
 The first requires the VBScript engine; the second requires JScript. Compare results on the affected image with an image that has VBScript installed. An unavailable or policy-disabled WSH or JScript invalidates the control.
