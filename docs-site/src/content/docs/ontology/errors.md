@@ -71,11 +71,23 @@ A child stdin stream emits EPIPE when its reader has closed.
 
 [linux-child-stdin-epipe-async](/fuck-powershell/cases/streams/linux-child-stdin-epipe-async/) (linux)
 
+## cli-permission-denied
+
+a TypeScript emitted CLI can lose its executable bit and fail through an npm bin link
+
+[typescript-emitted-cli-loses-executable-bit](/fuck-powershell/cases/versions/typescript-emitted-cli-loses-executable-bit/) (macos)
+
 ## clixml-error-stream
 
 An error reporting that PowerShell cannot process XML from the error stream, observed alongside a blocked stderr writer in a nested process.
 
 [encodedcommand-clixml-stderr-pipe](/fuck-powershell/cases/streams/encodedcommand-clixml-stderr-pipe/)
+
+## codesign-invalid-page
+
+a Bun standalone executable can be killed by macOS code signature validation
+
+[macos-bun-standalone-invalid-signature](/fuck-powershell/cases/permissions/macos-bun-standalone-invalid-signature/) (macos)
 
 ## command-not-found
 
@@ -118,6 +130,12 @@ Wrong file type for execution — e.g. attempting to CreateProcess a .ps1 script
 Invalid argument from spawn — on Windows typically the .cmd/.bat hardening or malformed argv.
 
 [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
+
+## electron-sandbox-startup-failure
+
+an Electron app can fail to start when its Linux sandbox helper lacks its expected permissions
+
+[electron-chrome-sandbox-setuid-root](/fuck-powershell/cases/permissions/electron-chrome-sandbox-setuid-root/) (linux)
 
 ## empty-backup-path
 
@@ -215,6 +233,12 @@ HRESULT 0x80070578, corresponding to Win32 error 1400 (invalid window handle), s
 
 [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
 
+## keychain-lookup-blocked
+
+a locked login keychain can stall a headless credential lookup
+
+[keychain-locked-headless](/fuck-powershell/cases/permissions/keychain-locked-headless/) (macos)
+
 ## launchctl-bootstrap-failed
 
 launchctl bootstrap reports an error, including Bootstrap failed: 5: Input/output error.
@@ -257,6 +281,12 @@ Corrupted text output from encoding mismatches (UTF-16/BOM/ANSI vs UTF-8).
 
 [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [python-subprocess-locale-encoding](/fuck-powershell/cases/encoding/python-subprocess-locale-encoding/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [schtasks-xml-output-encoding](/fuck-powershell/cases/encoding/schtasks-xml-output-encoding/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [wsh-bomless-vbs-codepage](/fuck-powershell/cases/encoding/wsh-bomless-vbs-codepage/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
 
+## mount-permission-denied
+
+container root can lack permission to create a bind mount
+
+[container-root-without-mount-capability](/fuck-powershell/cases/permissions/container-root-without-mount-capability/) (linux)
+
 ## native-runtime-unavailable
 
 A native program cannot execute as expected on a target lacking a required runtime DLL; the incident may provide no loader error text.
@@ -286,6 +316,12 @@ git reports 'not a git repository' or 'could not open ... for writing' for a pat
 -File refused a file lacking the .ps1 extension.
 
 [ps-file-extension-dispatch](/fuck-powershell/cases/args-quoting/ps-file-extension-dispatch/)
+
+## notarization-rejected
+
+unsigned nested native addons can cause macOS notarization to reject an app
+
+[macos-nested-code-signing](/fuck-powershell/cases/permissions/macos-nested-code-signing/) (macos)
 
 ## openssh-bad-permissions
 

@@ -230,6 +230,31 @@ referenced fix wraps every optional manifest access this way.
 ---
 
 
+# a TypeScript emitted CLI can lose its executable bit and fail through an npm bin link
+
+Applies: macos
+Seen on: macos not-observed · commit reports a zsh failure without identifying the host OS or recording a run
+
+## Symptom
+
+The commit reports a global npm bin symlink resolving to a non-executable emitted CLI and zsh reporting `permission denied`. The emitted entry in that build had mode 0644.
+
+## Repro
+
+Not rerun here. Emit a CLI entry file with TypeScript, inspect its mode with `ls -l`, and execute a link to it from zsh. The issue requires the emitted target to lack execute permission; do not assume every compiler or build setup emits identical permissions.
+
+## Cause
+
+A POSIX shell follows the npm bin link to the target, which must be executable. In this build the post-build script restored the shebang but did not restore the executable bit.
+
+## Workaround
+
+After emitting the CLI, ensure the actual entry file has a valid interpreter line and `chmod 755` on the intended entry. Verify the packaged file and invoke the installed bin link.
+
+
+---
+
+
 # A Node single executable cannot start on a clean Ubuntu guest without libatomic
 
 Applies: linux · distro ubuntu · arch x64
