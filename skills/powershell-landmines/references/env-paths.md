@@ -2365,6 +2365,31 @@ that the folder being absent does. `repro: historical`; no Windows host was used
 ---
 
 
+# A macOS restart script can fail when the setsid utility is missing
+
+Applies: macos
+Seen on: macos not-observed · controlled missing-PATH test; OS version not recorded
+
+## Symptom
+
+A restart script can stop a service and then fail to relaunch when `setsid` is absent from PATH. OBSERVED as a test failure in a controlled missing-command test; the source identifies macOS as lacking the utility, but does not record an observed macOS version.
+
+## Repro
+
+Run a script that unconditionally invokes `setsid` with a PATH containing its other prerequisites but no `setsid`; the command cannot be found. The cited project test used a controlled PATH; it was not rerun here.
+
+## Cause
+
+INFERRED: the `setsid` executable is a separate utility, distinct from the operating system's session API, and cannot be assumed present on macOS or every PATH.
+
+## Workaround
+
+Check `command -v setsid` before using it. The cited script falls back to `nohup`, redirected standard streams, backgrounding and shell disown; that fallback does not create a new session and is not equivalent process-group isolation.
+
+
+---
+
+
 # the 260-character path limit is still there, the registry switch alone does not lift it, and the tree you created may be one nothing can delete
 
 ## Symptom

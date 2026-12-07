@@ -231,6 +231,12 @@ A Windows directory watcher can continue reporting removals after its watched di
 
 Cases: [windows-deleted-watch-repeats](/fuck-powershell/cases/env-paths/windows-deleted-watch-repeats/)
 
+## detached descendant changes process group
+
+A descendant can enter a new session and process group, escaping signals addressed to the original group.
+
+Cases: [setsid-escapes-process-group-cleanup](/fuck-powershell/cases/processes/setsid-escapes-process-group-cleanup/) (linux)
+
 ## detached process no console
 
 DETACHED_PROCESS (Node detached:true) starts a child with no console. CREATE_NO_WINDOW is ignored alongside it, so every console program that child later starts without its own flag gets a new, visible console.
@@ -775,7 +781,7 @@ Cases: [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agen
 
 After a process exits, the operating system may assign its PID to another process, so a later PID-only probe cannot establish the identity of the original process.
 
-Cases: [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/)
+Cases: [pid-reuse-stale-process-identity](/fuck-powershell/cases/processes/pid-reuse-stale-process-identity/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/)
 
 ## Run registry command line length limit
 
@@ -825,6 +831,12 @@ A persistent service definition points into a versioned installation directory t
 
 Cases: [service-versioned-executable-path-stale](/fuck-powershell/cases/services/service-versioned-executable-path-stale/) (linux)
 
+## setsid utility unavailable
+
+The setsid command-line utility may be absent even on a system with session APIs.
+
+Cases: [macos-lacks-setsid-command](/fuck-powershell/cases/env-paths/macos-lacks-setsid-command/) (macos)
+
 ## config command line is parsed by sh before the program is found
 
 Git runs commands supplied through configuration by handing them to its bundled sh, so the configured value is a shell command line rather than an argv vector. Backslashes in a Windows path are consumed as escape characters before any program lookup happens, and the resulting 'command not found' is absorbed by whatever fallback the calling feature defines.
@@ -836,6 +848,18 @@ Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-mer
 A POSIX shell drive-mount path such as /c/tool, passed as data to a native Windows process, is not automatically interpreted as C:/tool; native path resolution or executable search uses Windows path rules.
 
 Cases: [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/)
+
+## signal zero permission checks
+
+A signal-zero probe checks both existence and permission; EPERM does not establish that a process is absent.
+
+Cases: [kill-zero-eperm-not-dead](/fuck-powershell/cases/processes/kill-zero-eperm-not-dead/) (linux)
+
+## SIGTERM can be caught or ignored
+
+A process may catch or ignore SIGTERM, so delivery does not guarantee its exit.
+
+Cases: [sigterm-ignored-needs-kill-escalation](/fuck-powershell/cases/processes/sigterm-ignored-needs-kill-escalation/) (linux)
 
 ## stale apt package index
 
@@ -1124,4 +1148,10 @@ Cases: [wslenv-cross-boundary-env](/fuck-powershell/cases/env-paths/wslenv-cross
 An XDG-aware application uses XDG_CONFIG_HOME when set instead of the default configuration directory under HOME.
 
 Cases: [xdg-config-home-overrides-home](/fuck-powershell/cases/env-paths/xdg-config-home-overrides-home/) (linux)
+
+## zombie process remains addressable
+
+An exited process can remain as a zombie until reaped and still have a PID that responds to a signal-zero existence check.
+
+Cases: [zombie-signal-zero-process-alive](/fuck-powershell/cases/processes/zombie-signal-zero-process-alive/) (linux)
 
