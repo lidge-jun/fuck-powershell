@@ -166,3 +166,28 @@ the Removable Volumes one.
 - When a prompt is expected, name the setting it actually asks for (Files & Folders > Removable
   Volumes or Network Volumes). Pointing people at Full Disk Access grants far more and still
   breaks at the next path change.
+
+
+---
+
+
+# a permissive umask can leave private files group writable
+
+Applies: linux · macos
+Seen on: linux version-unrecorded · lidge-jun/opencodex#6680; macos not-observed · file incident host not specified
+
+## Symptom
+
+The cited application documentation reports older private state files created with umask `002` could have mode `0664`, leading a later migration to refuse them as group writable. OBSERVED: the PR reports reproducing the refusal and recovery on a machine using a .deb package, and failures with umask `002` in test fixtures. macOS applicability is inferred.
+
+## Repro
+
+In a disposable directory, run `(umask 002; : > state; ls -l state)` with a shell whose default creation mode is 0666. Group write permission can appear. This sketch was not run here.
+
+## Cause
+
+A creation umask removes permission bits from the requested mode; it does not independently guarantee a private file. A requested 0666 mode combined with 0002 yields 0664.
+
+## Workaround
+
+For new private files, request mode 0600 and check existing files separately. The cited change improves the refusal message and documentation; the application advises `chmod 600` on a verified owned regular file to clear the mode refusal; ownership and symlink checks remain necessary.
