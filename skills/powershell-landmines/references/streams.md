@@ -1,4 +1,32 @@
 
+# A saved Bash descriptor can keep a pipe open after an exec redirection
+
+Applies: macos
+Seen on: macos version-unrecorded · goat-si/goat#2781
+
+## Symptom
+
+OBSERVED in a macOS Bash 3.2 SSH deadline test: a pipe failed to close while the launched command was running, so the test waited for EOF until its 180-second timeout.
+
+## Repro
+
+```sh
+# With fd 3 already open to a pipe writer; illustrative, not run for this draft.
+exec 3>&- /bin/cat "$release" >/dev/null
+```
+
+## Cause
+
+The PR attributes this to Bash 3.2 kept a saved copy of fd 3 in the command launched with the combined redirection and exec. That copy retained the write end, delaying EOF until the command exited.
+
+## Workaround
+
+Close the descriptor in a separate statement before replacing the shell: `exec 3>&-` followed by `exec /bin/cat "$release" >/dev/null`. Check all other inherited write descriptors if EOF remains delayed.
+
+
+---
+
+
 # Canceling an async Bun stream can crash the process
 
 Applies: macos · linux
@@ -269,6 +297,31 @@ INFERRED: the stream reports an in-flight broken pipe through an asynchronous er
 ## Workaround
 
 Attach an error listener before writing. The cited executor ignores EPIPE and ERR_STREAM_DESTROYED only because child exit and stdout determine its contract; propagate unexpected errors and do not discard EPIPE if input delivery is required.
+
+
+---
+
+
+# Linux TCP send buffers can absorb megabytes before backpressure
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat@253c503945
+
+## Symptom
+
+OBSERVED on a Linux loopback host: a client stopped reading, yet about 4.3 MB could queue before the application's 64 KB per-connection queue cap exerted backpressure. The commit records `tcp_wmem` up to 4 MiB on that host; this is not a universal size.
+
+## Repro
+
+Not run here. Connect a TCP client to a loopback server, stop reading on the client, and measure the bytes written before the server's bounded application queue fills. Socket buffers, timing and receiver windows affect the result.
+
+## Cause
+
+The application queue excludes bytes already accepted into the kernel TCP send buffer. Linux autotuning on the observed host allowed megabytes to accumulate before writes stalled.
+
+## Workaround
+
+Set `SO_SNDBUF` on the listening socket before accepting clients, and test the production binding path. The cited change requests 256 KiB; Linux doubles the value for bookkeeping, so inspect the effective value and account for performance and system limits. An application queue limit alone does not bound all per-connection memory.
 
 
 ---

@@ -557,6 +557,39 @@ Capture stderr even when the exit status is zero and verify the expected job and
 ---
 
 
+# lsof can warn about a FUSE portal and still succeed
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat@2758a8a6f7
+
+## Symptom
+
+OBSERVED on a Linux host: `lsof` warned that it could not stat another user's `fuse.portal` mount and that output might be incomplete, yet returned exit 0. A caller treating any stderr as a failed scan refused worktree removal.
+
+## Repro
+
+Not run here; it requires a host with a similarly inaccessible portal mount:
+
+```sh
+lsof -n -u "$(id -u)" -F pn > /tmp/lsof-output
+status=$?
+printf 'lsof exit status: %s\n' "$status"
+```
+
+Inspect stderr separately and verify which mount was inaccessible. A warning about the target's own files can matter.
+
+## Cause
+
+`lsof` emits diagnostics on stderr even when its selected user scan returns success. The warning's scope and the command's exit status carry different information; stderr being nonempty alone does not classify the scan.
+
+## Workaround
+
+The cited caller uses `-w` to suppress warnings and classifies exit status and output for its user-scoped scan. Apply this only when unrelated portal warnings are understood; do not treat every successful status as proof that all relevant mounts were inspected, or hide other failures.
+
+
+---
+
+
 # a failed node-pty ConPTY connection can corrupt the host heap during cleanup
 
 ## Symptom
@@ -697,6 +730,35 @@ a timeout-retry loop starts retrying real errors forever.
 success signal. This one is about reading the right variable and getting a number
 from a different encoding. `explorer-exits-one` is the other "this exit code does
 not mean what the manual says" case.
+
+
+---
+
+
+# An early pipeline reader can make a successful probe fail under pipefail
+
+Applies: linux
+Seen on: linux ubuntu 22.04 x64 · goat-si/goat@94455fd596
+
+## Symptom
+
+OBSERVED: a release smoke test running Ubuntu 22.04 on x64 reported exit 141 twice from `ldd --version | head -n 1`; the commit reports 199 failures in 200 trials of the old form on another host. The first line can be printed even while the pipeline fails.
+
+## Repro
+
+```bash
+# Timing and output size affect whether it fails; not run for this draft.
+set -o pipefail
+ldd --version | head -n 1
+```
+
+## Cause
+
+If `head` closes its end before the producer finishes writing, the producer can receive SIGPIPE. With pipefail the producer's nonzero status makes the whole pipeline fail, even though the reader got its line.
+
+## Workaround
+
+The release workflow uses `ldd --version | sed -n 1p`, which prints the first line while consuming the rest. For finite output this avoids an early close; do not use it for an unbounded producer. For file search, `find ... -print -quit` avoids a separate early reader.
 
 
 ---

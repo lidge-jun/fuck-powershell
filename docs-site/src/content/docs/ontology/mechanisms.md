@@ -81,6 +81,12 @@ An in-flight pipe write can report failure via an asynchronous stream error even
 
 Cases: [linux-child-stdin-epipe-async](/fuck-powershell/cases/streams/linux-child-stdin-epipe-async/) (linux)
 
+## bash saved redirect fd
+
+A shell can save a copy of a redirected file descriptor and keep its underlying pipe open during a command.
+
+Cases: [bash-redirect-saved-fd-keeps-pipe-open](/fuck-powershell/cases/streams/bash-redirect-saved-fd-keeps-pipe-open/) (macos)
+
 ## bom displaced by prepend
 
 Prepending text before a leading BOM moves document metadata into the content.
@@ -627,6 +633,12 @@ a locked login keychain can stall a headless credential lookup
 
 Cases: [keychain-locked-headless](/fuck-powershell/cases/permissions/keychain-locked-headless/) (macos)
 
+## large async future stack
+
+Large async state machines and their construction temporaries can exhaust bounded thread stacks, especially in debug builds.
+
+Cases: [rust-debug-async-future-stack-overflow](/fuck-powershell/cases/processes/rust-debug-async-future-stack-overflow/) (macos, linux)
+
 ## launchctl domain query ambiguity
 
 A failed domain query may mean the domain is unavailable rather than that a job is absent.
@@ -693,6 +705,12 @@ Windows built-in command-line tools translate their column headings, status word
 
 Cases: [localized-cli-output-parsing](/fuck-powershell/cases/parsing/localized-cli-output-parsing/)
 
+## Loopback address family mismatch
+
+An IPv6 loopback listener and the IPv4 loopback address are distinct endpoints; an IPv6-only listener does not accept IPv4 connections.
+
+Cases: [localhost-ipv6-only-listener-ipv4-refused](/fuck-powershell/cases/processes/localhost-ipv6-only-listener-ipv4-refused/) (macos)
+
 ## inconclusive loopback connection attempt
 
 A loopback connection can time out or be denied before it establishes whether a service is listening; host-specific filtering is one reported source of access denial, while the timeout's underlying cause is not established.
@@ -710,6 +728,12 @@ Cases: [config-string-eats-windows-path](/fuck-powershell/cases/parsing/config-s
 A socket-owner lookup using lsof can stall while accessing filesystem metadata on a busy removable volume, exceeding a caller deadline.
 
 Cases: [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos)
+
+## lsof portal warnings on stderr
+
+lsof can report inaccessible FUSE portal mounts on stderr even when its exit status indicates success.
+
+Cases: [linux-lsof-fuse-portal-warning](/fuck-powershell/cases/exit-codes/linux-lsof-fuse-portal-warning/) (linux)
 
 ## macOS ACL display names are not UIDs
 
@@ -758,6 +782,12 @@ Cases: [macos-host-statistics-cpu-rate-limit](/fuck-powershell/cases/processes/m
 Command lookup searches PATH; the recorded login environment did not include the directory containing lsof. This listener probe also could not use Linux `/proc`.
 
 Cases: [macos-lsof-missing-from-path](/fuck-powershell/cases/env-paths/macos-lsof-missing-from-path/) (macos)
+
+## macos tool version gap
+
+Scripts can assume GNU utilities and newer Bash builtins that are absent from a stock macOS environment.
+
+Cases: [macos-system-bash-and-gnu-timeout](/fuck-powershell/cases/versions/macos-system-bash-and-gnu-timeout/) (macos)
 
 ## mandatory file locking
 
@@ -909,6 +939,18 @@ NTFS does not update a file's last-access time on ordinary reads: client SKUs ha
 
 Cases: [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/)
 
+## old bash empty array nounset
+
+Older Bash treats expansion of an empty array as an unbound variable when nounset is enabled.
+
+Cases: [macos-bash32-empty-array-nounset](/fuck-powershell/cases/versions/macos-bash32-empty-array-nounset/) (macos)
+
+## old bash missing xtracefd
+
+Bash releases before 4.1 do not route tracing through BASH_XTRACEFD.
+
+Cases: [macos-bash32-xtracefd-unsupported](/fuck-powershell/cases/versions/macos-bash32-xtracefd-unsupported/) (macos)
+
 ## Windows OpenSSH cmd probe trailing quote
 
 In a reported Windows OpenSSH default-shell configuration, a remote bare cmd probe echoes a trailing quote; the exact server and cmd parsing interaction is not isolated.
@@ -968,6 +1010,12 @@ Cases: [path-dot-hijacks-bare-npm](/fuck-powershell/cases/env-paths/path-dot-hij
 cmd.exe expands %* to the command tail exactly as it arrived, and shift renumbers only %1 through %9. A batch file that must drop its first argument therefore has no correct expansion, and falls back to positional forwarding with its eight-argument ceiling.
 
 Cases: [cmd-star-ignores-shift](/fuck-powershell/cases/args-quoting/cmd-star-ignores-shift/)
+
+## pipefail early reader
+
+A pipeline reader that exits early can cause its producer to receive SIGPIPE, which pipefail includes in the pipeline status.
+
+Cases: [pipefail-early-reader-sigpipe](/fuck-powershell/cases/exit-codes/pipefail-early-reader-sigpipe/) (linux)
 
 ## pipeline chain ops
 
@@ -1046,6 +1094,12 @@ Cases: [english-and-not-separator](/fuck-powershell/cases/args-quoting/english-a
 A translator reduces Windows ProxyServer's scheme-specific endpoint list to one proxy, losing the destination scheme associated with each endpoint.
 
 Cases: [proxyserver-per-scheme](/fuck-powershell/cases/env-paths/proxyserver-per-scheme/)
+
+## Process start time rendering depends on environment
+
+ps renders process start times as text affected by locale and time zone, so readers using different settings may obtain different strings for the same process.
+
+Cases: [ps-lstart-locale-timezone-mismatch](/fuck-powershell/cases/processes/ps-lstart-locale-timezone-mismatch/) (macos)
 
 ## Python isolated mode ignores Python environment settings
 
@@ -1328,6 +1382,12 @@ Cases: [tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-gr
 TCC attributes a request to the responsible process, normally the app or daemon that started the chain. When that process exits, a surviving child becomes its own responsible process and is judged by its own binary.
 
 Cases: [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos)
+
+## TCP send buffer hides backpressure
+
+A TCP socket can buffer writes in the kernel even when the remote application is not reading, delaying application-level backpressure.
+
+Cases: [linux-tcp-send-buffer-autotune](/fuck-powershell/cases/streams/linux-tcp-send-buffer-autotune/) (linux)
 
 ## test path includes system dirs
 

@@ -39,7 +39,7 @@ A package installation fails because the repository returns HTTP 404 for an inde
 
 expect(received).toBe(expected) with Expected/Received differing — the test ran to its assertion and the observed value was wrong, as opposed to a crash, timeout, or setup error.
 
-[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux) · [macos-temp-path-realpath-alias](/fuck-powershell/cases/env-paths/macos-temp-path-realpath-alias/) (macos) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
+[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux) · [macos-temp-path-realpath-alias](/fuck-powershell/cases/env-paths/macos-temp-path-realpath-alias/) (macos) · [macos-bash32-xtracefd-unsupported](/fuck-powershell/cases/versions/macos-bash32-xtracefd-unsupported/) (macos) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
 
 ## atspi-focus-unknown
 
@@ -111,7 +111,7 @@ A shell cannot locate the requested executable on its command search path.
 
 'X is not recognized as an internal or external command' — stale PATH snapshot or wrong-shell syntax.
 
-[msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewrites-slash-args/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [cmd-posix-env-prefix](/fuck-powershell/cases/ci-agents/cmd-posix-env-prefix/) · [npm-script-runs-under-cmd](/fuck-powershell/cases/ci-agents/npm-script-runs-under-cmd/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/) · [path-unmatched-quote-swallows](/fuck-powershell/cases/env-paths/path-unmatched-quote-swallows/) · [session-path-stale](/fuck-powershell/cases/env-paths/session-path-stale/) · [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/)
+[macos-system-bash-and-gnu-timeout](/fuck-powershell/cases/versions/macos-system-bash-and-gnu-timeout/) (macos) · [msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewrites-slash-args/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [cmd-posix-env-prefix](/fuck-powershell/cases/ci-agents/cmd-posix-env-prefix/) · [npm-script-runs-under-cmd](/fuck-powershell/cases/ci-agents/npm-script-runs-under-cmd/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/) · [path-unmatched-quote-swallows](/fuck-powershell/cases/env-paths/path-unmatched-quote-swallows/) · [session-path-stale](/fuck-powershell/cases/env-paths/session-path-stale/) · [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/)
 
 ## dll-init-failed
 
@@ -245,6 +245,12 @@ Git exits unsuccessfully while starting a subprocess.
 
 [git-bash-msystem-path-mismatch](/fuck-powershell/cases/env-paths/git-bash-msystem-path-mismatch/)
 
+## identity-check-refusal
+
+A process identity check rejects an otherwise live process.
+
+[ps-lstart-locale-timezone-mismatch](/fuck-powershell/cases/processes/ps-lstart-locale-timezone-mismatch/) (macos)
+
 ## input-monitoring-prompt
 
 macOS shows "<app> would like to receive keystrokes from any application" (Input Monitoring) although the app never asked for keyboard access.
@@ -298,6 +304,12 @@ A nonblocking lock attempt fails because a conflicting lock remains held.
 A local TCP connect times out or fails with connect EACCES instead of producing a usable refusal or connection, leaving the listener's presence undetermined.
 
 [unused-loopback-connect-times-out](/fuck-powershell/cases/env-paths/unused-loopback-connect-times-out/)
+
+## loopback-transport-error
+
+A client fails to reach a service through a loopback endpoint.
+
+[localhost-ipv6-only-listener-ipv4-refused](/fuck-powershell/cases/processes/localhost-ipv6-only-listener-ipv4-refused/) (macos)
 
 ## macos-ditto-zip-appledouble
 
@@ -407,6 +419,12 @@ PowerShell parser rejection — e.g. && on 5.1.
 
 [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepended-text-displaces-utf8-bom/) (windows, macos) · [ps-quoted-path-is-expression](/fuck-powershell/cases/args-quoting/ps-quoted-path-is-expression/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [ps51-no-and-and](/fuck-powershell/cases/versions/ps51-no-and-and/)
 
+## pipe-eof-delayed
+
+A reader waits for pipe EOF while a write descriptor remains open.
+
+[bash-redirect-saved-fd-keeps-pipe-open](/fuck-powershell/cases/streams/bash-redirect-saved-fd-keeps-pipe-open/) (macos)
+
 ## playwright-unsupported-platform
 
 Playwright reports that a browser build is unsupported for the detected host platform.
@@ -443,17 +461,35 @@ The Microsoft Store alias exits 9009 printing 'Python was not found; run without
 
 [windowsapps-python3-stub-needs-probe](/fuck-powershell/cases/env-paths/windowsapps-python3-stub-needs-probe/)
 
+## scan-incomplete-refusal
+
+An operation is refused because a file or process scan is classified as incomplete.
+
+[linux-lsof-fuse-portal-warning](/fuck-powershell/cases/exit-codes/linux-lsof-fuse-portal-warning/) (linux)
+
 ## service-probe-unknown
 
 A service query cannot be classified and the caller reports an unknown state despite a missing-service diagnostic.
 
 [sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-stdout/)
 
+## shell-unbound-variable
+
+A shell running with nounset aborts with an unbound variable error.
+
+[macos-bash32-empty-array-nounset](/fuck-powershell/cases/versions/macos-bash32-empty-array-nounset/) (macos)
+
 ## signal-permission
 
 A process signal probe fails because the caller lacks permission.
 
 [kill-zero-eperm-not-dead](/fuck-powershell/cases/processes/kill-zero-eperm-not-dead/) (linux)
+
+## sigpipe-pipeline
+
+A pipeline reports failure after an upstream writer receives SIGPIPE.
+
+[pipefail-early-reader-sigpipe](/fuck-powershell/cases/exit-codes/pipefail-early-reader-sigpipe/) (linux)
 
 ## sqlite-open
 
@@ -478,6 +514,12 @@ A Git operation using an SSH transport fails when the SSH command cannot use the
 An SSH client reports invalid quotes while parsing an option or configuration input.
 
 [msys-openssh-windows-paths](/fuck-powershell/cases/env-paths/msys-openssh-windows-paths/)
+
+## stack-overflow
+
+A thread exhausts its stack and the process aborts or a test fails.
+
+[rust-debug-async-future-stack-overflow](/fuck-powershell/cases/processes/rust-debug-async-future-stack-overflow/) (macos, linux)
 
 ## stale-file-identity-refusal
 
