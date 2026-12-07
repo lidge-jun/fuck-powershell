@@ -198,7 +198,11 @@ test("os and platform scope all four tools without adding tools", async () => {
   await withServer(async (s) => {
     const list = (await s.request("tools/list")).result.tools;
     assert.deepEqual(list.map((item) => item.name), ["fp_preflight", "fp_search", "fp_errors", "fp_case"]);
+    const pf = list.find((item) => item.name === "fp_preflight").inputSchema.properties;
+    for (const op of ["service", "permission", "process"]) assert.ok(pf.operation.enum.includes(op), op);
+    assert.ok(pf.runtime.enum.includes("electron"));
     for (const item of list) {
+      assert.match(item.description, /macOS/, item.name + " description names macOS");
       assert.deepEqual(item.inputSchema.properties.os.enum, ["windows", "macos", "linux"], item.name);
       assert.equal(item.inputSchema.properties.platform.type, "string", item.name);
     }

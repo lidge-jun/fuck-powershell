@@ -88,3 +88,17 @@ test("search, errors, preflight and case honor --os and --platform", t => {
   assert.match(conflict.stderr, /conflict/);
 });
 
+
+test("permission, service and process operations reach the macOS and Linux cases", t => {
+  const root = fixture(t);
+  const ids = (...args) => {
+    const r = run(root, "preflight", ...args, "--json");
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout).cases.map(c => c.id);
+  };
+  assert.ok(ids("--operation", "permission", "--os", "macos").includes("tcc-grant-follows-binary-path"));
+  assert.ok(ids("--operation", "process", "--os", "macos").includes("tcc-orphan-becomes-responsible-process"));
+  assert.ok(ids("--operation", "service", "--os", "linux").includes("systemctl-user-needs-runtime-dir"));
+  assert.ok(ids("--runtime", "electron", "--operation", "permission", "--os", "macos").includes("electron-notification-permission-not-os"));
+  assert.ok(ids("--operation", "service", "--os", "windows").length > 0, "Windows task cases stay reachable");
+});

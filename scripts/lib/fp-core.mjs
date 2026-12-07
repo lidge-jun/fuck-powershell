@@ -15,8 +15,15 @@ export const OPERATION_MAP = {
   quoting: ["mechanism-native-argv-rebuild", "mechanism-string-interpolation", "mechanism-statement-terminator"],
   install: ["mechanism-execution-policy-gate", "mechanism-registry-env-snapshot", "mechanism-iex-session"],
   ci: [],
+  // macOS and Linux first, then the Windows mechanisms of the same kind.
+  service: ["mechanism-systemd-user-bus-runtime-dir", "mechanism-task-battery-conditions", "mechanism-task-dacl-elevated-registration",
+    "mechanism-scheduler-registration-visibility-delay", "mechanism-scheduled-task-default-priority"],
+  permission: ["mechanism-tcc-path-identity", "mechanism-tcc-responsible-process", "mechanism-syspolicyd-first-exec-check",
+    "mechanism-listen-event-tap-tcc", "mechanism-electron-session-permission", "mechanism-execution-policy-gate"],
+  process: ["mechanism-tcc-responsible-process", "mechanism-launchservices-open-activates", "mechanism-detached-process-no-console",
+    "mechanism-console-allocation", "mechanism-windows-forced-signal-termination", "mechanism-windows-stale-parent-pid"],
 };
-export const RUNTIME_MAP = { node: "runtime-node", bun: "runtime-bun", rust: "runtime-rust", powershell: "shell-powershell-51", cmd: "shell-cmd" };
+export const RUNTIME_MAP = { node: "runtime-node", bun: "runtime-bun", rust: "runtime-rust", electron: "runtime-electron", powershell: "shell-powershell-51", cmd: "shell-cmd" };
 export const WEIGHT = { invokes: 3, caused_by: 2, manifests_as: 2, affects: 1 };
 
 export function resolveRoot(fromUrl, env = process.env) {
