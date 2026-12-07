@@ -422,3 +422,28 @@ Host uid 0 is not mapped into this unprivileged user namespace; the kernel expos
 ## Workaround
 
 The change runs server tests on the host and confines only browser tests to the network namespace. Preserve the ownership check rather than treating the overflow uid as root.
+
+
+---
+
+
+# Unpainted X11 composite pixmaps can contain pixels from other windows
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat#1381
+
+## Symptom
+
+OBSERVED in a private Xvfb probe: capture of an unpainted redirected window with background `None` returned pixels from another window. In the 24-bit and 32-bit cases, 47,900 of 50,400 pixels were foreign; opaque-background controls returned none.
+
+## Repro
+
+Not rerun here. In an isolated Xvfb server, draw a recognizable parent image, create and redirect an unpainted child with background `None`, then inspect the Composite backing pixmap. Compare its pixels with the parent. The original report includes additional shaped-window controls.
+
+## Cause
+
+The report traces Xorg Composite allocation to copying the parent drawable into the backing pixmap. If an area has never been painted, that area can retain inherited pixels. Ownership checks on current windows do not establish the origin of every pixel.
+
+## Workaround
+
+Require evidence of a complete target redraw before releasing a capture, and refuse when the evidence is incomplete. Damage tracking is one possible approach, but the report also documents a redirect-transition race where Damage cannot distinguish a compositor transition from application drawing. Treat that residual risk explicitly; a redraw check alone is not an unconditional guarantee.

@@ -279,6 +279,12 @@ Single-quoted shell strings pass the backslash to printf. Dash retains this unsu
 
 Cases: [dash-printf-backslash-double-quote](/fuck-powershell/cases/parsing/dash-printf-backslash-double-quote/) (linux)
 
+## debian gdbus separate package
+
+Debian packages the gdbus executable separately from the AT-SPI service, so the service can work while a helper that invokes gdbus cannot start.
+
+Cases: [debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux)
+
 ## default encoding
 
 5.1 cmdlets default to UTF-16LE or ANSI when writing; 7 defaults to BOM-less UTF-8 — same code, different bytes.
@@ -315,6 +321,12 @@ A filesystem device number used for current stat identity can change across rebo
 
 Cases: [apfs-device-number-changes-after-reboot](/fuck-powershell/cases/env-paths/apfs-device-number-changes-after-reboot/) (macos)
 
+## display discovery cross session
+
+Host-wide X socket discovery can associate a reachable display with an unrelated named desktop session.
+
+Cases: [linux-display-discovery-crosses-session](/fuck-powershell/cases/env-paths/linux-display-discovery-crosses-session/) (linux)
+
 ## MS-DOS device names reserved in every directory
 
 Win32 path parsing recognizes legacy device names such as CON, NUL, and COM1 as their own path type and rewrites them into the NT device namespace before any directory applies, with or without an extension, so opening one succeeds as a device rather than creating a file.
@@ -344,6 +356,12 @@ Cases: [electron-chrome-sandbox-setuid-root](/fuck-powershell/cases/permissions/
 In Electron, the renderer's Notification.permission is answered by the session's permission handler. It does not read the OS notification authorization, so it can say granted after the person denied notifications in the OS prompt.
 
 Cases: [electron-notification-permission-not-os](/fuck-powershell/cases/permissions/electron-notification-permission-not-os/) (macos)
+
+## Electron updater rejects dev version
+
+An unpackaged Electron app can report a non-semver version that electron-updater rejects when its lazy platform updater is constructed.
+
+Cases: [linux-electron-unpackaged-invalid-updater-version](/fuck-powershell/cases/versions/linux-electron-unpackaged-invalid-updater-version/) (linux)
 
 ## reparse point written without a print name
 
@@ -441,6 +459,12 @@ A watcher backend that restarts an FSEvents stream from now when its watch set c
 
 Cases: [macos-fsevents-watch-set-restart](/fuck-powershell/cases/env-paths/macos-fsevents-watch-set-restart/) (macos)
 
+## gdbus array annotation
+
+gdbus GVariant text can omit repeated type annotations on later elements of a typed array.
+
+Cases: [gdbus-array-type-annotation-first-element](/fuck-powershell/cases/parsing/gdbus-array-type-annotation-first-element/) (linux)
+
 ## git checkout eol
 
 Git checkout can convert LF text to CRLF, changing the bytes hashed on different machines.
@@ -476,6 +500,12 @@ Cases: [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-wind
 Git for Windows worktree cleanup is reported to follow directory junctions in older versions and leave them behind in later versions, rather than consistently unlinking them without traversing their targets.
 
 Cases: [git-worktree-remove-junction](/fuck-powershell/cases/env-paths/git-worktree-remove-junction/)
+
+## gtk4 no atspi collection
+
+Some GTK4 accessibility objects do not implement the AT-SPI Collection interface, so GetMatches on those objects fails.
+
+Cases: [gtk4-atspi-collection-unavailable](/fuck-powershell/cases/versions/gtk4-atspi-collection-unavailable/) (linux)
 
 ## exit races a closing handle
 
@@ -734,6 +764,12 @@ Cases: [git-bash-text-mode-hides-crlf](/fuck-powershell/cases/encoding/git-bash-
 An inherited MSYSTEM marker and a replaced PATH can describe inconsistent Git for Windows environments.
 
 Cases: [git-bash-msystem-path-mismatch](/fuck-powershell/cases/env-paths/git-bash-msystem-path-mismatch/)
+
+## Mutter frame clock without painting
+
+GTK drawing can stall when a Mutter X11 session does not paint frames, leaving previously drawn window pixels in place.
+
+Cases: [mutter-headless-no-output-gtk-frame-clock](/fuck-powershell/cases/versions/mutter-headless-no-output-gtk-frame-clock/) (linux) · [mutter-locked-session-stale-window-pixels](/fuck-powershell/cases/versions/mutter-locked-session-stale-window-pixels/) (linux)
 
 ## native argv rebuild
 
@@ -1209,6 +1245,12 @@ A scheduled task registered from an elevated context can carry a security descri
 
 Cases: [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
 
+## Tauri CSP nonce rewriting
+
+Tauri CSP rewriting can introduce nonces or hashes without adding a nonce to an asset-protocol script, leaving the script blocked.
+
+Cases: [tauri-linux-asset-csp-script-nonce](/fuck-powershell/cases/versions/tauri-linux-asset-csp-script-nonce/) (linux)
+
 ## TCP control block outlives the socket
 
 Windows retains the transmission control block for a closed socket so the endpoint stays unbindable, and its SO_REUSEADDR waives that state by also permitting an active listener to be hijacked, so runtimes refuse to set it and the POSIX escape hatch is unavailable rather than merely ineffective.
@@ -1335,6 +1377,12 @@ Win32 trims trailing dots/spaces from paths at the API boundary; different runti
 
 Cases: [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) (windows, macos) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) (windows, macos, linux) · [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [windows-dotdot-reparse-lexical](/fuck-powershell/cases/env-paths/windows-dotdot-reparse-lexical/) · [windows-rooted-path-current-drive](/fuck-powershell/cases/env-paths/windows-rooted-path-current-drive/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
 
+## Window hide animation overlaps capture
+
+A window hide request can start a fade whose visible frames are still captured immediately afterward.
+
+Cases: [macos-window-hide-fade-screen-capture](/fuck-powershell/cases/versions/macos-window-hide-fade-screen-capture/) (macos)
+
 ## Windows child termination metadata lacks POSIX signal identity
 
 A Windows process termination is represented by an exit code rather than POSIX signal status; a Bun child killed with SIGKILL can therefore report null signalCode and a nonzero exit code.
@@ -1448,6 +1496,12 @@ Cases: [bash-on-path-may-be-wsl](/fuck-powershell/cases/aliases/bash-on-path-may
 WSL interop uses WSLENV to select and optionally translate environment variables crossing between Windows and Linux; an ordinary Windows variable is not automatically passed merely because it exists in the launcher environment.
 
 Cases: [wslenv-cross-boundary-env](/fuck-powershell/cases/env-paths/wslenv-cross-boundary-env/)
+
+## x11 composite inherited pixels
+
+An X Composite backing pixmap can contain pixels copied from a parent drawable in regions the redirected window has not painted.
+
+Cases: [x11-composite-unpainted-pixmap-foreign-pixels](/fuck-powershell/cases/permissions/x11-composite-unpainted-pixmap-foreign-pixels/) (linux)
 
 ## XDG config override
 

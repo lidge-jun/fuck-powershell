@@ -950,6 +950,31 @@ that injects the throw directly.
 ---
 
 
+# Debian can provide AT-SPI without the gdbus command
+
+Applies: linux
+Seen on: linux debian 13 · goat-si/goat#2247
+
+## Symptom
+
+OBSERVED on Debian 13: an accessibility helper reported that AT-SPI did not answer and suggested installing at-spi2-core, although AT-SPI was installed and answering. The helper could not start `gdbus`, which it used for its focus probe.
+
+## Repro
+
+Not rerun here. On a minimal Debian 13 system with `at-spi2-core` installed but `libglib2.0-bin` absent, check `command -v gdbus` and run an accessibility helper that shells out to gdbus. The reported smoke test failed readiness while a separate AT-SPI client listed the app.
+
+## Cause
+
+The AT-SPI service and the `gdbus` command are separately packaged. An application that invokes the command needs both; conflating an executable spawn failure with a bus failure gives a misleading diagnosis.
+
+## Workaround
+
+Install `libglib2.0-bin` on Debian and report a missing executable separately from a failed bus call. In the report, installing that package alone changed the smoke test from failure to passing readiness and interaction checks.
+
+
+---
+
+
 # every Windows dispatcher accepts your .sh and exits 0 without running it, because Git for Windows registered the extension and gave it nothing to do
 
 ## Symptom
@@ -2460,6 +2485,31 @@ The empty-string return and the flag semantics are quoted from Microsoft's
 environment variables the default lookup consults internally is NOT documented,
 so this case does not claim a specific variable causes the empty result — only
 that the folder being absent does. `repro: historical`; no Windows host was used.
+
+
+---
+
+
+# Discovering X sockets can pair a Wayland session with another desktop
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat#1581
+
+## Symptom
+
+OBSERVED in a separate GNOME 46 headless Wayland session: a server with `WAYLAND_DISPLAY` set and `DISPLAY` unset reported XWayland readiness and captured a window from the signed-in person's Xorg session. The only live X socket belonged to that other session.
+
+## Repro
+
+Not rerun here. Use isolated test sessions, never a person's desktop: supply an explicit Wayland session with no `DISPLAY`, and simulate another session's reachable X socket. A discovery routine that tries all X sockets can select the unrelated display and report the two as one session.
+
+## Cause
+
+A host-wide X socket enumeration establishes that a display exists and can be authenticated, not that it belongs to the named Wayland compositor. The affected discovery code joined these independent facts. A related incident with a named Xvfb display returned windows from another display; its precise cause was not proven.
+
+## Workaround
+
+Honor an explicit `DISPLAY` alone, or when a Wayland session is named without `DISPLAY`, do not discover an arbitrary X socket. Bind the session bus to that session as well, and reject windows that cannot be verified against the intended display. The cited fix implements the display-selection rule; it does not establish that every possible downstream misrouting is eliminated.
 
 
 ---

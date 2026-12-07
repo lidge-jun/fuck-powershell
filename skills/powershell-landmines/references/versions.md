@@ -35,6 +35,56 @@ The source commit states the exit and dialog behavior, but the checked Windows t
 ---
 
 
+# GTK4 accessibility objects can lack the AT-SPI Collection interface
+
+Applies: linux
+Seen on: linux ubuntu 22.04.5 · goat-si/goat#1442
+
+## Symptom
+
+OBSERVED with GTK 4.6.9 on Ubuntu 22.04.5 in private Xvfb: `Collection.GetMatches` returned `UnknownMethod`, and `GetInterfaces` showed no Collection interface. A focus probe that required it could not determine focus and paused observation as private.
+
+## Repro
+
+Not rerun here. In an isolated Xvfb and AT-SPI session, launch a GTK4 app, locate its accessible window and call `org.a11y.atspi.Collection.GetMatches` on that object. The report records `UnknownMethod` for a real GTK4 fixture; GTK3 on the same display was readable by the original probe.
+
+## Cause
+
+Some GTK4 accessible objects do not expose Collection. An AT-SPI client cannot assume every toolkit implements that optional interface.
+
+## Workaround
+
+Check `GetInterfaces` after the missing-method error and walk accessible children, reading state and role with a bounded budget. Treat incomplete or changing scans as unknown. The issue reports a live GTK4 test in which the fallback identified public and password focus; the implementation notes that focus changes during traversal still require care. A password field created and focused after its parent was walked can be missed until the next probe; focus changes after the last read also wait for the next probe.
+
+
+---
+
+
+# An unpackaged Linux Electron app can fail when the updater reads version 0.0
+
+Applies: linux
+Seen on: linux Ubuntu 24.04 x64 X11 · goat-si/goat#1543
+
+## Symptom
+
+OBSERVED on Ubuntu 24.04 x64 X11: a bare Electron development launch exited with `App version is not a valid semver version: "0.0"`; its launcher restarted 33 times in 20 seconds.
+
+## Repro
+
+Historical procedure, not rerun here: launch a Linux Electron main script without a nearby package manifest and access electron-updater's `autoUpdater` during startup. In the reported project, `DISPLAY=<display> vp run dev:desktop` triggered the failure.
+
+## Cause
+
+The reported bare script had no adjacent `package.json`, and Electron reported `0.0`. Accessing the lazy updater getter constructed Linux's `AppImageUpdater`; its base constructor rejected that value as invalid semver. A separate review identified that setting a mock feed before a disabled-updates guard can construct the same updater too; that path was inferred, not independently reproduced in the report.
+
+## Workaround
+
+The fix delayed constructing the updater until first use, after the disabled-updates guard. On Linux the development app then opened without the semver error. The mock-feed setup still ran before the guard and remained a separate unresolved path; gate that access too, or supply a valid semver version. A packaged AppImage update against a real feed was not tested.
+
+
+---
+
+
 # Opening a macOS DMG does not replace the installed application
 
 Applies: macos
@@ -88,6 +138,81 @@ INFERRED from the recorded compiler diagnostics: the SDK's Swift module interfac
 ## Workaround
 
 The issue suggests installing a matching Xcode or Command Line Tools toolchain, or selecting the existing 26.5 SDK through `SDKROOT` for test runs. These are proposed remedies, not a recorded successful fix; check the selected compiler and rebuild after changing the environment.
+
+
+---
+
+
+# A fading macOS panel can remain in a capture immediately after hiding
+
+Applies: macos
+Seen on: macos 26 · goat-si/goat@7b81d4602a
+
+## Symptom
+
+OBSERVED in the source's macOS 26 measurement: a fading overlay panel still appeared in `screencapture` images taken immediately after hiding it. A logical hide alone is not a reliable indication that the visual transition has finished.
+
+## Repro
+
+Historical procedure, not rerun here: show an animated AppKit panel, hide it, then take a `screencapture` immediately and inspect the captured image for the panel. The source used a standalone host and captured after the hide acknowledgment; the host source was not included.
+
+## Cause
+
+INFERRED: the hide animation remains visible during the interval between the hide request and the completed window-server update. Capture can sample that interval.
+
+## Workaround
+
+The implementation sets `panel.animationBehavior = .none`, orders the panel out, flushes the Core Animation transaction and acknowledges on the next main-loop turn before proceeding. In the standalone host, 17 of 20 captures after the acknowledgment still showed the default fade; with animation disabled, 20 of 20 matched a capture taken one second later. If an acknowledgment can time out, callers must account for that separately.
+
+
+---
+
+
+# A monitorless xrdp session can stop GTK window painting
+
+Applies: linux
+Seen on: linux version-unrecorded X11 · goat-si/goat#1668
+
+## Symptom
+
+OBSERVED in a GNOME 46 X11 xrdp session without a connected client or xrandr output: a redraw-gated capture refused GTK3 and GTK4 windows, three times each, after about 500 ms. AT-SPI text changed, but a raw XDamage test saw only initial creation damage for the GTK window; xclock produced updates.
+
+## Repro
+
+Historical procedure, not rerun here: start GNOME on an xrdp X11 session with no connected client, check `xrandr` for no outputs, type into a GTK window, and monitor XDamage while requesting a redraw. Compare with a session using xrdp Xvnc with a connected virtual output.
+
+## Cause
+
+The report infers that without an output Mutter does not paint frames and GTK waits for compositor frame-drawn replies. The measurements establish missing GTK damage, but do not separately prove every step in that mechanism. Whether every physical monitor being disconnected has the same effect remains open. A later change also notes that synthetic Expose alone need not produce full drawing under GNOME, even apart from this particular setup.
+
+## Workaround
+
+Provide a display output: after switching the reported session to xrdp Xvnc with `VNC-0` connected, the same capture probe returned PNGs three out of three times for each GTK window. Avoid assuming that an accessibility tree proves a current painted frame.
+
+
+---
+
+
+# A locked GNOME X11 session can return stale window pixels
+
+Applies: linux
+Seen on: linux version-unrecorded X11 · goat-si/goat#1677
+
+## Symptom
+
+OBSERVED on GNOME 46 X11: after the screen locked, repeated captures showed `Count: 3` while AT-SPI showed `Count: 60` and rising. A separate capture path refused three times with a redraw timeout. After unlocking, it succeeded and its pixels matched AT-SPI.
+
+## Repro
+
+Historical procedure, not rerun here: run a GTK window whose label changes periodically, let the GNOME X11 session lock, then compare repeated window screenshots with the label read through AT-SPI. Unlock and repeat. The reported test sampled every ten seconds for a minute.
+
+## Cause
+
+The issue attributes the stale pixmap to Mutter not painting covered windows while locked and the GTK frame clock waiting for the compositor. That causal mechanism is INFERRED from the observed behavior; a capture API that returns a backing pixmap without checking freshness can pass the old image off as current.
+
+## Workaround
+
+Refuse captures when a fresh frame cannot be established, or while the session is locked; the reported helper refused while locked and worked after unlocking. A later change relaxed that helper’s full-redraw requirement, so its successful return alone no longer establishes freshness. Do not treat a successfully returned image as proof of freshness.
 
 
 ---
@@ -340,6 +465,31 @@ The `--value` option is unavailable in systemd 219 even though property selectio
 ## Workaround
 
 Select the property with `-p LoadState` and parse the explicit `LoadState=` prefix. Treat empty, malformed, unrelated or failed output as unknown rather than proof that a unit is absent. The associated change implements this and reports focused tests; it does not report a rerun on the affected host.
+
+
+---
+
+
+# Tauri CSP rewriting can block an asset-protocol bootstrap script
+
+Applies: linux
+Seen on: linux Debian version-unrecorded · lidge-jun/opencodex#5416
+
+## Symptom
+
+OBSERVED in a Debian-packaged Tauri desktop app on GNOME: the static bootstrap page displayed, but its JavaScript did not run. Fetching the asset returned HTTP 200 with JavaScript content; removing the configured CSP made the checklist render. Adding the asset origin or `unsafe-inline` did not restore execution.
+
+## Repro
+
+Historical procedure, not rerun here: install the affected Debian build (application version 2.61.0) in GNOME, launch the bootstrap window with its configured CSP, and compare its behavior with CSP temporarily removed. Inspect the enforced policy and whether the script has a nonce.
+
+## Cause
+
+The issue's fix analysis identifies Tauri's nonce injection as targeting HTTP script sources while the bootstrap used the asset protocol. Its rewritten `script-src` contained nonces or hashes, making `unsafe-inline` ineffective; the relative script was not automatically tagged and, on the measured Linux setup, its asset origin did not satisfy 'self'. A trial external script carrying the token still did not run.
+
+## Workaround
+
+The reported fix inlined the bootstrap script with `nonce="__TAURI_SCRIPT_NONCE__"` while retaining the policy. The issue reports that the checklist then rendered in the Linux session. Verify the built webview under the actual enforced policy rather than only inspecting source files.
 
 
 ---
