@@ -43,6 +43,32 @@ redirects that agents kept emitting.
 ---
 
 
+# a derived AppContainer SID alone can fail process creation
+
+## Symptom
+
+OBSERVED: the commit reports CreateProcessW with SECURITY_CAPABILITIES failed with os error 2 after deriving a SID without registering a profile. GOAT surfaced helper_unavailable or a timeout. A Windows test is described as red before profile creation.
+
+## Repro
+
+INFERRED recipe, not run: on Windows with Rust and Windows API bindings derive a SID for a fresh AppContainer name with DeriveAppContainerSidFromAppContainerName. Set it in SECURITY_CAPABILITIES using PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, and call CreateProcessW on a Windows executable with EXTENDED_STARTUPINFO_PRESENT and an environment including SystemRoot and LOCALAPPDATA. Record the result and GetLastError. Register a fresh profile using CreateAppContainerProfile, repeat with its SID and equivalent settings, close the process handles and delete the profile.
+
+## Cause
+
+Deriving a SID and registering a profile are distinct operations. The project attributes error 2 to using a SID without a registered profile in its launch configuration.
+
+## Workaround
+
+Create a unique AppContainer profile before launching, use its SID, and delete it after child processes exit. Handle creation and cleanup errors explicitly.
+
+## Verification note
+
+No Windows reproduction was run. The commit reports the failure; the standalone comparison is unverified. A later commit reports a separate environment failure. Windows and PowerShell versions were not recorded.
+
+
+---
+
+
 # A stale Aside sync timer and socket outlive their test file in a shared Bun isolate
 
 ## Symptom
@@ -180,6 +206,89 @@ platform-locks the script.
   run-with-env.mjs pattern) or cross-env.
 - Or set variables inside the Node process; keep package.json scripts
   shell-neutral.
+
+
+---
+
+
+# A hidden console can fail to initialize under restrictive process limits
+
+## Symptom
+
+OBSERVED: the GOAT commit reports that its sandboxed console cell died before its first protocol frame with `STATUS_DLL_INIT_FAILED` (`0xC0000142`) when launched with `CREATE_NO_WINDOW`. The commit attributes this to conhost being refused under a one-process job limit and a no-child-process policy. It does not identify the Windows build or isolate which restriction was decisive.
+
+## Repro
+
+A proposed standalone Win32 experiment, not the recorded GOAT run: using C# P/Invoke or a Rust Win32 program, create an anonymous job with `JOB_OBJECT_LIMIT_ACTIVE_PROCESS` and `ActiveProcessLimit = 1`, no breakaway permission, and launch a console-subsystem test executable with `CREATE_SUSPENDED | CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT`. Set `PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY` to `PROCESS_CREATION_CHILD_PROCESS_RESTRICTED`, give it inheritable stdin and stdout pipes via `STARTF_USESTDHANDLES`, assign it to the job before resuming, and wait for its exit. Have the test executable write a marker to stdout as its first action. Record the exit code and marker. Run a control with a fresh job and `DETACHED_PROCESS` in place of `CREATE_NO_WINDOW`; keep all other settings identical. Check all Win32 return values and close process, thread, pipe and job handles. Existing parent-job restrictions and Windows version may affect the result.
+
+This sketch omits GOAT's other sandbox restrictions; it has not established that these two restrictions alone reproduce the failure.
+
+## Cause
+
+The source attributes the failure to the hidden console still needing `conhost.exe`, which its job and child-process limits disallow. That is the commit's diagnosis, not an independently isolated causal measurement. `CREATE_NO_WINDOW` hides a console; it does not mean the process has no console. This differs from a detached process causing visible console windows in its descendants.
+
+## Workaround
+
+For a console executable that can operate without a console, GOAT switches to `DETACHED_PROCESS` and supplies its standard handles through pipes, retaining the sandbox restrictions. Verify the program actually runs without a console and check its output or a readiness signal. Descendant console programs may allocate visible consoles unless separately handled; some programs themselves behave differently when detached.
+
+## Verification note
+
+No Windows reproduction was run for this draft; the experiment and the isolated roles of the restrictions remain unverified. The version field is a corpus convention; the report does not specify a PowerShell version.
+
+
+---
+
+
+# A slow Windows process launch can stall the Node event loop
+
+## Symptom
+
+OBSERVED in the source: the author states that Windows process creation runs on the calling thread and that antivirus or a busy disk can hold it for seconds. The integration test checks that a child launched through the worker has no `ProcessWrap` on the server thread. It does not measure a stall or establish that Windows was used for the test, whose platform is injected.
+
+## Repro
+
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
+This is a diagnostic sketch, not a guaranteed reproduction. On Windows with Node, save the following as `spawn-timing.js` and run `node spawn-timing.js`:
+
+```js
+const { spawn } = require('node:child_process');
+let last = performance.now();
+const timer = setInterval(() => {
+  const now = performance.now();
+  console.log('timer gap ms', Math.round(now - last));
+  last = now;
+}, 100);
+let count = 0;
+function launch() {
+  const start = performance.now();
+  const child = spawn(process.execPath, ['-e', ''], { stdio: 'ignore' });
+  console.log('spawn return ms', Math.round(performance.now() - start));
+  child.on('error', console.error);
+  if (++count < 30) setTimeout(launch, 50);
+  else setTimeout(() => clearInterval(timer), 500);
+}
+launch();
+```
+
+Compare timer gaps and spawn return times on the affected system with a worker-thread implementation. A long gap by itself does not identify the cause; the slow launch conditions may not occur during this run.
+
+## Cause
+
+INFERRED from the source comment and the worker-based change: asynchronous child lifetime and output do not imply that the process creation call returns immediately. If a call on the event-loop thread is slow, callbacks on that thread wait until it returns. Other platforms can also stall process launch; the cited change does not establish that this is Windows-exclusive or that antivirus caused any particular incident.
+
+## Workaround
+
+Move process creation to a Node worker thread and relay child lifecycle, streams, errors and termination to the main thread. Bound worker capacity and handle shutdown and spawn errors explicitly. GOAT's implementation also serializes Windows worker spawns to address inheritable-handle races; moving the call alone does not settle those lifecycle and concurrency details.
+
+## Verification note
+
+No Windows reproduction or timing was run in this drafting round. The cited source asserts the mechanism; the test checks handle ownership, not responsiveness under a slow CreateProcess call.
 
 
 ---
@@ -1005,3 +1114,170 @@ gate still turns the pre-recovery request into200 and fails the assertion.
 Use operation-specific bounds, preserve their ordering, and measure the stage
 that expired. Never assume that a generous outer test timeout can compensate
 for an inner deadline that rejects a healthy child first.
+
+
+---
+
+
+# an exited child's PID can be reused before a Windows recovery test probes it
+
+## Symptom
+
+OBSERVED: OpenCodex commit b9fb2c7366 reports that a reused exited-child PID made a recovery parent appear alive, so recovery fenced before the publication stage targeted by its failure-fence tests. Its test comment identifies hosted Windows dev batch 40824593871. The commit does not provide the raw assertion output or a reproduction rate.
+
+## Repro
+
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
+INFERRED experiment, using Node.js on Windows. Save as `pid-reuse.js` and run `node pid-reuse.js`. Each subprocess has exited before its PID is stored; a repeated value demonstrates that an earlier exited process's PID now belonged to a later process.
+
+```js
+const { spawnSync } = require('node:child_process');
+const seen = new Set();
+for (let i = 0; i < 10000; i++) {
+  const child = spawnSync(process.execPath, ['-e', ''], { windowsHide: true });
+  if (child.error) throw child.error;
+  if (child.status !== 0 || !child.pid) throw new Error('child failed');
+  if (seen.has(child.pid)) {
+    console.log('reused PID:', child.pid, 'after', i + 1, 'launches');
+    process.exit(0);
+  }
+  seen.add(child.pid);
+}
+console.log('No reuse observed in this run');
+```
+
+Reuse is nondeterministic; no repeat in this bounded run does not disprove it. This experiment demonstrates identifier reuse, not the project's recovery fence itself. PID reuse is not exclusive to Windows.
+
+## Cause
+
+A PID identifies a process during its lifetime; after that process exits the identifier can be assigned to another process. An earlier successful absence check cannot guarantee that a later liveness probe refers to the same process or remains absent. INFERRED: a PID-only probe may find the replacement and wrongly attribute its liveness to the original. The test's previous fixture spawned a child and retained its PID; the changed fixture probes a different candidate for `ESRCH` before running the tests.
+
+## Workaround
+
+For real process tracking, retain a process handle where possible; when persisting a PID across restarts, compare an independently recorded process creation time or other strong identity before acting, and handle inaccessible or ambiguous identity as unknown. A PID liveness check alone does not prove ownership.
+
+For a test, inject or mock the liveness check when possible, or use a controlled candidate and verify absence at the point of use. The commit uses `0x7ffffffc` and checks `ESRCH` at setup; its claim that this number will never be allocated is a fixture assumption, not a documented allocation guarantee established here. A one-time absence check is still subject to a race.
+
+## Verification note
+
+The incident is reported by the cited commit and test comment; the standalone Node experiment and its timing have not been verified on Windows. PowerShell versions are not specified in the incident; "both" denotes that the mechanism is independent of PowerShell version.
+
+
+---
+
+
+# Node load averages on Windows are zero even when the host is busy
+
+## Symptom
+
+A cross-platform monitor reads Node's `os.loadavg()` and displays zero as if it were a measured idle load. On Windows Node returns `[0, 0, 0]` because Unix-style load averages are unavailable; the numbers do not establish that the CPU is idle.
+
+OBSERVED in source: GOAT's event-loop monitor comments that Windows has no load average and reports 0, and omits its one-minute value when zero. A separate fleet placement change says it ranks hosts without load averages by CPU busy share instead of a fixed 0.5. The latter is a different Rust path; the diffs do not document a Windows measurement or demonstrate that zero caused an actual bad placement.
+
+## Repro
+
+On Windows with Node, run:
+
+```powershell
+node -e 'console.log(require("node:os").loadavg())'
+```
+
+INFERRED expected result: `[ 0, 0, 0 ]`. Run again while another workload uses CPU: the result still does not measure that workload. This example has not been run on Windows here. Node documents the Windows result at the linked API reference.
+
+## Cause
+
+Node exposes the Unix load-average API on Windows but returns zeros where the metric is unavailable. A consumer that interprets those zeros as real measurements loses the distinction between unavailable and idle. Unix load average describes runnable and waiting work over time; CPU busy percentage is a different quantity.
+
+## Workaround
+
+Mark the load average unavailable on Windows based on the platform, rather than replacing every zero on every OS: a zero can be a real value elsewhere. If placement or monitoring needs a load signal, collect CPU utilization over a defined interval and label it separately; choose thresholds for that metric instead of assuming it is equivalent to load average. GOAT's placement code uses CPU busy as a fallback, while keeping the displayed load absent.
+
+## Verification note
+
+NOT RUN: Windows reproduction. The source comments and code are historical evidence; no fresh Windows run or quantitative busy-host measurement was performed.
+
+
+---
+
+
+# A parent PID change watcher misses launcher death on Windows
+
+## Symptom
+
+A backend that treats a change in `process.ppid` as proof that its launcher died
+can keep running after the launcher exits. The PID can still be the original PID,
+so an unchanged value is not evidence the launcher is alive.
+
+OBSERVED in the cited source: GOAT's implementation states that its backend could
+continue serving and retain its ownership lock after launcher loss, preventing a
+replacement launch. It says Windows keeps the original parent ID after exit and
+skips this watcher on Windows. Its Windows test simulates the platform and checks
+that the watcher stays disabled; it does not launch or kill a real Windows parent.
+
+## Repro
+
+Historical, unverified experiment using Node on Windows and, for comparison, Linux.
+In a new empty folder (for example `Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-ppid-" + [guid]::NewGuid().ToString("N"))))`) create `child.cjs`:
+
+```js
+const fs = require('node:fs');
+const initial = process.ppid;
+fs.writeFileSync('ready.txt', String(initial));
+setTimeout(() => {
+  fs.writeFileSync('result.txt', `initial=${initial} later=${process.ppid}\n`);
+}, 5000);
+```
+
+Create `parent.cjs` beside it:
+
+```js
+const fs = require('node:fs');
+const { spawn } = require('node:child_process');
+for (const file of ['ready.txt', 'result.txt']) {
+  if (fs.existsSync(file)) fs.unlinkSync(file);
+}
+const child = spawn(process.execPath, ['child.cjs'], {
+  detached: true, stdio: 'ignore'
+});
+child.unref();
+const timer = setInterval(() => {
+  if (fs.existsSync('ready.txt')) {
+    clearInterval(timer);
+    console.log('parent exiting; pid=' + process.pid);
+  }
+}, 50);
+```
+
+Run `node parent.cjs`, wait for it to exit, then read `result.txt` after five
+seconds. INFERRED from the implementation's comment: on Windows the two IDs
+remain equal even though the parent has exited; on Linux they should differ after
+reparenting. The initial ID should match the printed parent PID. Run in a normal
+terminal without a surrounding job configured to kill the child with its parent.
+
+## Cause
+
+INFERRED from the source: a watcher that compares the current parent ID with the
+startup value relies on orphan reparenting changing the reported ID. Windows does
+not provide that signal through the same parent-ID behavior. PID reuse also means
+that a bare numeric PID is not a durable identity.
+
+## Workaround
+
+Use a lifetime mechanism that actually reports launcher loss, such as an inherited
+process handle waited on by the child, or a dedicated IPC channel whose closure is
+interpreted as loss, with an explicit protocol for intended disconnects. A Job
+Object with kill-on-close is an alternative when the desired policy is to terminate
+the child with its owner. The cited GOAT change disables the parent-ID watcher on
+Windows; it does not implement a replacement Windows watcher.
+
+## Verification note
+
+No Windows reproduction was run in this round. The cited Windows test mocks the
+platform and parent PID; the sample above is a proposed standalone experiment,
+not an observed run. POSIX reparenting may select a subreaper rather than PID 1.

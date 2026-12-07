@@ -84,6 +84,32 @@ repro is a hypothesis to verify on the intended Windows filesystem and runtime.
 ---
 
 
+# a minimal AppContainer environment can omit LOCALAPPDATA
+
+## Symptom
+
+OBSERVED: the commit reports that after profile registration CreateProcessW failed with ERROR_ENVVAR_NOT_FOUND (203) with a minimal environment. It attributes the failure to missing LOCALAPPDATA.
+
+## Repro
+
+INFERRED recipe, not run: on Windows with Rust and Windows API bindings, register a unique AppContainer profile and launch an executable with CreateProcessW, EXTENDED_STARTUPINFO_PRESENT, the profile SID in PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, and a replacement Unicode environment containing only SystemRoot. Record GetLastError. Repeat with LOCALAPPDATA set to the container folder from GetAppContainerFolderPath; use a sorted, double-NUL-terminated block and CREATE_UNICODE_ENVIRONMENT. Close handles and delete the profile.
+
+## Cause
+
+An explicitly supplied environment replaces inheritance. The source attributes error 203 in this particular AppContainer configuration to the missing variable; it does not establish that every Windows launch needs LOCALAPPDATA.
+
+## Workaround
+
+Include LOCALAPPDATA in the replacement environment for this launch. The project uses the container folder and sets TEMP and TMP to a private subdirectory; test folder access and the complete launch configuration.
+
+## Verification note
+
+No Windows reproduction was run. The commit reports the failure; the standalone comparison is unverified. Windows and PowerShell versions were not recorded.
+
+
+---
+
+
 # rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory
 
 ## Symptom

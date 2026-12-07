@@ -1,4 +1,103 @@
 
+# cmd reports a missing command as exit 9009 instead of a spawn error
+
+## Symptom
+
+A program checking for an external CLI handles direct spawn's ENOENT, yet its Windows shell invocation reaches the normal exit handler instead. A missing command can surface as cmd's exit 9009 and an error message, so the caller may report a generic failed command instead of an unavailable CLI.
+
+OBSERVED in the GOAT change: the Windows classifier checks `code === 9009` or stderr matching `is not recognized as an internal or external command`, and the provider check converts that result into an ENOENT-shaped error. The commit title says it detects a missing command when checking provider CLIs; it does not include a captured Windows run.
+
+## Repro
+
+On Windows with Node installed, run in PowerShell. The deliberately nonexistent name must not be on PATH.
+
+```powershell
+node -e 'const {spawnSync}=require("node:child_process"); const n="fpx_missing_command_76219"; for (const shell of [false,true]) { const r=spawnSync(n,[],{shell,encoding:"utf8"}); console.log({shell, error:r.error?.code, status:r.status, stderr:r.stderr}); }'
+```
+
+INFERRED: direct spawn reports an ENOENT error; the shell launch starts cmd and reports status 9009 with a command-not-recognized message. The wording depends on Windows language. This standalone example has not been run on Windows.
+
+## Cause
+
+The direct process creation fails when the executable cannot be located. With `shell: true`, the process created is the shell; cmd then attempts command resolution and exits with a status and stderr. The caller must inspect the completed shell process, not only the spawn error.
+
+A 9009 status alone is not proof that the intended executable was absent: a launched program can itself return that code, and the related WindowsApps Python stub does so. Shell scripts can also fail on a nested command. Preserve stderr and context rather than discarding the original failure.
+
+## Workaround
+
+Where possible, resolve and directly execute a trusted native executable and handle its spawn error. If a shell is necessary, treat 9009 or a recognizable diagnostic as evidence to investigate, retaining the raw status and stderr; confirm the target with an appropriate resolution or functional probe before declaring it missing. GOAT's classifier uses the broader heuristic; its ENOENT-shaped result is a translation, not a native spawn error.
+
+## Verification note
+
+NOT RUN: Windows reproduction. The commit shows the classifier and integration, not an observed standalone execution. The repro and outcome are inferred from the mechanism.
+
+
+---
+
+
+# Detached Windows PowerShell can exit successfully without running its command
+
+## Symptom
+
+OBSERVED: the commit reports that Windows PowerShell started with Node's `detached: true` exited 0 without running its command; browser and Explorer reveal launches consequently failed. The source records the same diagnosis. The report does not give a Windows build, PowerShell patch version, or a minimal failing command.
+
+## Repro
+
+Run it from a new empty temporary folder, so nothing existing can be overwritten:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location (New-Item -ItemType Directory (Join-Path $env:TEMP ('fpx-' + [guid]::NewGuid().ToString('N'))))
+```
+
+This is a proposed comparison using Node on Windows, not the original incident. Save it as `compare.js` and run `node compare.js` from an interactive console. It uses a fresh temporary directory for each run and waits for the child before checking its marker.
+
+```js
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+async function run(detached) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-detach-'));
+  const marker = path.join(dir, 'marker.txt');
+  const escaped = marker.replace(/'/g, "''");
+  const command = `[IO.File]::WriteAllText('${escaped}', 'ran')`;
+  const encoded = Buffer.from(command, 'utf16le').toString('base64');
+  const exe = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  try {
+    const child = spawn(exe, ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+      { detached, stdio: 'ignore' });
+    const result = await new Promise((resolve, reject) => {
+      child.once('error', reject);
+      child.once('close', (code, signal) => resolve({ code, signal }));
+    });
+    console.log({ detached, ...result, marker: fs.existsSync(marker) });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+(async () => { await run(true); await run(false); })().catch(console.error);
+```
+
+The reported pattern would be exit 0 with no marker in the detached run and a marker in the attached control. A different result does not refute the incident: its exact environment and command are not specified.
+
+## Cause
+
+Node's detached Windows launch creates a process independent of the parent's console. The commit associates this launch mode with PowerShell's failure to execute, but does not establish the internal reason. Do not infer that every detached PowerShell command or every Windows version behaves this way.
+
+## Workaround
+
+The fix starts native Windows PowerShell attached with ignored stdio and unrefs the child, so the launcher need not wait. If reliable completion matters, wait for an explicit result or marker and check the exit status; `unref()` alone does not establish success. Console visibility depends on the parent's launch context and should be tested separately.
+
+## Verification note
+
+No Windows reproduction was run for this draft. The commit says Windows PowerShell but does not record its exact version; `5.1` identifies the Windows PowerShell family used in the proposed comparison.
+
+
+---
+
+
 # $? lies about native commands; check $LASTEXITCODE
 
 ## Symptom
