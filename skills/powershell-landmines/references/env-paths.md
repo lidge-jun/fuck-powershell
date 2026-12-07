@@ -345,6 +345,82 @@ anything and proceed. Knowing which kind you are talking to is the whole skill.
 ---
 
 
+# Rust's fs::canonicalize returns a verbatim path on Windows, and Task Scheduler, git and PowerShell each treat it as a different path
+
+## Symptom
+
+One call, `std::fs::canonicalize`, produced three unrelated-looking failures in GOAT 2:
+
+1. **Every Windows service update failed** with "installed executable path is not
+   canonical; refusing update". The check compared the canonical executable path
+   (`\\?\C:\Users\me\AppData\Local\goat2-host\versions\v\goat2-host.exe`) with the
+   `<Command>` in the task's XML (`C:\Users\me\...`), and the two never matched
+   (OBSERVED; fixed in PR #4129).
+2. **git refused paths that exist.** `git clone --bare \\?\C:\...\seed \\?\C:\...\sample.git`
+   failed with "could not open '...sample.git/HEAD' for writing" (goat-si/goat Actions
+   run 47471360984, windows-latest), and the host's background fetch failed
+   `git --git-dir \\?\C:\...\.git count-objects` with "not a git repository" (run
+   47519485741). As a working directory the verbatim path works: the same clone test
+   passes when git is started inside it (run 47472462463).
+3. **A terminal opened in a project showed**
+   `PS Microsoft.PowerShell.Core\FileSystem::\\?\C:\Users\me\repo>` as its prompt,
+   because the canonical path had been passed to the shell as its working directory
+   (owner report on PC1; GOAT's open PR #4158 passes the plain form at the terminal
+   boundary).
+
+## Repro
+
+```rust
+let p = std::fs::canonicalize(r"C:\Users\me\repo")?;
+println!("{}", p.display());                        // \\?\C:\Users\me\repo
+assert_eq!(p, std::path::Path::new(r"C:\Users\me\repo"));   // fails
+std::process::Command::new("git")
+    .arg("--git-dir").arg(p.join(".git")).arg("count-objects")
+    .status()?;                                     // "not a git repository"
+```
+
+Node does not hit this: `path.resolve` is lexical and returns `C:\...`, which is why
+GOAT 1 (Node) never produced verbatim paths.
+
+## Cause
+
+Rust documents it: "On Windows, this converts the path to use extended length path
+syntax". The `\\?\` prefix tells Win32 to skip its normalization (Microsoft's naming
+a file page), which is why `canonicalize` uses it: the result is exact and may exceed
+MAX_PATH.
+
+Most other software stores and expects the plain form. Task Scheduler keeps whatever
+string it was given, and installers and people write `C:\...`. Rust compares paths by
+component, and a verbatim disk prefix is a different prefix from a plain disk prefix,
+so `\\?\C:\a` and `C:\a` are unequal even though they name one file. Git for Windows
+does not accept a verbatim path as an argument (OBSERVED in the runs above).
+PowerShell's FileSystem provider shows a provider-qualified path when it cannot
+express its location as a drive path (INFERRED from the prompt).
+
+## Workaround
+
+Convert to the plain form at every boundary, and only when the conversion is exact:
+
+- Drop `\\?\` (or turn `\\?\UNC\server\share` into `\\server\share`) only when the
+  plain form names the same file: a drive or UNC root, at most 258 UTF-16 units, and
+  no component that Win32 would rewrite (`.` or `..`, a trailing dot or space, a
+  reserved name such as `NUL` or `COM1`, a forbidden character). Leave everything
+  else, including `\\?\Volume{...}` and long paths, verbatim. The `dunce` crate
+  implements this rule, and GOAT's `verbatim::plain_path` follows it.
+- Compare paths after simplifying both sides. When reading a value that older builds
+  stored, accept both spellings: GOAT's updater now accepts a verbatim or plain
+  `<Command>` in an existing task and writes the plain form (PR #4129).
+- Give external programs (git arguments, a shell's working directory, a task
+  definition) the plain form, and keep the verbatim form only inside your own process
+  where long paths matter.
+
+A blind string replace of the prefix is unsafe: for the inputs listed above, the plain
+form names a different file or none.
+
+
+---
+
+
 # cmd.exe refuses a UNC working directory, so every .cmd shim breaks when your terminal is opened inside a WSL or network path
 
 ## Symptom
@@ -761,6 +837,23 @@ earlier one and the SOCKS proxy was absent. CI run 35816090505 exposed it on
 `windows-latest`; PR #5634 makes the Windows assertion match the collapsed
 environment instead of skipping the test.
 
+## 2026-12-07 first-party Rust occurrence (GOAT 2)
+
+The same trap without JavaScript. GOAT 2 keeps a child's environment in a
+`BTreeMap<String, String>`, and when a provider CLI fails to start it checks whether
+the binary exists in order to classify the failure. That check read
+`env.get("PATH").unwrap_or("/usr/bin:/bin")`: a case-sensitive key on a map whose key
+was spelled `Path`. On PC1 the check therefore searched `/usr/bin:/bin`, and spawn
+failures were classified against a POSIX PATH. PATHEXT was read the same way.
+
+How Windows spells it (OBSERVED on Devin's clean Windows Server 2022): `Path` in the
+process environment, in HKCU (REG_EXPAND_SZ), in HKLM (REG_SZ) and in a scheduled
+task's environment. PATHEXT exists only in HKLM.
+
+`std::env::var("PATH")` is case-insensitive on Windows because it asks the OS. The
+trap appears once the environment is copied into your own map. PR #4150 looks the
+name up exactly, then, on Windows, as the first key equal to it ignoring ASCII case.
+
 
 ---
 
@@ -1155,6 +1248,29 @@ Pin it with a test that spies on `openSync` and asserts no `"r"` reaches the flu
 contract is invisible on POSIX otherwise. Directory handles are a separate story — Windows
 cannot fsync them at all, and that path should be best-effort.
 
+## Rust: syncing the folder after a rename (GOAT 2, 2026-12-07)
+
+This is the directory half of the case, in Rust. POSIX atomic writers end with
+`File::open(dir)?.sync_all()` so that the rename itself is durable. On Windows that
+statement returns ERROR_ACCESS_DENIED (os error 5) after the rename has already
+landed, so the caller reports a failed write that actually succeeded. `sync_all` is
+`FlushFileBuffers`, which needs a handle with GENERIC_WRITE, and `File::open` asks
+for read access only.
+
+GOAT 2's phone pairing store (`phones::write_atomic`) and UI receipts
+(`persist_ui_locked`) did this; 24 other folder syncs in the tree were already
+Unix-only or best-effort. A source audit against this corpus found them
+(goat-si/goat #4159). Open PR #4163 runs the folder sync on Unix only and adds a
+ratchet (`windows-readonly-sync`, max 0) that rejects a new unguarded
+`File::open(..).sync_all()` outside `cfg(unix)`. Its evidence so far is Linux tests
+and the ratchet's failing-first run; NOT RUN: the Windows failing-first run on PC1.
+
+```rust
+#[cfg(unix)]
+std::fs::File::open(dir)?.sync_all()?;      // POSIX: make the rename durable
+// Windows: skip it, or make it best-effort and ignore the result
+```
+
 
 
 ---
@@ -1228,6 +1344,23 @@ Unsafe fixes:
   preserves the widened boundary and therefore has the same isolation defect.
 - Skip the Windows assertion or replace it with a suffix/basename check; either
   hides a path escaping the test's sandbox.
+
+## A scheduled-task process has no HOME at all (GOAT 2, 2026-12-07)
+
+A test sandbox is one way `HOME` and `USERPROFILE` disagree. A process started by
+Task Scheduler is another, and there `HOME` is missing entirely. OBSERVED: on PC1
+(Windows 11) GOAT 2's host, running as the scheduled task `\GOAT 2\goat2-host`, had
+no `HOME` in its environment, and on Devin's clean Windows Server 2022 `HOME` did not
+exist in a scheduled task's environment either. You never see this from a terminal,
+because shells and Git Bash usually set `HOME`.
+
+Code that reads `HOME` and falls back to the working folder then keeps its state
+wherever the task happened to start. In GOAT 2 the shared `.codex` folder and Claude
+Code's `~/` settings path resolved under the host's working folder this way (source
+finding). PR #4150 falls back to `USERPROFILE` when `HOME` is unset.
+
+On Windows, read `USERPROFILE` or the Known Folder API, and treat `HOME` as an
+optional override.
 
 
 ---
@@ -2215,6 +2348,26 @@ Distinct from npm-ps1-not-comspec (a WRONG shim wins) and pathext-exe-beats-cmd
 - Diagnosis rule: "ENOENT but the file is right there on PATH" on Windows =
   check the extension against PATHEXT first.
 
+## The mirror image: a resolver that tries the bare name first (GOAT 2, 2026-12-07)
+
+npm puts an extensionless sh script next to every `.cmd` shim
+(`npm-global-install-is-only-shims`). A hand-written resolver that tries the bare name
+before PATHEXT's extensions finds that script and hands it to CreateProcess, which
+cannot run it. GOAT 2's device toolchain resolved `npm` to npm's sh script this way,
+and could also take `.\node.exe` from a relative `.` PATH entry (source audit). Open
+PR #4165 changes the Windows lookup to absolute PATH entries only, with PATHEXT's
+extensions in order and never the bare name.
+
+The opposite mistake is reading an unset or empty PATHEXT as "no extensions", which
+finds nothing. Windows' default is `.COM;.EXE;.BAT;.CMD`, and the resolvers added in
+PR #4150 fall back to it.
+
+A presence probe has the same blind spot. GOAT's `executable_exists` at `3f4a5f0`
+still tries the empty extension first, so for a failure classifier it reports the sh
+shim as present even though Windows cannot start it (INFERRED from source). Whether a
+file is on PATH and whether Windows can start it are different questions; resolvers
+and probes should answer the second.
+
 
 ---
 
@@ -2707,6 +2860,79 @@ other lease but left the index open; Windows refused to remove the home with
 `EBUSY`. The same failure appeared on two CI runs, so this was a leaked handle
 rather than a transient antivirus lock. The fix closes the index and clears its
 cache in `afterEach` before cleanup (OpenCodex PR #5634).
+
+
+---
+
+
+# a scheduled task whose action names a versioned folder must be rewritten on every update, and a standard-token updater cannot rewrite a task registered elevated
+
+## Symptom
+
+An updater downloads and verifies the new release, stages it, tries to point the
+service's scheduled task at the new version, and then rolls back. The only signal is
+that Task Scheduler "returned exit 1". The old version restarts and keeps running,
+and the update looks broken.
+
+OBSERVED on PC1 (Windows 11, build 26200), GOAT 2 nightly `20261207.2` to `.3`:
+
+- The service runs as the scheduled task `\GOAT 2\goat2-host`, whose action is
+  `...\goat2-host\versions\20261207.2\goat2-host.exe`.
+- The official updater verified the signed archive for `.3`, failed to replace the
+  task action (Task Scheduler exit 1) and rolled back to `.2`. A second registration
+  attempt refused the existing `.2` action as "foreign or changed" (GOAT's own
+  ownership check).
+- The task's DACL grants the signed-in user read access (`0x120089`). Administrators
+  and SYSTEM have write access. The session was not elevated.
+- An administrator ran the same official updater elevated, and it succeeded: task
+  Running, its action and the live executable in the `20261207.3` folder.
+
+## Repro
+
+1. From an elevated prompt, register a task for your own user whose action is
+   `C:\app\versions\1\server.exe`.
+2. From a normal prompt as the same user, read it: `schtasks /Query /TN <name> /XML`
+   works.
+3. Change its action to `C:\app\versions\2\server.exe` the way your updater does
+   (re-register the XML or change the action). It fails, and the updater sees only a
+   nonzero exit.
+
+Steps 1 and 3 match what happened on PC1. That the refusal is ERROR_ACCESS_DENIED is
+INFERRED from the read-only ACE and from the elevated run succeeding; PC1's raw
+error text was not captured.
+
+## Cause
+
+A registered task is a securable object, and its DACL decides who may change it.
+This one, registered from an elevated context, gave the user `0x120089`, which is
+FILE_GENERIC_READ (read data, read EA, read attributes, READ_CONTROL, SYNCHRONIZE),
+and gave write access only to Administrators and SYSTEM. A background updater runs
+with the user's filtered token, which can run and query the task but cannot change
+it.
+
+The versioned action path turns this permission detail into a failure on every
+release. Because the action names `versions\<version>\`, each update has to modify
+the task, so the first routine update hits the read-only ACE. An elevated installer
+followed by an unelevated background updater is the normal combination, which makes
+this the default outcome rather than an edge case.
+
+## Workaround
+
+- Give the task an action path that never changes: a small launcher or a fixed copy
+  of the server that the updater replaces by rename. A routine update then replaces
+  files and leaves the task definition alone. Rewrite the task only when its
+  definition itself changes, which happens rarely and is a good point to ask for
+  elevation.
+- When a standard-token process must be able to change the task, register it with an
+  explicit security descriptor that grants the owning user write access (the `sddl`
+  argument of `ITaskFolder::RegisterTaskDefinition`). Decide this at install time
+  rather than discovering it during the first update.
+- Before staging an update, check whether the current token can write the task, and
+  stop with a clear "needs elevation" message instead of staging, failing and rolling
+  back. GOAT's rollback restored `.2` correctly; keep that path even after the fix.
+
+GOAT's fix is in progress (open PR #4158 and its backlog entry). This case records the
+failure and the direction, not a landed patch.
 
 
 ---

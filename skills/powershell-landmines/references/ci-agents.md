@@ -143,6 +143,116 @@ platform-locks the script.
 ---
 
 
+# a detached background process has no console, so every console program it starts opens its own empty Windows Terminal window
+
+## Symptom
+
+A desktop app starts its background server, and from then on empty Windows Terminal
+windows keep appearing: a handful at startup, then more every 10 to 30 seconds. They
+are blank or transparent, and no log mentions them. Closing them changes nothing,
+because new ones follow. Their rhythm matches the server's background polling (git
+status, CLI version checks), not anything the user did.
+
+What GOAT 2 saw (OBSERVED):
+
+- PC1 (Windows 11, build 26200): the owner reported 8 to 10 empty Terminal windows at
+  startup and more as polling ran.
+- A Windows 11 scratch host on the unpatched build (`48779df28a`): over project
+  creation, git status, provider refresh, thread creation, an embedded terminal and
+  three idle minutes, a desktop-wide sampler counted 22 newly visible top-level
+  terminal windows. The same workload on the patched build counted 0.
+- Devin's clean Windows Server 2022 (build 20348) ran the patched build hidden for
+  120 seconds, polling every ~125 ms with screenshots at 30 and 90 seconds, and saw
+  no console or Terminal window. That run started no provider CLI.
+
+## Repro
+
+Built from the mechanism below. The measured runs above used GOAT's Rust server,
+not this script.
+
+```js
+// launcher.js: the "desktop app" starts its server detached
+const { spawn } = require("node:child_process");
+spawn(process.execPath, ["server.js"], {
+  detached: true,      // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+  windowsHide: true,   // CREATE_NO_WINDOW, ignored next to DETACHED_PROCESS
+  stdio: "ignore",
+}).unref();
+
+// server.js: the server polls git like any IDE backend
+const { execFile } = require("node:child_process");
+setInterval(() => execFile("git", ["status"]), 10_000);   // no windowsHide
+```
+
+With Windows Terminal as the default terminal application, each `git status` opens
+a new empty Terminal window. Add `windowsHide: true` to the `execFile` call and the
+windows stop.
+
+## Cause
+
+Three documented behaviors line up.
+
+1. In libuv, Node's `detached: true` becomes `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP`,
+   and `windowsHide: true` adds `CREATE_NO_WINDOW` only when no stdio handle is
+   inherited (`src/win/process.c`). Microsoft's process creation flags page says
+   `CREATE_NO_WINDOW` "is ignored if ... it is used with either CREATE_NEW_CONSOLE or
+   DETACHED_PROCESS". The detached child therefore has no console at all, hidden or
+   otherwise.
+2. A console program (git.exe, cmd.exe, powershell.exe, most CLIs) started by a
+   process without a console, and without `CREATE_NO_WINDOW` or `DETACHED_PROCESS`,
+   gets a new console of its own ("Creation of a Console").
+3. On Windows 11 the default terminal application can be Windows Terminal, which then
+   shows each new console as a Terminal window. The child's output goes to pipes, so
+   the window stays empty.
+
+The detached process is invisible, but it has no console to pass on, so every console
+child it starts allocates a new one. A child started with `CREATE_NO_WINDOW` instead
+gets a console without a window, and its own console children inherit that hidden
+console (the `NoConsoleWindow` comment in GOAT's `spawn_guard.rs`). The fix therefore
+belongs on the children.
+
+INFERRED: with the classic console host as the default terminal, the same children
+would show conhost windows. GOAT observed only Terminal windows.
+
+## Workaround
+
+Start every console child of a process that has no console with `CREATE_NO_WINDOW`:
+
+```rust
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+#[cfg(windows)]
+std::os::windows::process::CommandExt::creation_flags(&mut cmd, CREATE_NO_WINDOW | extra);
+```
+
+`creation_flags` replaces any flags set before, so a site that also needs
+`CREATE_NEW_PROCESS_GROUP` or `CREATE_BREAKAWAY_FROM_JOB` must pass them in the same
+call. GOAT 2 wraps this in a `NoConsoleWindow` trait for `std` and `tokio` commands
+(PR #4136) and adds a source ratchet (`windows-visible-child`, 0 allowed) so that a
+new bare `Command::new` cannot bring the windows back.
+
+In Node, pass `windowsHide: true` to every spawn and exec in the background process
+and keep stdio piped or ignored, because libuv drops `CREATE_NO_WINDOW` when any
+stdio handle is inherited.
+
+If you control how the background process itself starts, do not detach it to hide
+it. `detached: false` with `windowsHide: true` gives it a hidden console that its
+console children inherit; a GUI-subsystem launcher is the other route. Both are
+INFERRED from the flag semantics: GOAT 2 kept the detached start
+(`hostSupervisor.ts`) and fixed every child instead.
+
+`DETACHED_PROCESS` hides only the first process, and every console program below it
+gets a window of its own.
+
+---
+
+`windowstyle-hidden-vs-windowshide` is the single-flash version of this mechanism:
+one console program started from a GUI parent. Here the parent hides itself
+correctly, and the windows come from its children.
+
+
+---
+
+
 # Execution policy blocks your downloaded installer
 
 ## Symptom
@@ -348,6 +458,77 @@ time instead of release time.
 `actions-default-shell` covers the CI runner's default shell. This case is the
 package-manager layer between them: the script string you wrote is handed to a
 different interpreter based on the host, and `npm run` never says so.
+
+
+---
+
+
+# a logon scheduled task that starts a console program gets a console window, and the manifest fix works only on Windows 11 24H2 and later
+
+## Symptom
+
+A background server is installed as a per-user scheduled task: logon trigger, runs
+as the signed-in user in that user's session (`LogonType` InteractiveToken), action
+pointing straight at the server's exe. The server is an ordinary console program, as
+Rust, Go and Node binaries are by default. At logon a console window opens for it.
+If the user closes that window, the server goes down with it, because closing a
+console ends the processes attached to it.
+
+GOAT 2 runs its host this way (`\GOAT 2\goat2-host`). The owner reported visible
+terminal windows at startup; that report did not separate the host's own console
+from the child windows in `detached-child-console-windows`. What was measured after
+the fix (OBSERVED, Windows 11): a legacy registration started the patched host, kept
+the same host PID for three minutes and opened zero new terminal windows, and the
+Windows SDK manifest tool confirmed the console policy embedded in the built binary.
+NOT RUN: observation on Windows before 24H2.
+
+## Repro
+
+Built from the mechanism; GOAT registers its task from XML, not with these cmdlets.
+
+```powershell
+$a = New-ScheduledTaskAction -Execute "C:\tools\server.exe"     # console-subsystem exe
+$t = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$p = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive
+Register-ScheduledTask -TaskName demo-console-host -Action $a -Trigger $t -Principal $p
+Start-ScheduledTask -TaskName demo-console-host
+# a console window opens for server.exe in the user's session
+```
+
+## Cause
+
+Task Scheduler starts the action in the user's session the way Explorer would. A
+console-subsystem image whose creator passes no console gets a new console at process
+creation, before its `main` runs ("Creation of a Console"), so nothing the program
+does later can prevent the window from appearing at least briefly.
+
+Windows 11 24H2 (build 26100) added a manifest setting, `consoleAllocationPolicy`
+`detached`, under which Windows gives a console program no console unless it asks for
+one. Older Windows ignores the setting, so a binary carrying it still gets a console
+there.
+
+## Workaround
+
+1. Embed the policy in the exe's manifest (GOAT: `crates/goat2-host/windows.manifest`):
+
+   ```xml
+   <consoleAllocationPolicy xmlns="http://schemas.microsoft.com/SMI/2024/WindowsSettings">detached</consoleAllocationPolicy>
+   ```
+
+2. For Windows before 24H2, detach early: if `GetConsoleProcessList` shows the
+   process alone on its console, call `FreeConsole` and point the standard handles at
+   `NUL` (GOAT: `service_console.rs`). The window still appears until that code runs;
+   GOAT records this remaining flash as a P1 backlog item (INFERRED, not observed).
+3. The complete fix for older Windows is a GUI-subsystem launcher as the task's
+   action. It starts the console server with `CREATE_NO_WINDOW`, waits for it and
+   returns its exit code, so no console is ever allocated for the entry point.
+
+Account for the launcher's PID. Task Scheduler reports the launcher, not the server,
+as the running task's process, so anything that authenticates the server by that PID
+must follow it. GOAT tried `conhost.exe --headless` as a wrapper: the scheduler
+reported the wrapper's PID, which broke the host's stop, update and rollback checks,
+and an editor-shim experiment through the wrapper lost a quoted filename (OBSERVED).
+GOAT kept the direct action and the manifest for now.
 
 
 ---

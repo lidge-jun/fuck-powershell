@@ -9,7 +9,7 @@ sidebar:
 
 <div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#flush-needs-write-access">flush-needs-write-access</a></div>
 
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">flush needs write access</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">fsync on rdwr handle</span></span></div></div>
+<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun, rust, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">flush needs write access</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">fsync on rdwr handle</span></span></div></div>
 
 ## Symptom
 
@@ -73,7 +73,33 @@ Pin it with a test that spies on `openSync` and asserts no `"r"` reaches the flu
 contract is invisible on POSIX otherwise. Directory handles are a separate story — Windows
 cannot fsync them at all, and that path should be best-effort.
 
+## Rust: syncing the folder after a rename (GOAT 2, 2026-12-07)
+
+This is the directory half of the case, in Rust. POSIX atomic writers end with
+`File::open(dir)?.sync_all()` so that the rename itself is durable. On Windows that
+statement returns ERROR_ACCESS_DENIED (os error 5) after the rename has already
+landed, so the caller reports a failed write that actually succeeded. `sync_all` is
+`FlushFileBuffers`, which needs a handle with GENERIC_WRITE, and `File::open` asks
+for read access only.
+
+GOAT 2's phone pairing store (`phones::write_atomic`) and UI receipts
+(`persist_ui_locked`) did this; 24 other folder syncs in the tree were already
+Unix-only or best-effort. A source audit against this corpus found them
+(goat-si/goat #4159). Open PR #4163 runs the folder sync on Unix only and adds a
+ratchet (`windows-readonly-sync`, max 0) that rejects a new unguarded
+`File::open(..).sync_all()` outside `cfg(unix)`. Its evidence so far is Linux tests
+and the ratchet's failing-first run; NOT RUN: the Windows failing-first run on PC1.
+
+```rust
+#[cfg(unix)]
+std::fs::File::open(dir)?.sync_all()?;      // POSIX: make the rename durable
+// Windows: skip it, or make it best-effort and ignore the result
+```
+
 ## Refs
 
 - <https://github.com/lidge-jun/opencodex/actions/runs/33590540220>
 - <https://github.com/lidge-jun/opencodex/blob/dev/tests/codex-transition-state-adoption.test.ts>
+- <https://github.com/goat-si/goat/pull/4163>
+- <https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L93>
+- <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>

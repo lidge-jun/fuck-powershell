@@ -286,6 +286,95 @@ npm 10.9.2.
 ---
 
 
+# npm install -g on Windows leaves only shims on PATH, so a program that starts CLIs without a shell cannot run the CLI it found
+
+## Symptom
+
+A tool that drives coding-agent CLIs reports them missing right after they were
+installed. `npm i -g @openai/codex` succeeded and `codex --version` works in a
+terminal, yet the host says Codex is not installed, or "is a script". Claude Code
+installed with Anthropic's native installer reads as not installed as well.
+
+On PC1 (Windows 11), GOAT 2's Codex worked only because its binary path had been set
+by hand to the exe buried inside the npm package. A fresh machine had no such
+setting.
+
+## Repro
+
+OBSERVED on Devin's clean Windows Server 2022 (build 20348) with Node 24, 2026-12-07:
+
+```text
+> npm i -g @openai/codex @anthropic-ai/claude-code
+> npm prefix -g
+<the Node folder>              (PC1: %APPDATA%\npm)
+
+<prefix>\codex       sh script for Git Bash
+<prefix>\codex.cmd   last line: ... "%_prog%"  "%dp0%\node_modules\@openai\codex\bin\codex.js" %*
+<prefix>\codex.ps1
+<prefix>\claude.cmd  last line: "%dp0%\node_modules\@anthropic-ai\claude-code\bin\claude.exe"   %*
+
+real Codex binary, nested in the package (not hoisted):
+<prefix>\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe
+```
+
+Anthropic's native installer put `claude.exe` in `%USERPROFILE%\.local\bin`, did not
+add that folder to PATH, and removed the npm copy.
+
+From a program that starts processes directly:
+
+```rust
+std::process::Command::new("codex").arg("--version").status();
+// Err(NotFound): std tries codex.exe on PATH, and npm created none
+```
+
+## Cause
+
+npm documents the layout: on Windows, global executables are linked "directly into
+{prefix}" and packages go to `{prefix}\node_modules`. The links are cmd-shim
+launchers (`name`, `name.cmd`, `name.ps1`), not programs. `codex.cmd` starts Node on
+a `.js` entry point, which in turn finds the platform binary. `claude.cmd` starts the
+package's own `claude.exe`.
+
+A host that starts no shell cannot use any of the three shims. Rust's `Command`
+appends only `.exe` to a bare name, so `codex` resolves to nothing. Running
+`codex.cmd` means running cmd.exe, with its argument re-parsing
+(`cmd-shim-reparses-argv`), and Node refuses `.cmd` without a shell
+(`spawn-npm-enoent-einval`). The extensionless `codex` is a sh script that
+CreateProcess cannot run (`pathext-bare-name-enoent`).
+
+Where the real binary lives also varies. It differs per package (Codex: a nested
+platform package plus a target-triple folder; Claude: the package's `bin` folder) and
+per machine (`npm prefix -g` was `%APPDATA%\npm` on PC1, npm's documented default,
+and the Node folder itself on the clean machine). Guessing `%APPDATA%\npm` misses the
+second case.
+
+## Workaround
+
+Resolve the CLI to the native exe its package ships, and refuse anything you cannot
+prove:
+
+1. Look the name up on absolute PATH entries with PATHEXT's extensions, in order. A
+   `.exe` or `.com` hit is started directly.
+2. For a `.cmd` hit, read the shim's last line. cmd-shim writes
+   `... "%dp0%\<target>" %*` (older versions: `"%~dp0\<target>"`). Accept it only when
+   the target is exactly the package's entry point (for Codex,
+   `node_modules\@openai\codex\bin\codex.js`) and `package.json` beside it has the
+   expected `name`.
+3. Find the platform binary the way the package does (nested first, then hoisted)
+   and start it if it exists.
+4. For Claude Code, also check `%USERPROFILE%\.local\bin\claude.exe`, because its
+   installer does not put that folder on PATH.
+5. To update an npm install without a shell, ask the npm that owns the prefix
+   (`npm prefix -g` equals it) and run
+   `node.exe <npm-cli.js> install -g --prefix <prefix> <package>@<version>`.
+
+GOAT 2 does all five (PR #4150). Look up the profile folder through `USERPROFILE`,
+since a scheduled-task host has no `HOME` (see `homedir-escapes-test-sandbox`).
+
+
+---
+
+
 # npm's .ps1 shim wins the PATH race and nothing can run it
 
 ## Symptom
@@ -392,6 +481,21 @@ ComSpec hop, not a preference reorder) and the error pair is what people search.
 lidge-jun/codexclaw#40 — `cxc receipt test -- npm test` could not run on Windows,
 which blocked the documented path to close a work phase.
 Fix: https://github.com/lidge-jun/codexclaw/commit/5c03acb
+
+## Rust analog: Command::new("npm") (GOAT 2, 2026-12-07)
+
+Rust's std reaches the ENOENT half by a different route. `Command::new("npm")`
+searches PATH with only `.exe` appended (Rust's documentation: "the .exe extension
+may be omitted"). Node ships `npm.cmd`, so the spawn fails with NotFound. GOAT 2's
+device toolchain spawned bare `npm` and `pnpm` this way, so every device-tool install
+failed with "needs npm, which is not on the GOAT server's PATH" (source audit,
+goat-si/goat #4159).
+
+Rust has no EINVAL half. Since Rust 1.77.2 (CVE-2024-24576), std quotes arguments for a
+`.cmd` or `.bat` target and refuses arguments that cmd.exe would reinterpret. The fix
+is the resolver above with a simpler last step: resolve the name by PATHEXT over
+absolute PATH entries and spawn the resolved `npm.cmd` path directly. Open PR #4165
+does this; NOT RUN: its Windows failing-first run on PC1.
 
 
 ---

@@ -9,8 +9,12 @@ source: first-party
 repro: verified
 refs:
   - https://github.com/lidge-jun/codexclaw/commit/b4be8c171f14e1fdbeec006f0fe5496a7e2caeac
+  - https://github.com/goat-si/goat/pull/4165
+  - https://github.com/goat-si/goat/pull/4150
+  - https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L184-L207
+  - https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L429-L434
 ontology:
-  affects: [runtime-node, env-windows, env-win32-api]
+  affects: [runtime-node, runtime-rust, env-windows, env-win32-api]
   manifests_as: [error-enoent]
   caused_by: [mechanism-pathext-resolution]
   mitigated_by: [workaround-pathext-extension-shim]
@@ -45,3 +49,23 @@ Distinct from npm-ps1-not-comspec (a WRONG shim wins) and pathext-exe-beats-cmd
   target; fixtures must create platform-appropriate shims.
 - Diagnosis rule: "ENOENT but the file is right there on PATH" on Windows =
   check the extension against PATHEXT first.
+
+## The mirror image: a resolver that tries the bare name first (GOAT 2, 2026-12-07)
+
+npm puts an extensionless sh script next to every `.cmd` shim
+(`npm-global-install-is-only-shims`). A hand-written resolver that tries the bare name
+before PATHEXT's extensions finds that script and hands it to CreateProcess, which
+cannot run it. GOAT 2's device toolchain resolved `npm` to npm's sh script this way,
+and could also take `.\node.exe` from a relative `.` PATH entry (source audit). Open
+PR #4165 changes the Windows lookup to absolute PATH entries only, with PATHEXT's
+extensions in order and never the bare name.
+
+The opposite mistake is reading an unset or empty PATHEXT as "no extensions", which
+finds nothing. Windows' default is `.COM;.EXE;.BAT;.CMD`, and the resolvers added in
+PR #4150 fall back to it.
+
+A presence probe has the same blind spot. GOAT's `executable_exists` at `3f4a5f0`
+still tries the empty extension first, so for a failure classifier it reports the sh
+shim as present even though Windows cannot start it (INFERRED from source). Whether a
+file is on PATH and whether Windows can start it are different questions; resolvers
+and probes should answer the second.

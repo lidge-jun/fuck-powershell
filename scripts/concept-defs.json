@@ -534,5 +534,58 @@
   },
   "workaround-file-url-to-path": {
     "d": "Convert import.meta.url-derived URLs with fileURLToPath before handing them to spawn, fs, or a runtime CLI; pathname is never a filesystem path on Windows."
+  },
+  "runtime-rust": {
+    "d": "Rust std on Windows: Command extends a bare program name only with .exe, creation_flags replaces earlier flags, and fs::canonicalize returns verbatim \\\\?\\ paths."
+  },
+  "mechanism-detached-process-no-console": {
+    "d": "DETACHED_PROCESS (Node detached:true) starts a child with no console. CREATE_NO_WINDOW is ignored alongside it, so every console program that child later starts without its own flag gets a new, visible console."
+  },
+  "mechanism-task-dacl-elevated-registration": {
+    "d": "A scheduled task registered from an elevated context can carry a security descriptor that gives the signed-in user read access only (0x120089). A standard-token process can run and query the task but cannot change its action."
+  },
+  "mechanism-verbatim-canonical-path": {
+    "d": "Rust's std::fs::canonicalize on Windows returns extended-length \\\\?\\C:\\ or \\\\?\\UNC\\ paths. Task Scheduler, git and shells store or expect the plain Win32 form, so string comparisons fail and some tools cannot open the path."
+  },
+  "mechanism-npm-shim-only-install": {
+    "d": "npm install -g on Windows links only cmd-shim launchers (name, name.cmd, name.ps1) into the prefix. The real program is a .js file or a package-bundled .exe under prefix\\node_modules, reachable only through a shell or by following the shim."
+  },
+  "mechanism-exe-only-bare-name-lookup": {
+    "d": "Rust std's Command searches PATH for a bare program name with only .exe appended. It ignores PATHEXT, so npm.cmd, codex.cmd and other batch shims are never found by name."
+  },
+  "error-access-denied": {
+    "d": "Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied', often surfaced by a wrapper only as exit 1."
+  },
+  "error-not-a-git-repository": {
+    "d": "git reports 'not a git repository' or 'could not open ... for writing' for a path that exists, because the path reached git in a form it cannot open."
+  },
+  "workaround-detached-process": {
+    "d": "Start a background child with DETACHED_PROCESS (Node detached:true) so that it shows no console.",
+    "u": "The child itself shows nothing, but it has no console to pass on: CREATE_NO_WINDOW is ignored with DETACHED_PROCESS, and every console program the child starts without its own CREATE_NO_WINDOW opens a new visible window. Start the child and every child it starts with CREATE_NO_WINDOW instead."
+  },
+  "workaround-console-allocation-policy-detached": {
+    "d": "Embed consoleAllocationPolicy=detached in a console-subsystem exe's manifest so that Windows 11 24H2 (build 26100) and later give it no console unless it asks for one. Older Windows ignores the setting."
+  },
+  "workaround-gui-subsystem-launcher": {
+    "d": "Start a background console program from a small GUI-subsystem launcher that creates it with CREATE_NO_WINDOW and waits for it, so that Task Scheduler or Explorer never allocates a console for the entry point."
+  },
+  "workaround-stable-task-action": {
+    "d": "Point a scheduled task's action at a path that stays the same across releases (a launcher, or a fixed copy swapped by rename), so that a routine update replaces files and leaves the task definition alone."
+  },
+  "workaround-task-sddl-for-owner": {
+    "d": "Register the task with an explicit security descriptor (the sddl argument of RegisterTaskDefinition) that grants the owning user write access, when a standard-token updater must be able to change it."
+  },
+  "workaround-simplify-verbatim-path": {
+    "d": "Before handing a canonical path to another program or comparing it with a stored path, drop the \\\\?\\ prefix only when the plain form names the same file (drive or UNC root, under MAX_PATH, no component Win32 would rewrite), as the dunce crate does."
+  },
+  "workaround-strip-verbatim-prefix-blindly": {
+    "d": "Remove a leading \\\\?\\ from every path with a string replace.",
+    "u": "A verbatim path can name a file that its plain form does not. Trailing dots or spaces, reserved names such as NUL or COM1, literal . or .. components, long paths and \\\\?\\Volume{...} roots all change meaning or stop resolving once Win32 normalization runs. Simplify only when the plain form provably names the same file."
+  },
+  "workaround-resolve-shim-to-package-exe": {
+    "d": "When a PATH lookup lands on an npm shim, read the shim's target and start the native exe that the package ships (after checking the package.json name and that the binary exists), instead of running the shim through a shell."
+  },
+  "workaround-folder-sync-unix-only": {
+    "d": "Sync a folder after an atomic rename only on POSIX. Windows cannot flush a folder through the read-only handle File::open returns, so make the folder sync conditional or best-effort there."
   }
 }

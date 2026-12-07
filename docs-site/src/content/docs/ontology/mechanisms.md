@@ -25,7 +25,7 @@ Cases: [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls
 
 Built-in aliases (curl, wget) and PATH shims shadow the binaries users intend to run.
 
-Cases: [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/) · [timeout-is-not-a-command-wrapper](/fuck-powershell/cases/aliases/timeout-is-not-a-command-wrapper/) · [curl-alias](/fuck-powershell/cases/aliases/curl-alias/)
+Cases: [curl-alias](/fuck-powershell/cases/aliases/curl-alias/) · [timeout-is-not-a-command-wrapper](/fuck-powershell/cases/aliases/timeout-is-not-a-command-wrapper/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
 
 ## AltGr is reported as Ctrl+Alt
 
@@ -49,7 +49,7 @@ Cases: [git-merge-driver-sh-escapes](/fuck-powershell/cases/args-quoting/git-mer
 
 Windows PowerShell 5.1 decides a script file's encoding by BOM presence; no BOM means the legacy ANSI code page.
 
-Cases: [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/) · [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/)
+Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/)
 
 ## bun windowstyle argv reject
 
@@ -79,13 +79,13 @@ Cases: [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent
 
 Any command line routed through cmd.exe is re-tokenized; metacharacters and newlines inside arguments become command syntax.
 
-Cases: [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/)
+Cases: [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/) · [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/)
 
 ## collection unrolling
 
 PowerShell unrolls pipelines: zero items become null, one item loses its array, many become Object[] — types change with count.
 
-Cases: [if-nativecmd-truthiness](/fuck-powershell/cases/exit-codes/if-nativecmd-truthiness/) · [get-content-scalar-collapse](/fuck-powershell/cases/collections/get-content-scalar-collapse/) · [return-does-not-mean-return](/fuck-powershell/cases/collections/return-does-not-mean-return/)
+Cases: [get-content-scalar-collapse](/fuck-powershell/cases/collections/get-content-scalar-collapse/) · [return-does-not-mean-return](/fuck-powershell/cases/collections/return-does-not-mean-return/) · [if-nativecmd-truthiness](/fuck-powershell/cases/exit-codes/if-nativecmd-truthiness/)
 
 ## CreateProcess command line capped at 32767
 
@@ -103,13 +103,13 @@ Cases: [ne-filters-instead-of-compares](/fuck-powershell/cases/collections/ne-fi
 
 Console-subsystem binaries get a new console at CreateProcess when the parent has none — before any flag is parsed.
 
-Cases: [windowstyle-hidden-vs-windowshide](/fuck-powershell/cases/args-quoting/windowstyle-hidden-vs-windowshide/)
+Cases: [windowstyle-hidden-vs-windowshide](/fuck-powershell/cases/args-quoting/windowstyle-hidden-vs-windowshide/) · [detached-child-console-windows](/fuck-powershell/cases/ci-agents/detached-child-console-windows/) · [scheduled-console-host-allocates-console](/fuck-powershell/cases/ci-agents/scheduled-console-host-allocates-console/)
 
 ## CRLF residue after LF-only splitting
 
 Windows tools end lines with CRLF, so splitting text on LF alone leaves a trailing CR on every line; exact comparisons and anchored patterns then fail against a character that is invisible in editors, diffs, and terminal output.
 
-Cases: [autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/) · [split-n-leaves-cr](/fuck-powershell/cases/encoding/split-n-leaves-cr/) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/) · [lf-pure-transform-mixes-eol](/fuck-powershell/cases/encoding/lf-pure-transform-mixes-eol/)
+Cases: [autocrlf-shebang-cr](/fuck-powershell/cases/encoding/autocrlf-shebang-cr/) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/) · [lf-pure-transform-mixes-eol](/fuck-powershell/cases/encoding/lf-pure-transform-mixes-eol/) · [split-n-leaves-cr](/fuck-powershell/cases/encoding/split-n-leaves-cr/)
 
 ## culture parsing
 
@@ -127,13 +127,19 @@ Cases: [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-ca
 
 5.1 cmdlets default to UTF-16LE or ANSI when writing; 7 defaults to BOM-less UTF-8 — same code, different bytes.
 
-Cases: [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [utf8-bom-still-breaks-grep](/fuck-powershell/cases/encoding/utf8-bom-still-breaks-grep/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/)
+Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [oss-outfile-bom](/fuck-powershell/cases/encoding/oss-outfile-bom/) · [redirected-ps-output-mojibake](/fuck-powershell/cases/encoding/redirected-ps-output-mojibake/) · [tee-object-utf16](/fuck-powershell/cases/encoding/tee-object-utf16/) · [utf8-bom-still-breaks-grep](/fuck-powershell/cases/encoding/utf8-bom-still-breaks-grep/) · [ps51-vs-7-split](/fuck-powershell/cases/versions/ps51-vs-7-split/)
 
 ## default shell selection
 
 CI runners pick a default shell per OS (pwsh on windows-latest); unmarked run: steps inherit it.
 
-Cases: [npm-script-runs-under-cmd](/fuck-powershell/cases/ci-agents/npm-script-runs-under-cmd/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/)
+Cases: [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [npm-script-runs-under-cmd](/fuck-powershell/cases/ci-agents/npm-script-runs-under-cmd/)
+
+## detached process no console
+
+DETACHED_PROCESS (Node detached:true) starts a child with no console. CREATE_NO_WINDOW is ignored alongside it, so every console program that child later starts without its own flag gets a new, visible console.
+
+Cases: [detached-child-console-windows](/fuck-powershell/cases/ci-agents/detached-child-console-windows/)
 
 ## MS-DOS device names reserved in every directory
 
@@ -163,7 +169,7 @@ Cases: [env-path-vs-PATH-casing](/fuck-powershell/cases/env-paths/env-path-vs-PA
 
 USERDOMAIN/USERNAME env vars are writable, unreliable identity sources; workgroup machines put the computer name in USERDOMAIN.
 
-Cases: [wslenv-shared-with-host](/fuck-powershell/cases/env-paths/wslenv-shared-with-host/) · [env-domain-principal](/fuck-powershell/cases/env-paths/env-domain-principal/)
+Cases: [env-domain-principal](/fuck-powershell/cases/env-paths/env-domain-principal/) · [wslenv-shared-with-host](/fuck-powershell/cases/env-paths/wslenv-shared-with-host/)
 
 ## errorrecord format
 
@@ -171,17 +177,23 @@ Formatting an ErrorRecord (Out-String) renders multi-line error views including 
 
 Cases: [out-string-multiplies-stderr](/fuck-powershell/cases/streams/out-string-multiplies-stderr/)
 
+## exe only bare name lookup
+
+Rust std's Command searches PATH for a bare program name with only .exe appended. It ignores PATHEXT, so npm.cmd, codex.cmd and other batch shims are never found by name.
+
+Cases: [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/)
+
 ## execution policy gate
 
 Execution policy gates script FILES (.ps1, -File) while in-memory command text bypasses it.
 
-Cases: [execution-policy-file-block](/fuck-powershell/cases/ci-agents/execution-policy-file-block/) · [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/)
+Cases: [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/) · [execution-policy-file-block](/fuck-powershell/cases/ci-agents/execution-policy-file-block/)
 
 ## exit code propagation
 
 Exit codes cross process/host boundaries by convention, not guarantee: hosts, wrappers, and CI steps each apply their own rule.
 
-Cases: [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
+Cases: [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
 
 ## expression vs command mode
 
@@ -229,7 +241,7 @@ Cases: [node-path-host-delimiter](/fuck-powershell/cases/env-paths/node-path-hos
 
 Write-Host and return semantics: host output bypasses the success pipeline, and functions emit every uncaptured value.
 
-Cases: [write-host-not-success-stream](/fuck-powershell/cases/streams/write-host-not-success-stream/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [return-does-not-mean-return](/fuck-powershell/cases/collections/return-does-not-mean-return/)
+Cases: [return-does-not-mean-return](/fuck-powershell/cases/collections/return-does-not-mean-return/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [write-host-not-success-stream](/fuck-powershell/cases/streams/write-host-not-success-stream/)
 
 ## hosted runner variance
 
@@ -277,7 +289,7 @@ Cases: [config-string-eats-windows-path](/fuck-powershell/cases/parsing/config-s
 
 Windows enforces file locks at the OS level: a handle opened without FILE_SHARE_DELETE blocks deletes and renames until it closes, where POSIX unlink only removes a name and lets the data outlive its last reference.
 
-Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-cannot-unlink/)
+Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-cannot-unlink/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/)
 
 ## MAX_PATH is an API ceiling, not a filesystem limit
 
@@ -295,7 +307,7 @@ Cases: [msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewri
 
 PowerShell historically rebuilds one command-line string for native processes, re-quoting heuristically; quotes and empty args are lost.
 
-Cases: [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/) · [oss-native-arg-quoting](/fuck-powershell/cases/args-quoting/oss-native-arg-quoting/) · [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/)
+Cases: [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/) · [oss-native-arg-quoting](/fuck-powershell/cases/args-quoting/oss-native-arg-quoting/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
 
 ## no POSIX process group
 
@@ -308,6 +320,12 @@ Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/kille
 A batch label is recognised when its colon is the first non-whitespace character of the line. Spaces and tabs are tolerated; a BOM is not whitespace, so it turns the label into a command cmd.exe must parse.
 
 Cases: [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/)
+
+## npm shim only install
+
+npm install -g on Windows links only cmd-shim launchers (name, name.cmd, name.ps1) into the prefix. The real program is a .js file or a package-bundled .exe under prefix\node_modules, reachable only through a shell or by following the shim.
+
+Cases: [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/)
 
 ## NTFS last-access disabled
 
@@ -331,7 +349,7 @@ Cases: [node-path-host-delimiter](/fuck-powershell/cases/env-paths/node-path-hos
 
 Windows resolves extensionless command names by walking PATH entries and PATHEXT extensions in order; results differ from POSIX execvp and between resolvers.
 
-Cases: [path-dot-hijacks-bare-npm](/fuck-powershell/cases/env-paths/path-dot-hijacks-bare-npm/) · [pathext-exe-beats-cmd](/fuck-powershell/cases/env-paths/pathext-exe-beats-cmd/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [timeout-is-not-a-command-wrapper](/fuck-powershell/cases/aliases/timeout-is-not-a-command-wrapper/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/)
+Cases: [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [timeout-is-not-a-command-wrapper](/fuck-powershell/cases/aliases/timeout-is-not-a-command-wrapper/) · [path-dot-hijacks-bare-npm](/fuck-powershell/cases/env-paths/path-dot-hijacks-bare-npm/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [pathext-exe-beats-cmd](/fuck-powershell/cases/env-paths/pathext-exe-beats-cmd/)
 
 ## percent-star unshifted
 
@@ -415,7 +433,13 @@ Cases: [strictmode-missing-property](/fuck-powershell/cases/versions/strictmode-
 
 Double-quoted PowerShell strings interpolate $tokens; backslash is not an escape — backtick is.
 
-Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/)
+Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
+
+## task dacl elevated registration
+
+A scheduled task registered from an elevated context can carry a security descriptor that gives the signed-in user read access only (0x120089). A standard-token process can run and query the task but cannot change its action.
+
+Cases: [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/versioned-task-action-standard-token/)
 
 ## TCP control block outlives the socket
 
@@ -453,6 +477,12 @@ A spawned child whose promise or handle is dropped keeps running after its paren
 
 Cases: [killed-run-contaminates-next-run](/fuck-powershell/cases/ci-agents/killed-run-contaminates-next-run/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/)
 
+## verbatim canonical path
+
+Rust's std::fs::canonicalize on Windows returns extended-length \\?\C:\ or \\?\UNC\ paths. Task Scheduler, git and shells store or expect the plain Win32 form, so string comparisons fail and some tools cannot open the path.
+
+Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/)
+
 ## win32 file id number rounding
 
 Bun 1.4.0 Windows stats expose 64-bit dev and ino values as JavaScript numbers, where distinct file IDs can round to the same represented value.
@@ -463,7 +493,7 @@ Cases: [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint
 
 Win32 trims trailing dots/spaces from paths at the API boundary; different runtimes normalize differently, so existence checks disagree.
 
-Cases: [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
+Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
 
 ## wsl launcher path translation
 
