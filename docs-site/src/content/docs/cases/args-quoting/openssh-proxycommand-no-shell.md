@@ -17,14 +17,21 @@ A proxy program receives extra words as arguments when an SSH alias contains spa
 
 ## Repro
 
-**INFERRED probe:** On Windows with OpenSSH and Node installed, save `console.error(JSON.stringify(process.argv.slice(2))); process.exit(1)` as `C:/temp/argv.cjs`. Put this in a temporary SSH config, replacing the Node path with its absolute path:
+**INFERRED probe:** On Windows with OpenSSH and Node installed, run in PowerShell; everything lives in a new temporary folder:
 
-```sshconfig
-Host pen-*
-    ProxyCommand "C:/Program Files/nodejs/node.exe" C:/temp/argv.cjs %n 22
+```powershell
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-sshproxy-" + [guid]::NewGuid().ToString("N")))
+$argv = (Join-Path $d 'argv.cjs').Replace('\', '/')
+Set-Content -LiteralPath $argv -Value 'console.error(JSON.stringify(process.argv.slice(2))); process.exit(1)'
+$node = (Get-Command node).Source.Replace('\', '/')
+$cfg = Join-Path $d 'probe-config'
+Set-Content -LiteralPath $cfg -Value "Host pen-*`n    ProxyCommand ""$node"" $argv %n 22"
+ssh -F $cfg "pen-a --home elsewhere"
+ssh -F $cfg pen-a
+Remove-Item -LiteralPath $d -Recurse
 ```
 
-Run `ssh -F C:/temp/probe-config "pen-a --home elsewhere"` in PowerShell and inspect the JSON on stderr. Compare with a plain `pen-a` alias. The proxy intentionally exits without a connection. If the installed client rejects the alias before invoking the proxy, record that result; the proposed split is not established on that version.
+Inspect the JSON printed on stderr for each call. The proxy intentionally exits without a connection. If the installed client rejects the alias before invoking the proxy, record that result; the proposed split is not established on that version.
 
 ## Cause
 

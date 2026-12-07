@@ -1281,20 +1281,19 @@ Explorer outcome.
 
 ## Repro
 
-Historical comparison to try on Windows, not run for this draft. Create a folder
-and a file in it, then compare the opened folder and selected file for each pair:
+Historical comparison to try on Windows, not run for this draft. Everything lives in a new temporary folder:
 
 ```powershell
-New-Item -ItemType Directory C:\fpx-explorer-demo -ErrorAction Stop | Out-Null   # stops if it already exists
-Set-Content C:\fpx-explorer-demo\sample.txt 'test'
-& explorer.exe 'C:/fpx-explorer-demo'
-& explorer.exe 'C:\fpx-explorer-demo'
-& explorer.exe '/select,C:/fpx-explorer-demo/sample.txt'
-& explorer.exe '/select,C:\fpx-explorer-demo\sample.txt'
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-explorer-" + [guid]::NewGuid().ToString("N")))
+$f = Join-Path $d 'sample.txt'
+Set-Content -LiteralPath $f -Value 'test'
+& explorer.exe ($d.FullName.Replace('\', '/'))
+& explorer.exe $d.FullName
+& explorer.exe ('/select,' + $f.Replace('\', '/'))
+& explorer.exe ('/select,' + $f)
 ```
 
-Inspect the windows manually, then remove the folder with `Remove-Item -LiteralPath C:\fpx-explorer-demo -Recurse`; the source evidence does not establish the exact
-result of this particular command on every Windows version.
+Inspect the windows manually, then remove the folder with `Remove-Item -LiteralPath $d -Recurse`. The source evidence does not establish the exact result of this particular command on every Windows version.
 
 ## Cause
 

@@ -17,18 +17,19 @@ A server launched in an SSH session can disappear when the session ends, despite
 
 ## Repro
 
-**INFERRED probe:** On a Windows OpenSSH server with Node installed, create a new folder `C:/fpx-ssh-probe` (stop if it already exists), make it writable by the SSH account, and place the following at `C:/fpx-ssh-probe/launch.js`:
+**INFERRED probe:** On a Windows OpenSSH server with Node installed, create a new folder for the probe on the server, writable by the SSH account (for example `$d = New-Item -ItemType Directory (Join-Path $env:TEMP ("fpx-sshjob-" + [guid]::NewGuid().ToString("N")))`), and save this as `launch.js` in it. It writes one PID file per run, named after the launcher's own PID:
 
 ```js
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const path = require('node:path');
 const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'],
   { detached: true, stdio: 'ignore' });
-fs.writeFileSync('C:/fpx-ssh-probe/ssh-child.pid', String(child.pid));
+fs.writeFileSync(path.join(__dirname, 'child-' + process.pid + '.pid'), String(child.pid), { flag: 'wx' });
 child.unref();
 ```
 
-From a separate client run `ssh host "node C:/fpx-ssh-probe/launch.js"`, disconnect if the session stays open, then reconnect and use PowerShell `Get-Process -Id (Get-Content C:/fpx-ssh-probe/ssh-child.pid)`. Compare a process launched locally with the same script. Clean up any surviving test process with `Stop-Process` and verify the PID belongs to the test first, then delete `C:/fpx-ssh-probe`. Session policy, server version, timing, and SSH shell can change the outcome.
+From a separate client run `ssh host "node <folder>\launch.js"` (disconnect if the session stays open), then run `node <folder>\launch.js` once locally on the server for comparison. Reconnect and check every PID file: `Get-ChildItem <folder> -Filter child-*.pid | ForEach-Object { Get-Process -Id (Get-Content $_) -ErrorAction SilentlyContinue }`. Stop each surviving test child with `Stop-Process -Id <pid>` after confirming its command line is the probe's `node -e`, then delete the folder. Session policy, server version, timing, and SSH shell can change the outcome.
 
 ## Cause
 
