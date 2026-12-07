@@ -12,6 +12,7 @@ verified_on:
 refs:
   - https://github.com/lidge-jun/opencodex/commit/ad5cb62137480f34f21c383e7759c8046b232e05
   - https://github.com/lidge-jun/opencodex/blob/ad5cb62137480f34f21c383e7759c8046b232e05/devlog/_plan/260802_gui_update_service_recovery/010_launchctl_load_verification.md#L6-L17
+  - https://github.com/lidge-jun/opencodex/issues/4236
 ontology:
   affects: [env-macos]
   invokes: [command-launchctl]

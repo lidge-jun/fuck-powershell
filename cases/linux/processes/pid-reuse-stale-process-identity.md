@@ -12,6 +12,10 @@ verified_on:
 refs:
   - https://github.com/lidge-jun/opencodex/commit/e4d4c077def84b921c4dcd9f6a7a6b87b2fb262b
   - https://github.com/lidge-jun/opencodex/blob/e4d4c077def84b921c4dcd9f6a7a6b87b2fb262b/devlog/_plan/261204_start_owner_pid_reuse/000_plan.md#L8-L35
+  - https://github.com/goat-si/goat/issues/1274
+  - https://github.com/goat-si/goat/commit/8aa1f96ab3bdcb6eb5511e26ce43a2f9aefb6c7e
+  - https://github.com/goat-si/goat/commit/8c4197278677957f571555842180d9c7299919a2
+  - https://github.com/lidge-jun/opencodex/issues/6987
 ontology:
   affects: [env-linux]
   manifests_as: [error-owner-unverified]

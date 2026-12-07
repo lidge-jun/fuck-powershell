@@ -13,6 +13,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/pull/998
   - https://github.com/lidge-jun/opencodex/commit/1f83564a828acdbc4e246a87db8dc872cd742501
   - https://github.com/lidge-jun/opencodex/blob/1f83564a828acdbc4e246a87db8dc872cd742501/src/lib/windows-secret-acl.ts#L49-L72
+  - https://github.com/goat-si/goat/commit/98b357b7a2f33e3aba18cb95950e435f45190c5d
 ontology:
   affects: [env-linux]
   caused_by: [mechanism-inode-reuse]

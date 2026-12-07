@@ -16,6 +16,7 @@ refs:
   - https://github.com/LilMGenius/show-me-the-env/commit/cdd7cffaed02d808822adf9c5a36e533b936b786
   - https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/packaging/sea.json#L13-L28
   - https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/test/cases/native-probe.mjs#L126-L138
+  - https://github.com/goat-si/goat/issues/2337
 ontology:
   affects: [env-linux, runtime-node]
   invokes: [command-node]

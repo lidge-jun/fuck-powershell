@@ -13,6 +13,7 @@ refs:
   - https://github.com/lidge-jun/opencodex/pull/1035
   - https://github.com/lidge-jun/opencodex/commit/832c07d1fd97600c631d4987a2a2601163102119
   - https://github.com/lidge-jun/opencodex/blob/832c07d1fd97600c631d4987a2a2601163102119/tests/fake-codex-server.ts#L319-L333
+  - https://github.com/goat-si/goat/commit/7dab3229e82837b673414c379d4add815ffa09b6
 ontology:
   affects: [env-macos]
   manifests_as: [error-process-timeout]

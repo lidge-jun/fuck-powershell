@@ -12,6 +12,11 @@ verified_on:
 refs:
   - https://github.com/lidge-jun/opencodex/commit/50cbf5162748dbf539d4b40544dda92ccb4585c1
   - https://github.com/lidge-jun/opencodex/blob/50cbf5162748dbf539d4b40544dda92ccb4585c1/devlog/_plan/260731_pr_landing_round/000_plan.md#L15-L17
+  - https://github.com/goat-si/goat/commit/2a27e153559bc400cf5d1799eee68083c129b3ad
+  - https://github.com/goat-si/goat/commit/598f9dfd1f2781248c9dad79bd56998fb6d4cbef
+  - https://github.com/goat-si/goat/commit/5a1b245e4e9aa3556f0c4f199f9ba9d9ad230685
+  - https://github.com/goat-si/goat/commit/d91c04d8000f0fbeb18209627d2a70b551c09a0f
+  - https://github.com/goat-si/goat/issues/3380
 ontology:
   affects: [env-macos]
   manifests_as: [error-assertion-mismatch]

@@ -13,6 +13,8 @@ refs:
   - https://github.com/lidge-ai/ima2-gen/commit/ded86618a90159f30259c9e5bb1365750c08acbd
   - https://github.com/lidge-ai/ima2-gen/blob/ded86618a90159f30259c9e5bb1365750c08acbd/bin/commands/service.ts#L148-L168
   - https://github.com/lidge-jun/opencodex/blob/1b98b686be6e0661a571e1ea25852993cd96eb36/devlog/_plan/260911_hub_single_port/010_launchd_repair.md#L118-L128
+  - https://github.com/goat-si/goat/commit/c581deae9e452a37f457c42392bf61ba416e0a89
+  - https://github.com/lidge-jun/opencodex/pull/7200
 ontology:
   affects: [env-macos]
   invokes: [command-launchctl]

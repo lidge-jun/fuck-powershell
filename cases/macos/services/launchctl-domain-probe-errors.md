@@ -12,6 +12,8 @@ verified_on:
 refs:
   - https://github.com/lidge-jun/opencodex/commit/1b98b686be6e0661a571e1ea25852993cd96eb36
   - https://github.com/lidge-jun/opencodex/blob/1b98b686be6e0661a571e1ea25852993cd96eb36/devlog/_plan/260911_hub_single_port/010_launchd_repair.md#L100-L110
+  - https://github.com/lidge-jun/opencodex/pull/7710
+  - https://github.com/lidge-jun/opencodex/issues/7697
 ontology:
   affects: [env-macos]
   invokes: [command-launchctl]

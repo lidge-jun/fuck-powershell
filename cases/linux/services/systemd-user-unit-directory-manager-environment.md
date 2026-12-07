@@ -14,6 +14,7 @@ verified_on:
 refs:
   - https://github.com/lidge-jun/opencodex/commit/eca432d6a87a51600863767669f43dd2fe321648
   - https://github.com/lidge-jun/opencodex/blob/eca432d6a87a51600863767669f43dd2fe321648/scripts/disposable-host/codex-service-composed-acceptance.ts#L132-L145
+  - https://github.com/goat-si/goat/commit/1c38c429f747d44727573cece3ace9bf20608e8a
 ontology:
   affects: [env-linux]
   manifests_as: [error-enoent]
