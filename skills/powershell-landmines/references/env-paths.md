@@ -422,6 +422,8 @@ runs it, Python.
 In practice this happens when a plugin ships a `.py` that is really bash, or when
 an upstream update overwrites the real script and leaves the filename behind.
 
+The association path does whatever the extension's verb says, which can be "open in an editor". OpenCodex's Windows probe tried to start an extensionless Git Bash shim backup, `codex.opencodex-real`; its authors report that the start fell through to the cmd/ShellExecute document-association path and opened the file in the user's editor (VS Code) on every `codex` launch. The fix only probes `.cmd`, `.bat`, `.exe` and `.com` candidates (commit afb011f).
+
 ## Workaround
 
 Dispatch on the interpreter the file **declares**, not the one its name or its
@@ -815,7 +817,6 @@ someone can read.
 The result is that the loud path and the silent path disagree, and the one your
 automation is more likely to take is the silent one.
 
-When the association does have a verb, the same dispatch does that verb instead. On a machine where `.sh` opens in an editor, OpenCodex's Windows catalog probe picked up a Git Bash `sh` backup and opened it in the user's editor on every launch (commit afb011f). Either way the script never runs: pick a real executable or launcher for the probe and invoke an interpreter explicitly.
 
 ## Workaround
 
@@ -2794,6 +2795,9 @@ encoded script with a comment; its executable and file paths remain short.
 ```powershell
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $names = 'FPXRunShortProbe', 'FPXRunLongProbe'
+foreach ($m in 'fpx-run-short.txt', 'fpx-run-long.txt') {
+    if (Test-Path (Join-Path $env:TEMP $m)) { throw "Marker already exists: $m" }
+}
 foreach ($name in $names) {
     if ((Get-Item $key).GetValueNames() -contains $name) {
         throw "Probe value already exists: $name"
@@ -2811,8 +2815,7 @@ New-ItemProperty -Path $key -Name $names[1] -Value $long -PropertyType String | 
 Sign out and back in to the same account. Check `fpx-run-short.txt` and
 `fpx-run-long.txt` in `$env:TEMP`; a short marker without a long marker is
 consistent with the reported failure but does not rule out other startup causes.
-For a clean comparison, remove any pre-existing probe markers before registering.
-Afterward remove both Run values and both marker files:
+The script refuses to start if a probe value or marker already exists, so the cleanup below only removes what the probe created:
 
 ```powershell
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'

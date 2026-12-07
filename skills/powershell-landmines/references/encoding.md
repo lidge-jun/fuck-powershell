@@ -840,7 +840,7 @@ it dies.
 
 OBSERVED: commit 52ec0a5 reports that on a Chinese Windows host with code page 936, a CJK account name in captured task XML became U+FFFD when decoded as UTF-8. The repair of a task the application had created failed with: “Task Scheduler registration is not a recognized legacy OpenCodex definition; it was preserved for manual review.” The same commit reports fresh installs rolling back during verification. Its regression test uses explicit CP936 bytes; it is a fixture, not a recording of a new live Windows run.
 
-A separate incident, described in commit b14b741, reports that a Korean profile path came back as `C:\Users\???\...` and installation rolled back. The commit attributes this to substitution before capture; that is distinct from decoding intact CP936 bytes incorrectly.
+A separate incident, described in commit b14b741, reports that a profile path with characters outside the code page came back as `C:\Users\???\...` and installation rolled back. The commit attributes this to substitution before capture; that is distinct from decoding intact CP936 bytes incorrectly.
 
 ## Repro
 

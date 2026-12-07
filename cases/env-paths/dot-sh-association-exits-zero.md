@@ -10,8 +10,6 @@ repro: verified
 refs:
   - https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md
   - https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9
-  - https://github.com/lidge-jun/opencodex/commit/afb011f1cfa35c2d97f410e0f0dfc731b341533e
-  - https://github.com/lidge-jun/opencodex/blob/afb011f1cfa35c2d97f410e0f0dfc731b341533e/src/codex/catalog.ts#L572-L598
 ontology:
   affects: [shell-cmd, shell-powershell-51, env-windows]
   invokes: [command-cmd]
@@ -76,7 +74,6 @@ someone can read.
 The result is that the loud path and the silent path disagree, and the one your
 automation is more likely to take is the silent one.
 
-When the association does have a verb, the same dispatch does that verb instead. On a machine where `.sh` opens in an editor, OpenCodex's Windows catalog probe picked up a Git Bash `sh` backup and opened it in the user's editor on every launch (commit afb011f). Either way the script never runs: pick a real executable or launcher for the probe and invoke an interpreter explicitly.
 
 ## Workaround
 

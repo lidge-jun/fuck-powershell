@@ -41,6 +41,9 @@ encoded script with a comment; its executable and file paths remain short.
 ```powershell
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $names = 'FPXRunShortProbe', 'FPXRunLongProbe'
+foreach ($m in 'fpx-run-short.txt', 'fpx-run-long.txt') {
+    if (Test-Path (Join-Path $env:TEMP $m)) { throw "Marker already exists: $m" }
+}
 foreach ($name in $names) {
     if ((Get-Item $key).GetValueNames() -contains $name) {
         throw "Probe value already exists: $name"
@@ -58,8 +61,7 @@ New-ItemProperty -Path $key -Name $names[1] -Value $long -PropertyType String | 
 Sign out and back in to the same account. Check `fpx-run-short.txt` and
 `fpx-run-long.txt` in `$env:TEMP`; a short marker without a long marker is
 consistent with the reported failure but does not rule out other startup causes.
-For a clean comparison, remove any pre-existing probe markers before registering.
-Afterward remove both Run values and both marker files:
+The script refuses to start if a probe value or marker already exists, so the cleanup below only removes what the probe created:
 
 ```powershell
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
