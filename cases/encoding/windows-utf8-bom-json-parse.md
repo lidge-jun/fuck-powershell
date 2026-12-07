@@ -25,7 +25,17 @@ OBSERVED: the commit adds a leading-BOM removal before JSON.parse and a test for
 
 ## Repro
 
-In Windows PowerShell 5.1, run `Set-Content -Encoding utf8 input.json '{"a":1}'`, then `node -e "const f=require('fs'); JSON.parse(f.readFileSync('input.json','utf8'))"`. Compare after removing one leading U+FEFF from the decoded string.
+In Windows PowerShell 5.1 (it works in a new temporary folder):
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-bom-" + [guid]::NewGuid().ToString("N")))
+$f = Join-Path $dir 'input.json'
+Set-Content -Encoding utf8 -LiteralPath $f -Value '{"a":1}'
+node -e "const fs=require('fs'); const t=fs.readFileSync(process.argv[1],'utf8'); try { JSON.parse(t) } catch (e) { console.log('raw:', e.message) } console.log(JSON.parse(t.replace(/^\uFEFF/, '')))" $f
+Remove-Item -LiteralPath $dir -Recurse
+```
+
+Windows PowerShell 5.1 writes UTF-8 with a BOM; the first parse fails and the second, after removing one leading U+FEFF, succeeds.
 
 ## Cause
 

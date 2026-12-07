@@ -452,7 +452,7 @@ OBSERVED: the hook comment reports a CRLF message passed locally and failed the 
 
 ## Repro
 
-On Git Bash, create a CRLF message using `printf 'feat(x): demo\r\n' > msg`, then compare `od -An -c msg` against `sed -n '1p' msg | od -An -c`. Compare a CR-sensitive check on the original with the output of the filter. Exact behavior depends on the installed tools and modes; this sketch has not been independently verified on Windows.
+On Git Bash, work in a new temporary folder: `d=$(mktemp -d); printf 'feat(x): demo\r\n' > "$d/msg"`, then compare `od -An -c "$d/msg"` against `sed -n '1p' "$d/msg" | od -An -c`, and finish with `rm -r "$d"`. Compare a CR-sensitive check on the original with the output of the filter. Exact behavior depends on the installed tools and modes; this sketch has not been independently verified on Windows.
 
 ## Cause
 
@@ -1247,7 +1247,17 @@ OBSERVED: the commit adds a leading-BOM removal before JSON.parse and a test for
 
 ## Repro
 
-In Windows PowerShell 5.1, run `Set-Content -Encoding utf8 input.json '{"a":1}'`, then `node -e "const f=require('fs'); JSON.parse(f.readFileSync('input.json','utf8'))"`. Compare after removing one leading U+FEFF from the decoded string.
+In Windows PowerShell 5.1 (it works in a new temporary folder):
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fpx-bom-" + [guid]::NewGuid().ToString("N")))
+$f = Join-Path $dir 'input.json'
+Set-Content -Encoding utf8 -LiteralPath $f -Value '{"a":1}'
+node -e "const fs=require('fs'); const t=fs.readFileSync(process.argv[1],'utf8'); try { JSON.parse(t) } catch (e) { console.log('raw:', e.message) } console.log(JSON.parse(t.replace(/^\uFEFF/, '')))" $f
+Remove-Item -LiteralPath $dir -Recurse
+```
+
+Windows PowerShell 5.1 writes UTF-8 with a BOM; the first parse fails and the second, after removing one leading U+FEFF, succeeds.
 
 ## Cause
 

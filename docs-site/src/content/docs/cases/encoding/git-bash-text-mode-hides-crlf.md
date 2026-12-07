@@ -17,7 +17,7 @@ OBSERVED: the hook comment reports a CRLF message passed locally and failed the 
 
 ## Repro
 
-On Git Bash, create a CRLF message using `printf 'feat(x): demo\r\n' > msg`, then compare `od -An -c msg` against `sed -n '1p' msg | od -An -c`. Compare a CR-sensitive check on the original with the output of the filter. Exact behavior depends on the installed tools and modes; this sketch has not been independently verified on Windows.
+On Git Bash, work in a new temporary folder: `d=$(mktemp -d); printf 'feat(x): demo\r\n' > "$d/msg"`, then compare `od -An -c "$d/msg"` against `sed -n '1p' "$d/msg" | od -An -c`, and finish with `rm -r "$d"`. Compare a CR-sensitive check on the original with the output of the filter. Exact behavior depends on the installed tools and modes; this sketch has not been independently verified on Windows.
 
 ## Cause
 
