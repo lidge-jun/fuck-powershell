@@ -1,4 +1,89 @@
 
+# a Windows ancestor watcher can reconcile forever when its own save changes a child directory
+
+## Symptom
+
+An observer watches parents of a target to detect ancestor replacement. Its
+reconciliation writes metadata inside an ancestor. A change notification for
+that ancestor can cause another reconciliation and another metadata save,
+creating a feedback loop without any new change to the target.
+
+OBSERVED in the source: OpenCodex describes the Windows ancestor directory
+entry as reporting "change" when a child is added or removed, and says the
+observer's own save would re-arm reconciliation forever. The added test checks
+that repeated same-identity ancestor changes are ignored and structural renames
+still reconcile; another test creates and removes unrelated children. These are
+source and test statements, not a measured loop count or a recorded CI failure.
+
+## Repro
+
+INFERRED standalone probe, using Node on Windows. Save as `probe.cjs` and run
+`node probe.cjs`. It watches the parent, then creates and removes a file inside
+the child; each reported child `change` schedules the next create or delete.
+The cap and timeout stop the probe even if the loop continues. A local filesystem
+and watcher implementation that reports these parent events are needed.
+
+```js
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ancestor-watch-'));
+const child = path.join(root, 'child');
+const file = path.join(child, 'state');
+fs.mkdirSync(child);
+let writes = 0;
+let pending = false;
+const watcher = fs.watch(root, (event, name) => {
+  console.log('parent event:', event, String(name));
+  if (event !== 'change' || String(name).toLowerCase() !== 'child' || pending || writes >= 10) return;
+  pending = true;
+  setTimeout(() => {
+    pending = false;
+    if (++writes % 2) fs.unlinkSync(file);
+    else fs.writeFileSync(file, 'state');
+    console.log('reconcile writes:', writes);
+  }, 100);
+});
+fs.writeFileSync(file, 'initial');
+setTimeout(() => { watcher.close(); console.log('probe stopped; files at', root); }, 5000);
+```
+
+Multiple `reconcile writes` after the single initial write would demonstrate the
+feedback. No events or an early stop does not disprove it: notification delivery,
+coalescing and filesystem behavior vary. The temporary directory remains for
+inspection and can be removed afterwards.
+
+## Cause
+
+The watcher is installed on the parent of an ancestor, with the ancestor name
+as a filter. The project's source says Windows reports a `change` on that entry
+when its child list changes. Treating that notification as proof of ancestor
+replacement conflates a directory metadata tick with a structural change. If
+reconciliation itself adds or removes a child, it can feed its own watcher.
+The feedback is INFERRED from the source's described event path; the standalone
+probe above has not been run on Windows here.
+
+## Workaround
+
+Classify direct targets separately from ancestor-only entries. The OpenCodex
+fix records ancestor directory identity at installation; on an ancestor `change`
+it ignores the event only if the entry is still the same real directory. It
+reconciles structural events and unverifiable or changed identities, and keeps
+all events on direct targets. Missing names fail closed. It also accounts for
+case-insensitive names and 8.3 aliases; use the filesystem's actual naming and
+identity semantics when adapting this approach. If an entire directory listing
+is a target, do not suppress its child-list changes as ancestor noise.
+
+## Verification note
+
+The commit's comments and added tests describe the Windows behavior and the
+fix, but do not record a pre-fix Windows run or a standalone probe result. The
+repro is a hypothesis to verify on the intended Windows filesystem and runtime.
+
+
+---
+
+
 # rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory
 
 ## Symptom
@@ -247,6 +332,43 @@ when a name is recreated, so the replacement may appear to be the original.
 ---
 
 
+# A deleted Bun environment variable can still read as present on Windows
+
+## Symptom
+
+OBSERVED: OpenCodex's commit reports that Windows CI run 37229867142 using Bun 1.4.0 removed a proxy key from `Object.keys(process.env)` but direct property reads still returned its value. A proxy guard consequently remained enabled. The test comment states: “a deleted variable stops enumerating but property reads still return it”.
+
+## Repro
+
+This minimal sketch was not run independently; the CI observation used a proxy variable inherited by a child. On the affected Windows runtime, run from PowerShell:
+
+```powershell
+$env:FPX_DEMO = 'example'
+@'
+delete process.env.FPX_DEMO;
+console.log(Object.keys(process.env).includes('FPX_DEMO'), process.env.FPX_DEMO);
+'@ | Set-Content -Encoding ascii fpx-env-demo.js
+bun fpx-env-demo.js
+```
+
+Compare enumeration with direct access; avoid using actual proxy credentials. Behavior on other Bun versions is not established by this report.
+
+## Cause
+
+The report establishes a disagreement between enumeration and direct reads after deletion. INFERRED: checking enumeration alone cannot establish that a guard using direct access will see the variable as absent. The internal runtime cause is not established.
+
+## Workaround
+
+Where an empty string is semantically equivalent to absence, assign an empty value and check that the consumer sees it. Otherwise launch with a deliberately prepared environment and verify the consumer's actual lookup. Account separately for case-insensitive Windows environment names.
+
+## Verification note
+
+The behavior was observed in the cited Windows CI run with Bun 1.4.0 and is reported in the commit; the PowerShell sketch above has not been run independently, and other Bun versions are untested.
+
+
+---
+
+
 # the caller picks the interpreter and never reads your shebang, so a bash script handed to node dies as a SyntaxError in a language it was never written in
 
 ## Symptom
@@ -416,6 +538,70 @@ Convert to the plain form at every boundary, and only when the conversion is exa
 
 A blind string replace of the prefix is unsafe: for the inputs listed above, the plain
 form names a different file or none.
+
+
+---
+
+
+# a minimal Windows child environment can prevent a Bun producer from starting
+
+## Symptom
+
+OBSERVED: OpenCodex's commit reports that its Windows CI producer child closed
+without a protocol line, and the parent reported `harness_failure` and
+`inconclusive`. The child had a replacement environment with only three
+application variables. The same commit reports that a subsequent Windows shard
+containing the affected tests went green after several fixes, including adding
+Windows variables to that environment. It does not isolate which variable fixed it.
+
+## Repro
+
+On Windows with Bun installed, save this as `probe.js` and run `bun run probe.js`.
+It compares the entry-point output and exit status with and without the variables
+the project forwarded. Run it on the same Bun version and machine as a failing
+child; this probe has not itself been verified on Windows.
+
+```js
+const { spawnSync } = require("node:child_process");
+const minimal = { TZ: "UTC", NO_COLOR: "1" };
+const forwarded = { ...minimal };
+for (const key of ["SystemRoot", "windir", "TEMP", "TMP"]) {
+  if (process.env[key]) forwarded[key] = process.env[key];
+}
+for (const [name, env] of [["minimal", minimal], ["forwarded", forwarded]]) {
+  const result = spawnSync(process.execPath, ["-e", "console.log('entry reached')"],
+    { env, encoding: "utf8" });
+  console.log(name, { status: result.status, error: result.error?.message,
+    stdout: result.stdout, stderr: result.stderr });
+}
+```
+
+## Cause
+
+The explicit `env` passed to the producer spawn replaces the ordinary inherited
+child environment. The commit author's diagnosis is that without `SystemRoot`,
+the Windows loader cannot resolve system DLLs required by that Bun executable;
+the source forwards `SystemRoot`, `windir`, `TEMP`, and `TMP` from the parent.
+INFERRED: a minimal replacement environment can remove state required by a
+particular Windows child. The commit does not independently demonstrate that
+`SystemRoot` alone was responsible, or establish that every executable fails
+without it.
+
+## Workaround
+
+For a deliberately restricted Windows child environment, explicitly forward the
+OS bootstrap variables the child needs from the parent, with case-insensitive
+lookup if the environment has been copied into a case-sensitive map. OpenCodex
+forwarded `SystemRoot`, `windir`, `TEMP`, and `TMP`. Keep application credentials
+and configuration outside the allowlist when isolation requires it; test the
+actual executable and its dependencies in Windows CI.
+
+## Verification note
+
+The incident and shard result are reported in the cited commit; the standalone
+probe and the claimed loader mechanism were not independently verified here.
+The shard contained other fixes, so its result alone does not establish a
+single-variable cause. No particular Bun or Windows version was recorded there.
 
 
 ---

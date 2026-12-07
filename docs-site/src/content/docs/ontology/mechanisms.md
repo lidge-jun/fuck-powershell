@@ -33,6 +33,12 @@ Windows implements right Alt as Ctrl plus Alt, so a character typed with AltGr a
 
 Cases: [altgr-reports-as-ctrl-alt](/fuck-powershell/cases/parsing/altgr-reports-as-ctrl-alt/)
 
+## ancestor watcher receives child-list change ticks
+
+On Windows a watched parent can report a change to a child directory when entries inside that child are added or removed. Treating the notification as ancestor replacement can trigger a reconciliation that changes the child list again.
+
+Cases: [ancestor-watch-child-churn](/fuck-powershell/cases/env-paths/ancestor-watch-child-churn/)
+
 ## app execution alias stub
 
 A Microsoft Store App Execution Alias is a real file that resolves by name and, when run, advertises the Store instead of starting the program. Presence checks all pass and only execution disagrees.
@@ -51,6 +57,24 @@ Windows PowerShell 5.1 decides a script file's encoding by BOM presence; no BOM 
 
 Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/)
 
+## Bun Windows deleted environment property remains readable
+
+In the reported Bun Windows version a deleted process.env key disappears from enumeration while direct lookup still returns the old value.
+
+Cases: [bun-windows-deleted-env-stale](/fuck-powershell/cases/env-paths/bun-windows-deleted-env-stale/)
+
+## Bun npm postinstall placeholder
+
+The Bun npm package initially contains a small executable placeholder that its postinstall replaces with the runtime. A concurrent launcher can see the path before the runtime is ready, or the placeholder can persist when scripts do not run.
+
+Cases: [bun-npm-placeholder-exit-216](/fuck-powershell/cases/versions/bun-npm-placeholder-exit-216/)
+
+## Bun Windows unreferenced drain timer
+
+In reported Bun Windows CI shutdown and stream-drain states, an unreferenced timer used to complete a pending drain did not run, leaving the drain unresolved. The exact runtime conditions and internal event-loop cause are not established.
+
+Cases: [bun-windows-unref-drain-timer](/fuck-powershell/cases/ci-agents/bun-windows-unref-drain-timer/)
+
 ## bun windowstyle argv reject
 
 Bun 1.3.14 Windows spawn fails outright when powershell.exe argv contains the -WindowStyle Hidden pair.
@@ -68,6 +92,12 @@ Cases: [caller-picks-interpreter-not-shebang](/fuck-powershell/cases/env-paths/c
 NTFS matches paths without regard to case while preserving the casing written, so two spellings name one file, but every ordinary string container treats them as distinct keys and the same lowercasing fix would be wrong on a case-sensitive filesystem.
 
 Cases: [path-case-sensitive-map](/fuck-powershell/cases/env-paths/path-case-sensitive-map/)
+
+## child environment missing Windows bootstrap state
+
+A spawn given a replacement environment drops OS variables a Windows child may need, such as SystemRoot, windir, TEMP and TMP. One project's authors attributed a child that died before its first output to missing SystemRoot (system DLL loading); its Windows shard passed after several changes that included forwarding these variables.
+
+Cases: [child-env-missing-systemroot](/fuck-powershell/cases/env-paths/child-env-missing-systemroot/)
 
 ## cmd bat spawn hardening
 
@@ -193,7 +223,7 @@ Cases: [npm-ps1-not-comspec](/fuck-powershell/cases/aliases/npm-ps1-not-comspec/
 
 Exit codes cross process/host boundaries by convention, not guarantee: hosts, wrappers, and CI steps each apply their own rule.
 
-Cases: [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
+Cases: [exit-code-vs-dollar-q](/fuck-powershell/cases/exit-codes/exit-code-vs-dollar-q/) · [explorer-exits-one](/fuck-powershell/cases/exit-codes/explorer-exits-one/) · [perl-alarm-raw-wait-status](/fuck-powershell/cases/exit-codes/perl-alarm-raw-wait-status/) · [pwsh-leaks-lastexitcode](/fuck-powershell/cases/exit-codes/pwsh-leaks-lastexitcode/) · [start-process-no-lastexitcode](/fuck-powershell/cases/exit-codes/start-process-no-lastexitcode/) · [start-process-null-exitcode](/fuck-powershell/cases/exit-codes/start-process-null-exitcode/) · [startup-artifact-is-not-a-process](/fuck-powershell/cases/exit-codes/startup-artifact-is-not-a-process/)
 
 ## expression vs command mode
 
@@ -494,6 +524,18 @@ Cases: [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint
 Win32 trims trailing dots/spaces from paths at the API boundary; different runtimes normalize differently, so existence checks disagree.
 
 Cases: [canonicalize-verbatim-path](/fuck-powershell/cases/env-paths/canonicalize-verbatim-path/) · [esm-is-main-file-url](/fuck-powershell/cases/env-paths/esm-is-main-file-url/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [basename-split-slash-only](/fuck-powershell/cases/parsing/basename-split-slash-only/) · [zip-entry-drive-letter-escapes](/fuck-powershell/cases/parsing/zip-entry-drive-letter-escapes/)
+
+## Windows child termination metadata lacks POSIX signal identity
+
+A Windows process termination is represented by an exit code rather than POSIX signal status; a Bun child killed with SIGKILL can therefore report null signalCode and a nonzero exit code.
+
+Cases: [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/)
+
+## Windows forced signal termination
+
+On Windows Node's process kill operation emulates selected signals by terminating the target rather than delivering a catchable POSIX signal to its handler.
+
+Cases: [windows-sigterm-skips-handler](/fuck-powershell/cases/exit-codes/windows-sigterm-skips-handler/)
 
 ## wsl launcher path translation
 
