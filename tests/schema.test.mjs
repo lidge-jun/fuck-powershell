@@ -103,3 +103,28 @@ test("generators carry applicability and evidence, and leave Windows cases as th
   assert.doesNotMatch(winPage, /badge-os|Seen on/);
 });
 
+
+test("evidence sentinel and component versions", t => {
+  const ok = {
+    "linux-systemd-version": 'os: [linux]\nverified_on:\n  - "linux systemd 255 · first-party probe 2026-12-07"\n',
+    "mac-unrecorded": 'os: [macos]\nverified_on:\n  - "macos version-unrecorded · goat-si/goat#4135"\n',
+    "linux-unrecorded-arch": 'os: [linux]\nverified_on:\n  - "linux version-unrecorded x64 · goat-si/goat#4135"\n',
+  };
+  const bad = {
+    "linux-systemd-no-version": ['os: [linux]\nverified_on:\n  - "linux systemd · first-party probe 2026-12-07"\n', /needs a linux version/],
+    "version-and-sentinel": ['os: [macos]\nverified_on:\n  - "macos 26.1 version-unrecorded · first-party probe 2026-12-07"\n', /version-unrecorded with a version/],
+    "junk-fact": ['os: [linux]\nverified_on:\n  - "linux ubuntu 24.04 lidge · first-party probe 2026-12-07"\n', /unrecognized fact lidge/],
+    "ambiguous-fact": ['os: [linux]\nverified_on:\n  - "linux 24.04 · first-party probe 2026-12-07"\n', /unrecognized fact 24\.04/],
+  };
+  const files = {};
+  for (const [id, front] of Object.entries(ok)) files["cases/services/" + id + ".md"] = caseText(id, "services", front);
+  for (const [id, [front]] of Object.entries(bad)) files["cases/services/" + id + ".md"] = caseText(id, "services", front);
+  const r = run(corpus(t, files), "lint-cases.mjs");
+  assert.equal(r.status, 1);
+  for (const id of Object.keys(ok)) assert.doesNotMatch(r.stderr, new RegExp(id + "\\.md:"), r.stderr);
+  for (const [id, [, diagnostic]] of Object.entries(bad)) {
+    const lines = r.stderr.split(/\r?\n/).filter(l => l.includes(id + ".md:"));
+    assert.ok(lines.some(l => diagnostic.test(l)), id + " -> " + lines.join(" | "));
+  }
+});
+

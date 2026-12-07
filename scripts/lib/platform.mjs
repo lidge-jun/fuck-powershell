@@ -140,10 +140,20 @@ export function checkCaseSchema(fm, refs = []) {
     const [first, second] = facts.split(/\s+/);
     if (!os.includes(first)) { errs.push("verified_on '" + entry + "' must start with one of the case's os"); continue; }
     if (second === "not-observed") { covered.set(first, covered.get(first) ?? "not-observed"); continue; }
+    // version-unrecorded is an evidence sentinel (the source saw it but did not record the
+    // version), never a query fact: it is removed before the facts are parsed.
+    const tokens = facts.split(/\s+/);
+    const unrecorded = tokens.includes("version-unrecorded");
     let q;
-    try { q = parsePlatform(facts); } catch (e) { errs.push("verified_on '" + entry + "': " + e.message); continue; }
-    const hasVersion = first === "macos" ? q.macos : first === "windows" ? q.windows : (q.distro?.version || q.kernel);
-    if (!hasVersion) errs.push("verified_on '" + entry + "' needs a " + first + " version" + (first === "linux" ? " (distro with version, or kernel=)" : ""));
+    try { q = parsePlatform(tokens.filter(t => t !== "version-unrecorded").join(" ")); }
+    catch (e) { errs.push("verified_on '" + entry + "': " + e.message); continue; }
+    const junk = [...q.ignored, ...q.features];
+    if (junk.length) errs.push("verified_on '" + entry + "': unrecognized fact " + junk.join(", "));
+    // A Linux entry's version may be the distro release, the kernel, or a component (systemd 255, glibc 2.39).
+    const hasVersion = first === "macos" ? q.macos : first === "windows" ? q.windows
+      : (q.distro?.version || q.kernel || q.init?.version || q.libc?.version);
+    if (unrecorded && hasVersion) errs.push("verified_on '" + entry + "': version-unrecorded with a version");
+    else if (!unrecorded && !hasVersion) errs.push("verified_on '" + entry + "' needs a " + first + " version" + (first === "linux" ? " (distro release, kernel=, or an init/libc version), or version-unrecorded" : " or version-unrecorded"));
     const provErr = checkProvenance(provenance, refs);
     if (provErr) errs.push("verified_on '" + entry + "': " + provErr);
     covered.set(first, "observed");

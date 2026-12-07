@@ -1215,6 +1215,43 @@ for an inner deadline that rejects a healthy child first.
 ---
 
 
+# a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux
+
+Applies: linux
+Seen on: linux version-unrecorded · goat-si/goat#4168
+
+## Symptom
+
+Tests that prove "a tool outside PATH is found in an install folder" pass on macOS and fail on a
+Linux machine: the code under test found the real `gh` before the fake one. OBSERVED in GOAT 2's
+post-merge Linux run of #4148 (two forge tests failed on the Linux host "lidge"; the distro version
+is not recorded).
+
+## Repro
+
+```rust
+// meant to model launchd's PATH, which has no gh
+env.insert("PATH", "/usr/bin:/bin:/usr/sbin:/sbin");
+// on Ubuntu/Debian with the gh package installed, /usr/bin/gh exists: discovery stops there
+```
+
+## Cause
+
+A PATH copied from a service manager is a realistic production value, not an empty one. On many
+Linux machines the distro package installs the very tool under test into `/usr/bin`, so the test's
+"tool is not on PATH" premise is false there. The same risk exists on any OS whose system folders
+hold the tool (INFERRED for macOS and Windows; observed on Linux).
+
+## Workaround
+
+- Give the code under test a PATH that holds no real tools, e.g. a nonexistent folder.
+- Let the fake set its own PATH for the system tools it needs (`PATH=/usr/bin:/bin:$PATH` at the
+  top of a shell fake), so an empty PATH for the code under test does not break the fake.
+
+
+---
+
+
 # A surviving watchdog child can delay Windows OpenSSH channel completion
 
 ## Symptom

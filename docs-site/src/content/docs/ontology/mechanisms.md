@@ -255,6 +255,12 @@ A Windows GUI-subsystem Electron executable used as a CLI can have console outpu
 
 Cases: [electron-gui-cli-missing-console-stdin](/fuck-powershell/cases/streams/electron-gui-cli-missing-console-stdin/)
 
+## electron session permission
+
+In Electron, the renderer's Notification.permission is answered by the session's permission handler. It does not read the OS notification authorization, so it can say granted after the person denied notifications in the OS prompt.
+
+Cases: [electron-notification-permission-not-os](/fuck-powershell/cases/permissions/electron-notification-permission-not-os/) (macos)
+
 ## reparse point written without a print name
 
 A mount-point reparse point stores a substitute name in the NT object namespace and a print name in Win32 form. A buffer built by hand often carries only the substitute name, so the kernel still resolves the link while Win32 path resolution through it yields nothing — and an empty directory is not an error, so every caller reports success.
@@ -428,6 +434,18 @@ Cases: [convertto-json-depth-two](/fuck-powershell/cases/parsing/convertto-json-
 A leading UTF-8 BOM decoded as U+FEFF is not accepted by JSON.parse as JSON whitespace.
 
 Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/)
+
+## launchservices open activates
+
+open (LaunchServices) activates the app it launches unless asked not to (-g), and an app that shows and focuses its first window activates itself as well.
+
+Cases: [open-n-relaunch-takes-focus](/fuck-powershell/cases/processes/open-n-relaunch-takes-focus/) (macos)
+
+## listen event tap tcc
+
+Creating any CGEvent tap, even listen-only and pointer-only, makes WindowServer ask tccd for kTCCServiceListenEvent (Input Monitoring), which prompts when no grant exists. Polling CGEventSource idle times does not prompt.
+
+Cases: [listen-only-event-tap-prompts-input-monitoring](/fuck-powershell/cases/permissions/listen-only-event-tap-prompts-input-monitoring/) (macos)
 
 ## locale preferred encoding is the ANSI codepage
 
@@ -789,6 +807,18 @@ Double-quoted PowerShell strings interpolate $tokens; backslash is not an escape
 
 Cases: [dollar-backslash-vars](/fuck-powershell/cases/args-quoting/dollar-backslash-vars/) · [dq-regex-interpolates](/fuck-powershell/cases/args-quoting/dq-regex-interpolates/) · [prose-as-unknown-flags](/fuck-powershell/cases/args-quoting/prose-as-unknown-flags/)
 
+## syspolicyd first exec check
+
+On first exec syspolicyd assesses the binary file. If the file is replaced or moved within about 0.3 s of the exec, the check cannot read it and the process is killed as a malware rejection.
+
+Cases: [syspolicyd-kills-binary-replaced-after-exec](/fuck-powershell/cases/permissions/syspolicyd-kills-binary-replaced-after-exec/) (macos)
+
+## systemd user bus runtime dir
+
+systemctl --user finds the per-user manager through XDG_RUNTIME_DIR (/run/user/<uid>/bus). A command runner outside a login session (cloud-init, remote exec) has no XDG_RUNTIME_DIR, so systemctl --user fails even when linger keeps the manager running.
+
+Cases: [systemctl-user-needs-runtime-dir](/fuck-powershell/cases/services/systemctl-user-needs-runtime-dir/) (linux)
+
 ## tar drive colon
 
 A tar implementation using host:archive syntax can interpret a Windows drive letter as a remote host.
@@ -812,6 +842,24 @@ Cases: [versioned-task-action-standard-token](/fuck-powershell/cases/env-paths/v
 Windows retains the transmission control block for a closed socket so the endpoint stays unbindable, and its SO_REUSEADDR waives that state by also permitting an active listener to be hijacked, so runtimes refuse to set it and the POSIX escape hatch is unavailable rather than merely ineffective.
 
 Cases: [tcp-tcb-survives-listener](/fuck-powershell/cases/env-paths/tcp-tcb-survives-listener/)
+
+## tcc path identity
+
+A TCC grant for a command-line program is its path plus its code-signing designated requirement. A new build at the same path keeps the grant; a running program is judged at its current path, so renaming its folder is a new identity, and deleting the file makes every request an immediate deny.
+
+Cases: [tcc-grant-follows-binary-path](/fuck-powershell/cases/permissions/tcc-grant-follows-binary-path/) (macos)
+
+## tcc responsible process
+
+TCC attributes a request to the responsible process, normally the app or daemon that started the chain. When that process exits, a surviving child becomes its own responsible process and is judged by its own binary.
+
+Cases: [tcc-orphan-becomes-responsible-process](/fuck-powershell/cases/processes/tcc-orphan-becomes-responsible-process/) (macos)
+
+## test path includes system dirs
+
+A test that sets PATH to a realistic service PATH (/usr/bin:/bin...) to prove a tool is not on PATH still exposes the machine's real tools there; on many Linux hosts the distro package installs the tool into /usr/bin.
+
+Cases: [test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux)
 
 ## test resource outlives file
 
