@@ -13,6 +13,8 @@ refs:
   - https://github.com/lidge-jun/opencodex/commit/618809da1d00ee9c80f7473b83db29cc1729cc55
   - https://github.com/lidge-jun/opencodex/blob/618809da1d00ee9c80f7473b83db29cc1729cc55/devlog/_plan/260827_dev_regression_and_prompt_variants/001_regression_review.md#L110-L119
   - https://github.com/goat-si/goat/commit/bcef18ee742ffc49ec6d3cdda61ff856408f6c3a
+  - https://github.com/goat-si/goat/commit/5e11361a1699ea007bca0fc2aa337819c47abba2
+  - https://github.com/lidge-jun/opencodex/commit/d9849942a58895da9571bcf89e3eaf6d79a6431c
 ontology:
   affects: [env-linux]
   caused_by: [mechanism-sigterm-can-be-ignored]

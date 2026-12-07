@@ -17,6 +17,12 @@ refs:
   - https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L45-L61
   - https://github.com/goat-si/goat/commit/4fe5f08d069898f78c84ec74a533c4bde6949e5d
   - https://github.com/goat-si/goat/blob/45c2046e3b2d1e6ae76e05aa0c04e08644964be2/crates/goat2-engine-api/src/fs_gate.rs#L1-L8
+  - https://github.com/goat-si/goat/commit/44b7372676acee58d8f3d448985050710d078055
+  - https://github.com/goat-si/goat/commit/50b90bb3ba2ec983d657c8b2f6b705a53f525760
+  - https://github.com/goat-si/goat/commit/66f09060b89bed1f9d7661e56c4f9277103afacd
+  - https://github.com/goat-si/goat/commit/c9b04c40a807908df55ebdc152d3fd33999fb78e
+  - https://github.com/goat-si/goat/commit/d39f110dfb30f4d376470375569c3afc0c18e1de
+  - https://github.com/goat-si/goat/commit/dfb11490fdc76791a7452baec314cb1a04687626
 ontology:
   affects: [env-macos]
   manifests_as: [error-tcc-prompt-hang, error-eperm]
