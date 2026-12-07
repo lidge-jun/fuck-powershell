@@ -6,4 +6,4 @@ label: "Numeric exclusive-create flags can fail to create a file in Bun on Windo
 
 ## Definition
 
-The commit attributes the failure to Bun translating the numeric flag combination without the creation bit. The affected version and internal implementation are not established in this lane.
+Bun on Windows was reported to open a numeric O_WRONLY or O_CREAT or O_EXCL flag combination without the create bit, so an exclusive create of a new file fails with ENOENT. The string flag wx is the usual equivalent; affected Bun versions are not recorded.

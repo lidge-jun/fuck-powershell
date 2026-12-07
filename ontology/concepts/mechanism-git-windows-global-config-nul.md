@@ -6,4 +6,4 @@ label: "Git for Windows can reject NUL as the global config file"
 
 ## Definition
 
-The commit reports that Git for Windows rejects the Windows device spelling in this config-path use while its compatibility layer maps `/dev/null` to its null device; it does not identify the exact rejection implementation.
+Git for Windows 2.56 was reported to reject GIT_CONFIG_GLOBAL=NUL with "unable to access NUL: Invalid argument", while /dev/null, which its compatibility layer maps to the null device, works.

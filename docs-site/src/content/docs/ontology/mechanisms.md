@@ -77,7 +77,7 @@ Cases: [bun-npm-placeholder-exit-216](/fuck-powershell/cases/versions/bun-npm-pl
 
 ## Numeric exclusive-create flags can fail to create a file in Bun on Windows
 
-The commit attributes the failure to Bun translating the numeric flag combination without the creation bit. The affected version and internal implementation are not established in this lane.
+Bun on Windows was reported to open a numeric O_WRONLY or O_CREAT or O_EXCL flag combination without the create bit, so an exclusive create of a new file fails with ENOENT. The string flag wx is the usual equivalent; affected Bun versions are not recorded.
 
 Cases: [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/)
 
@@ -299,7 +299,7 @@ Cases: [git-symlink-checkout-plain-file](/fuck-powershell/cases/env-paths/git-sy
 
 ## Git for Windows can reject NUL as the global config file
 
-The commit reports that Git for Windows rejects the Windows device spelling in this config-path use while its compatibility layer maps `/dev/null` to its null device; it does not identify the exact rejection implementation.
+Git for Windows 2.56 was reported to reject GIT_CONFIG_GLOBAL=NUL with "unable to access NUL: Invalid argument", while /dev/null, which its compatibility layer maps to the null device, works.
 
 Cases: [git-windows-global-config-nul](/fuck-powershell/cases/env-paths/git-windows-global-config-nul/)
 
