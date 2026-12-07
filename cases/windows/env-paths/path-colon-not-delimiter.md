@@ -9,6 +9,8 @@ source: first-party
 repro: verified
 refs:
   - https://github.com/lidge-jun/codexclaw/commit/23e2fee29e735a06246846aa2a26605a0022514b
+  - https://github.com/lidge-jun/opencodex/pull/9408
+  - https://github.com/lidge-jun/opencodex/blob/a0a3a59d7c62070f1eb87e09d3fac211bce18e78/tests/providers/claude-cli-hardening.test.ts
 ontology:
   affects: [runtime-node, shell-powershell-51, shell-pwsh-7, env-windows]
   caused_by: [mechanism-path-delimiter]
@@ -45,3 +47,15 @@ PowerShell as \$env:Path = "\$bin:\$env:Path".
 - Sibling traps: splitting on ':' shreds C:\\ entries (node-path-host-
   delimiter) and duplicate Path/PATH casings fight each other
   (env-path-vs-PATH-casing).
+
+## Real-world hit: a simulated POSIX PATH built from Windows temp directories
+
+The mirror form appears in tests that simulate Linux on a Windows runner. OpenCodex's
+`whichFromPath skips directories that share the candidate name on POSIX` case created two
+real temp directories and joined them as `${first}:${second}` for a lookup called with
+`platform: "linux"`. On `windows-latest` both directories start with `C:\`, so splitting
+the simulated PATH on `:` yields `"C"` and `"\Users\..."` fragments and the lookup
+returned nothing (full-matrix CI run 47802784680, windows shard 10/14). A colon-delimited
+list can only carry POSIX paths; PR #9408 (merged as `a0a3a59d7c`) skips that case on
+`win32`. Fake POSIX paths such as `/tmp/a:/tmp/b` would keep it running everywhere
+when the lookup does not need to touch the filesystem.

@@ -539,6 +539,12 @@ A pipeline reports failure after an upstream writer receives SIGPIPE.
 
 [pipefail-early-reader-sigpipe](/fuck-powershell/cases/exit-codes/pipefail-early-reader-sigpipe/) (linux)
 
+## sqlite-busy
+
+SQLite returns SQLITE_BUSY ("database is locked") when a connection cannot obtain a required lock before its busy timeout expires.
+
+[sqlite-busy-timeout-zero-fails-commit](/fuck-powershell/cases/processes/sqlite-busy-timeout-zero-fails-commit/) (macos, linux)
+
 ## sqlite-open
 
 A SQLite database open fails.

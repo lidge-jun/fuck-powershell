@@ -1323,6 +1323,12 @@ INFERRED: process creation must establish the requested working directory before
 
 Cases: [spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux)
 
+## SQLite COMMIT needs EXCLUSIVE
+
+In rollback-journal mode a writing COMMIT escalates to EXCLUSIVE and must wait for every other SHARED lock to drain; the connection's busy_timeout, including 0, governs that wait.
+
+Cases: [sqlite-busy-timeout-zero-fails-commit](/fuck-powershell/cases/processes/sqlite-busy-timeout-zero-fails-commit/) (macos, linux)
+
 ## mechanism-sqlite-nofollow-parent
 
 SQLite no-follow opening rejects a symlink in a database path, including a symlinked parent component.
