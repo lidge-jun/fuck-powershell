@@ -1,0 +1,45 @@
+# 2026-12-07 — Windows mining round (all owner repositories)
+
+Lane FPX mined every Windows landmine fixed in goat-si/goat (all branches),
+lidge-jun/opencodex (+ the LilMGenius fork's own commits), lidge-ai/ima2-gen (+ fork),
+LilMGenius/show-me-the-env (including the absorbed win-hooks history) and LilMGenius/paperthin.
+The completion criterion is the coverage ledger: one disposition row for every candidate
+commit, zero undecided ([coverage.md](coverage.md)).
+
+## Method
+
+1. Inventory ([inventory.sh](inventory.sh)): every ref except refs/pull/*; Windows-only tokens
+   matched in subject, body and diff content, generic tokens (HOME, symlink, BOM, shim...) in
+   subject and body only, plus Windows-ish file paths. PR and issue titles/labels through
+   [gh-listing.sh](gh-listing.sh). Fork-only commits: fork refs minus upstream refs.
+2. Packets ([packets.mjs](packets.mjs)): patch-id dedupe onto the oldest copy, merge/docs/code
+   class, matched diff lines; [chunk.mjs](chunk.mjs) splits them into 200-packet analyst chunks
+   and attaches any disposition an earlier fp round already recorded for the SHA.
+3. Analyst lanes (GPT-6.1 Terra, xhigh) gave every packet NEW / REF / COVERED / REJECT:<reason>.
+   NEW proposals were clustered per mechanism and drafted; every draft was re-read against its
+   diff by the coordinator, and every github citation was checked against the mirror (commit
+   exists, file exists at that SHA, line range inside the file). REJECT rows whose subject reads
+   like a Windows fix got a second, independent verdict.
+4. [build-ledger.mjs](build-ledger.mjs) writes one ledger per source and fails on any undecided row;
+   `bun scripts/check-coverage.mjs <repo> 261207_windows_mining` re-checks each.
+
+## Batches
+
+### Batch 1 — process and signals (8 cases)
+
+| case | evidence |
+|---|---|
+| windows-sigterm-skips-handler | opencodex bf4eb12 (Windows shard 4/9 failed deterministically), ima2-gen ec74c67, 362b9ba; Node docs |
+| killed-child-null-signal | opencodex 3f5530b |
+| start-process-null-exitcode | opencodex d1ccd9f |
+| child-env-missing-systemroot | opencodex 6703aba (Windows CI producer closed without a protocol line) |
+| bun-windows-unref-drain-timer | opencodex 797dec1 (20-minute CI hang), 1ed2d70, bb4c4a4 |
+| bun-windows-deleted-env-stale | opencodex 8ef6ad9 (CI run 37229867142, Bun 1.4.0) |
+| bun-npm-placeholder-exit-216 | opencodex 21aed9f |
+| ancestor-watch-child-churn | opencodex eea1454 |
+
+Dropped after verification: show-me-the-env 2cadda6 ("a killed ssh.exe returns 0 on Windows").
+The pre-fix code read `close`'s code directly; Node reports a child killed on Windows as code
+null plus the signal (libuv terminates it with exit code 1), so the recorded 0 is not explained by
+a Windows behavior the evidence shows. Ledger: REJECT:no-windows-mechanism with that note.
+

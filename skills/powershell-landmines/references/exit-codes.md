@@ -320,6 +320,79 @@ child. As of 2026-12-07 that fix had not landed.
 ---
 
 
+# a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails
+
+## Symptom
+
+A crash-recovery test kills its Bun child at a selected point and expects
+`child.signalCode` to be `SIGKILL`. The Windows branch instead needs to check for
+`null` and a nonzero exit code. A portable test cannot use the POSIX assertion
+unchanged.
+
+OBSERVED in the OpenCodex commit: the author says the Windows report is "a null
+signal and a nonzero exit code". The changed test asserts those values on Windows,
+and asserts `SIGKILL` elsewhere. The fixture writes a point marker and registers
+an exit-handler sentinel; the test checks that only the marker was written.
+These are commit claims and test assertions, not a captured Windows test run.
+
+## Repro
+
+With Bun installed, save this as `kill-test.js` and run `bun kill-test.js` from
+PowerShell. The child writes its marker synchronously before killing itself.
+
+```js
+const childSource = `
+  const { writeSync } = require("node:fs");
+  process.on("exit", () => writeSync(1, "orderly exit"));
+  writeSync(1, "point");
+  process.kill(process.pid, "SIGKILL");
+  throw new Error("kill returned");
+`;
+const child = Bun.spawn([process.execPath, "-e", childSource], {
+  stdout: "pipe", stderr: "inherit",
+});
+const [code, output] = await Promise.all([
+  child.exited, new Response(child.stdout).text(),
+]);
+console.log({ code, signal: child.signalCode, output });
+if (output !== "point") throw new Error("child did not die at the point");
+if (process.platform === "win32") {
+  if (child.signalCode !== null || code === 0) throw new Error("unexpected termination metadata");
+} else if (child.signalCode !== "SIGKILL") {
+  throw new Error("expected SIGKILL");
+}
+```
+
+The project's test expects the Windows result to have a null signal and nonzero
+code; on POSIX it expects `SIGKILL`. The exact nonzero code is not specified.
+
+## Cause
+
+The commit describes the Windows kill as `TerminateProcess`, not POSIX signal
+delivery. INFERRED: a result that exposes a Windows exit code cannot be assumed
+to carry the POSIX signal identity expected by the same Bun test on POSIX. This
+claim is scoped to the operation and runtime tested here, not every Windows
+process API or every termination mode.
+
+## Workaround
+
+Check the platform-specific termination metadata and also prove the child reached
+the intended point without running its orderly-exit handler. A nonzero code alone
+could come from an ordinary error exit; it does not establish abrupt termination.
+Use a synchronous marker and sentinel as in the fixture, and ensure the parent's
+stdout pipe remains open while collecting them.
+
+## Verification note
+
+The cited commit records the expected behavior and test changes, but does not
+itself record a Windows or CI execution result. The standalone reproduction above
+is reconstructed from the fixture and has not been run on Windows in this lane;
+Bun and PowerShell versions are not specified by the evidence.
+
+
+---
+
+
 # perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches
 
 ## Symptom
@@ -653,6 +726,67 @@ and the *result* is invisible.
 ---
 
 
+# a missing Start-Process exit code can turn a failed child into apparent success
+
+## Symptom
+
+OBSERVED in the OpenCodex source comment: Windows PowerShell 5.1's process
+`ExitCode` "can otherwise stay $null after -Wait" and `exit $null` "becomes exit 0
+(false success)". The comment accompanies an elevated `Start-Process` wrapper;
+the commit records no captured failing run. A missing status is distinct from a
+known successful status, even if the wrapper returns zero.
+
+## Repro
+
+This is a diagnostic sketch, not a confirmed reproduction of the null status.
+On Windows PowerShell 5.1, run:
+
+```powershell
+$p = Start-Process -FilePath "$env:ComSpec" -ArgumentList '/c exit /b 7' -Wait -PassThru
+if ($null -eq $p.ExitCode) { 'missing exit status' } else { "exit status: $($p.ExitCode)" }
+```
+
+The child is instructed to exit 7. A result of 7 does not demonstrate the
+reported issue; the conditions that lead to a null value are not established by
+the cited commit. The original wrapper used `-Verb RunAs`, so elevation may also
+matter. This sketch does not request elevation.
+
+## Cause
+
+INFERRED: a wrapper that forwards an absent process status as if it were a
+numeric exit code can report success without confirming the child's result.
+The source comment attributes the missing status to process handle lifetime,
+but neither the diff nor its test establishes why it happens. The test mocks the
+child and checks script text; it does not execute PowerShell or observe a null
+`ExitCode`. The added handle access occurs after `-Wait`, so its effectiveness
+for short-lived processes is also unverified.
+
+## Workaround
+
+Treat an absent `ExitCode` as an error before forwarding it:
+
+```powershell
+if ($null -eq $p.ExitCode) { throw 'Child process exit status unavailable' }
+exit $p.ExitCode
+```
+
+OpenCodex also accesses `$p.Handle` after `-Wait`, but the source does not
+establish that this restores the status. If the exit status is essential,
+validate the complete launch and wait sequence on the target Windows version.
+For launches that do not require `Start-Process`, a direct native invocation and
+`$LASTEXITCODE` is another approach.
+
+## Verification note
+
+The cited commit contains an author comment and a mocked script-string test, not
+an observed Windows failure or a demonstrated reliable trigger. Neither the
+proposed handle explanation nor its effectiveness has been independently
+verified here.
+
+
+---
+
+
 # Windows autostart has no supervisor, so a registered Startup entry reports the service as running when nothing is
 
 ## Symptom
@@ -737,3 +871,41 @@ diagnosable condition on Windows in a way it is not under a supervisor.
 The corpus's other exit-code cases are about a command's own status being lost or
 faked. This one is about a status nobody is tracking at all: there is no process
 supervisor to ask, so any code that assumes one invents an answer.
+
+
+---
+
+
+# Node SIGTERM can terminate a Windows child before its shutdown handler runs
+
+## Symptom
+
+A supervisor sends SIGTERM expecting the child's handler to perform cleanup, but the child exits before it runs. OBSERVED: OpenCodex commit bf4eb120 says its Windows test failed deterministically on shard 4/9 because a replacement that ignored SIGTERM exited on the first signal instead of surviving to SIGKILL escalation. The changed assertion expects SIGTERM on Windows and SIGKILL on POSIX. The ima2-gen commit ec74c67 reports its self-SIGTERM caused teardown to never run; commit 362b9ba skips the external-kill cleanup test on Windows and documents the same handler limitation.
+
+## Repro
+
+The following is a mechanism-based sketch, not the repository test. Save as `signal-demo.cjs` and run `node signal-demo.cjs` on Windows and on a POSIX system:
+
+```js
+const { fork } = require('node:child_process');
+if (process.argv[2] === 'child') {
+  process.on('SIGTERM', () => console.log('handler ran'));
+  process.send('ready');
+  setInterval(() => {}, 1000);
+} else {
+  const child = fork(__filename, ['child']);
+  child.on('message', () => child.kill('SIGTERM'));
+  const deadline = setTimeout(() => child.kill('SIGKILL'), 1500);
+  child.on('exit', (code, signal) => { clearTimeout(deadline); console.log({code, signal}); });
+}
+```
+
+On POSIX the handler can run and the later SIGKILL ends the child. On Windows the first kill forcibly ends it; the handler cannot be relied on to run.
+
+## Cause
+
+Node documents that on Windows the supported kill signals terminate the target forcefully. INFERRED: a protocol that requires asynchronous cleanup cannot use this operation as its graceful request. Console Ctrl+C follows a different path.
+
+## Workaround
+
+For an internal stop, call a shared shutdown coordinator directly, as ima2-gen does. For an external child, send an application-level shutdown request, such as an IPC message, and wait for the child to acknowledge cleanup and exit. Apply a bounded deadline and force termination only if graceful shutdown fails. Test the resulting process exit separately from cleanup completion.
