@@ -87,11 +87,23 @@ In the reported Bun Windows version a deleted process.env key disappears from en
 
 Cases: [bun-windows-deleted-env-stale](/fuck-powershell/cases/env-paths/bun-windows-deleted-env-stale/)
 
+## Bun child inherits a Windows listener handle
+
+On affected Windows Bun versions, a spawned child may inherit a listener handle and keep its port bound after the parent closes its own handle or exits.
+
+Cases: [bun-windows-child-inherits-listener](/fuck-powershell/cases/env-paths/bun-windows-child-inherits-listener/)
+
 ## Bun npm postinstall placeholder
 
 The Bun npm package initially contains a small executable placeholder that its postinstall replaces with the runtime. A concurrent launcher can see the path before the runtime is ready, or the placeholder can persist when scripts do not run.
 
 Cases: [bun-npm-placeholder-exit-216](/fuck-powershell/cases/versions/bun-npm-placeholder-exit-216/)
+
+## Reported Bun Windows child exit status truncation
+
+A Windows child exit status reported by Bun is observed as a smaller number consistent with retaining only its low eight bits; broader version and status coverage is unconfirmed.
+
+Cases: [bun-windows-exit-code-truncation](/fuck-powershell/cases/exit-codes/bun-windows-exit-code-truncation/)
 
 ## Numeric exclusive-create flags can fail to create a file in Bun on Windows
 
@@ -561,6 +573,12 @@ NTFS does not update a file's last-access time on ordinary reads: client SKUs ha
 
 Cases: [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/)
 
+## Windows OpenSSH cmd probe trailing quote
+
+In a reported Windows OpenSSH default-shell configuration, a remote bare cmd probe echoes a trailing quote; the exact server and cmd parsing interaction is not isolated.
+
+Cases: [openssh-cmd-probe-trailing-quote](/fuck-powershell/cases/args-quoting/openssh-cmd-probe-trailing-quote/)
+
 ## OpenSSH config inherited ACL
 
 A Windows SSH config inherits an ACL granting another account write access, and OpenSSH rejects the config when its permission checks find it too permissive.
@@ -710,6 +728,12 @@ Cases: [run-registry-command-260-limit](/fuck-powershell/cases/env-paths/run-reg
 sc.exe can emit a service query failure diagnostic on stdout, so searching only stderr can miss it.
 
 Cases: [sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-stdout/)
+
+## scheduled task default is BelowNormal
+
+Task Scheduler defaults an omitted task priority to 7, corresponding to BelowNormal; under CPU contention a latency-sensitive task may miss deadlines.
+
+Cases: [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
 
 ## scheduler registration visibility delay
 
