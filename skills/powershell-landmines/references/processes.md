@@ -1,4 +1,42 @@
 
+# An inherited file description can keep a flock after close
+
+Applies: linux · macos
+Seen on: linux not-observed · platform not recorded in evidence; macos version-unrecorded · lidge-jun/opencodex#6917
+
+## Symptom
+
+OBSERVED: the PR reports two lock-busy failures in a concurrent spawn stress test without the fix, during verification reported on macOS. The commit attributes the failure to an inherited duplicate; that causal explanation is INFERRED.
+
+## Repro
+
+Not run: acquire flock, fork while holding the file descriptor, close the parent descriptor, and attempt a nonblocking lock through a fresh open while the child retains its copy.
+
+
+```python
+import fcntl, os, time
+f = open('/tmp/flock-example', 'w')
+fcntl.flock(f, fcntl.LOCK_EX)
+if os.fork() == 0:
+    time.sleep(5)
+    os._exit(0)
+f.close()
+g = open('/tmp/flock-example', 'w')
+fcntl.flock(g, fcntl.LOCK_EX | fcntl.LOCK_NB)  # may raise BlockingIOError
+```
+
+## Cause
+
+INFERRED: on Linux flock is associated with the open file description shared across fork; close of one duplicate does not release the lock while another remains.
+
+## Workaround
+
+Explicitly unlock before closing the owning guard as in the fix, and control descriptor inheritance. Unlock changes the shared lock for all duplicates, so use it only when ownership is truly ending.
+
+
+---
+
+
 # A signal-zero permission error does not mean a process has exited
 
 Applies: linux
@@ -19,6 +57,36 @@ INFERRED: signal zero checks existence and permission without delivering a signa
 ## Workaround
 
 Distinguish ESRCH from EPERM and other errors. Preserve an unknown holder unless independent creation identity and namespace evidence prove the record stale; permissions can also prevent that comparison.
+
+
+---
+
+
+# A fixed limit on the Linux TCP table can reject valid listeners
+
+Applies: linux
+Seen on: linux version-unrecorded · lidge-jun/opencodex#8855
+
+## Symptom
+
+OBSERVED in a Linux container using Bun 1.4.4: with about 31,000 sockets and a 4.6 MB TCP table, the old size cap caused listener checks to refuse return leases, surfacing remote_control_unknown. A CI run showed the same error, but the PR explicitly says its cause was not established.
+
+## Repro
+
+Not run: fill a test network namespace with enough TCP entries to exceed the reader’s fixed buffer, then check a known loopback listener.
+
+
+```sh
+wc -c /proc/net/tcp /proc/net/tcp6
+```
+
+## Cause
+
+The table includes entries other than listeners, including TIME_WAIT. INFERRED: its size grows with socket population; overflow was treated as a negative listener result.
+
+## Workaround
+
+Stream both IPv4 and IPv6 tables row by row with bounded per-row memory; inspect all entries so a public listener is not missed. Preserve read errors and deadlines.
 
 
 ---
