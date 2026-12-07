@@ -1,4 +1,54 @@
 
+# container root can lack permission to create a bind mount
+
+Applies: linux
+Seen on: linux not-observed · commit describes a container capability limitation, without a recorded failing run
+
+## Symptom
+
+INFERRED from the commit description: the paperthin commit describes an ubuntu-slim container runner that grants sudo but lacks the capability to mount; its test probes an actual bind mount rather than testing sudo alone.
+
+## Repro
+
+Not rerun here. In a Linux container without the required mount privilege, create two scratch directories and attempt `sudo mount --bind SOURCE TARGET`. An allowed mount must be unmounted afterwards. Container policies differ, so root or sudo alone does not determine the outcome.
+
+## Cause
+
+INFERRED: Linux checks mount privileges and namespace/container policy in addition to the process user ID. Root inside a constrained container can lack the relevant capability.
+
+## Workaround
+
+Probe the actual operation in disposable directories and unmount successful probes. Skip or report the unavailable operation when it fails; where mounts are required, use an appropriately configured environment controlled by the operator.
+
+
+---
+
+
+# an Electron app can fail to start when its Linux sandbox helper lacks its expected permissions
+
+Applies: linux
+Seen on: linux not-observed · commit reports refusal without a recorded failing run
+
+## Symptom
+
+The commit reports Electron refusing to start in an Ubuntu guest and adds setup for a root-owned setuid sandbox helper.
+
+## Repro
+
+Not rerun here. Launch the affected unpackaged Electron build in a Linux guest where its `chrome-sandbox` helper is present but lacks the expected ownership and mode. Available sandbox mechanisms and distribution policies affect the result.
+
+## Cause
+
+INFERRED: in this guest the setuid sandbox path required a root-owned helper with the setuid bit; copying the build without installation did not provide that setup.
+
+## Workaround
+
+Use the distribution's trusted Electron package installation or, where appropriate and authorized, configure the trusted helper with root ownership and mode 4755 as in the cited setup. Setuid has security consequences: use only a trusted, correctly installed helper. Other hosts may support a different sandbox mechanism.
+
+
+---
+
+
 # Electron's Notification.permission says granted even when the person denied notifications in macOS
 
 Applies: macos
@@ -33,6 +83,31 @@ authorization (UNUserNotificationCenter), and Electron's `systemPreferences` has
   notification settings" with a button that opens them.
 - For a real status, read `UNUserNotificationCenter`'s `authorizationStatus` natively from a
   process with the app's bundle identity and pass it over IPC.
+
+
+---
+
+
+# a locked login keychain can stall a headless credential lookup
+
+Applies: macos
+Seen on: macos 27.0 · https://github.com/lidge-jun/opencodex/issues/8161
+
+## Symptom
+
+OBSERVED: an issue reports repeated locked-keychain prompts, 62 security runs and four securityd crash reports on macOS 27.0; it attributes the loop to timed-out lookups blocked on the unlock prompt. A separate investigation could not run an authenticated CLI handshake while its login keychain was locked.
+
+## Repro
+
+Not rerun here. With a locked login keychain and an existing generic-password item requiring unlock, run `security find-generic-password -s SERVICE -w` in a session where no one can answer the unlock prompt. Avoid printing secrets to logs.
+
+## Cause
+
+The issue reports that the lookup waits for the SecurityAgent prompt to be resolved. A synchronous caller can therefore stall. The source also reports that killing a pending lookup can cause securityd to abort and relock the keychain; this is an incident-specific observation, not a guaranteed outcome.
+
+## Workaround
+
+Unlock the keychain in an authorized interactive session. In unattended code, use an asynchronous lookup with a deadline, limit concurrent lookups and back off after timeouts; the cited reader stops waiting without killing the blocked child. Account for a child that may remain alive until the prompt is answered.
 
 
 ---
@@ -77,6 +152,56 @@ is checked but does not prompt.
   `CGEventSource.secondsSinceLastEventType` for the event kinds you need.
 - Polling cannot read the event's source tag and coalesces events between polls; if your logic
   needs per-event detail, ask for Input Monitoring explicitly at a moment the person expects it.
+
+
+---
+
+
+# a Bun standalone executable can be killed by macOS code signature validation
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex@7f8d5380bf
+
+## Symptom
+
+OBSERVED: PR #5559 records a bundled sidecar failing to launch and a crash report showing SIGKILL, Code Signature Invalid, and the CODESIGNING namespace; the signing code describes an "Invalid Page" failure.
+
+## Repro
+
+Not rerun here. Build a standalone executable using `bun build --compile`, prepare it as a macOS sidecar, then launch it. This is conditional on the generated signature and payload; not every build reproduces the failure.
+
+## Cause
+
+INFERRED: a signature that does not cover the final executable contents fails page validation. A separate standalone build script reports that Bun's ad-hoc linker signature does not always cover the embedded payload.
+
+## Workaround
+
+After the final executable mutation, reseal it with `codesign --force --sign - PATH` for a local ad-hoc build. The cited release process subsequently signs with Developer ID; ad-hoc signing alone is not a notarized distribution signature.
+
+
+---
+
+
+# unsigned nested native addons can cause macOS notarization to reject an app
+
+Applies: macos
+Seen on: macos version-unrecorded · lidge-jun/opencodex@11782eedc3
+
+## Symptom
+
+OBSERVED: PR #6271 records a failed preview release notarization run because packaged native keyring addons lacked a Developer ID signature and secure timestamp.
+
+## Repro
+
+Not rerun here. Package a macOS app containing unsigned or ad-hoc signed native Mach-O addons under Resources and submit it for Apple notarization. The precise rejection depends on the actual bundle and signing state.
+
+## Cause
+
+INFERRED: signing the enclosing application does not necessarily sign native code in arbitrary resource locations. Notarization evaluates the nested executable code as well.
+
+## Workaround
+
+Before packaging, sign each native addon with the release Developer ID, hardened runtime and secure timestamp, then verify each signature. Sign and verify the enclosing bundle as part of the normal release pipeline.
 
 
 ---

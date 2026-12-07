@@ -123,6 +123,12 @@ The Bun npm package initially contains a small executable placeholder that its p
 
 Cases: [bun-npm-placeholder-exit-216](/fuck-powershell/cases/versions/bun-npm-placeholder-exit-216/)
 
+## bun payload invalid signature
+
+a Bun standalone executable can be killed by macOS code signature validation
+
+Cases: [macos-bun-standalone-invalid-signature](/fuck-powershell/cases/permissions/macos-bun-standalone-invalid-signature/) (macos)
+
 ## Bun spawnSync finalizer poll drift
 
 A finalizer changes a cached synchronous spawn loop poll count, preventing later child exits from being observed.
@@ -231,6 +237,12 @@ Console-subsystem binaries get a new console at CreateProcess when the parent ha
 
 Cases: [windowstyle-hidden-vs-windowshide](/fuck-powershell/cases/args-quoting/windowstyle-hidden-vs-windowshide/) · [detached-child-console-windows](/fuck-powershell/cases/ci-agents/detached-child-console-windows/) · [scheduled-console-host-allocates-console](/fuck-powershell/cases/ci-agents/scheduled-console-host-allocates-console/)
 
+## container missing mount capability
+
+container root can lack permission to create a bind mount
+
+Cases: [container-root-without-mount-capability](/fuck-powershell/cases/permissions/container-root-without-mount-capability/) (linux)
+
 ## CRLF residue after LF-only splitting
 
 Windows tools end lines with CRLF, so splitting text on LF alone leaves a trailing CR on every line; exact comparisons and anchored patterns then fail against a character that is invisible in editors, diffs, and terminal output.
@@ -296,6 +308,12 @@ Cases: [dynamic-import-needs-file-url](/fuck-powershell/cases/env-paths/dynamic-
 A Windows GUI-subsystem Electron executable used as a CLI can have console output while its standard input descriptor is absent.
 
 Cases: [electron-gui-cli-missing-console-stdin](/fuck-powershell/cases/streams/electron-gui-cli-missing-console-stdin/)
+
+## electron sandbox helper permissions
+
+an Electron app can fail to start when its Linux sandbox helper lacks its expected permissions
+
+Cases: [electron-chrome-sandbox-setuid-root](/fuck-powershell/cases/permissions/electron-chrome-sandbox-setuid-root/) (linux)
 
 ## electron session permission
 
@@ -501,6 +519,12 @@ A leading UTF-8 BOM decoded as U+FEFF is not accepted by JSON.parse as JSON whit
 
 Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/) (windows, macos)
 
+## keychain prompt blocks lookup
+
+a locked login keychain can stall a headless credential lookup
+
+Cases: [keychain-locked-headless](/fuck-powershell/cases/permissions/keychain-locked-headless/) (macos)
+
 ## launchctl domain query ambiguity
 
 A failed domain query may mean the domain is unavailable rather than that a job is absent.
@@ -638,6 +662,12 @@ Cases: [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths
 An inner Windows PowerShell process emits serialized progress to stderr, which passes through a native wrapper into an outer PowerShell error-stream parser; a parsing failure can interrupt pipe draining.
 
 Cases: [encodedcommand-clixml-stderr-pipe](/fuck-powershell/cases/streams/encodedcommand-clixml-stderr-pipe/)
+
+## nested native code signing
+
+unsigned nested native addons can cause macOS notarization to reject an app
+
+Cases: [macos-nested-code-signing](/fuck-powershell/cases/permissions/macos-nested-code-signing/) (macos)
 
 ## no POSIX process group
 
@@ -1052,6 +1082,12 @@ Cases: [test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-
 A test finishes without clearing its deadline or awaiting request/socket teardown, leaving timers or handles active in the shared test process after the file ends.
 
 Cases: [aside-sync-resources-outlive-isolate-file](/fuck-powershell/cases/ci-agents/aside-sync-resources-outlive-isolate-file/)
+
+## typescript output mode
+
+a TypeScript emitted CLI can lose its executable bit and fail through an npm bin link
+
+Cases: [typescript-emitted-cli-loses-executable-bit](/fuck-powershell/cases/versions/typescript-emitted-cli-loses-executable-bit/) (macos)
 
 ## umask filters requested mode
 
