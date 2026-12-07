@@ -1,15 +1,8 @@
 ---
 title: "PS 5.1 turns native stderr into NativeCommandError"
-description: "streams landmine — misleading-error (5.1)"
-sidebar:
-  label: "native stderr errorrecord"
+description: "A native tool that merely writes progress to stderr (git, uv, npm, curl) appears to FAIL under Windows PowerShell 5.1: red NativeCommandError text, or — with $ErrorActionPreference = 'Stop' — the whole script terminates…"
+fp: {"id":"native-stderr-errorrecord","category":"streams","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","ci"],"source":"third-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-uv","label":"uv"},{"id":"command-git","label":"git"},{"id":"command-npm","label":"npm"},{"id":"command-curl","label":"curl"}],"failsAs":[{"id":"error-nativecommanderror","label":"nativecommanderror"}],"mechanisms":[{"id":"mechanism-stream-wrapping","label":"stream wrapping"}],"fixes":[{"id":"workaround-continue-eap","label":"continue eap"},{"id":"workaround-lastexitcode-gate","label":"lastexitcode gate"}],"unsafe":[],"refs":[{"url":"https://github.com/dqfront/NousResearch-hermes-agent/commit/ec1714e71f90691e1cf412796e9a4b4ba0d934f4","label":"dqfront/NousResearch-hermes-agent@ec1714e71f"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/8c72d7568d0facf692b8adfa1429aa083c703ee3","label":"lidge-jun/cli-jaw@8c72d7568d"},{"url":"https://github.com/lidge-jun/cli-jaw/blob/main/scripts/install.ps1","label":"lidge-jun/cli-jaw: scripts/install.ps1"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/61a6dd2ebc6a6b9865867d8cf596f93d72171905","label":"lidge-ai/ima2-gen@61a6dd2ebc"}],"summary":"A native tool that merely writes progress to stderr (git, uv, npm, curl) appears to FAIL under Windows PowerShell 5.1: red NativeCommandError text, or — with $ErrorActionPreference = 'Stop' — the whole script terminates…","fixAnchor":"workaround","src":"cases/windows/streams/native-stderr-errorrecord.md","related":[{"id":"out-string-multiplies-stderr","category":"streams","title":"Out-String turns one stderr line into eight and injects your own script text into the log","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#stream-wrapping">stream-wrapping</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">NATIVECOMMANDERROR</span></div><div class="row"><span class="k">Mechanism</span><span class="v">stream wrapping</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">continue eap</span></span></div></div>
 
 ## Symptom
 
@@ -43,9 +36,9 @@ PowerShell 7.2+ no longer wraps native stderr this way.
   `$LASTEXITCODE`.
 - The cli-jaw installer documents this exact hazard in its 5.1-safe install path.
 
-## Refs
+## Sources
 
-- <https://github.com/dqfront/NousResearch-hermes-agent/commit/ec1714e71f90691e1cf412796e9a4b4ba0d934f4>
-- <https://github.com/lidge-jun/cli-jaw/commit/8c72d7568d0facf692b8adfa1429aa083c703ee3>
-- <https://github.com/lidge-jun/cli-jaw/blob/main/scripts/install.ps1>
-- <https://github.com/lidge-ai/ima2-gen/commit/61a6dd2ebc6a6b9865867d8cf596f93d72171905>
+- [dqfront/NousResearch-hermes-agent@ec1714e71f](https://github.com/dqfront/NousResearch-hermes-agent/commit/ec1714e71f90691e1cf412796e9a4b4ba0d934f4)
+- [lidge-jun/cli-jaw@8c72d7568d](https://github.com/lidge-jun/cli-jaw/commit/8c72d7568d0facf692b8adfa1429aa083c703ee3)
+- [lidge-jun/cli-jaw: scripts/install.ps1](https://github.com/lidge-jun/cli-jaw/blob/main/scripts/install.ps1)
+- [lidge-ai/ima2-gen@61a6dd2ebc](https://github.com/lidge-ai/ima2-gen/commit/61a6dd2ebc6a6b9865867d8cf596f93d72171905)

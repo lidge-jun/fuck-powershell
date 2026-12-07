@@ -1,15 +1,8 @@
 ---
 title: "A scheduled task stays queued when the machine is on battery power"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "scheduled task battery defaults"
+description: "An unattended task is registered and a start is requested, but no output appears. The task remains Queued instead of running. This can happen inside a VM even when the guest has no physical battery."
+fp: {"id":"scheduled-task-battery-defaults","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[],"mechanisms":[{"id":"mechanism-task-battery-conditions","label":"task battery conditions"}],"fixes":[{"id":"workaround-task-allow-battery","label":"task allow battery"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/4b47416042319f5c0e736930b7f3309e1b110d9f","label":"LilMGenius/show-me-the-env@4b47416042"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/4b47416042319f5c0e736930b7f3309e1b110d9f/test/cases/personal-migration.mjs#L81-L85","label":"LilMGenius/show-me-the-env: test/cases/personal-migration.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/bc9beaafb25555f443c5a786ffff367dd0b746a4","label":"LilMGenius/show-me-the-env@bc9beaafb2"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/bc9beaafb25555f443c5a786ffff367dd0b746a4/test/helpers/lab.mjs#L59-L66","label":"LilMGenius/show-me-the-env: test/helpers/lab.mjs"},{"url":"https://github.com/LilMGenius/ima2-gen/commit/9a74570eb4d43c6d353a862550eebca344282636","label":"LilMGenius/ima2-gen@9a74570eb4"},{"url":"https://github.com/LilMGenius/ima2-gen/blob/9a74570eb4d43c6d353a862550eebca344282636/bin/lib/serviceTemplates.ts#L123-L140","label":"LilMGenius/ima2-gen: bin/lib/serviceTemplates.ts"}],"summary":"An unattended task is registered and a start is requested, but no output appears. The task remains Queued instead of running. This can happen inside a VM even when the guest has no physical battery.","fixAnchor":"workaround","src":"cases/windows/ci-agents/scheduled-task-battery-defaults.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#task-battery-conditions">task-battery-conditions</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">task battery conditions</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">task allow battery</span></span></div></div>
 
 ## Symptom
 
@@ -85,11 +78,11 @@ start request as proof of execution.
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/4b47416042319f5c0e736930b7f3309e1b110d9f>
-- <https://github.com/LilMGenius/show-me-the-env/blob/4b47416042319f5c0e736930b7f3309e1b110d9f/test/cases/personal-migration.mjs#L81-L85>
-- <https://github.com/LilMGenius/show-me-the-env/commit/bc9beaafb25555f443c5a786ffff367dd0b746a4>
-- <https://github.com/LilMGenius/show-me-the-env/blob/bc9beaafb25555f443c5a786ffff367dd0b746a4/test/helpers/lab.mjs#L59-L66>
-- <https://github.com/LilMGenius/ima2-gen/commit/9a74570eb4d43c6d353a862550eebca344282636>
-- <https://github.com/LilMGenius/ima2-gen/blob/9a74570eb4d43c6d353a862550eebca344282636/bin/lib/serviceTemplates.ts#L123-L140>
+- [LilMGenius/show-me-the-env@4b47416042](https://github.com/LilMGenius/show-me-the-env/commit/4b47416042319f5c0e736930b7f3309e1b110d9f)
+- [LilMGenius/show-me-the-env: test/cases/personal-migration.mjs](https://github.com/LilMGenius/show-me-the-env/blob/4b47416042319f5c0e736930b7f3309e1b110d9f/test/cases/personal-migration.mjs#L81-L85)
+- [LilMGenius/show-me-the-env@bc9beaafb2](https://github.com/LilMGenius/show-me-the-env/commit/bc9beaafb25555f443c5a786ffff367dd0b746a4)
+- [LilMGenius/show-me-the-env: test/helpers/lab.mjs](https://github.com/LilMGenius/show-me-the-env/blob/bc9beaafb25555f443c5a786ffff367dd0b746a4/test/helpers/lab.mjs#L59-L66)
+- [LilMGenius/ima2-gen@9a74570eb4](https://github.com/LilMGenius/ima2-gen/commit/9a74570eb4d43c6d353a862550eebca344282636)
+- [LilMGenius/ima2-gen: bin/lib/serviceTemplates.ts](https://github.com/LilMGenius/ima2-gen/blob/9a74570eb4d43c6d353a862550eebca344282636/bin/lib/serviceTemplates.ts#L123-L140)

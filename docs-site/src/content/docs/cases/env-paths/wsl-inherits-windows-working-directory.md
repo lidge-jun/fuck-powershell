@@ -1,15 +1,8 @@
 ---
 title: "WSL inherits the Windows launcher's working directory"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "wsl inherits windows working directory"
+description: "OBSERVED: a GOAT source comment says that WSL otherwise inherits the Windows-mounted desktop working directory; the change adds --cd ~ to the launcher arguments. The cited change does not record an actual failure or…"
+fp: {"id":"wsl-inherits-windows-working-directory","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-wsl-inherited-working-directory","label":"wsl inherited working directory"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/6ce5f3145e640758aab2486a0795ce6a5feddd49","label":"goat-si/goat@6ce5f3145e"},{"url":"https://github.com/goat-si/goat/blob/6ce5f3145e640758aab2486a0795ce6a5feddd49/apps/desktop/src/backend/DesktopBackendConfiguration.ts#L765-L786","label":"goat-si/goat: apps/desktop/src/backend/DesktopBackendConfiguration.ts"},{"url":"https://learn.microsoft.com/en-us/windows/wsl/basic-commands","label":"learn.microsoft.com/en-us/windows/wsl/basic-commands"}],"summary":"OBSERVED: a GOAT source comment says that WSL otherwise inherits the Windows-mounted desktop working directory; the change adds --cd ~ to the launcher arguments. The cited change does not record an actual failure or…","fixAnchor":"workaround","src":"cases/windows/env-paths/wsl-inherits-windows-working-directory.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#wsl-inherited-working-directory">wsl-inherited-working-directory</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">wsl inherited working directory</span></div></div>
 
 ## Symptom
 
@@ -41,8 +34,8 @@ Pass `--cd '~'` to `wsl.exe` when the Linux user's home is intended, as in the c
 
 The source comment and argument change are historical evidence, not a recorded Windows reproduction. The commands above have not been run on Windows in this lane.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/6ce5f3145e640758aab2486a0795ce6a5feddd49>
-- <https://github.com/goat-si/goat/blob/6ce5f3145e640758aab2486a0795ce6a5feddd49/apps/desktop/src/backend/DesktopBackendConfiguration.ts#L765-L786>
-- <https://learn.microsoft.com/en-us/windows/wsl/basic-commands>
+- [goat-si/goat@6ce5f3145e](https://github.com/goat-si/goat/commit/6ce5f3145e640758aab2486a0795ce6a5feddd49)
+- [goat-si/goat: apps/desktop/src/backend/DesktopBackendConfiguration.ts](https://github.com/goat-si/goat/blob/6ce5f3145e640758aab2486a0795ce6a5feddd49/apps/desktop/src/backend/DesktopBackendConfiguration.ts#L765-L786)
+- [learn.microsoft.com/en-us/windows/wsl/basic-commands](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)

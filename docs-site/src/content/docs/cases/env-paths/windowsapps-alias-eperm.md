@@ -1,15 +1,8 @@
 ---
 title: "a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "windowsapps alias EPERM"
+description: "A tool installed from the Microsoft Store (or any app that ships an execution alias) is on PATH, and spawning it fails with EPERM — not ENOENT. cmd.exe says \"Access is denied.\" Running the same name interactively works…"
+fp: {"id":"windowsapps-alias-eperm","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-appexeclink","label":"appexeclink"}],"fixes":[{"id":"workaround-skip-windowsapps","label":"skip windowsapps"},{"id":"workaround-comspec-dispatch","label":"comspec dispatch"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/2","label":"lidge-jun/fuck-powershell#2"}],"summary":"A tool installed from the Microsoft Store (or any app that ships an execution alias) is on PATH, and spawning it fails with EPERM — not ENOENT. cmd.exe says \"Access is denied.\" Running the same name interactively works…","fixAnchor":"workaround","src":"cases/windows/env-paths/windowsapps-alias-eperm.md","related":[{"id":"git-merge-driver-sh-escapes","category":"args-quoting","title":"git hands merge.<name>.driver to sh, which eats the backslashes, and the driver that never ran looks like a conflict","os":["windows"]},{"id":"tcc-orphan-becomes-responsible-process","category":"processes","title":"a macOS child whose parent exits loses the parent's privacy grants and prompts or is denied on its own","os":["macos"]},{"id":"tcc-grant-follows-binary-path","category":"permissions","title":"a macOS privacy grant belongs to the binary's path, so an update that renames the folder prompts again and blocks","os":["macos"]},{"id":"readonly-destination-blocks-atomic-replace","category":"env-paths","title":"A read-only destination can block an atomic replacement on Windows","os":["windows"]},{"id":"file-symlink-needs-privilege","category":"env-paths","title":"Creating a Windows file symlink can require a privilege or Developer Mode","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#appexeclink">appexeclink</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, cmd, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">appexeclink</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">skip windowsapps</span></span></div></div>
 
 ## Symptom
 
@@ -77,6 +70,6 @@ because the failure was in a *verification* step the tool rolled back a write th
 had actually succeeded.
 Fix: https://github.com/lidge-jun/codexclaw/commit/071eb40
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/2>
+- [lidge-jun/fuck-powershell#2](https://github.com/lidge-jun/fuck-powershell/issues/2)

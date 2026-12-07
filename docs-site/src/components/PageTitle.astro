@@ -1,0 +1,9 @@
+---
+// Starlight override: case pages get a breadcrumb and a fact block under the title.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+import CaseHeader from "./CaseHeader.astro";
+const { entry } = Astro.locals.starlightRoute;
+const fp = entry.data.fp;
+---
+{fp ? <CaseHeader fp={fp as any} title={entry.data.title} /> : <Default />}
+

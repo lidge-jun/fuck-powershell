@@ -100,12 +100,20 @@ test("generators carry applicability and evidence, and leave Windows cases as th
   const sync = run(root, "sync-cases.mjs");
   assert.equal(sync.status, 0, sync.stderr);
   const page = readFileSync(join(root, "docs-site", "src", "content", "docs", "cases", "permissions", "good-mac.md"), "utf8");
-  assert.match(page, /<span class="badge badge-os">macos<\/span>/);
-  assert.match(page, /Seen on<\/span><span class="v">macos 26\.1 arm64 · goat-si\/goat#4135/);
-  assert.match(page, /description: "permissions landmine — silent \(macos >=15\)"/);
+  // The site renders case facts from one "fp" frontmatter object (JSON on one line).
+  const fpOf = (text) => JSON.parse(text.match(/^fp: (.*)$/m)[1]);
+  const macFp = fpOf(page);
+  assert.deepEqual(macFp.os, ["macos"]);
+  assert.equal(macFp.appliesSummary, "macos >=15");
+  assert.deepEqual(macFp.verifiedOn, ["macos 26.1 arm64 · goat-si/goat#4135"]);
+  assert.equal(macFp.versions, null);
+  assert.equal(macFp.src, "cases/macos/permissions/good-mac.md");
   const winPage = readFileSync(join(root, "docs-site", "src", "content", "docs", "cases", "aliases", "good-win.md"), "utf8");
-  assert.match(winPage, /badge-version">both</);
-  assert.doesNotMatch(winPage, /badge-os|Seen on/);
+  const winFp = fpOf(winPage);
+  assert.deepEqual(winFp.os, ["windows"]);
+  assert.equal(winFp.versions, "both");
+  assert.equal(winFp.appliesSummary, "");
+  assert.deepEqual(winFp.verifiedOn, []);
 });
 
 

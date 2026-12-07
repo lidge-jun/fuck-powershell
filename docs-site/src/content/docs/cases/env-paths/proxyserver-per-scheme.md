@@ -1,15 +1,8 @@
 ---
 title: "A Windows proxy setting can name different servers for HTTP and HTTPS"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "proxyserver per scheme"
+description: "INFERRED: A program that translates a Windows static system proxy into proxy environment variables may route HTTP requests through the HTTPS destination's proxy, or apply a proxy to a scheme that had no entry. Whether…"
+fp: {"id":"proxyserver-per-scheme","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-proxyserver-scheme-collapse","label":"proxyserver scheme collapse"}],"fixes":[{"id":"workaround-preserve-proxy-scheme","label":"preserve proxy scheme"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/d035cd698d4de7b4dd744781bc385f4f738a44a9","label":"lidge-jun/opencodex@d035cd698d"},{"url":"https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/src/lib/windows-system-proxy.ts#L64-L85","label":"lidge-jun/opencodex: src/lib/windows-system-proxy.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/tests/server/proxy-env.test.ts#L317-L323","label":"lidge-jun/opencodex: tests/server/proxy-env.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/tests/server/proxy-env.test.ts#L346-L364","label":"lidge-jun/opencodex: tests/server/proxy-env.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/src/config/proxy-env.ts#L136-L153","label":"lidge-jun/opencodex: src/config/proxy-env.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/bf3196b4692e726e98db27715fd9e6fdabf97b1d/src/lib/windows-system-proxy.ts#L64-L80","label":"lidge-jun/opencodex: src/lib/windows-system-proxy.ts"}],"summary":"INFERRED: A program that translates a Windows static system proxy into proxy environment variables may route HTTP requests through the HTTPS destination's proxy, or apply a proxy to a scheme that had no entry. Whether…","fixAnchor":"workaround","src":"cases/windows/env-paths/proxyserver-per-scheme.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#proxyserver-scheme-collapse">proxyserver-scheme-collapse</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">proxyserver scheme collapse</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">preserve proxy scheme</span></span></div></div>
 
 ## Symptom
 
@@ -43,11 +36,11 @@ Parse the assignments separately and set each corresponding variable only when i
 
 Historical: the cited test exercises an injected value and expected mapping, not a documented live Windows proxy or network run. The standalone example illustrates the data loss; it has not been verified on a Windows host for this draft.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/d035cd698d4de7b4dd744781bc385f4f738a44a9>
-- <https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/src/lib/windows-system-proxy.ts#L64-L85>
-- <https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/tests/server/proxy-env.test.ts#L317-L323>
-- <https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/tests/server/proxy-env.test.ts#L346-L364>
-- <https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/src/config/proxy-env.ts#L136-L153>
-- <https://github.com/lidge-jun/opencodex/blob/bf3196b4692e726e98db27715fd9e6fdabf97b1d/src/lib/windows-system-proxy.ts#L64-L80>
+- [lidge-jun/opencodex@d035cd698d](https://github.com/lidge-jun/opencodex/commit/d035cd698d4de7b4dd744781bc385f4f738a44a9)
+- [lidge-jun/opencodex: src/lib/windows-system-proxy.ts](https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/src/lib/windows-system-proxy.ts#L64-L85)
+- [lidge-jun/opencodex: tests/server/proxy-env.test.ts](https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/tests/server/proxy-env.test.ts#L317-L323)
+- [lidge-jun/opencodex: tests/server/proxy-env.test.ts](https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/tests/server/proxy-env.test.ts#L346-L364)
+- [lidge-jun/opencodex: src/config/proxy-env.ts](https://github.com/lidge-jun/opencodex/blob/d035cd698d4de7b4dd744781bc385f4f738a44a9/src/config/proxy-env.ts#L136-L153)
+- [lidge-jun/opencodex: src/lib/windows-system-proxy.ts](https://github.com/lidge-jun/opencodex/blob/bf3196b4692e726e98db27715fd9e6fdabf97b1d/src/lib/windows-system-proxy.ts#L64-L80)

@@ -1,15 +1,8 @@
 ---
 title: "WSL drive mounts can use a custom automount root"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "wsl custom automount root"
+description: "OBSERVED: the cited test classifies /custom/c as Windows interop under a custom root and /mnt/c as not matching it; it uses simulated inputs rather than a live WSL run."
+fp: {"id":"wsl-custom-automount-root","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-wsl-custom-automount","label":"wsl custom automount"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/1330dd6a5acb606168faa8c8618ca966cdec072d","label":"lidge-jun/opencodex@1330dd6a5a"},{"url":"https://github.com/lidge-jun/opencodex/blob/1330dd6a5acb606168faa8c8618ca966cdec072d/tests/codex-home-wsl.test.ts#L5-L25","label":"lidge-jun/opencodex: tests/codex-home-wsl.test.ts"},{"url":"https://github.com/goat-si/goat/commit/16d164cb2c219366c5c63df73a2726d173f85b91","label":"goat-si/goat@16d164cb2c"},{"url":"https://github.com/goat-si/goat/blob/16d164cb2c219366c5c63df73a2726d173f85b91/apps/desktop/src/wsl/DesktopWslEnvironment.ts#L674-L689","label":"goat-si/goat: apps/desktop/src/wsl/DesktopWslEnvironment.ts"},{"url":"https://github.com/goat-si/goat/blob/16d164cb2c219366c5c63df73a2726d173f85b91/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts#L579-L602","label":"goat-si/goat: apps/desktop/src/wsl/DesktopWslEnvironment.test.ts"},{"url":"https://github.com/goat-si/goat/commit/5bd96a4a220d7774e23bbf3711467e3cca67f47c","label":"goat-si/goat@5bd96a4a22"},{"url":"https://github.com/goat-si/goat/blob/5bd96a4a220d7774e23bbf3711467e3cca67f47c/apps/server/src/process/wslFileManagerPath.ts#L8-L17","label":"goat-si/goat: apps/server/src/process/wslFileManagerPath.ts"},{"url":"https://github.com/goat-si/goat/blob/5bd96a4a220d7774e23bbf3711467e3cca67f47c/apps/server/src/process/externalLauncher.wsl.test.ts#L21-L49","label":"goat-si/goat: apps/server/src/process/externalLauncher.wsl.test.ts"},{"url":"https://learn.microsoft.com/en-us/windows/wsl/wsl-config","label":"learn.microsoft.com/en-us/windows/wsl/wsl-config"}],"summary":"OBSERVED: the cited test classifies /custom/c as Windows interop under a custom root and /mnt/c as not matching it; it uses simulated inputs rather than a live WSL run.","fixAnchor":"workaround","src":"cases/windows/env-paths/wsl-custom-automount-root.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#wsl-custom-automount">wsl-custom-automount</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">wsl custom automount</span></div></div>
 
 ## Symptom
 
@@ -33,14 +26,14 @@ OBSERVED: GOAT's source describes a distro with `[automount] enabled=false` wher
 
 The cited evidence does not establish an observed failure on Windows or Windows CI. The standalone reproduction is a mechanism sketch and has not been run on Windows in this lane.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/1330dd6a5acb606168faa8c8618ca966cdec072d>
-- <https://github.com/lidge-jun/opencodex/blob/1330dd6a5acb606168faa8c8618ca966cdec072d/tests/codex-home-wsl.test.ts#L5-L25>
-- <https://github.com/goat-si/goat/commit/16d164cb2c219366c5c63df73a2726d173f85b91>
-- <https://github.com/goat-si/goat/blob/16d164cb2c219366c5c63df73a2726d173f85b91/apps/desktop/src/wsl/DesktopWslEnvironment.ts#L674-L689>
-- <https://github.com/goat-si/goat/blob/16d164cb2c219366c5c63df73a2726d173f85b91/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts#L579-L602>
-- <https://github.com/goat-si/goat/commit/5bd96a4a220d7774e23bbf3711467e3cca67f47c>
-- <https://github.com/goat-si/goat/blob/5bd96a4a220d7774e23bbf3711467e3cca67f47c/apps/server/src/process/wslFileManagerPath.ts#L8-L17>
-- <https://github.com/goat-si/goat/blob/5bd96a4a220d7774e23bbf3711467e3cca67f47c/apps/server/src/process/externalLauncher.wsl.test.ts#L21-L49>
-- <https://learn.microsoft.com/en-us/windows/wsl/wsl-config>
+- [lidge-jun/opencodex@1330dd6a5a](https://github.com/lidge-jun/opencodex/commit/1330dd6a5acb606168faa8c8618ca966cdec072d)
+- [lidge-jun/opencodex: tests/codex-home-wsl.test.ts](https://github.com/lidge-jun/opencodex/blob/1330dd6a5acb606168faa8c8618ca966cdec072d/tests/codex-home-wsl.test.ts#L5-L25)
+- [goat-si/goat@16d164cb2c](https://github.com/goat-si/goat/commit/16d164cb2c219366c5c63df73a2726d173f85b91)
+- [goat-si/goat: apps/desktop/src/wsl/DesktopWslEnvironment.ts](https://github.com/goat-si/goat/blob/16d164cb2c219366c5c63df73a2726d173f85b91/apps/desktop/src/wsl/DesktopWslEnvironment.ts#L674-L689)
+- [goat-si/goat: apps/desktop/src/wsl/DesktopWslEnvironment.test.ts](https://github.com/goat-si/goat/blob/16d164cb2c219366c5c63df73a2726d173f85b91/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts#L579-L602)
+- [goat-si/goat@5bd96a4a22](https://github.com/goat-si/goat/commit/5bd96a4a220d7774e23bbf3711467e3cca67f47c)
+- [goat-si/goat: apps/server/src/process/wslFileManagerPath.ts](https://github.com/goat-si/goat/blob/5bd96a4a220d7774e23bbf3711467e3cca67f47c/apps/server/src/process/wslFileManagerPath.ts#L8-L17)
+- [goat-si/goat: apps/server/src/process/externalLauncher.wsl.test.ts](https://github.com/goat-si/goat/blob/5bd96a4a220d7774e23bbf3711467e3cca67f47c/apps/server/src/process/externalLauncher.wsl.test.ts#L21-L49)
+- [learn.microsoft.com/en-us/windows/wsl/wsl-config](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)

@@ -1,15 +1,8 @@
 ---
 title: "building a file URL with a URL library percent-encodes the backslashes, so the database that exists cannot be opened"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "file url encodes backslash"
+description: "A connection string built from a real path fails on Windows and only on Windows. SQLite says the file is missing; the file is right there."
+fp: {"id":"file-url-encodes-backslash","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-python","label":"python"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-separator-as-url-data","label":"separator as url data"}],"fixes":[{"id":"workaround-normalize-before-url","label":"normalize before url"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/38","label":"lidge-jun/fuck-powershell#38"},{"url":"https://github.com/lidge-jun/opencodex/commit/753c3231ad196b8499866feae8ccd7811177246c","label":"lidge-jun/opencodex@753c3231ad"}],"summary":"A connection string built from a real path fails on Windows and only on Windows. SQLite says the file is missing; the file is right there.","fixAnchor":"workaround","src":"cases/windows/env-paths/file-url-encodes-backslash.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"msys-path-to-native-process","category":"env-paths","title":"A shell drive path passed as data is not a native Windows path","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#separator-as-url-data">separator-as-url-data</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, python</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">separator as url data</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">normalize before url</span></span></div></div>
 
 ## Symptom
 
@@ -111,7 +104,7 @@ a loader refuses a path outright because the drive letter reads as a protocol.
 This is the quiet version, and a different mechanism underneath: nothing is
 refused, the conversion succeeds, and the separators simply become data.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/38>
-- <https://github.com/lidge-jun/opencodex/commit/753c3231ad196b8499866feae8ccd7811177246c>
+- [lidge-jun/fuck-powershell#38](https://github.com/lidge-jun/fuck-powershell/issues/38)
+- [lidge-jun/opencodex@753c3231ad](https://github.com/lidge-jun/opencodex/commit/753c3231ad196b8499866feae8ccd7811177246c)

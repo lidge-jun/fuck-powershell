@@ -1,15 +1,8 @@
 ---
 title: "every Windows dispatcher accepts your .sh and exits 0 without running it, because Git for Windows registered the extension and gave it nothing to do"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "dot sh association exits zero"
+description: "A config, a hook, a task or an npm script points at something.sh. It never runs. There is no error. The exit code is 0. Whatever launched it records success, and any check that asserts \"the step completed\" passes."
+fp: {"id":"dot-sh-association-exits-zero","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-eftype","label":"eftype"}],"mechanisms":[{"id":"mechanism-inert-file-association","label":"inert file association"}],"fixes":[{"id":"workaround-dispatch-by-declared-interpreter","label":"dispatch by declared interpreter"},{"id":"workaround-absolute-spawn","label":"absolute spawn"}],"unsafe":[{"id":"workaround-rely-on-file-association","label":"rely on file association"}],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9","label":"LilMGenius/win-hooks@30cdcb6dc2"}],"summary":"A config, a hook, a task or an npm script points at something.sh. It never runs. There is no error. The exit code is 0. Whatever launched it records success, and any check that asserts \"the step completed\" passes.","fixAnchor":"workaround","src":"cases/windows/env-paths/dot-sh-association-exits-zero.md","related":[{"id":"get-command-where-disagree","category":"aliases","title":"Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#inert-file-association">inert-file-association</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, powershell 51, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">EFTYPE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">inert file association</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">dispatch by declared interpreter</span></span></div></div>
 
 ## Symptom
 
@@ -103,7 +96,7 @@ Here nobody chose an interpreter and nothing ran.
 
 Same family, three different outcomes: loud refusal, loud mis-execution, and silence.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9>
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@30cdcb6dc2](https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9)

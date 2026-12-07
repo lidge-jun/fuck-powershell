@@ -1,15 +1,8 @@
 ---
 title: "a scheduled task whose action names a versioned folder must be rewritten on every update, and a standard-token updater cannot rewrite a task registered elevated"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "versioned task action standard token"
+description: "An updater downloads and verifies the new release, stages it, tries to point the service's scheduled task at the new version, and then rolls back. The only signal is that Task Scheduler \"returned exit 1\". The old…"
+fp: {"id":"versioned-task-action-standard-token","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[{"id":"error-access-denied","label":"access denied"}],"mechanisms":[{"id":"mechanism-task-dacl-elevated-registration","label":"task dacl elevated registration"}],"fixes":[{"id":"workaround-stable-task-action","label":"stable task action"},{"id":"workaround-task-sddl-for-owner","label":"task sddl for owner"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4158","label":"goat-si/goat#4158"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L20","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L26","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md"},{"url":"https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/backlog/P1.md#L9-L11","label":"goat-si/goat: docs/backlog/P1.md"},{"url":"https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452","label":"goat-si/goat: crates/goat2-host-service/src/service/windows.rs"},{"url":"https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition","label":"learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition"},{"url":"https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks","label":"learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks"}],"summary":"An updater downloads and verifies the new release, stages it, tries to point the service's scheduled task at the new version, and then rolls back. The only signal is that Task Scheduler \"returned exit 1\". The old…","fixAnchor":"workaround","src":"cases/windows/env-paths/versioned-task-action-standard-token.md","related":[{"id":"read-sharing-violation-during-replace","category":"env-paths","title":"A reader can be denied while a Windows file is being replaced","os":["windows"]},{"id":"rust-append-handle-cannot-truncate","category":"env-paths","title":"A Rust append handle cannot truncate a file on Windows","os":["windows"]},{"id":"windows-unix-socket-lstat-eacces","category":"env-paths","title":"A working Windows Unix socket can be listed while lstat denies access","os":["windows"]},{"id":"schtasks-unscoped-logon-trigger","category":"ci-agents","title":"an unscoped logon trigger can make standard-user task registration fail","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#task-dacl-elevated-registration">task-dacl-elevated-registration</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">ACCESS DENIED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">task dacl elevated registration</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">stable task action</span></span></div></div>
 
 ## Symptom
 
@@ -79,12 +72,12 @@ PR #4158 (merged) recorded this failure as a P1 backlog entry. As of 2026-12-07 
 for the task action has landed, so this case records the failure and the direction,
 not a landed patch.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4158>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L20>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L26>
-- <https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/backlog/P1.md#L9-L11>
-- <https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452>
-- <https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition>
-- <https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks>
+- [goat-si/goat#4158](https://github.com/goat-si/goat/pull/4158)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L20)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-nightly-followup.md](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/design/devlog/2026-12-07-windows-nightly-followup.md#L26)
+- [goat-si/goat: docs/backlog/P1.md](https://github.com/goat-si/goat/blob/e10fda6b05cd5d76d538269ce6b3c349b5f94e50/docs/backlog/P1.md#L9-L11)
+- [goat-si/goat: crates/goat2-host-service/src/service/windows.rs](https://github.com/goat-si/goat/blob/f93e4bf68e82188b99b0587a10981b5e363a19ed/crates/goat2-host-service/src/service/windows.rs#L442-L452)
+- [learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition)
+- [learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks](https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks)

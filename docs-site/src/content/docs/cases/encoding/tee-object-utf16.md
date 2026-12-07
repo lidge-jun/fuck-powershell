@@ -1,15 +1,8 @@
 ---
 title: "Tee-Object writes UTF-16, so grepping your own log returns zero matches twice over"
-description: "encoding landmine — silent (5.1)"
-sidebar:
-  label: "tee object UTF-16"
+description: "You tee a test run to a log so you can grep it afterwards. The console output is perfect. Every subsequent filter returns zero matches — not an error, not a partial result, just nothing. So you conclude the suite…"
+fp: {"id":"tee-object-utf16","category":"encoding","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["ci","script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[{"id":"command-tee-object","label":"tee object"}],"failsAs":[{"id":"error-mojibake","label":"mojibake"}],"mechanisms":[{"id":"mechanism-default-encoding","label":"default encoding"}],"fixes":[{"id":"workaround-set-content-utf8nobom","label":"set content utf8nobom"},{"id":"workaround-dotnet-writealltext","label":"dotnet writealltext"}],"unsafe":[{"id":"workaround-out-file-utf8","label":"out file utf8"}],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/3","label":"lidge-jun/fuck-powershell#3"}],"summary":"You tee a test run to a log so you can grep it afterwards. The console output is perfect. Every subsequent filter returns zero matches — not an error, not a partial result, just nothing. So you conclude the suite…","fixAnchor":"workaround","src":"cases/windows/encoding/tee-object-utf16.md","related":[{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"wsh-bomless-vbs-codepage","category":"encoding","title":"A BOM-less UTF-8 VBScript launcher can corrupt non-ASCII paths","os":["windows"]},{"id":"redirected-ps-output-mojibake","category":"encoding","title":"capturing PowerShell output from another program mangles every non-ASCII character, because redirected output is encoded in the console codepage","os":["windows"]},{"id":"oss-outfile-bom","category":"encoding","title":"Out-File writes UTF-16; your POSIX tools read garbage","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#default-encoding">default-encoding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, node, windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">MOJIBAKE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">default encoding</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">set content utf8nobom</span></span></div></div>
 
 ## Symptom
 
@@ -70,6 +63,6 @@ Hit while auditing a Windows CI failure in lidge-jun/codexclaw: the suite summar
 lines were filtered out of a tee'd log, making a 1901-test run look like it
 produced no output at all.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/3>
+- [lidge-jun/fuck-powershell#3](https://github.com/lidge-jun/fuck-powershell/issues/3)

@@ -1,15 +1,8 @@
 ---
 title: "-ne against a list is a FILTER, so a two-entry denylist silently allows the value it blocks"
-description: "collections landmine — silent (both)"
-sidebar:
-  label: "-ne filters collections"
+description: "A denylist check passes the thing it was written to block."
+fp: {"id":"ne-filters-instead-of-compares","category":"collections","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-ne","label":"ne"}],"failsAs":[],"mechanisms":[{"id":"mechanism-comparison-as-filter","label":"comparison as filter"}],"fixes":[{"id":"workaround-contains-membership","label":"contains membership"},{"id":"workaround-array-force","label":"array force"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/13","label":"lidge-jun/fuck-powershell#13"}],"summary":"A denylist check passes the thing it was written to block.","fixAnchor":"workaround","src":"cases/windows/collections/ne-filters-instead-of-compares.md","related":[]}
 ---
-
-<p class="case-eyebrow">collections · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#comparison-as-filter">comparison-as-filter</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">comparison as filter</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">contains membership</span></span></div></div>
 
 ## Symptom
 
@@ -101,6 +94,6 @@ behaviour is the expected boolean.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/13>
+- [lidge-jun/fuck-powershell#13](https://github.com/lidge-jun/fuck-powershell/issues/13)

@@ -1,15 +1,8 @@
 ---
 title: "bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies"
-description: "aliases landmine — hard-error (both)"
-sidebar:
-  label: "npm spawn: ENOENT & EINVAL"
+description: "Any Node program that spawns a package-manager CLI dies on Windows, and the two obvious spellings fail with two different errors, which sends you down two different wrong paths:"
+fp: {"id":"spawn-npm-enoent-einval","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-npm","label":"npm"}],"failsAs":[{"id":"error-enoent","label":"enoent"},{"id":"error-einval","label":"einval"}],"mechanisms":[{"id":"mechanism-pathext-resolution","label":"pathext resolution"},{"id":"mechanism-cmd-bat-spawn-hardening","label":"cmd bat spawn hardening"},{"id":"mechanism-exe-only-bare-name-lookup","label":"exe only bare name lookup"}],"fixes":[{"id":"workaround-comspec-dispatch","label":"comspec dispatch"}],"unsafe":[{"id":"workaround-shell-true","label":"shell true"}],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/1","label":"lidge-jun/fuck-powershell#1"},{"url":"https://github.com/lidge-jun/opencodex/commit/9eaff979748d5b85b03d7529131472515a87a7e8","label":"lidge-jun/opencodex@9eaff97974"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/911b74ad31e6c23cb03c80f1c456c36da05eef3b","label":"lidge-jun/cli-jaw@911b74ad31"},{"url":"https://github.com/goat-si/goat/pull/4165","label":"goat-si/goat#4165"},{"url":"https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L422-L433","label":"goat-si/goat: crates/goat2-host-device/src/device/toolchain.rs"},{"url":"https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L57","label":"goat-si/goat: docs/design/windows-landmine-audit.md"},{"url":"https://doc.rust-lang.org/std/process/struct.Command.html","label":"doc.rust-lang.org/std/process/struct.Command.html"},{"url":"https://blog.rust-lang.org/2024/04/09/cve-2024-24576/","label":"blog.rust-lang.org/2024/04/09/cve-2024-24576"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/fa2f2d3e2148a7f7337c93c7cb808c7662ccdd77","label":"lidge-ai/ima2-gen@fa2f2d3e21"},{"url":"https://github.com/goat-si/goat/commit/52fe185dda518c3a235b233bbaca762c73f32012","label":"goat-si/goat@52fe185dda"},{"url":"https://github.com/goat-si/goat/commit/a523b0036eb383faff1d7775ccd2e61f65dd43cd","label":"goat-si/goat@a523b0036e"},{"url":"https://github.com/goat-si/goat/commit/b7f954a9041ee4524552ad0993e8b7711c86ff8a","label":"goat-si/goat@b7f954a904"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/0d2b78f558072927459bd383162b88664c0cd6ef","label":"lidge-ai/ima2-gen@0d2b78f558"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/0db9ee3a3dfcf0cfaa28966a1cab874e926ba19d","label":"lidge-ai/ima2-gen@0db9ee3a3d"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/160b27b5ff9d7cd8d767951fd7080023acfbb79f","label":"lidge-ai/ima2-gen@160b27b5ff"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/d4e9068ea350b912457200cdab02c2a63620d156","label":"lidge-ai/ima2-gen@d4e9068ea3"},{"url":"https://github.com/lidge-jun/opencodex/commit/0af17fbfdee0ce74ffa6dbdec2b6413b05b6ec89","label":"lidge-jun/opencodex@0af17fbfde"},{"url":"https://github.com/lidge-jun/opencodex/commit/1e3cd678e4f90c962ad9e738e79fd4e90250f5da","label":"lidge-jun/opencodex@1e3cd678e4"},{"url":"https://github.com/lidge-jun/opencodex/commit/29849bb00a844728d874a8c02e1a159cbd7386f0","label":"lidge-jun/opencodex@29849bb00a"},{"url":"https://github.com/lidge-jun/opencodex/commit/3569242637389d79635889b051be49bb6a666b8e","label":"lidge-jun/opencodex@3569242637"},{"url":"https://github.com/lidge-jun/opencodex/commit/bc774699b1d3d31f8e0f6517a336acac1c4bb3b1","label":"lidge-jun/opencodex@bc774699b1"}],"summary":"Any Node program that spawns a package-manager CLI dies on Windows, and the two obvious spellings fail with two different errors, which sends you down two different wrong paths:","fixAnchor":"workaround","src":"cases/windows/aliases/spawn-npm-enoent-einval.md","related":[{"id":"pathext-bare-name-enoent","category":"env-paths","title":"An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there","os":["windows"]},{"id":"get-command-where-disagree","category":"aliases","title":"Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path","os":["windows"]},{"id":"npm-global-install-is-only-shims","category":"aliases","title":"npm install -g on Windows leaves only shims on PATH, so a program that starts CLIs without a shell cannot run the CLI it found","os":["windows"]},{"id":"path-dot-hijacks-bare-npm","category":"env-paths","title":"A '.' entry on PATH lets the repo you just opened execute its own npm","os":["windows","macos","linux"]},{"id":"pathext-exe-beats-cmd","category":"env-paths","title":"A sibling .exe silently beats your .cmd shim — PATHEXT rank order","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#pathext-resolution">pathext-resolution</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cmd-bat-spawn-hardening">cmd-bat-spawn-hardening</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exe-only-bare-name-lookup">exe-only-bare-name-lookup</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, rust, cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT, EINVAL</span></div><div class="row"><span class="k">Mechanism</span><span class="v">pathext resolution, cmd bat spawn hardening, exe only bare name lookup</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">comspec dispatch</span></span></div></div>
 
 ## Symptom
 
@@ -96,26 +89,26 @@ absolute PATH entries and spawn the resolved `npm.cmd` path directly. PR #4165 (
 as `90fe4a41e4`) does this, and its ignored Windows test `bare_npm_runs_on_windows`
 expects NotFound before the fix. The GOAT lane reported that this PC1 run failed before the fix and passed after it; that result is not yet in the PR's public record.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/1>
-- <https://github.com/lidge-jun/opencodex/commit/9eaff979748d5b85b03d7529131472515a87a7e8>
-- <https://github.com/lidge-jun/cli-jaw/commit/911b74ad31e6c23cb03c80f1c456c36da05eef3b>
-- <https://github.com/goat-si/goat/pull/4165>
-- <https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L422-L433>
-- <https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L57>
-- <https://doc.rust-lang.org/std/process/struct.Command.html>
-- <https://blog.rust-lang.org/2024/04/09/cve-2024-24576/>
-- <https://github.com/lidge-ai/ima2-gen/commit/fa2f2d3e2148a7f7337c93c7cb808c7662ccdd77>
-- <https://github.com/goat-si/goat/commit/52fe185dda518c3a235b233bbaca762c73f32012>
-- <https://github.com/goat-si/goat/commit/a523b0036eb383faff1d7775ccd2e61f65dd43cd>
-- <https://github.com/goat-si/goat/commit/b7f954a9041ee4524552ad0993e8b7711c86ff8a>
-- <https://github.com/lidge-ai/ima2-gen/commit/0d2b78f558072927459bd383162b88664c0cd6ef>
-- <https://github.com/lidge-ai/ima2-gen/commit/0db9ee3a3dfcf0cfaa28966a1cab874e926ba19d>
-- <https://github.com/lidge-ai/ima2-gen/commit/160b27b5ff9d7cd8d767951fd7080023acfbb79f>
-- <https://github.com/lidge-ai/ima2-gen/commit/d4e9068ea350b912457200cdab02c2a63620d156>
-- <https://github.com/lidge-jun/opencodex/commit/0af17fbfdee0ce74ffa6dbdec2b6413b05b6ec89>
-- <https://github.com/lidge-jun/opencodex/commit/1e3cd678e4f90c962ad9e738e79fd4e90250f5da>
-- <https://github.com/lidge-jun/opencodex/commit/29849bb00a844728d874a8c02e1a159cbd7386f0>
-- <https://github.com/lidge-jun/opencodex/commit/3569242637389d79635889b051be49bb6a666b8e>
-- <https://github.com/lidge-jun/opencodex/commit/bc774699b1d3d31f8e0f6517a336acac1c4bb3b1>
+- [lidge-jun/fuck-powershell#1](https://github.com/lidge-jun/fuck-powershell/issues/1)
+- [lidge-jun/opencodex@9eaff97974](https://github.com/lidge-jun/opencodex/commit/9eaff979748d5b85b03d7529131472515a87a7e8)
+- [lidge-jun/cli-jaw@911b74ad31](https://github.com/lidge-jun/cli-jaw/commit/911b74ad31e6c23cb03c80f1c456c36da05eef3b)
+- [goat-si/goat#4165](https://github.com/goat-si/goat/pull/4165)
+- [goat-si/goat: crates/goat2-host-device/src/device/toolchain.rs](https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L422-L433)
+- [goat-si/goat: docs/design/windows-landmine-audit.md](https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L57)
+- [doc.rust-lang.org/std/process/struct.Command.html](https://doc.rust-lang.org/std/process/struct.Command.html)
+- [blog.rust-lang.org/2024/04/09/cve-2024-24576](https://blog.rust-lang.org/2024/04/09/cve-2024-24576/)
+- [lidge-ai/ima2-gen@fa2f2d3e21](https://github.com/lidge-ai/ima2-gen/commit/fa2f2d3e2148a7f7337c93c7cb808c7662ccdd77)
+- [goat-si/goat@52fe185dda](https://github.com/goat-si/goat/commit/52fe185dda518c3a235b233bbaca762c73f32012)
+- [goat-si/goat@a523b0036e](https://github.com/goat-si/goat/commit/a523b0036eb383faff1d7775ccd2e61f65dd43cd)
+- [goat-si/goat@b7f954a904](https://github.com/goat-si/goat/commit/b7f954a9041ee4524552ad0993e8b7711c86ff8a)
+- [lidge-ai/ima2-gen@0d2b78f558](https://github.com/lidge-ai/ima2-gen/commit/0d2b78f558072927459bd383162b88664c0cd6ef)
+- [lidge-ai/ima2-gen@0db9ee3a3d](https://github.com/lidge-ai/ima2-gen/commit/0db9ee3a3dfcf0cfaa28966a1cab874e926ba19d)
+- [lidge-ai/ima2-gen@160b27b5ff](https://github.com/lidge-ai/ima2-gen/commit/160b27b5ff9d7cd8d767951fd7080023acfbb79f)
+- [lidge-ai/ima2-gen@d4e9068ea3](https://github.com/lidge-ai/ima2-gen/commit/d4e9068ea350b912457200cdab02c2a63620d156)
+- [lidge-jun/opencodex@0af17fbfde](https://github.com/lidge-jun/opencodex/commit/0af17fbfdee0ce74ffa6dbdec2b6413b05b6ec89)
+- [lidge-jun/opencodex@1e3cd678e4](https://github.com/lidge-jun/opencodex/commit/1e3cd678e4f90c962ad9e738e79fd4e90250f5da)
+- [lidge-jun/opencodex@29849bb00a](https://github.com/lidge-jun/opencodex/commit/29849bb00a844728d874a8c02e1a159cbd7386f0)
+- [lidge-jun/opencodex@3569242637](https://github.com/lidge-jun/opencodex/commit/3569242637389d79635889b051be49bb6a666b8e)
+- [lidge-jun/opencodex@bc774699b1](https://github.com/lidge-jun/opencodex/commit/bc774699b1d3d31f8e0f6517a336acac1c4bb3b1)

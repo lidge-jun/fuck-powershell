@@ -1,15 +1,8 @@
 ---
 title: "a detached background process has no console, so every console program it starts opens its own empty Windows Terminal window"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "detached child console windows"
+description: "A desktop app starts its background server, and from then on empty Windows Terminal windows keep appearing: a handful at startup, then more every 10 to 30 seconds. They are blank or transparent, and no log mentions…"
+fp: {"id":"detached-child-console-windows","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[],"mechanisms":[{"id":"mechanism-detached-process-no-console","label":"detached process no console"},{"id":"mechanism-console-allocation","label":"console allocation"}],"fixes":[{"id":"workaround-create-no-window","label":"create no window"}],"unsafe":[{"id":"workaround-detached-process","label":"detached process"}],"refs":[{"url":"https://github.com/goat-si/goat/pull/4136","label":"goat-si/goat#4136"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-api/src/spawn_guard.rs#L67-L102","label":"goat-si/goat: crates/goat2-engine-api/src/spawn_guard.rs"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/apps/desktop/src/hostSupervisor.ts#L879-L885","label":"goat-si/goat: apps/desktop/src/hostSupervisor.ts"},{"url":"https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/design/devlog/2026-12-07-windows-background-consoles.md#L32-L41","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-background-consoles.md"},{"url":"https://github.com/libuv/libuv/blob/v1.51.0/src/win/process.c#L1034-L1065","label":"libuv/libuv: src/win/process.c"},{"url":"https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags","label":"learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags"},{"url":"https://learn.microsoft.com/en-us/windows/console/creation-of-a-console","label":"learn.microsoft.com/en-us/windows/console/creation-of-a-console"},{"url":"https://learn.microsoft.com/en-us/windows/terminal/install","label":"learn.microsoft.com/en-us/windows/terminal/install"},{"url":"https://nodejs.org/api/child_process.html","label":"nodejs.org/api/child_process.html"}],"summary":"A desktop app starts its background server, and from then on empty Windows Terminal windows keep appearing: a handful at startup, then more every 10 to 30 seconds. They are blank or transparent, and no log mentions…","fixAnchor":"workaround","src":"cases/windows/ci-agents/detached-child-console-windows.md","related":[{"id":"windowstyle-hidden-vs-windowshide","category":"args-quoting","title":"-WindowStyle Hidden still flashes a console window","os":["windows"]},{"id":"scheduled-console-host-allocates-console","category":"ci-agents","title":"a logon scheduled task that starts a console program gets a console window, and the manifest fix works only on Windows 11 24H2 and later","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#detached-process-no-console">detached-process-no-console</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#console-allocation">console-allocation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, rust, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">detached process no console, console allocation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">create no window</span></span></div></div>
 
 ## Symptom
 
@@ -115,14 +108,14 @@ gets a window of its own.
 one console program started from a GUI parent. Here the parent hides itself
 correctly, and the windows come from its children.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4136>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-api/src/spawn_guard.rs#L67-L102>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/apps/desktop/src/hostSupervisor.ts#L879-L885>
-- <https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/design/devlog/2026-12-07-windows-background-consoles.md#L32-L41>
-- <https://github.com/libuv/libuv/blob/v1.51.0/src/win/process.c#L1034-L1065>
-- <https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags>
-- <https://learn.microsoft.com/en-us/windows/console/creation-of-a-console>
-- <https://learn.microsoft.com/en-us/windows/terminal/install>
-- <https://nodejs.org/api/child_process.html>
+- [goat-si/goat#4136](https://github.com/goat-si/goat/pull/4136)
+- [goat-si/goat: crates/goat2-engine-api/src/spawn_guard.rs](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/crates/goat2-engine-api/src/spawn_guard.rs#L67-L102)
+- [goat-si/goat: apps/desktop/src/hostSupervisor.ts](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/apps/desktop/src/hostSupervisor.ts#L879-L885)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-background-consoles.md](https://github.com/goat-si/goat/blob/972a418983501777d2542dde67693be28822f189/docs/design/devlog/2026-12-07-windows-background-consoles.md#L32-L41)
+- [libuv/libuv: src/win/process.c](https://github.com/libuv/libuv/blob/v1.51.0/src/win/process.c#L1034-L1065)
+- [learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)
+- [learn.microsoft.com/en-us/windows/console/creation-of-a-console](https://learn.microsoft.com/en-us/windows/console/creation-of-a-console)
+- [learn.microsoft.com/en-us/windows/terminal/install](https://learn.microsoft.com/en-us/windows/terminal/install)
+- [nodejs.org/api/child_process.html](https://nodejs.org/api/child_process.html)

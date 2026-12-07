@@ -1,15 +1,8 @@
 ---
 title: "A Windows OpenSSH cmd probe can echo a trailing quote"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "openssh CMD probe trailing quote"
+description: "OBSERVED: Issue #8972 reports that a Linux SSH client probing a Windows 11 host with Microsoft OpenSSH and its default cmd.exe shell received WindowsNT\" followed by CRLF for cmd /c echo %OS%. An exact comparison with…"
+fp: {"id":"openssh-cmd-probe-trailing-quote","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-cmd","label":"cmd"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[],"mechanisms":[{"id":"mechanism-openssh-cmd-probe-quote","label":"openssh cmd probe quote"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/issues/8972","label":"lidge-jun/opencodex#8972"},{"url":"https://github.com/lidge-jun/opencodex/pull/9015","label":"lidge-jun/opencodex#9015"},{"url":"https://github.com/lidge-jun/opencodex/commit/3d5fff99ae35886cf72195a71159bf74dc6102df","label":"lidge-jun/opencodex@3d5fff99ae"},{"url":"https://github.com/lidge-jun/opencodex/blob/3d5fff99ae35886cf72195a71159bf74dc6102df/src/link/ssh-argv.ts#L372-L389","label":"lidge-jun/opencodex: src/link/ssh-argv.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/3d5fff99ae35886cf72195a71159bf74dc6102df/src/link/remote-platform.ts#L24-L30","label":"lidge-jun/opencodex: src/link/remote-platform.ts"}],"summary":"OBSERVED: Issue #8972 reports that a Linux SSH client probing a Windows 11 host with Microsoft OpenSSH and its default cmd.exe shell received WindowsNT\" followed by CRLF for cmd /c echo %OS%. An exact comparison with…","fixAnchor":"workaround","src":"cases/windows/args-quoting/openssh-cmd-probe-trailing-quote.md","related":[]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#openssh-cmd-probe-quote">openssh-cmd-probe-quote</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, cmd</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">openssh cmd probe quote</span></div></div>
 
 ## Symptom
 
@@ -39,10 +32,10 @@ The reporter confirmed that `cmd.exe /c echo %OS%` produced the expected answer 
 
 No Windows reproduction was run this round. The issue gives an observed comparison; the PR tests simulate the returned output. The SSH server version and PowerShell versions were not stated. The schema value `both` does not assert a PowerShell-version-specific reproduction.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/issues/8972>
-- <https://github.com/lidge-jun/opencodex/pull/9015>
-- <https://github.com/lidge-jun/opencodex/commit/3d5fff99ae35886cf72195a71159bf74dc6102df>
-- <https://github.com/lidge-jun/opencodex/blob/3d5fff99ae35886cf72195a71159bf74dc6102df/src/link/ssh-argv.ts#L372-L389>
-- <https://github.com/lidge-jun/opencodex/blob/3d5fff99ae35886cf72195a71159bf74dc6102df/src/link/remote-platform.ts#L24-L30>
+- [lidge-jun/opencodex#8972](https://github.com/lidge-jun/opencodex/issues/8972)
+- [lidge-jun/opencodex#9015](https://github.com/lidge-jun/opencodex/pull/9015)
+- [lidge-jun/opencodex@3d5fff99ae](https://github.com/lidge-jun/opencodex/commit/3d5fff99ae35886cf72195a71159bf74dc6102df)
+- [lidge-jun/opencodex: src/link/ssh-argv.ts](https://github.com/lidge-jun/opencodex/blob/3d5fff99ae35886cf72195a71159bf74dc6102df/src/link/ssh-argv.ts#L372-L389)
+- [lidge-jun/opencodex: src/link/remote-platform.ts](https://github.com/lidge-jun/opencodex/blob/3d5fff99ae35886cf72195a71159bf74dc6102df/src/link/remote-platform.ts#L24-L30)

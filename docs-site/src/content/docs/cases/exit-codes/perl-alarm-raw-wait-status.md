@@ -1,15 +1,8 @@
 ---
 title: "perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches"
-description: "exit-codes landmine — misleading-error (both)"
-sidebar:
-  label: "perl alarm raw wait status"
+description: "You use the portable POSIX deadline idiom, because timeout is not dependable on Windows and perl is usually around:"
+fp: {"id":"perl-alarm-raw-wait-status","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-start-process","label":"start process"}],"failsAs":[{"id":"error-exit-code-leak","label":"exit code leak"}],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-native-process-deadline","label":"native process deadline"},{"id":"workaround-passthru-exitcode","label":"passthru exitcode"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/56","label":"lidge-jun/fuck-powershell#56"}],"summary":"You use the portable POSIX deadline idiom, because timeout is not dependable on Windows and perl is usually around:","fixAnchor":"workaround","src":"cases/windows/exit-codes/perl-alarm-raw-wait-status.md","related":[{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]},{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">EXIT CODE LEAK</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">native process deadline</span></span></div></div>
 
 ## Symptom
 
@@ -108,6 +101,6 @@ success signal. This one is about reading the right variable and getting a numbe
 from a different encoding. `explorer-exits-one` is the other "this exit code does
 not mean what the manual says" case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/56>
+- [lidge-jun/fuck-powershell#56](https://github.com/lidge-jun/fuck-powershell/issues/56)

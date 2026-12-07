@@ -1,15 +1,8 @@
 ---
 title: "macOS kills a program as malware when its file is replaced or moved right after it was started"
-description: "permissions landmine — misleading-error (macos)"
-sidebar:
-  label: "syspolicyd kills binary replaced after exec"
+description: "An updater swaps a helper binary while something starts it. The freshly started process dies immediately, and the system log says syspolicyd was \"Terminating process due to Malware rejection\". The binary is correctly…"
+fp: {"id":"syspolicyd-kills-binary-replaced-after-exec","category":"permissions","os":["macos"],"versions":null,"applies":{},"appliesSummary":"macos","verifiedOn":["macos 27.0 · goat-si/goat#4135"],"failure":"misleading-error","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"}],"invokes":[],"failsAs":[{"id":"error-malware-rejection-kill","label":"malware rejection kill"}],"mechanisms":[{"id":"mechanism-syspolicyd-first-exec-check","label":"syspolicyd first exec check"}],"fixes":[{"id":"workaround-stage-then-rename-before-exec","label":"stage then rename before exec"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4135","label":"goat-si/goat#4135"},{"url":"https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L8-L25","label":"goat-si/goat: docs/design/macos-tcc-external-volumes.md"},{"url":"https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L45-L57","label":"goat-si/goat: docs/design/macos-tcc-external-volumes.md"}],"summary":"An updater swaps a helper binary while something starts it. The freshly started process dies immediately, and the system log says syspolicyd was \"Terminating process due to Malware rejection\". The binary is correctly…","fixAnchor":"workaround","src":"cases/macos/permissions/syspolicyd-kills-binary-replaced-after-exec.md","related":[]}
 ---
-
-<p class="case-eyebrow">permissions · case</p>
-
-<div class="case-badges"><span class="badge badge-os">macos</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#syspolicyd-first-exec-check">syspolicyd-first-exec-check</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 27.0 · goat-si/goat#4135</span></div><div class="row"><span class="k">Affects</span><span class="v">macos</span></div><div class="row"><span class="k">Fails as</span><span class="v">MALWARE REJECTION KILL</span></div><div class="row"><span class="k">Mechanism</span><span class="v">syspolicyd first exec check</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">stage then rename before exec</span></span></div></div>
 
 ## Symptom
 
@@ -38,8 +31,8 @@ updaters and in tests that rebuild a binary while it starts.
 - Never replace a file that another process may have just started from. For a running daemon,
   stop it, swap the file, then start it.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4135>
-- <https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L8-L25>
-- <https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L45-L57>
+- [goat-si/goat#4135](https://github.com/goat-si/goat/pull/4135)
+- [goat-si/goat: docs/design/macos-tcc-external-volumes.md](https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L8-L25)
+- [goat-si/goat: docs/design/macos-tcc-external-volumes.md](https://github.com/goat-si/goat/blob/026f8a2d53db1399e8e14e7d77b2fc037d606a1f/docs/design/macos-tcc-external-volumes.md#L45-L57)

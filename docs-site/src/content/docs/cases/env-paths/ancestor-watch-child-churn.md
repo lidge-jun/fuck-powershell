@@ -1,15 +1,8 @@
 ---
 title: "a Windows ancestor watcher can reconcile forever when its own save changes a child directory"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "ancestor watch child churn"
+description: "An observer watches parents of a target to detect ancestor replacement. Its reconciliation writes metadata inside an ancestor. A change notification for that ancestor can cause another reconciliation and another…"
+fp: {"id":"ancestor-watch-child-churn","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-ancestor-watch-child-churn","label":"ancestor watch child churn"}],"fixes":[{"id":"workaround-classify-ancestor-watch-events","label":"classify ancestor watch events"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/eea1454782be464848b66e8a9483c453c2189a97","label":"lidge-jun/opencodex@eea1454782"},{"url":"https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L43-L59","label":"lidge-jun/opencodex: src/local-credentials/inventory.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L128-L156","label":"lidge-jun/opencodex: src/local-credentials/inventory.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L344-L367","label":"lidge-jun/opencodex: src/local-credentials/inventory.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/tests/config/local-credential-generation.test.ts#L349-L382","label":"lidge-jun/opencodex: tests/config/local-credential-generation.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/tests/config/local-credential-generation.test.ts#L494-L505","label":"lidge-jun/opencodex: tests/config/local-credential-generation.test.ts"},{"url":"https://nodejs.org/api/fs.html#fswatchfilename-options-listener","label":"nodejs.org/api/fs.html#fswatchfilename-options-listener"}],"summary":"An observer watches parents of a target to detect ancestor replacement. Its reconciliation writes metadata inside an ancestor. A change notification for that ancestor can cause another reconciliation and another…","fixAnchor":"workaround","src":"cases/windows/env-paths/ancestor-watch-child-churn.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#ancestor-watch-child-churn">ancestor-watch-child-churn</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">ancestor watch child churn</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">classify ancestor watch events</span></span></div></div>
 
 ## Symptom
 
@@ -90,12 +83,12 @@ The commit's comments and added tests describe the Windows behavior and the
 fix, but do not record a pre-fix Windows run or a standalone probe result. The
 repro is a hypothesis to verify on the intended Windows filesystem and runtime.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/eea1454782be464848b66e8a9483c453c2189a97>
-- <https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L43-L59>
-- <https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L128-L156>
-- <https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L344-L367>
-- <https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/tests/config/local-credential-generation.test.ts#L349-L382>
-- <https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/tests/config/local-credential-generation.test.ts#L494-L505>
-- <https://nodejs.org/api/fs.html#fswatchfilename-options-listener>
+- [lidge-jun/opencodex@eea1454782](https://github.com/lidge-jun/opencodex/commit/eea1454782be464848b66e8a9483c453c2189a97)
+- [lidge-jun/opencodex: src/local-credentials/inventory.ts](https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L43-L59)
+- [lidge-jun/opencodex: src/local-credentials/inventory.ts](https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L128-L156)
+- [lidge-jun/opencodex: src/local-credentials/inventory.ts](https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/src/local-credentials/inventory.ts#L344-L367)
+- [lidge-jun/opencodex: tests/config/local-credential-generation.test.ts](https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/tests/config/local-credential-generation.test.ts#L349-L382)
+- [lidge-jun/opencodex: tests/config/local-credential-generation.test.ts](https://github.com/lidge-jun/opencodex/blob/eea1454782be464848b66e8a9483c453c2189a97/tests/config/local-credential-generation.test.ts#L494-L505)
+- [nodejs.org/api/fs.html#fswatchfilename-options-listener](https://nodejs.org/api/fs.html#fswatchfilename-options-listener)

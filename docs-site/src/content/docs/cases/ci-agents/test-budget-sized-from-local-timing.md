@@ -1,15 +1,8 @@
 ---
 title: "A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message"
-description: "ci-agents landmine — misleading-error (both)"
-sidebar:
-  label: "test budget sized from local timing"
+description: "One case in a file of six times out on the hosted Windows shard. Three things print, and only the first is the real story:"
+fp: {"id":"test-budget-sized-from-local-timing","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-test-timeout","label":"test timeout"},{"id":"error-enoent","label":"enoent"},{"id":"error-unhandled-rejection","label":"unhandled rejection"}],"mechanisms":[{"id":"mechanism-hosted-runner-variance","label":"hosted runner variance"},{"id":"mechanism-unowned-child-lifetime","label":"unowned child lifetime"}],"fixes":[{"id":"workaround-named-spawn-budget","label":"named spawn budget"},{"id":"workaround-reap-before-delete","label":"reap before delete"},{"id":"workaround-class-budget-not-case","label":"class budget not case"}],"unsafe":[{"id":"workaround-raise-one-failing-case","label":"raise one failing case"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33945431119","label":"github.com/lidge-jun/opencodex/actions/runs/33945431119"},{"url":"https://github.com/lidge-jun/opencodex/pull/3629","label":"lidge-jun/opencodex#3629"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33941712300","label":"github.com/lidge-jun/opencodex/actions/runs/33941712300"},{"url":"https://github.com/lidge-jun/opencodex/pull/3610","label":"lidge-jun/opencodex#3610"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33920624827","label":"github.com/lidge-jun/opencodex/actions/runs/33920624827"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33923803071","label":"github.com/lidge-jun/opencodex/actions/runs/33923803071"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33926041666","label":"github.com/lidge-jun/opencodex/actions/runs/33926041666"},{"url":"https://github.com/lidge-jun/opencodex/commit/cfc8de963","label":"lidge-jun/opencodex@cfc8de963"}],"summary":"One case in a file of six times out on the hosted Windows shard. Three things print, and only the first is the real story:","fixAnchor":"workaround","src":"cases/windows/ci-agents/test-budget-sized-from-local-timing.md","related":[{"id":"killed-run-contaminates-next-run","category":"ci-agents","title":"kill -9 on a wedged Windows test run leaves a held fixture directory; the next run reports 22 failures in a file that is green on a clean tree","os":["windows"]},{"id":"async-child-holds-dir-after-stop","category":"env-paths","title":"rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory","os":["windows"]},{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#hosted-runner-variance">hosted-runner-variance</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#unowned-child-lifetime">unowned-child-lifetime</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">TEST TIMEOUT, ENOENT, UNHANDLED REJECTION</span></div><div class="row"><span class="k">Mechanism</span><span class="v">hosted runner variance, unowned child lifetime</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">named spawn budget</span></span></div></div>
 
 ## Symptom
 
@@ -151,13 +144,13 @@ Use operation-specific bounds, preserve their ordering, and measure the stage
 that expired. Never assume that a generous outer test timeout can compensate
 for an inner deadline that rejects a healthy child first.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/33945431119>
-- <https://github.com/lidge-jun/opencodex/pull/3629>
-- <https://github.com/lidge-jun/opencodex/actions/runs/33941712300>
-- <https://github.com/lidge-jun/opencodex/pull/3610>
-- <https://github.com/lidge-jun/opencodex/actions/runs/33920624827>
-- <https://github.com/lidge-jun/opencodex/actions/runs/33923803071>
-- <https://github.com/lidge-jun/opencodex/actions/runs/33926041666>
-- <https://github.com/lidge-jun/opencodex/commit/cfc8de963>
+- [github.com/lidge-jun/opencodex/actions/runs/33945431119](https://github.com/lidge-jun/opencodex/actions/runs/33945431119)
+- [lidge-jun/opencodex#3629](https://github.com/lidge-jun/opencodex/pull/3629)
+- [github.com/lidge-jun/opencodex/actions/runs/33941712300](https://github.com/lidge-jun/opencodex/actions/runs/33941712300)
+- [lidge-jun/opencodex#3610](https://github.com/lidge-jun/opencodex/pull/3610)
+- [github.com/lidge-jun/opencodex/actions/runs/33920624827](https://github.com/lidge-jun/opencodex/actions/runs/33920624827)
+- [github.com/lidge-jun/opencodex/actions/runs/33923803071](https://github.com/lidge-jun/opencodex/actions/runs/33923803071)
+- [github.com/lidge-jun/opencodex/actions/runs/33926041666](https://github.com/lidge-jun/opencodex/actions/runs/33926041666)
+- [lidge-jun/opencodex@cfc8de963](https://github.com/lidge-jun/opencodex/commit/cfc8de963)

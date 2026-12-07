@@ -1,0 +1,33 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CaseRow from "../../../components/CaseRow.astro";
+import { getCases, categoriesIn, OS_ORDER, osLabel, type Case } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return OS_ORDER.map((os) => ({ params: { os }, props: { os, cases: cases.filter((c) => c.os.includes(os)) } }));
+}
+const { os, cases } = Astro.props as { os: string; cases: Case[] };
+const groups = categoriesIn(cases).map((cat) => ({ ...cat, cases: cases.filter((c) => c.category === cat.id) }));
+const label = osLabel(os);
+const shared = cases.filter((c) => c.os.length > 1).length;
+---
+<StarlightPage
+  frontmatter={{ title: label + " cases", description: cases.length + " documented " + label + " landmines, grouped by category.", pagefind: false, prev: false, next: false }}
+  headings={groups.map((g) => ({ depth: 2, slug: g.id, text: g.label }))}
+>
+  <p class="fp-lede">
+    {cases.length} {cases.length === 1 ? "case applies" : "cases apply"} to {label}{shared > 0 && <>, {shared} of them on other systems too</>}.
+  </p>
+  {cases.length === 0 && <p>No {label} case has landed yet.</p>}
+  <nav class="fp-jump-list" aria-label="Categories">
+    {groups.map((g) => <a href={"#" + g.id}>{g.label} <span class="fp-n">{g.cases.length}</span></a>)}
+  </nav>
+  {groups.map((g) => (
+    <section>
+      <h2 id={g.id}>{g.label}</h2>
+      <ul class="fp-list">{g.cases.map((c) => <CaseRow c={c} hideCategory />)}</ul>
+    </section>
+  ))}
+</StarlightPage>
+

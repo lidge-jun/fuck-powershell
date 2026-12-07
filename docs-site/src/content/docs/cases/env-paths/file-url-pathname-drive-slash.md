@@ -1,15 +1,8 @@
 ---
 title: "new URL(...).pathname of a file: URL is '/D:/a/...' on Windows, so bun and node cannot open the script you just resolved"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "file url pathname drive slash"
+description: "A test that spawns a sibling CLI script exits 1 on Windows only, and the assertion that catches it says nothing useful:"
+fp: {"id":"file-url-pathname-drive-slash","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"},{"id":"error-exit-code-leak","label":"exit code leak"}],"mechanisms":[{"id":"mechanism-file-url-scheme-path","label":"file url scheme path"}],"fixes":[{"id":"workaround-file-url-to-path","label":"file url to path"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33590540220","label":"github.com/lidge-jun/opencodex/actions/runs/33590540220"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33941712300","label":"github.com/lidge-jun/opencodex/actions/runs/33941712300"},{"url":"https://github.com/lidge-jun/opencodex/pull/3610","label":"lidge-jun/opencodex#3610"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/76fd5277d49e80e00298a1a5de240814feeb7339","label":"lidge-ai/ima2-gen@76fd5277d4"}],"summary":"A test that spawns a sibling CLI script exits 1 on Windows only, and the assertion that catches it says nothing useful:","fixAnchor":"workaround","src":"cases/windows/env-paths/file-url-pathname-drive-slash.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#file-url-scheme-path">file-url-scheme-path</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT, EXIT CODE LEAK</span></div><div class="row"><span class="k">Mechanism</span><span class="v">file url scheme path</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">file url to path</span></span></div></div>
 
 ## Symptom
 
@@ -84,9 +77,9 @@ repair both by stripping the leading slash or by turning the import URL into a
 drive-prefixed specifier. Use `process.execPath` and consume stdout, stderr, and
 the exit promise together; assert exit zero before interpreting stdout.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/33590540220>
-- <https://github.com/lidge-jun/opencodex/actions/runs/33941712300>
-- <https://github.com/lidge-jun/opencodex/pull/3610>
-- <https://github.com/lidge-ai/ima2-gen/commit/76fd5277d49e80e00298a1a5de240814feeb7339>
+- [github.com/lidge-jun/opencodex/actions/runs/33590540220](https://github.com/lidge-jun/opencodex/actions/runs/33590540220)
+- [github.com/lidge-jun/opencodex/actions/runs/33941712300](https://github.com/lidge-jun/opencodex/actions/runs/33941712300)
+- [lidge-jun/opencodex#3610](https://github.com/lidge-jun/opencodex/pull/3610)
+- [lidge-ai/ima2-gen@76fd5277d4](https://github.com/lidge-ai/ima2-gen/commit/76fd5277d49e80e00298a1a5de240814feeb7339)

@@ -1,15 +1,8 @@
 ---
 title: "An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "PATHEXT bare name ENOENT"
+description: "A test fixture (or dotfiles setup) drops an extensionless shebang script named codex into a PATH directory — the POSIX way. Windows spawn returns ENOENT. The file exists, is on PATH, and chmod 755 \"succeeded\" (a no-op…"
+fp: {"id":"pathext-bare-name-enoent","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"},{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-pathext-resolution","label":"pathext resolution"}],"fixes":[{"id":"workaround-pathext-extension-shim","label":"pathext extension shim"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/codexclaw/commit/b4be8c171f14e1fdbeec006f0fe5496a7e2caeac","label":"lidge-jun/codexclaw@b4be8c171f"},{"url":"https://github.com/goat-si/goat/pull/4165","label":"goat-si/goat#4165"},{"url":"https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L562-L600","label":"goat-si/goat: crates/goat2-host-device/src/device/toolchain.rs"},{"url":"https://github.com/goat-si/goat/pull/4150","label":"goat-si/goat#4150"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L184-L207","label":"goat-si/goat: crates/goat2-host-service/src/service/runtime_install_windows.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L429-L434","label":"goat-si/goat: crates/goat2-engine-acp/src/probe_support.rs"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/f490a80b3b4eee35f97d78b0a46ed6958507311a","label":"lidge-ai/ima2-gen@f490a80b3b"}],"summary":"A test fixture (or dotfiles setup) drops an extensionless shebang script named codex into a PATH directory — the POSIX way. Windows spawn returns ENOENT. The file exists, is on PATH, and chmod 755 \"succeeded\" (a no-op…","fixAnchor":"workaround","src":"cases/windows/env-paths/pathext-bare-name-enoent.md","related":[{"id":"spawn-npm-enoent-einval","category":"aliases","title":"bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies","os":["windows"]},{"id":"get-command-where-disagree","category":"aliases","title":"Get-Command and where.exe disagree about which npm exists, and both hand you an unrunnable path","os":["windows"]},{"id":"path-dot-hijacks-bare-npm","category":"env-paths","title":"A '.' entry on PATH lets the repo you just opened execute its own npm","os":["windows","macos","linux"]},{"id":"pathext-exe-beats-cmd","category":"env-paths","title":"A sibling .exe silently beats your .cmd shim — PATHEXT rank order","os":["windows"]},{"id":"npm-ps1-not-comspec","category":"aliases","title":"npm's .ps1 shim wins the PATH race and nothing can run it","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#pathext-resolution">pathext-resolution</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, rust, windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">pathext resolution</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">pathext extension shim</span></span></div></div>
 
 ## Symptom
 
@@ -59,12 +52,12 @@ shim as present even though Windows cannot start it (INFERRED from source). Whet
 file is on PATH and whether Windows can start it are different questions; resolvers
 and probes should answer the second.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/codexclaw/commit/b4be8c171f14e1fdbeec006f0fe5496a7e2caeac>
-- <https://github.com/goat-si/goat/pull/4165>
-- <https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L562-L600>
-- <https://github.com/goat-si/goat/pull/4150>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L184-L207>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L429-L434>
-- <https://github.com/lidge-ai/ima2-gen/commit/f490a80b3b4eee35f97d78b0a46ed6958507311a>
+- [lidge-jun/codexclaw@b4be8c171f](https://github.com/lidge-jun/codexclaw/commit/b4be8c171f14e1fdbeec006f0fe5496a7e2caeac)
+- [goat-si/goat#4165](https://github.com/goat-si/goat/pull/4165)
+- [goat-si/goat: crates/goat2-host-device/src/device/toolchain.rs](https://github.com/goat-si/goat/blob/90fe4a41e4ccf730da2be50a47903f7d56274779/crates/goat2-host-device/src/device/toolchain.rs#L562-L600)
+- [goat-si/goat#4150](https://github.com/goat-si/goat/pull/4150)
+- [goat-si/goat: crates/goat2-host-service/src/service/runtime_install_windows.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L184-L207)
+- [goat-si/goat: crates/goat2-engine-acp/src/probe_support.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-acp/src/probe_support.rs#L429-L434)
+- [lidge-ai/ima2-gen@f490a80b3b](https://github.com/lidge-ai/ima2-gen/commit/f490a80b3b4eee35f97d78b0a46ed6958507311a)

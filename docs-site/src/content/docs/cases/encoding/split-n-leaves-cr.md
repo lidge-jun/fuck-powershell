@@ -1,15 +1,8 @@
 ---
 title: "splitting on newline leaves an invisible carriage return, so the line that closes your parser never matches"
-description: "encoding landmine — silent (windows · macos)"
-sidebar:
-  label: "split n leaves cr"
+description: "A line parser that works on every file you wrote yourself silently mis-parses a file that came from Windows. The classic shape is a delimiter that never closes: a code fence, a heredoc, a BEGIN/END block, a front-matter…"
+fp: {"id":"split-n-leaves-cr","category":"encoding","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07"],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"},{"id":"runtime-python","label":"python"},{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-crlf-residue","label":"crlf residue"}],"fixes":[{"id":"workaround-crlf-tolerant-split","label":"crlf tolerant split"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/20","label":"lidge-jun/fuck-powershell#20"},{"url":"https://github.com/lidge-jun/codexclaw/commit/2c3801a1bf2a72aa83cdbf15a71fd0fbf224de25","label":"lidge-jun/codexclaw@2c3801a1bf"},{"url":"https://github.com/lidge-ai/ima2-gen/commit/51503f4b9b01eb46e70ffb506a456c96cae9ce02","label":"lidge-ai/ima2-gen@51503f4b9b"},{"url":"https://github.com/lidge-jun/opencodex/commit/8427efe6e80a5ce9488eab7b80b2b1663ab20579","label":"lidge-jun/opencodex@8427efe6e8"}],"summary":"A line parser that works on every file you wrote yourself silently mis-parses a file that came from Windows. The classic shape is a delimiter that never closes: a code fence, a heredoc, a BEGIN/END block, a front-matter…","fixAnchor":"workaround","src":"cases/cross-platform/encoding/split-n-leaves-cr.md","related":[{"id":"cmd-lf-drops-first-byte","category":"encoding","title":"a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell","os":["windows"]},{"id":"lf-pure-transform-mixes-eol","category":"encoding","title":"editing one section of a CRLF file with LF-pure string code leaves a mixed-EOL file that every later diff and hash disagrees about","os":["windows","macos"]},{"id":"autocrlf-shebang-cr","category":"encoding","title":"your Windows checkout writes CRLF into the shebang, Git Bash runs it anyway, and the Linux runner reports an interpreter that plainly exists as missing","os":["windows","macos","linux"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#crlf-residue">crlf-residue</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">node, bun, python, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">crlf residue</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">crlf tolerant split</span></span></div></div>
 
 ## Symptom
 
@@ -90,9 +83,9 @@ The corpus's other encoding cases are about how bytes are *written* — BOMs,
 UTF-16, the CP949 codepage. This one is about how they are *cut*: the encoding is
 fine, the file is valid, and one invisible byte per line breaks equality.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/20>
-- <https://github.com/lidge-jun/codexclaw/commit/2c3801a1bf2a72aa83cdbf15a71fd0fbf224de25>
-- <https://github.com/lidge-ai/ima2-gen/commit/51503f4b9b01eb46e70ffb506a456c96cae9ce02>
-- <https://github.com/lidge-jun/opencodex/commit/8427efe6e80a5ce9488eab7b80b2b1663ab20579>
+- [lidge-jun/fuck-powershell#20](https://github.com/lidge-jun/fuck-powershell/issues/20)
+- [lidge-jun/codexclaw@2c3801a1bf](https://github.com/lidge-jun/codexclaw/commit/2c3801a1bf2a72aa83cdbf15a71fd0fbf224de25)
+- [lidge-ai/ima2-gen@51503f4b9b](https://github.com/lidge-ai/ima2-gen/commit/51503f4b9b01eb46e70ffb506a456c96cae9ce02)
+- [lidge-jun/opencodex@8427efe6e8](https://github.com/lidge-jun/opencodex/commit/8427efe6e80a5ce9488eab7b80b2b1663ab20579)

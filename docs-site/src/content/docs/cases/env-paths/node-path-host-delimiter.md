@@ -1,15 +1,8 @@
 ---
 title: "node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux"
-description: "env-paths landmine — silent (windows · macos · linux)"
-sidebar:
-  label: "node PATH host delimiter"
+description: "OBSERVED: On macOS 26.6.2 arm64 with Node v26.14.0, node -e 'const p=require(\"node:path\"); console.log(JSON.stringify({host:p.delimiter,windows:p.win32.delimiter,split:\"C:\\\\a;C:\\\\b\".split(p.delimiter)}))' produced…"
+fp: {"id":"node-path-host-delimiter","category":"env-paths","os":["windows","macos","linux"],"versions":"both","applies":{},"appliesSummary":"windows · macos · linux","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07","linux version-unrecorded · lidge-jun/codexclaw@5c03acb"],"failure":"silent","context":["ci","script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-path-delimiter","label":"path delimiter"},{"id":"mechanism-host-path-separator","label":"host path separator"}],"fixes":[{"id":"workaround-path-win32-delimiter","label":"path win32 delimiter"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/codexclaw/commit/5c03acb","label":"lidge-jun/codexclaw@5c03acb"},{"url":"https://github.com/lidge-jun/fuck-powershell/issues/5","label":"lidge-jun/fuck-powershell#5"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/80b3d4ab039b9fc9e6d7029734c7cdd573e335e8","label":"lidge-jun/cli-jaw@80b3d4ab03"},{"url":"https://github.com/lidge-jun/opencodex/pull/5634","label":"lidge-jun/opencodex#5634"},{"url":"https://github.com/lidge-jun/opencodex/commit/8f499a45f70c0da351935e4d1169ef7b2fe3aa72","label":"lidge-jun/opencodex@8f499a45f7"},{"url":"https://github.com/goat-si/goat/commit/d26917c34dc175c4afa29337ebd419fabc5e4434","label":"goat-si/goat@d26917c34d"},{"url":"https://github.com/goat-si/goat/blob/d26917c34dc175c4afa29337ebd419fabc5e4434/scripts/lib/changed-tests.ts#L56-L78","label":"goat-si/goat: scripts/lib/changed-tests.ts"},{"url":"https://github.com/lidge-jun/opencodex/commit/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0","label":"lidge-jun/opencodex@5ea63751d8"},{"url":"https://github.com/lidge-jun/opencodex/blob/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0/src/chatgpt/app-server-shim/launcher.ts#L29-L37","label":"lidge-jun/opencodex: src/chatgpt/app-server-shim/launcher.ts"}],"summary":"OBSERVED: On macOS 26.6.2 arm64 with Node v26.14.0, node -e 'const p=require(\"node:path\"); console.log(JSON.stringify({host:p.delimiter,windows:p.win32.delimiter,split:\"C:\\\\a;C:\\\\b\".split(p.delimiter)}))' produced…","fixAnchor":"workaround","src":"cases/cross-platform/env-paths/node-path-host-delimiter.md","related":[{"id":"path-colon-not-delimiter","category":"env-paths","title":"Joining PATH with ':' silently no-ops on Windows","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-os">linux</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#path-delimiter">path-delimiter</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#host-path-separator">host-path-separator</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos · linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07<br>linux version-unrecorded · lidge-jun/codexclaw@5c03acb</span></div><div class="row"><span class="k">Affects</span><span class="v">node, windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">path delimiter, host path separator</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">path win32 delimiter</span></span></div></div>
 
 ## Symptom
 
@@ -83,14 +76,14 @@ Discovery fell back to the Linux home and three assertions flipped. The fix uses
 The WSL occurrence is caused by `mechanism-host-path-separator`: unlike the
 PATH-list issue above, the mismatched value here is each path's slash direction.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/codexclaw/commit/5c03acb>
-- <https://github.com/lidge-jun/fuck-powershell/issues/5>
-- <https://github.com/lidge-jun/cli-jaw/commit/80b3d4ab039b9fc9e6d7029734c7cdd573e335e8>
-- <https://github.com/lidge-jun/opencodex/pull/5634>
-- <https://github.com/lidge-jun/opencodex/commit/8f499a45f70c0da351935e4d1169ef7b2fe3aa72>
-- <https://github.com/goat-si/goat/commit/d26917c34dc175c4afa29337ebd419fabc5e4434>
-- <https://github.com/goat-si/goat/blob/d26917c34dc175c4afa29337ebd419fabc5e4434/scripts/lib/changed-tests.ts#L56-L78>
-- <https://github.com/lidge-jun/opencodex/commit/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0>
-- <https://github.com/lidge-jun/opencodex/blob/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0/src/chatgpt/app-server-shim/launcher.ts#L29-L37>
+- [lidge-jun/codexclaw@5c03acb](https://github.com/lidge-jun/codexclaw/commit/5c03acb)
+- [lidge-jun/fuck-powershell#5](https://github.com/lidge-jun/fuck-powershell/issues/5)
+- [lidge-jun/cli-jaw@80b3d4ab03](https://github.com/lidge-jun/cli-jaw/commit/80b3d4ab039b9fc9e6d7029734c7cdd573e335e8)
+- [lidge-jun/opencodex#5634](https://github.com/lidge-jun/opencodex/pull/5634)
+- [lidge-jun/opencodex@8f499a45f7](https://github.com/lidge-jun/opencodex/commit/8f499a45f70c0da351935e4d1169ef7b2fe3aa72)
+- [goat-si/goat@d26917c34d](https://github.com/goat-si/goat/commit/d26917c34dc175c4afa29337ebd419fabc5e4434)
+- [goat-si/goat: scripts/lib/changed-tests.ts](https://github.com/goat-si/goat/blob/d26917c34dc175c4afa29337ebd419fabc5e4434/scripts/lib/changed-tests.ts#L56-L78)
+- [lidge-jun/opencodex@5ea63751d8](https://github.com/lidge-jun/opencodex/commit/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0)
+- [lidge-jun/opencodex: src/chatgpt/app-server-shim/launcher.ts](https://github.com/lidge-jun/opencodex/blob/5ea63751d8adb37f06cf0fa6b8fb89f2d3c1bdb0/src/chatgpt/app-server-shim/launcher.ts#L29-L37)

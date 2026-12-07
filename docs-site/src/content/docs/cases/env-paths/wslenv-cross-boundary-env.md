@@ -1,15 +1,8 @@
 ---
 title: "A Windows environment variable may not reach a WSL process"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "wslenv cross boundary env"
+description: "OBSERVED: The source says environment variables needed by its WSL backend will not cross wsl.exe without WSLENV. The commit adds telemetry variables to a forwarding list; a test checks the generated environment and…"
+fp: {"id":"wslenv-cross-boundary-env","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-wslenv-selective-forwarding","label":"wslenv selective forwarding"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f","label":"goat-si/goat@2598ce7a5a"},{"url":"https://github.com/goat-si/goat/blob/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f/apps/desktop/src/backend/DesktopBackendConfiguration.ts#L92-L120","label":"goat-si/goat: apps/desktop/src/backend/DesktopBackendConfiguration.ts"},{"url":"https://github.com/goat-si/goat/blob/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts#L998-L1050","label":"goat-si/goat: apps/desktop/src/backend/DesktopBackendConfiguration.test.ts"}],"summary":"OBSERVED: The source says environment variables needed by its WSL backend will not cross wsl.exe without WSLENV. The commit adds telemetry variables to a forwarding list; a test checks the generated environment and…","fixAnchor":"workaround","src":"cases/windows/env-paths/wslenv-cross-boundary-env.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#wslenv-selective-forwarding">wslenv-selective-forwarding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">wslenv selective forwarding</span></div></div>
 
 ## Symptom
 
@@ -51,8 +44,8 @@ Preserve existing `WSLENV` entries and append the needed variable names before l
 
 No Windows or WSL reproduction was run in this lane. The source and simulated configuration test establish the intended fix; the standalone commands and results are inferred.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f>
-- <https://github.com/goat-si/goat/blob/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f/apps/desktop/src/backend/DesktopBackendConfiguration.ts#L92-L120>
-- <https://github.com/goat-si/goat/blob/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts#L998-L1050>
+- [goat-si/goat@2598ce7a5a](https://github.com/goat-si/goat/commit/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f)
+- [goat-si/goat: apps/desktop/src/backend/DesktopBackendConfiguration.ts](https://github.com/goat-si/goat/blob/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f/apps/desktop/src/backend/DesktopBackendConfiguration.ts#L92-L120)
+- [goat-si/goat: apps/desktop/src/backend/DesktopBackendConfiguration.test.ts](https://github.com/goat-si/goat/blob/2598ce7a5ab0b25e32e0b67b084a9ec23cd8144f/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts#L998-L1050)

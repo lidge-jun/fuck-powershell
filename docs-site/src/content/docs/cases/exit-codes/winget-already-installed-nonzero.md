@@ -1,15 +1,8 @@
 ---
 title: "winget install can return a nonzero status when the package is already installed"
-description: "exit-codes landmine — misleading-error (both)"
-sidebar:
-  label: "winget already installed nonzero"
+description: "An idempotent setup reports an install failure even though the desired package is already present. OBSERVED: the commit records three runtimes on a clean Windows guest for which winget install returned 0x8A15002B. Its…"
+fp: {"id":"winget-already-installed-nonzero","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-winget","label":"winget"}],"failsAs":[{"id":"error-exit-code-leak","label":"exit code leak"}],"mechanisms":[{"id":"mechanism-winget-update-not-applicable","label":"winget update not applicable"}],"fixes":[{"id":"workaround-verify-winget-installed-state","label":"verify winget installed state"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e","label":"LilMGenius/show-me-the-env@4e0cd112c4"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L243-L253","label":"LilMGenius/show-me-the-env: src/lists.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L281-L285","label":"LilMGenius/show-me-the-env: src/lists.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L558-L562","label":"LilMGenius/show-me-the-env: src/lists.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/test/package-lists.test.mjs#L118-L119","label":"LilMGenius/show-me-the-env: test/package-lists.test.mjs"}],"summary":"An idempotent setup reports an install failure even though the desired package is already present. OBSERVED: the commit records three runtimes on a clean Windows guest for which winget install returned 0x8A15002B. Its…","fixAnchor":"workaround","src":"cases/windows/exit-codes/winget-already-installed-nonzero.md","related":[{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"bun-windows-exit-code-truncation","category":"exit-codes","title":"Bun on Windows can report a truncated sc.exe exit status","os":["windows"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]},{"id":"file-url-pathname-drive-slash","category":"env-paths","title":"new URL(...).pathname of a file: URL is '/D:/a/...' on Windows, so bun and node cannot open the script you just resolved","os":["windows"]},{"id":"perl-alarm-raw-wait-status","category":"exit-codes","title":"perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#winget-update-not-applicable">winget-update-not-applicable</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">EXIT CODE LEAK</span></div><div class="row"><span class="k">Mechanism</span><span class="v">winget update not applicable</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">verify winget installed state</span></span></div></div>
 
 ## Symptom
 
@@ -59,10 +52,10 @@ inapplicable update alone does not prove the desired version is installed.
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e>
-- <https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L243-L253>
-- <https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L281-L285>
-- <https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L558-L562>
-- <https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/test/package-lists.test.mjs#L118-L119>
+- [LilMGenius/show-me-the-env@4e0cd112c4](https://github.com/LilMGenius/show-me-the-env/commit/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e)
+- [LilMGenius/show-me-the-env: src/lists.mjs](https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L243-L253)
+- [LilMGenius/show-me-the-env: src/lists.mjs](https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L281-L285)
+- [LilMGenius/show-me-the-env: src/lists.mjs](https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/src/lists.mjs#L558-L562)
+- [LilMGenius/show-me-the-env: test/package-lists.test.mjs](https://github.com/LilMGenius/show-me-the-env/blob/4e0cd112c45c21fd0e9f0cca8a1f172fb039592e/test/package-lists.test.mjs#L118-L119)

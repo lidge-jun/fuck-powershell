@@ -1,15 +1,8 @@
 ---
 title: "$env:USERDOMAIN is not your identity"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "env domain principal"
+description: "An ACL/permissions script builds a principal as \"$env:USERDOMAIN\\$env:USERNAME\" and passes it to icacls. It works on the dev machine, then fails on a renamed computer, a Microsoft-account login, or an AzureAD-joined…"
+fp: {"id":"env-domain-principal","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-rust","label":"rust"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-icacls","label":"icacls"}],"failsAs":[{"id":"error-account-sid-mapping","label":"account sid mapping"}],"mechanisms":[{"id":"mechanism-env-derived-identity","label":"env derived identity"}],"fixes":[{"id":"workaround-sid-principal","label":"sid principal"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/blob/main/src/lib/windows-secret-acl.ts","label":"lidge-jun/opencodex: src/lib/windows-secret-acl.ts"},{"url":"https://github.com/goat-si/goat/pull/4167","label":"goat-si/goat#4167"},{"url":"https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35","label":"goat-si/goat: crates/goat2-host-kit/src/staging.rs"},{"url":"https://github.com/lidge-jun/opencodex/commit/972ed0ed38242d4275c6f9e1a1af676143bd79b3","label":"lidge-jun/opencodex@972ed0ed38"},{"url":"https://github.com/lidge-jun/opencodex/commit/fca2cd71277fef1af373881692823b4f496da6c4","label":"lidge-jun/opencodex@fca2cd7127"}],"summary":"An ACL/permissions script builds a principal as \"$env:USERDOMAIN\\$env:USERNAME\" and passes it to icacls. It works on the dev machine, then fails on a renamed computer, a Microsoft-account login, or an AzureAD-joined…","fixAnchor":"workaround","src":"cases/windows/env-paths/env-domain-principal.md","related":[{"id":"wslenv-shared-with-host","category":"env-paths","title":"WSLENV is shared with the Windows side by design, so the env var everyone reaches for to detect WSL cannot detect it","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#env-derived-identity">env-derived-identity</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, rust, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">ACCOUNT SID MAPPING</span></div><div class="row"><span class="k">Mechanism</span><span class="v">env derived identity</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">sid principal</span></span></div></div>
 
 ## Symptom
 
@@ -64,10 +57,10 @@ owner, a protected DACL, one OI|CI full-access entry) and reads it back before
 trusting it. NOT RUN: the PR's PC1 check with `USERDOMAIN=NO-SUCH-DOMAIN` (fail
 before, pass after) is still listed as pending in its public record.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/blob/main/src/lib/windows-secret-acl.ts>
-- <https://github.com/goat-si/goat/pull/4167>
-- <https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35>
-- <https://github.com/lidge-jun/opencodex/commit/972ed0ed38242d4275c6f9e1a1af676143bd79b3>
-- <https://github.com/lidge-jun/opencodex/commit/fca2cd71277fef1af373881692823b4f496da6c4>
+- [lidge-jun/opencodex: src/lib/windows-secret-acl.ts](https://github.com/lidge-jun/opencodex/blob/main/src/lib/windows-secret-acl.ts)
+- [goat-si/goat#4167](https://github.com/goat-si/goat/pull/4167)
+- [goat-si/goat: crates/goat2-host-kit/src/staging.rs](https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35)
+- [lidge-jun/opencodex@972ed0ed38](https://github.com/lidge-jun/opencodex/commit/972ed0ed38242d4275c6f9e1a1af676143bd79b3)
+- [lidge-jun/opencodex@fca2cd7127](https://github.com/lidge-jun/opencodex/commit/fca2cd71277fef1af373881692823b4f496da6c4)

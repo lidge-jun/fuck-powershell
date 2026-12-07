@@ -1,15 +1,8 @@
 ---
 title: "powershell.exe and pwsh are different languages wearing one syntax"
-description: "versions landmine — silent (both)"
-sidebar:
-  label: "PS 5.1 vs 7 split"
+description: "A script works in local testing but breaks in CI (or vice versa): encoding parameters do not exist, aliases behave differently, stderr handling changes, Unicode corrupts. Nothing in the script changed — only which…"
+fp: {"id":"ps51-vs-7-split","category":"versions","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci"],"source":"third-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-actions-runner","label":"actions runner"},{"id":"env-windows","label":"windows"},{"id":"env-korean-codepage","label":"korean codepage"}],"invokes":[{"id":"command-set-content","label":"set content"}],"failsAs":[{"id":"error-parameterbinding","label":"parameterbinding"},{"id":"error-mojibake","label":"mojibake"}],"mechanisms":[{"id":"mechanism-default-encoding","label":"default encoding"},{"id":"mechanism-alias-shadowing","label":"alias shadowing"}],"fixes":[{"id":"workaround-set-content-utf8nobom","label":"set content utf8nobom"},{"id":"workaround-pin-ps-version","label":"pin ps version"}],"unsafe":[],"refs":[{"url":"https://github.com/parsaesmaili038/ticketing-v1/commit/d5a4d513e34d557f345b41d9e1b9fdd2806d4a04","label":"parsaesmaili038/ticketing-v1@d5a4d513e3"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/322ac1801a5f7422792e690c5f8dcec87425a50b","label":"lidge-jun/cli-jaw@322ac1801a"},{"url":"https://github.com/lidge-jun/cli-jaw/commit/dccabcd055a6a8d258487ae01512ad508161dd63","label":"lidge-jun/cli-jaw@dccabcd055"},{"url":"https://github.com/lidge-jun/cli-jaw/blob/main/scripts/install.ps1","label":"lidge-jun/cli-jaw: scripts/install.ps1"}],"summary":"A script works in local testing but breaks in CI (or vice versa): encoding parameters do not exist, aliases behave differently, stderr handling changes, Unicode corrupts. Nothing in the script changed — only which…","fixAnchor":"workaround","src":"cases/windows/versions/ps51-vs-7-split.md","related":[{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"wsh-bomless-vbs-codepage","category":"encoding","title":"A BOM-less UTF-8 VBScript launcher can corrupt non-ASCII paths","os":["windows"]},{"id":"redirected-ps-output-mojibake","category":"encoding","title":"capturing PowerShell output from another program mangles every non-ASCII character, because redirected output is encoded in the console codepage","os":["windows"]},{"id":"curl-alias","category":"aliases","title":"curl silently becomes Invoke-WebRequest","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#default-encoding">default-encoding</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#alias-shadowing">alias-shadowing</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, actions runner, windows, korean codepage</span></div><div class="row"><span class="k">Fails as</span><span class="v">PARAMETERBINDING, MOJIBAKE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">default encoding, alias shadowing</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">set content utf8nobom</span></span></div></div>
 
 ## Symptom
 
@@ -44,9 +37,9 @@ pinning a version target two runtimes at once.
 - In GitHub Actions, choose `shell: pwsh` deliberately, not by default.
 - Gate 7-only parameters behind `$PSVersionTable.PSVersion.Major` checks.
 
-## Refs
+## Sources
 
-- <https://github.com/parsaesmaili038/ticketing-v1/commit/d5a4d513e34d557f345b41d9e1b9fdd2806d4a04>
-- <https://github.com/lidge-jun/cli-jaw/commit/322ac1801a5f7422792e690c5f8dcec87425a50b>
-- <https://github.com/lidge-jun/cli-jaw/commit/dccabcd055a6a8d258487ae01512ad508161dd63>
-- <https://github.com/lidge-jun/cli-jaw/blob/main/scripts/install.ps1>
+- [parsaesmaili038/ticketing-v1@d5a4d513e3](https://github.com/parsaesmaili038/ticketing-v1/commit/d5a4d513e34d557f345b41d9e1b9fdd2806d4a04)
+- [lidge-jun/cli-jaw@322ac1801a](https://github.com/lidge-jun/cli-jaw/commit/322ac1801a5f7422792e690c5f8dcec87425a50b)
+- [lidge-jun/cli-jaw@dccabcd055](https://github.com/lidge-jun/cli-jaw/commit/dccabcd055a6a8d258487ae01512ad508161dd63)
+- [lidge-jun/cli-jaw: scripts/install.ps1](https://github.com/lidge-jun/cli-jaw/blob/main/scripts/install.ps1)

@@ -1,15 +1,8 @@
 ---
 title: "icacls /inheritance:r before the grant leaves a file with no ACEs at all, so an interrupted hardening script locks every consumer out of a file that still says you own it"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "icacls inheritance r empty dacl"
+description: "A hardening routine that locks down a secrets file half-runs — a timeout, a transient failure, a killed CI job — and afterwards nothing can read it:"
+fp: {"id":"icacls-inheritance-r-empty-dacl","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-powershell-51","label":"powershell 51"}],"invokes":[{"id":"command-icacls","label":"icacls"}],"failsAs":[{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-acl-step-order","label":"acl step order"}],"fixes":[{"id":"workaround-grant-before-restrict","label":"grant before restrict"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/36","label":"lidge-jun/fuck-powershell#36"},{"url":"https://github.com/goat-si/goat/pull/4167","label":"goat-si/goat#4167"},{"url":"https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35","label":"goat-si/goat: crates/goat2-host-kit/src/staging.rs"},{"url":"https://github.com/lidge-jun/opencodex/commit/d482086bf361c84d3107b057f9ba9cc6897f0ee3","label":"lidge-jun/opencodex@d482086bf3"}],"summary":"A hardening routine that locks down a secrets file half-runs — a timeout, a transient failure, a killed CI job — and afterwards nothing can read it:","fixAnchor":"workaround","src":"cases/windows/env-paths/icacls-inheritance-r-empty-dacl.md","related":[{"id":"tcc-orphan-becomes-responsible-process","category":"processes","title":"a macOS child whose parent exits loses the parent's privacy grants and prompts or is denied on its own","os":["macos"]},{"id":"tcc-grant-follows-binary-path","category":"permissions","title":"a macOS privacy grant belongs to the binary's path, so an update that renames the folder prompts again and blocks","os":["macos"]},{"id":"readonly-destination-blocks-atomic-replace","category":"env-paths","title":"A read-only destination can block an atomic replacement on Windows","os":["windows"]},{"id":"windowsapps-alias-eperm","category":"env-paths","title":"a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe","os":["windows"]},{"id":"file-symlink-needs-privilege","category":"env-paths","title":"Creating a Windows file symlink can require a privilege or Developer Mode","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#acl-step-order">acl-step-order</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, powershell 51</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">acl step order</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">grant before restrict</span></span></div></div>
 
 ## Symptom
 
@@ -122,9 +115,9 @@ reads it back. An atomic descriptor write is the other way out besides
 grant-before-restrict when you can call the Win32 API directly. NOT RUN: the PR's PC1
 check is still listed as pending in its public record.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/36>
-- <https://github.com/goat-si/goat/pull/4167>
-- <https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35>
-- <https://github.com/lidge-jun/opencodex/commit/d482086bf361c84d3107b057f9ba9cc6897f0ee3>
+- [lidge-jun/fuck-powershell#36](https://github.com/lidge-jun/fuck-powershell/issues/36)
+- [goat-si/goat#4167](https://github.com/goat-si/goat/pull/4167)
+- [goat-si/goat: crates/goat2-host-kit/src/staging.rs](https://github.com/goat-si/goat/blob/15171dec31311039e82affdb1acca11ef65e4cc3/crates/goat2-host-kit/src/staging.rs#L20-L35)
+- [lidge-jun/opencodex@d482086bf3](https://github.com/lidge-jun/opencodex/commit/d482086bf361c84d3107b057f9ba9cc6897f0ee3)

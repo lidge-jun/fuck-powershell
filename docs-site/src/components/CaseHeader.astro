@@ -1,0 +1,86 @@
+---
+import type { Fp } from "../lib/site";
+import { link, categoryLabel, failureLabel, FAILURE_HINT, appliesRows, appliesFacets } from "../lib/site";
+interface Props { fp: Fp; title: string }
+const { fp, title } = Astro.props;
+const rows = appliesRows(fp);
+const facets = appliesFacets(fp);
+const errAnchor = (id: string) => link("ontology/errors/#" + id.replace(/^error-/, ""));
+// The graph explorer shows a mechanism's definition and every case it causes.
+const mechAnchor = (id: string) => link("ontology/graph/?node=" + encodeURIComponent(id));
+const repro = fp.repro === "verified" ? "Reproduced" : fp.repro === "historical" ? "Historical: from the cited source, not rerun" : fp.repro;
+const source = fp.source === "first-party" ? "first-party" : fp.source === "third-party" ? "third-party" : fp.source;
+const repo = "https://github.com/lidge-jun/fuck-powershell/blob/main/";
+// verified_on entries read "<os> <facts> · <provenance>" (scripts/lib/platform.mjs).
+const OSN: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+const seen = fp.verifiedOn.map((v) => {
+  const cut = v.indexOf(" · ");
+  const facts = (cut < 0 ? v : v.slice(0, cut)).trim().split(/\s+/);
+  const where = cut < 0 ? "" : v.slice(cut + 3).trim();
+  const os = OSN[facts[0]] ?? facts[0];
+  const rest = facts.slice(1).filter((f) => f !== "version-unrecorded");
+  if (rest[0] === "not-observed") return { head: "Not observed live on " + os, where };
+  const unrecorded = facts.includes("version-unrecorded") ? " (version not recorded)" : "";
+  return { head: "Seen on " + [os, ...rest].join(" ") + unrecorded, where };
+});
+---
+<nav class="fp-crumbs" aria-label="Breadcrumb">
+  <a href={link("cases/")}>Cases</a><span aria-hidden="true">/</span><a href={link("cases/" + fp.category + "/")}>{categoryLabel(fp.category)}</a>
+</nav>
+<h1 id="_top">{title}</h1>
+<dl class="fp-facts">
+  <div class="fp-fact">
+    <dt>Applies to</dt>
+    <dd>
+      <ul class="fp-inline">
+        {rows.map((r) => <li><a href={link("os/" + r.os + "/")}>{r.label}</a>{r.detail && <span class="fp-muted"> {r.detail}</span>}</li>)}
+      </ul>
+      {facets.length > 0 && <span class="fp-muted fp-facets">{facets.join(" · ")}</span>}
+    </dd>
+  </div>
+  <div class="fp-fact">
+    <dt>Fails as</dt>
+    <dd>
+      <span class="fp-fail" data-failure={fp.failure} title={FAILURE_HINT[fp.failure ?? ""]}>{failureLabel(fp.failure)}</span>
+      {fp.failsAs.length > 0 && <span class="fp-muted"> · </span>}
+      {fp.failsAs.map((e, i) => <>{i > 0 && ", "}<a href={errAnchor(e.id)}>{e.label}</a></>)}
+    </dd>
+  </div>
+  {fp.mechanisms.length > 0 && (
+    <div class="fp-fact">
+      <dt>Cause</dt>
+      <dd>{fp.mechanisms.map((m, i) => <>{i > 0 && ", "}<a href={mechAnchor(m.id)}>{m.label}</a></>)}</dd>
+    </div>
+  )}
+  {fp.fixes.length > 0 && (
+    <div class="fp-fact">
+      <dt>Fix</dt>
+      <dd>{fp.fixes.map((m) => m.label).join(", ")} {fp.fixAnchor && <a class="fp-jump" href={"#" + fp.fixAnchor}>details</a>}</dd>
+    </div>
+  )}
+  {fp.unsafe.length > 0 && (
+    <div class="fp-fact">
+      <dt>Avoid</dt>
+      <dd>{fp.unsafe.map((m) => m.label).join(", ")}</dd>
+    </div>
+  )}
+  <div class="fp-fact">
+    <dt>Evidence</dt>
+    <dd>
+      {repro}, {source}, <a href="#sources">{fp.refs.length} {fp.refs.length === 1 ? "source" : "sources"}</a>
+      {seen.length > 0 && <ul class="fp-seen">{seen.map((s) => <li>{s.head}{s.where && <span class="fp-muted">: {s.where}</span>}</li>)}</ul>}
+    </dd>
+  </div>
+  {fp.context.length > 0 && (
+    <div class="fp-fact">
+      <dt>Hits in</dt>
+      <dd>{fp.context.join(", ")}</dd>
+    </div>
+  )}
+</dl>
+<p class="fp-case-links">
+  <a href={link("ontology/graph/?node=" + encodeURIComponent("case:" + fp.id))}>Open in graph</a>
+  {fp.src && <a href={repo + fp.src}>Case file on GitHub</a>}
+  <code class="fp-id">fp case {fp.id}</code>
+</p>
+

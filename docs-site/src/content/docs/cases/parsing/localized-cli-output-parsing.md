@@ -1,15 +1,8 @@
 ---
 title: "parsing schtasks or sc output works until the machine is not English, because Windows tools translate their column headings and status words"
-description: "parsing landmine — silent (both)"
-sidebar:
-  label: "localized cli output parsing"
+description: "A status check that reads a built-in Windows tool's output reports the wrong thing on a machine whose system language is not English. The service is installed and your code says it is not; the task is running and your…"
+fp: {"id":"localized-cli-output-parsing","category":"parsing","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-cmd","label":"cmd"},{"id":"env-korean-codepage","label":"korean codepage"}],"invokes":[{"id":"command-schtasks","label":"schtasks"}],"failsAs":[],"mechanisms":[{"id":"mechanism-localized-output","label":"localized output"}],"fixes":[{"id":"workaround-structured-output-not-text","label":"structured output not text"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/34","label":"lidge-jun/fuck-powershell#34"},{"url":"https://github.com/lidge-jun/opencodex/commit/1d9e196e7","label":"lidge-jun/opencodex@1d9e196e7"},{"url":"https://github.com/lidge-jun/opencodex/commit/cdc16e5a7","label":"lidge-jun/opencodex@cdc16e5a7"},{"url":"https://github.com/lidge-jun/opencodex/commit/438b8dcf4","label":"lidge-jun/opencodex@438b8dcf4"},{"url":"https://github.com/goat-si/goat/commit/b0b7b38da1dc4b19833d13f84eb907b1e2adfb63","label":"goat-si/goat@b0b7b38da1"},{"url":"https://github.com/lidge-jun/opencodex/commit/2cc403756e99e59b979a47ac3363645bb48c683b","label":"lidge-jun/opencodex@2cc403756e"},{"url":"https://github.com/lidge-jun/opencodex/commit/3c0ed3bc680a62257eb1cdaf4f4e6e1c399f7fb9","label":"lidge-jun/opencodex@3c0ed3bc68"},{"url":"https://github.com/lidge-jun/opencodex/commit/6556b7650344413a295f8de4a486624e2ec45ea1","label":"lidge-jun/opencodex@6556b76503"},{"url":"https://github.com/lidge-jun/opencodex/commit/aaccef7381d3f74ea688e43bd9507be3063a011d","label":"lidge-jun/opencodex@aaccef7381"},{"url":"https://github.com/lidge-jun/opencodex/commit/cc139c06bddcc460181f6371119d1c4ec5c32ed9","label":"lidge-jun/opencodex@cc139c06bd"},{"url":"https://github.com/lidge-jun/opencodex/commit/cdc16e5a789ba772cd072b0aaa6f66ae6a2c37d3","label":"lidge-jun/opencodex@cdc16e5a78"},{"url":"https://github.com/lidge-jun/opencodex/commit/fbb0f9b7cc41e7e20f61809ae4f271b6ef9c8c67","label":"lidge-jun/opencodex@fbb0f9b7cc"},{"url":"https://github.com/lidge-jun/opencodex/commit/fbd96c12f338daa4c21bd961c18e5a017844dc50","label":"lidge-jun/opencodex@fbd96c12f3"}],"summary":"A status check that reads a built-in Windows tool's output reports the wrong thing on a machine whose system language is not English. The service is installed and your code says it is not; the task is running and your…","fixAnchor":"workaround","src":"cases/windows/parsing/localized-cli-output-parsing.md","related":[]}
 ---
-
-<p class="case-eyebrow">parsing · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#localized-output">localized-output</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, cmd, korean codepage</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">localized output</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">structured output not text</span></span></div></div>
 
 ## Symptom
 
@@ -94,18 +87,18 @@ locale-specific line back to a user turns one bug into two.
 environment-derived string instead of resolving the real principal. This is the
 output version — trusting a tool's prose instead of its structure.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/34>
-- <https://github.com/lidge-jun/opencodex/commit/1d9e196e7>
-- <https://github.com/lidge-jun/opencodex/commit/cdc16e5a7>
-- <https://github.com/lidge-jun/opencodex/commit/438b8dcf4>
-- <https://github.com/goat-si/goat/commit/b0b7b38da1dc4b19833d13f84eb907b1e2adfb63>
-- <https://github.com/lidge-jun/opencodex/commit/2cc403756e99e59b979a47ac3363645bb48c683b>
-- <https://github.com/lidge-jun/opencodex/commit/3c0ed3bc680a62257eb1cdaf4f4e6e1c399f7fb9>
-- <https://github.com/lidge-jun/opencodex/commit/6556b7650344413a295f8de4a486624e2ec45ea1>
-- <https://github.com/lidge-jun/opencodex/commit/aaccef7381d3f74ea688e43bd9507be3063a011d>
-- <https://github.com/lidge-jun/opencodex/commit/cc139c06bddcc460181f6371119d1c4ec5c32ed9>
-- <https://github.com/lidge-jun/opencodex/commit/cdc16e5a789ba772cd072b0aaa6f66ae6a2c37d3>
-- <https://github.com/lidge-jun/opencodex/commit/fbb0f9b7cc41e7e20f61809ae4f271b6ef9c8c67>
-- <https://github.com/lidge-jun/opencodex/commit/fbd96c12f338daa4c21bd961c18e5a017844dc50>
+- [lidge-jun/fuck-powershell#34](https://github.com/lidge-jun/fuck-powershell/issues/34)
+- [lidge-jun/opencodex@1d9e196e7](https://github.com/lidge-jun/opencodex/commit/1d9e196e7)
+- [lidge-jun/opencodex@cdc16e5a7](https://github.com/lidge-jun/opencodex/commit/cdc16e5a7)
+- [lidge-jun/opencodex@438b8dcf4](https://github.com/lidge-jun/opencodex/commit/438b8dcf4)
+- [goat-si/goat@b0b7b38da1](https://github.com/goat-si/goat/commit/b0b7b38da1dc4b19833d13f84eb907b1e2adfb63)
+- [lidge-jun/opencodex@2cc403756e](https://github.com/lidge-jun/opencodex/commit/2cc403756e99e59b979a47ac3363645bb48c683b)
+- [lidge-jun/opencodex@3c0ed3bc68](https://github.com/lidge-jun/opencodex/commit/3c0ed3bc680a62257eb1cdaf4f4e6e1c399f7fb9)
+- [lidge-jun/opencodex@6556b76503](https://github.com/lidge-jun/opencodex/commit/6556b7650344413a295f8de4a486624e2ec45ea1)
+- [lidge-jun/opencodex@aaccef7381](https://github.com/lidge-jun/opencodex/commit/aaccef7381d3f74ea688e43bd9507be3063a011d)
+- [lidge-jun/opencodex@cc139c06bd](https://github.com/lidge-jun/opencodex/commit/cc139c06bddcc460181f6371119d1c4ec5c32ed9)
+- [lidge-jun/opencodex@cdc16e5a78](https://github.com/lidge-jun/opencodex/commit/cdc16e5a789ba772cd072b0aaa6f66ae6a2c37d3)
+- [lidge-jun/opencodex@fbb0f9b7cc](https://github.com/lidge-jun/opencodex/commit/fbb0f9b7cc41e7e20f61809ae4f271b6ef9c8c67)
+- [lidge-jun/opencodex@fbd96c12f3](https://github.com/lidge-jun/opencodex/commit/fbd96c12f338daa4c21bd961c18e5a017844dc50)

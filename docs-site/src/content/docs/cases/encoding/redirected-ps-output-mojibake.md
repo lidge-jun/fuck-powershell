@@ -1,15 +1,8 @@
 ---
 title: "capturing PowerShell output from another program mangles every non-ASCII character, because redirected output is encoded in the console codepage"
-description: "encoding landmine — silent (5.1)"
-sidebar:
-  label: "redirected ps output mojibake"
+description: "You shell out to powershell.exe -Command from Node, Python, or Go to ask Windows something it only tells PowerShell — a profile path, an account name, a registry value. The answer comes back correct for English users…"
+fp: {"id":"redirected-ps-output-mojibake","category":"encoding","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent","ci"],"source":"first-party","repro":"historical","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-windows","label":"windows"},{"id":"env-korean-codepage","label":"korean codepage"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[{"id":"error-mojibake","label":"mojibake"}],"mechanisms":[{"id":"mechanism-default-encoding","label":"default encoding"}],"fixes":[{"id":"workaround-base64-utf16-payload","label":"base64 utf16 payload"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/32","label":"lidge-jun/fuck-powershell#32"},{"url":"https://github.com/lidge-jun/opencodex/commit/f642a7b1f","label":"lidge-jun/opencodex@f642a7b1f"},{"url":"https://github.com/lidge-jun/opencodex/commit/85a5706a6a1a3f6b87660f622e49a34135411120","label":"lidge-jun/opencodex@85a5706a6a"},{"url":"https://github.com/lidge-jun/opencodex/blob/85a5706a6a1a3f6b87660f622e49a34135411120/src/tray/windows.ts#L121-L145","label":"lidge-jun/opencodex: src/tray/windows.ts"},{"url":"https://github.com/goat-si/goat/commit/1ceff031ce46ad9a50918649dc0d59344da99182","label":"goat-si/goat@1ceff031ce"}],"summary":"You shell out to powershell.exe -Command from Node, Python, or Go to ask Windows something it only tells PowerShell — a profile path, an account name, a registry value. The answer comes back correct for English users…","fixAnchor":"workaround","src":"cases/windows/encoding/redirected-ps-output-mojibake.md","related":[{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"wsh-bomless-vbs-codepage","category":"encoding","title":"A BOM-less UTF-8 VBScript launcher can corrupt non-ASCII paths","os":["windows"]},{"id":"oss-outfile-bom","category":"encoding","title":"Out-File writes UTF-16; your POSIX tools read garbage","os":["windows"]},{"id":"ps51-vs-7-split","category":"versions","title":"powershell.exe and pwsh are different languages wearing one syntax","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#default-encoding">default-encoding</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, windows, korean codepage, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">MOJIBAKE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">default encoding</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">base64 utf16 payload</span></span></div></div>
 
 ## Symptom
 
@@ -96,10 +89,10 @@ defaults, CP949 script files. This one is about a value in flight: the file
 system is fine, the string is fine, and the pipe between two processes is where
 it dies.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/32>
-- <https://github.com/lidge-jun/opencodex/commit/f642a7b1f>
-- <https://github.com/lidge-jun/opencodex/commit/85a5706a6a1a3f6b87660f622e49a34135411120>
-- <https://github.com/lidge-jun/opencodex/blob/85a5706a6a1a3f6b87660f622e49a34135411120/src/tray/windows.ts#L121-L145>
-- <https://github.com/goat-si/goat/commit/1ceff031ce46ad9a50918649dc0d59344da99182>
+- [lidge-jun/fuck-powershell#32](https://github.com/lidge-jun/fuck-powershell/issues/32)
+- [lidge-jun/opencodex@f642a7b1f](https://github.com/lidge-jun/opencodex/commit/f642a7b1f)
+- [lidge-jun/opencodex@85a5706a6a](https://github.com/lidge-jun/opencodex/commit/85a5706a6a1a3f6b87660f622e49a34135411120)
+- [lidge-jun/opencodex: src/tray/windows.ts](https://github.com/lidge-jun/opencodex/blob/85a5706a6a1a3f6b87660f622e49a34135411120/src/tray/windows.ts#L121-L145)
+- [goat-si/goat@1ceff031ce](https://github.com/goat-si/goat/commit/1ceff031ce46ad9a50918649dc0d59344da99182)

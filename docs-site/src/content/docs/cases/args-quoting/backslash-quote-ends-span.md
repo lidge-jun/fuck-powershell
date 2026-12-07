@@ -1,15 +1,8 @@
 ---
 title: "escaping a quote ENDS the quoted span, so one JSON argument silently becomes several"
-description: "args-quoting landmine — misleading-error (5.1)"
-sidebar:
-  label: "Backslash ends quoted span"
+description: "You pass a JSON payload to a CLI as one argument. The tool answers invalid JSON — or worse, silently receives a different number of arguments than you passed. Every escaping trick you try fails a slightly different way,…"
+fp: {"id":"backslash-quote-ends-span","category":"args-quoting","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-node","label":"node"},{"id":"command-convertto-json","label":"convertto json"}],"failsAs":[{"id":"error-invalid-json","label":"invalid json"}],"mechanisms":[{"id":"mechanism-native-argv-rebuild","label":"native argv rebuild"}],"fixes":[{"id":"workaround-file-payload","label":"file payload"}],"unsafe":[{"id":"workaround-escape-more-quotes","label":"escape more quotes"}],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/6","label":"lidge-jun/fuck-powershell#6"}],"summary":"You pass a JSON payload to a CLI as one argument. The tool answers invalid JSON — or worse, silently receives a different number of arguments than you passed. Every escaping trick you try fails a slightly different way,…","fixAnchor":"workaround","src":"cases/windows/args-quoting/backslash-quote-ends-span.md","related":[{"id":"oss-native-arg-quoting","category":"args-quoting","title":"Embedded quotes and empty args vanish before native commands see them","os":["windows"]},{"id":"prose-as-unknown-flags","category":"args-quoting","title":"when a CLI reports your prose as unknown flags, PowerShell shredded the argument - not the CLI","os":["windows"]},{"id":"windows-utf8-bom-json-parse","category":"encoding","title":"A UTF-8 BOM survives Node decoding and JSON.parse rejects it","os":["windows","macos"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#native-argv-rebuild">native-argv-rebuild</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">INVALID JSON</span></div><div class="row"><span class="k">Mechanism</span><span class="v">native argv rebuild</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">file payload</span></span></div></div>
 
 ## Symptom
 
@@ -119,6 +112,6 @@ workaround is not recorded anywhere in the archive.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/6>
+- [lidge-jun/fuck-powershell#6](https://github.com/lidge-jun/fuck-powershell/issues/6)

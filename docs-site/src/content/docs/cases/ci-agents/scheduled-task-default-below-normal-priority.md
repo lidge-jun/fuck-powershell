@@ -1,15 +1,8 @@
 ---
 title: "A scheduled service can miss health deadlines at the default priority"
-description: "ci-agents landmine — misleading-error (both)"
-sidebar:
-  label: "scheduled task default below normal priority"
+description: "A scheduled service stays alive but a health check times out during CPU contention, making the service appear offline. OBSERVED: issue #3634 reports 43 timeouts among 2,631 loopback probes at a 700 ms deadline while the…"
+fp: {"id":"scheduled-task-default-below-normal-priority","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[{"id":"error-process-timeout","label":"process timeout"}],"mechanisms":[{"id":"mechanism-scheduled-task-default-priority","label":"scheduled task default priority"}],"fixes":[{"id":"workaround-set-scheduled-task-priority","label":"set scheduled task priority"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/issues/3634","label":"lidge-jun/opencodex#3634"},{"url":"https://github.com/lidge-jun/opencodex/pull/3638","label":"lidge-jun/opencodex#3638"},{"url":"https://github.com/lidge-jun/opencodex/commit/37b822b6d7b16098d15f3f0347f1d987c5d96cea","label":"lidge-jun/opencodex@37b822b6d7"},{"url":"https://github.com/lidge-jun/opencodex/blob/37b822b6d7b16098d15f3f0347f1d987c5d96cea/src/service.ts#L1924-L1932","label":"lidge-jun/opencodex: src/service.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/37b822b6d7b16098d15f3f0347f1d987c5d96cea/tests/service/service.test.ts#L2602-L2634","label":"lidge-jun/opencodex: tests/service/service.test.ts"},{"url":"https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-priority-settingstype-element","label":"learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-priority-settingstype-element"}],"summary":"A scheduled service stays alive but a health check times out during CPU contention, making the service appear offline. OBSERVED: issue #3634 reports 43 timeouts among 2,631 loopback probes at a 700 ms deadline while the…","fixAnchor":"workaround","src":"cases/windows/ci-agents/scheduled-task-default-below-normal-priority.md","related":[{"id":"powershell-cold-module-autoload-timeout","category":"ci-agents","title":"A cold PowerShell module discovery can exhaust an ACL inspection timeout","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#scheduled-task-default-priority">scheduled-task-default-priority</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">PROCESS TIMEOUT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">scheduled task default priority</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">set scheduled task priority</span></span></div></div>
 
 ## Symptom
 
@@ -37,11 +30,11 @@ For a latency-sensitive task, choose a suitable explicit priority, such as `<Pri
 
 The issue and draft PR report Windows observations and tests; this case and its repro were not independently run on Windows. The controlled experiment isolates process priorities, while the reported native scheduler smoke checked the explicit Normal setting rather than an omitted one.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/issues/3634>
-- <https://github.com/lidge-jun/opencodex/pull/3638>
-- <https://github.com/lidge-jun/opencodex/commit/37b822b6d7b16098d15f3f0347f1d987c5d96cea>
-- <https://github.com/lidge-jun/opencodex/blob/37b822b6d7b16098d15f3f0347f1d987c5d96cea/src/service.ts#L1924-L1932>
-- <https://github.com/lidge-jun/opencodex/blob/37b822b6d7b16098d15f3f0347f1d987c5d96cea/tests/service/service.test.ts#L2602-L2634>
-- <https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-priority-settingstype-element>
+- [lidge-jun/opencodex#3634](https://github.com/lidge-jun/opencodex/issues/3634)
+- [lidge-jun/opencodex#3638](https://github.com/lidge-jun/opencodex/pull/3638)
+- [lidge-jun/opencodex@37b822b6d7](https://github.com/lidge-jun/opencodex/commit/37b822b6d7b16098d15f3f0347f1d987c5d96cea)
+- [lidge-jun/opencodex: src/service.ts](https://github.com/lidge-jun/opencodex/blob/37b822b6d7b16098d15f3f0347f1d987c5d96cea/src/service.ts#L1924-L1932)
+- [lidge-jun/opencodex: tests/service/service.test.ts](https://github.com/lidge-jun/opencodex/blob/37b822b6d7b16098d15f3f0347f1d987c5d96cea/tests/service/service.test.ts#L2602-L2634)
+- [learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-priority-settingstype-element](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-priority-settingstype-element)

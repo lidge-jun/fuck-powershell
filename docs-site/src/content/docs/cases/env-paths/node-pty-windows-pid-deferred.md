@@ -1,15 +1,8 @@
 ---
 title: "Windows node-pty can return before the child PID is ready"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "node pty windows pid deferred"
+description: "A terminal manager that expects a positive PID immediately after node-pty spawn can fail to start its Windows terminal. OBSERVED: the cited commit is titled \"restore Windows terminal startup after node-pty upgrade\". Its…"
+fp: {"id":"node-pty-windows-pid-deferred","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-node-pty-windows-deferred-pid","label":"node pty windows deferred pid"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/b528a701102f95089544596856a3f208f4404613","label":"goat-si/goat@b528a70110"},{"url":"https://github.com/goat-si/goat/blob/b528a701102f95089544596856a3f208f4404613/apps/server/src/terminal/NodePtyAdapter.ts#L86-L144","label":"goat-si/goat: apps/server/src/terminal/NodePtyAdapter.ts"},{"url":"https://github.com/goat-si/goat/blob/b528a701102f95089544596856a3f208f4404613/apps/server/src/terminal/NodePtyAdapter.test.ts#L48-L97","label":"goat-si/goat: apps/server/src/terminal/NodePtyAdapter.test.ts"}],"summary":"A terminal manager that expects a positive PID immediately after node-pty spawn can fail to start its Windows terminal. OBSERVED: the cited commit is titled \"restore Windows terminal startup after node-pty upgrade\". Its…","fixAnchor":"workaround","src":"cases/windows/env-paths/node-pty-windows-pid-deferred.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#node-pty-windows-deferred-pid">node-pty-windows-deferred-pid</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">node pty windows deferred pid</span></div></div>
 
 ## Symptom
 
@@ -42,8 +35,8 @@ Wait for an appropriate readiness signal and a positive integer PID, handling ex
 
 No Windows reproduction was run this round. The test uses a simulated node-pty object; actual initial PID values and timing need verification on the target Windows and Node versions.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/b528a701102f95089544596856a3f208f4404613>
-- <https://github.com/goat-si/goat/blob/b528a701102f95089544596856a3f208f4404613/apps/server/src/terminal/NodePtyAdapter.ts#L86-L144>
-- <https://github.com/goat-si/goat/blob/b528a701102f95089544596856a3f208f4404613/apps/server/src/terminal/NodePtyAdapter.test.ts#L48-L97>
+- [goat-si/goat@b528a70110](https://github.com/goat-si/goat/commit/b528a701102f95089544596856a3f208f4404613)
+- [goat-si/goat: apps/server/src/terminal/NodePtyAdapter.ts](https://github.com/goat-si/goat/blob/b528a701102f95089544596856a3f208f4404613/apps/server/src/terminal/NodePtyAdapter.ts#L86-L144)
+- [goat-si/goat: apps/server/src/terminal/NodePtyAdapter.test.ts](https://github.com/goat-si/goat/blob/b528a701102f95089544596856a3f208f4404613/apps/server/src/terminal/NodePtyAdapter.test.ts#L48-L97)

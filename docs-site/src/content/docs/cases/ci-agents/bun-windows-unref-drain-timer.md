@@ -1,15 +1,8 @@
 ---
 title: "An unreferenced Bun timer can leave a Windows drain waiting until the CI job times out"
-description: "ci-agents landmine — hard-error (both)"
-sidebar:
-  label: "bun windows unref drain timer"
+description: "OBSERVED: OpenCodex commit 797dec1a reports that an unreferenced timeout did not wake a pending stream read on Bun for Windows; the silent inspection drain hung CI until its 20-minute job cancellation. In another…"
+fp: {"id":"bun-windows-unref-drain-timer","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["ci","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-test-timeout","label":"test timeout"}],"mechanisms":[{"id":"mechanism-bun-windows-unref-drain","label":"bun windows unref drain"}],"fixes":[{"id":"workaround-ref-drain-timer","label":"ref drain timer"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/bb4c4a4f296655fc1112bc402115730e95726e72","label":"lidge-jun/opencodex@bb4c4a4f29"},{"url":"https://github.com/lidge-jun/opencodex/blob/bb4c4a4f296655fc1112bc402115730e95726e72/src/adapters/cursor/native-exec-shell.ts#L334-L351","label":"lidge-jun/opencodex: src/adapters/cursor/native-exec-shell.ts"},{"url":"https://github.com/lidge-jun/opencodex/commit/1ed2d7048ef180c1c5841e7ffeef0674215e9596","label":"lidge-jun/opencodex@1ed2d7048e"},{"url":"https://github.com/lidge-jun/opencodex/blob/1ed2d7048ef180c1c5841e7ffeef0674215e9596/src/adapters/cursor/native-exec-shell.ts#L334-L353","label":"lidge-jun/opencodex: src/adapters/cursor/native-exec-shell.ts"},{"url":"https://github.com/lidge-jun/opencodex/commit/797dec1a554580baa6f8061e56f3e1d2c680db6e","label":"lidge-jun/opencodex@797dec1a55"},{"url":"https://github.com/lidge-jun/opencodex/blob/797dec1a554580baa6f8061e56f3e1d2c680db6e/src/server/relay.ts#L848-L870","label":"lidge-jun/opencodex: src/server/relay.ts"}],"summary":"OBSERVED: OpenCodex commit 797dec1a reports that an unreferenced timeout did not wake a pending stream read on Bun for Windows; the silent inspection drain hung CI until its 20-minute job cancellation. In another…","fixAnchor":"workaround","src":"cases/windows/ci-agents/bun-windows-unref-drain-timer.md","related":[{"id":"windows-af-unix-missed-close","category":"streams","title":"A pending Windows Unix socket read can miss a peer close","os":["windows"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"aside-sync-resources-outlive-isolate-file","category":"ci-agents","title":"A stale Aside sync timer and socket outlive their test file in a shared Bun isolate","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-windows-unref-drain">bun-windows-unref-drain</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">TEST TIMEOUT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun windows unref drain</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">ref drain timer</span></span></div></div>
 
 ## Symptom
 
@@ -47,11 +40,11 @@ Keep a deadline referenced when an active operation depends on it, and clear it 
 
 The hangs were observed in OpenCodex's Windows CI and are reported in the cited commits; no pre-fix CI log is linked here, and the standalone sketch has not been run on Windows. Bun versions are not recorded in the commits.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/bb4c4a4f296655fc1112bc402115730e95726e72>
-- <https://github.com/lidge-jun/opencodex/blob/bb4c4a4f296655fc1112bc402115730e95726e72/src/adapters/cursor/native-exec-shell.ts#L334-L351>
-- <https://github.com/lidge-jun/opencodex/commit/1ed2d7048ef180c1c5841e7ffeef0674215e9596>
-- <https://github.com/lidge-jun/opencodex/blob/1ed2d7048ef180c1c5841e7ffeef0674215e9596/src/adapters/cursor/native-exec-shell.ts#L334-L353>
-- <https://github.com/lidge-jun/opencodex/commit/797dec1a554580baa6f8061e56f3e1d2c680db6e>
-- <https://github.com/lidge-jun/opencodex/blob/797dec1a554580baa6f8061e56f3e1d2c680db6e/src/server/relay.ts#L848-L870>
+- [lidge-jun/opencodex@bb4c4a4f29](https://github.com/lidge-jun/opencodex/commit/bb4c4a4f296655fc1112bc402115730e95726e72)
+- [lidge-jun/opencodex: src/adapters/cursor/native-exec-shell.ts](https://github.com/lidge-jun/opencodex/blob/bb4c4a4f296655fc1112bc402115730e95726e72/src/adapters/cursor/native-exec-shell.ts#L334-L351)
+- [lidge-jun/opencodex@1ed2d7048e](https://github.com/lidge-jun/opencodex/commit/1ed2d7048ef180c1c5841e7ffeef0674215e9596)
+- [lidge-jun/opencodex: src/adapters/cursor/native-exec-shell.ts](https://github.com/lidge-jun/opencodex/blob/1ed2d7048ef180c1c5841e7ffeef0674215e9596/src/adapters/cursor/native-exec-shell.ts#L334-L353)
+- [lidge-jun/opencodex@797dec1a55](https://github.com/lidge-jun/opencodex/commit/797dec1a554580baa6f8061e56f3e1d2c680db6e)
+- [lidge-jun/opencodex: src/server/relay.ts](https://github.com/lidge-jun/opencodex/blob/797dec1a554580baa6f8061e56f3e1d2c680db6e/src/server/relay.ts#L848-L870)

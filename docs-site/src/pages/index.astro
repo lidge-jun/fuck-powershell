@@ -1,122 +1,109 @@
 ---
-// Dark-only splash (design decision, DESIGN.md 260822). Outside Starlight layout.
-import "../styles/landing.css";
-const BASE = import.meta.env.BASE_URL; // "/fuck-powershell/"
-const link = (p) => BASE + p;
-const categories = [
-  { id: "aliases",      label: "Aliases",     tint: "#5e5ce6", first: "curl-alias",              glyph: "M7 8h6a4 4 0 0 1 0 8H9m-2-4h8" },
-  { id: "args-quoting", label: "Quoting",     tint: "#0a84ff", first: "oss-native-arg-quoting",  glyph: "M8 7v4a2 2 0 0 1-2 2m8-6v4a2 2 0 0 1-2 2m6-6v4a2 2 0 0 1-2 2" },
-  { id: "streams",      label: "Streams",     tint: "#64d2ff", first: "dev-null-redirect",       glyph: "M4 9c2-2 4-2 6 0s4 2 6 0m-12 6c2-2 4-2 6 0s4 2 6 0" },
-  { id: "encoding",     label: "Encoding",    tint: "#30d158", first: "oss-outfile-bom",         glyph: "M6 6l-3 6 3 6m12-12l3 6-3 6M13 5l-2 14" },
-  { id: "exit-codes",   label: "Exit codes",  tint: "#ff9f0a", first: "exit-code-vs-dollar-q",   glyph: "M5 12h8m0 0l-3-3m3 3l-3 3m5-9v12" },
-  { id: "versions",     label: "Versions",    tint: "#bf5af2", first: "ps51-vs-7-split",         glyph: "M12 4v8m0 0l-4 8m4-8l4 8M6 8h12" },
-  { id: "env-paths",    label: "Env & paths", tint: "#ffd60a", first: "env-domain-principal",    glyph: "M4 18V8a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" },
-  { id: "ci-agents",    label: "CI & agents", tint: "#ff453a", first: "actions-default-shell",   glyph: "M8 9l-4 3 4 3m8-6l4 3-4 3m-6 3l4-12" },
-  { id: "collections",  label: "Collections", tint: "#ac8e68", first: "get-content-scalar-collapse", glyph: "M4 6h16M4 12h16M4 18h10" },
-  { id: "parsing",      label: "Parsing",     tint: "#6ac4dc", first: "convertto-json-depth-two", glyph: "M8 4l-4 8 4 8m8-16l4 8-4 8" },
-  { id: "permissions",  label: "Permissions", tint: "#ff375f", first: "tcc-grant-follows-binary-path", glyph: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" },
-  { id: "processes",    label: "Processes",   tint: "#32ade6", first: "tcc-orphan-becomes-responsible-process", glyph: "M6 6h4v4H6zm8 8h4v4h-4zM10 8h4v6" },
-  { id: "services",     label: "Services",    tint: "#8e8e93", first: "systemctl-user-needs-runtime-dir", glyph: "M12 4v4m0 8v4M4 12h4m8 0h4M7 7l2 2m6 6 2 2M7 17l2-2m6-6 2-2" },
-];
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { getCases, categoriesIn, countBy, OS_ORDER, osLabel, link } from "../lib/site";
+const cases = await getCases();
+const osCount = countBy(cases, (c) => c.os);
+const cats = categoriesIn(cases);
+const perCatOs = (cat: string, os: string) => cases.filter((c) => c.category === cat && c.os.includes(os)).length;
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>fuck-powershell — PowerShell landmines, documented</title>
-    <meta name="description" content="A reproducible-case archive of PowerShell landmines: where POSIX assumptions explode. Real failures, real commits, an installable agent skill." />
-    <link rel="canonical" href="https://lidge-jun.github.io/fuck-powershell/" />
-    <meta property="og:title" content="fuck-powershell" />
-    <meta property="og:description" content="Where POSIX assumptions explode. A reproducible-case archive of PowerShell landmines." />
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <nav class="pill-nav" id="pillNav" aria-label="Primary">
-      <a class="brand" href={link("")}>
-        <span class="brand-glyph" aria-hidden="true">&gt;_</span>
-        <span class="brand-name">fuck-powershell</span>
-      </a>
-      <div class="nav-links">
-        <a href={link("cases/")}>Cases</a>
-        <a href={link("schema/")}>Schema</a>
-        <a href={link("skill/")}>Skill</a>
-        <a href="https://github.com/lidge-jun/fuck-powershell" rel="noopener">GitHub</a>
-      </div>
-    </nav>
+<StarlightPage frontmatter={{ title: "Find the landmine behind a broken command", description: cases.length + " reproducible Windows, macOS and Linux landmines for developers and coding agents. Each case gives the symptom, the cause, a fix and public evidence.", template: "splash", tableOfContents: false, pagefind: false, prev: false, next: false }}>
+  <div class="fp-home">
+    <p class="fp-home-sub">
+      {cases.length} reproducible cases from Windows, macOS and Linux. Each one gives the symptom,
+      the cause, a fix and the public commit or issue it came from.
+    </p>
+    <form class="fp-home-search" role="search" action={link("cases/")} method="get">
+      <label for="fp-home-q" class="sr-only">Search cases</label>
+      <input id="fp-home-q" name="q" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Paste an error or a command" aria-describedby="fp-home-status" />
+      <button type="submit" class="fp-btn fp-btn-primary">Search</button>
+    </form>
+    <p id="fp-home-status" class="fp-home-status" role="status">Matches titles, symptoms, commands and error names.</p>
+    <ul id="fp-home-results" class="fp-list fp-home-results" hidden></ul>
 
-    <main id="main">
-      <section class="hero">
-        <div class="aurora" aria-hidden="true"></div>
-        <h1 class="headline">Where POSIX assumptions explode.</h1>
-        <p class="sub">A reproducible-case archive of PowerShell landmines — real failures, real commits, no folklore.</p>
-        <div class="cta-row">
-          <a class="cta-primary" href="#categories">Browse the cases</a>
-          <a class="cta-ghost" href={link("skill/")}>Install the agent skill</a>
-        </div>
-
-        <figure class="terminal" aria-label="PowerShell error example">
-          <figcaption class="term-bar">
-            <span class="dot red" aria-hidden="true"></span><span class="dot amber" aria-hidden="true"></span><span class="dot green" aria-hidden="true"></span>
-            <span class="term-tab"><span aria-hidden="true">&gt;_</span> pwsh</span>
-          </figcaption>
-          <pre class="term-body"><code>$ curl -s https://api.example.com/health
-<span class="err">Invoke-WebRequest : A parameter cannot be found that matches parameter name 's'.</span>
-<span class="err">At line:1 char:6</span>
-<span class="err">+ curl -s https://api.example.com/health</span>
-<span class="err">+      ~~</span>
-$ node build.js 2&gt;/dev/null
-<span class="err">out-file : Could not find a part of the path 'C:\dev\null'.</span></code></pre>
-        </figure>
-      </section>
-
-      <section class="dock-section" id="categories" aria-label="Case categories">
-        <h2 class="dock-title">Ten ways it explodes</h2>
-        <ul class="dock" role="list">
-          {categories.map((c) => (
-            <li>
-              <a class="tile" href={link("cases/" + c.id + "/" + c.first + "/")} aria-label={c.label + " cases"}>
-                <span class="tile-icon" style={"background:" + c.tint} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={c.glyph} /></svg>
-                </span>
-                <span class="tile-label">{c.label}</span>
-              </a>
-            </li>
+    <div class="fp-home-grid">
+      <section aria-labelledby="h-os">
+        <h2 id="h-os">By OS</h2>
+        <ul class="fp-os-list">
+          {OS_ORDER.map((o) => (
+            <li><a href={link("os/" + o + "/")}>{osLabel(o)}</a><span class="fp-n">{osCount[o] ?? 0} cases</span></li>
           ))}
         </ul>
+        <h2 id="h-start">Start from what you saw</h2>
+        <ul class="fp-plain">
+          <li><a href={link("ontology/errors/")}>Error signatures</a>: find the error text, then the cases that produce it.</li>
+          <li><a href={link("ontology/graph/")}>Graph explorer</a>: walk from a cause to every case it explains.</li>
+          <li><a href={link("cases/")}>All cases</a>: filter by OS, category and failure mode.</li>
+        </ul>
+        <h2 id="h-agent">Use it from an agent</h2>
+        <p>The repository ships the <code>fp</code> lookup CLI, an MCP server with the same four lookups, and an agent skill.</p>
+        <pre class="fp-pre" tabindex="0" aria-label="Install and search commands"><code>git clone https://github.com/lidge-jun/fuck-powershell ~/.fuck-powershell
+bun ~/.fuck-powershell/scripts/fp.mjs search "spawn npm enoent"</code></pre>
+        <p><a href={link("skill/")}>Set up the skill and the preflight check</a></p>
       </section>
-
-      <section class="about">
-        <p>
-          Every case documents a real failure — <strong>Symptom, Repro, Cause, Workaround</strong> —
-          and cites a public commit or source file, from production incidents, mined
-          open-source fixes, and community submissions. Your coding agent
-          can{" "}<a href={link("skill/")}>query the corpus before patching</a>{" "}and
-          stop stepping on them.
-        </p>
-        <p>
-          Browse everything on the <a href={link("cases/")}>All cases</a> index.
-        </p>
+      <section aria-labelledby="h-cat">
+        <h2 id="h-cat">By category</h2>
+        <div class="fp-table-wrap">
+          <table class="fp-cat-table">
+            <thead>
+              <tr><th scope="col">Category</th>{OS_ORDER.map((o) => <th scope="col" class="num">{osLabel(o)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {cats.map((c) => (
+                <tr>
+                  <th scope="row"><a href={link("cases/" + c.id + "/")}>{c.label}</a>{c.desc && <span class="fp-cat-desc">{c.desc}</span>}</th>
+                  {OS_ORDER.map((o) => {
+                    const n = perCatOs(c.id, o);
+                    return <td class="num">{n ? <a href={link("cases/?cat=" + c.id + "&os=" + o)} aria-label={n + " " + c.label + " cases on " + osLabel(o)}>{n}</a> : <span class="fp-muted" aria-label="none">0</span>}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
+    </div>
+  </div>
+</StarlightPage>
 
-      <footer class="foot">
-        <span>MIT · <a href="https://github.com/lidge-jun/fuck-powershell" rel="noopener">lidge-jun/fuck-powershell</a></span>
-        <a href={link("schema/")}>Case schema</a>
-      </footer>
-    </main>
+<script>
+  import { tokens, score } from "../lib/match";
+  type Rec = { t: string; u: string; c: string; o: string[]; f: string | null; s: string; k: string };
+  const input = document.getElementById("fp-home-q") as HTMLInputElement;
+  const out = document.getElementById("fp-home-results")!;
+  const status = document.getElementById("fp-home-status")!;
+  const idle = status.textContent;
+  const OS: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+  let index: Promise<Rec[]> | null = null;
+  const load = () => (index ??= fetch(import.meta.env.BASE_URL + "search-index.json").then((r) => r.json()));
+  input.addEventListener("focus", load, { once: true });
+  let timer = 0;
+  input.addEventListener("input", () => { clearTimeout(timer); timer = window.setTimeout(run, 60); });
+  async function run() {
+    const q = input.value.trim();
+    const toks = tokens(q);
+    if (!toks.length) { out.hidden = true; out.replaceChildren(); status.textContent = idle; return; }
+    let recs: Rec[];
+    try { recs = await load(); }
+    catch { status.textContent = "The search index did not load. Press Enter to search on the cases page."; return; }
+    const hits = recs.map((r) => ({ r, s: score(r.t.toLowerCase(), (r.s + " " + r.k).toLowerCase(), toks) }))
+      .filter((h) => h.s > 0).sort((a, b) => b.s - a.s);
+    out.replaceChildren(...hits.slice(0, 8).map(({ r }) => {
+      const li = document.createElement("li");
+      li.className = "fp-row";
+      const a = document.createElement("a");
+      a.className = "fp-row-title"; a.href = r.u; a.textContent = r.t;
+      const meta = document.createElement("span");
+      meta.className = "fp-meta";
+      meta.textContent = r.o.map((o) => OS[o] ?? o).join(", ");
+      li.append(a, meta);
+      if (r.s) { const p = document.createElement("p"); p.className = "fp-summary"; p.textContent = r.s; li.append(p); }
+      return li;
+    }));
+    out.hidden = hits.length === 0;
+    status.textContent = hits.length === 0
+      ? "No case matches. Try fewer words, or press Enter to search with filters."
+      : hits.length > 8 ? "Top 8 of " + hits.length + " matches. Press Enter to see all." : hits.length + (hits.length === 1 ? " match." : " matches.");
+  }
+</script>
 
-    <script>
-      const nav = document.getElementById("pillNav");
-      const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
-      addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-      // Safari fails to honor initial-load hash scroll when html has
-      // scroll-behavior: smooth — force it after layout settles.
-      if (location.hash) {
-        requestAnimationFrame(() => {
-          document.querySelector(location.hash)?.scrollIntoView({ behavior: "auto", block: "start" });
-        });
-      }
-    </script>
-  </body>
-</html>

@@ -1,15 +1,8 @@
 ---
 title: "backslashes vanish from typed paths on German keyboards, because the terminal reports AltGr as Ctrl+Alt and your keybinding ate it"
-description: "parsing landmine — silent (both)"
-sidebar:
-  label: "altgr reports as ctrl alt"
+description: "A user types a Windows path into your TUI and characters silently disappear:"
+fp: {"id":"altgr-reports-as-ctrl-alt","category":"parsing","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","agent"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-altgr-chord","label":"altgr chord"}],"fixes":[{"id":"workaround-treat-ctrl-alt-as-literal","label":"treat ctrl alt as literal"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/46","label":"lidge-jun/fuck-powershell#46"},{"url":"https://github.com/openai/codex/commit/702238f0","label":"openai/codex@702238f0"}],"summary":"A user types a Windows path into your TUI and characters silently disappear:","fixAnchor":"workaround","src":"cases/windows/parsing/altgr-reports-as-ctrl-alt.md","related":[]}
 ---
-
-<p class="case-eyebrow">parsing · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">agent</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#altgr-chord">altgr-chord</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">altgr chord</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">treat ctrl alt as literal</span></span></div></div>
 
 ## Symptom
 
@@ -97,7 +90,7 @@ The corpus's other input-layer cases are about how a shell re-parses text after
 you send it. This one is earlier: the character never became text, because a
 modifier convention that is safe on POSIX terminals is not safe on Windows.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/46>
-- <https://github.com/openai/codex/commit/702238f0>
+- [lidge-jun/fuck-powershell#46](https://github.com/lidge-jun/fuck-powershell/issues/46)
+- [openai/codex@702238f0](https://github.com/openai/codex/commit/702238f0)

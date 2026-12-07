@@ -1,0 +1,111 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CaseRow from "../../components/CaseRow.astro";
+import { getCases, categoriesIn, countBy, OS_ORDER, osLabel, FAILURE_LABEL } from "../../lib/site";
+const cases = await getCases();
+const cats = categoriesIn(cases);
+const osCount = countBy(cases, (c) => c.os);
+const failCount = countBy(cases, (c) => c.failure ?? "");
+---
+<StarlightPage frontmatter={{ title: "Cases", description: "Search and filter every documented landmine by text, OS, category and failure mode.", tableOfContents: false, pagefind: false, prev: false, next: false }}>
+  <form class="fp-filter" id="fp-filter" role="search" aria-label="Filter cases" action="">
+    <div class="fp-field fp-field-q">
+      <label for="fp-q">Search titles, symptoms, commands and errors</label>
+      <input id="fp-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. ENOENT spawn npm" />
+    </div>
+    <fieldset class="fp-seg">
+      <legend>OS</legend>
+      <label><input type="radio" name="os" value="" checked /><span>All <span class="fp-n">{cases.length}</span></span></label>
+      {OS_ORDER.map((o) => <label><input type="radio" name="os" value={o} /><span>{osLabel(o)} <span class="fp-n">{osCount[o] ?? 0}</span></span></label>)}
+    </fieldset>
+    <div class="fp-field">
+      <label for="fp-cat">Category</label>
+      <select id="fp-cat" name="cat">
+        <option value="">All categories</option>
+        {cats.map((c) => <option value={c.id}>{c.label} ({c.count})</option>)}
+      </select>
+    </div>
+    <div class="fp-field">
+      <label for="fp-failure">Failure</label>
+      <select id="fp-failure" name="failure">
+        <option value="">Any failure</option>
+        {Object.entries(FAILURE_LABEL).map(([k, v]) => <option value={k}>{v} ({failCount[k] ?? 0})</option>)}
+      </select>
+    </div>
+  </form>
+  <div class="fp-results-head">
+    <p id="fp-count" role="status">{cases.length} cases</p>
+    <button type="button" class="fp-btn" data-fp-reset hidden>Clear filters</button>
+  </div>
+  <ul class="fp-list" id="fp-results">
+    {cases.map((c) => <CaseRow c={c} />)}
+  </ul>
+  <div id="fp-empty" class="fp-empty" hidden>
+    <p><strong>No case matches.</strong> Try fewer words from the error message, or widen the OS and category filters.</p>
+    <p class="fp-actions">
+      <button type="button" class="fp-btn" data-fp-reset>Clear filters</button>
+      <button type="button" class="fp-btn" data-fp-fulltext>Search the full text instead</button>
+    </p>
+  </div>
+</StarlightPage>
+
+<script>
+  import { tokens, score } from "../../lib/match";
+  const form = document.getElementById("fp-filter") as HTMLFormElement;
+  const list = document.getElementById("fp-results")!;
+  const count = document.getElementById("fp-count")!;
+  const empty = document.getElementById("fp-empty")!;
+  const resets = document.querySelectorAll<HTMLButtonElement>("[data-fp-reset]");
+  const rows = [...list.querySelectorAll<HTMLLIElement>("li.fp-row")].map((el, i) => ({
+    el, i,
+    title: el.querySelector(".fp-row-title")!.textContent!.toLowerCase(),
+    rest: ((el.querySelector(".fp-summary")?.textContent ?? "") + " " + el.dataset.k).toLowerCase(),
+    os: (el.dataset.os ?? "").split(" "), cat: el.dataset.cat, f: el.dataset.f,
+  }));
+  const total = rows.length;
+
+  function state() {
+    const d = new FormData(form);
+    return { q: String(d.get("q") ?? "").trim(), os: String(d.get("os") ?? ""), cat: String(d.get("cat") ?? ""), failure: String(d.get("failure") ?? "") };
+  }
+  function apply(push = true) {
+    const s = state();
+    const toks = tokens(s.q);
+    const shown = [];
+    for (const r of rows) {
+      const ok = (!s.os || r.os.includes(s.os)) && (!s.cat || r.cat === s.cat) && (!s.failure || r.f === s.failure);
+      const sc = ok ? score(r.title, r.rest, toks) : 0;
+      r.el.hidden = sc === 0;
+      if (sc) shown.push({ r, sc });
+    }
+    if (toks.length) shown.sort((a, b) => b.sc - a.sc || a.r.i - b.r.i);
+    else shown.sort((a, b) => a.r.i - b.r.i);
+    for (const { r } of shown) list.append(r.el);
+    const n = shown.length;
+    count.textContent = n === total ? total + " cases" : n + " of " + total + " cases";
+    empty.hidden = n !== 0;
+    const filtered = Boolean(s.q || s.os || s.cat || s.failure);
+    resets.forEach((b) => { if (!b.closest("#fp-empty")) b.hidden = !filtered; });
+    if (push) {
+      const p = new URLSearchParams();
+      for (const [k, v] of Object.entries(s)) if (v) p.set(k, v);
+      history.replaceState(null, "", p.size ? "?" + p : location.pathname);
+    }
+  }
+  // Restore filters from the URL (?q=&os=&cat=&failure=).
+  const params = new URLSearchParams(location.search);
+  (form.elements.namedItem("q") as HTMLInputElement).value = params.get("q") ?? "";
+  const os = params.get("os") ?? "";
+  form.querySelectorAll<HTMLInputElement>("input[name=os]").forEach((r) => (r.checked = r.value === os));
+  (form.elements.namedItem("cat") as HTMLSelectElement).value = params.get("cat") ?? "";
+  (form.elements.namedItem("failure") as HTMLSelectElement).value = params.get("failure") ?? "";
+  apply(false);
+
+  form.addEventListener("input", () => apply());
+  form.addEventListener("submit", (e) => { e.preventDefault(); apply(); });
+  resets.forEach((b) => b.addEventListener("click", () => { form.reset(); apply(); (form.elements.namedItem("q") as HTMLInputElement).focus(); }));
+  document.querySelector("[data-fp-fulltext]")?.addEventListener("click", () => {
+    document.querySelector<HTMLButtonElement>("site-search button[data-open-modal]")?.click();
+  });
+</script>
+

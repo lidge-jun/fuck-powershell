@@ -1,15 +1,8 @@
 ---
 title: "a long Run registry command can leave an autostart app silent at sign-in"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "run registry command 260 limit"
+description: "OBSERVED: OpenCodex's fix commit reports that a user with a long Windows profile and npm prefix had a tray autostart command over 260 characters; the tray \"silently never launched after sign-in\". Its registry entry held…"
+fp: {"id":"run-registry-command-260-limit","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-run-key-command-limit","label":"run key command limit"}],"fixes":[{"id":"workaround-payload-off-argv","label":"payload off argv"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/13a76a38a987bb916fe0e29bcc46a49de5007707","label":"lidge-jun/opencodex@13a76a38a9"},{"url":"https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/tests/windows-tray-run-limit.test.ts#L7-L23","label":"lidge-jun/opencodex: tests/windows-tray-run-limit.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L161-L193","label":"lidge-jun/opencodex: src/tray/windows.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L542-L549","label":"lidge-jun/opencodex: src/tray/windows.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L612-L619","label":"lidge-jun/opencodex: src/tray/windows.ts"},{"url":"https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys","label":"learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys"}],"summary":"OBSERVED: OpenCodex's fix commit reports that a user with a long Windows profile and npm prefix had a tray autostart command over 260 characters; the tray \"silently never launched after sign-in\". Its registry entry held…","fixAnchor":"workaround","src":"cases/windows/env-paths/run-registry-command-260-limit.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#run-key-command-limit">run-key-command-limit</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">run key command limit</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">payload off argv</span></span></div></div>
 
 ## Symptom
 
@@ -84,11 +77,11 @@ most 260. It does not perform a Windows sign-in. The standalone experiment above
 has not been run here, and its outcome and exact boundary behavior need Windows
 verification. The limit is attributed to Microsoft's Run-key documentation.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/13a76a38a987bb916fe0e29bcc46a49de5007707>
-- <https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/tests/windows-tray-run-limit.test.ts#L7-L23>
-- <https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L161-L193>
-- <https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L542-L549>
-- <https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L612-L619>
-- <https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys>
+- [lidge-jun/opencodex@13a76a38a9](https://github.com/lidge-jun/opencodex/commit/13a76a38a987bb916fe0e29bcc46a49de5007707)
+- [lidge-jun/opencodex: tests/windows-tray-run-limit.test.ts](https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/tests/windows-tray-run-limit.test.ts#L7-L23)
+- [lidge-jun/opencodex: src/tray/windows.ts](https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L161-L193)
+- [lidge-jun/opencodex: src/tray/windows.ts](https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L542-L549)
+- [lidge-jun/opencodex: src/tray/windows.ts](https://github.com/lidge-jun/opencodex/blob/13a76a38a987bb916fe0e29bcc46a49de5007707/src/tray/windows.ts#L612-L619)
+- [learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys)

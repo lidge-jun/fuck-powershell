@@ -1,15 +1,8 @@
 ---
 title: "Python isolated mode ignores the UTF-8 environment override"
-description: "encoding landmine — silent (windows · macos)"
-sidebar:
-  label: "python isolated mode ignores UTF-8 env"
+description: "OBSERVED: The cited source comment says the Azure CLI launcher's -I implies -E, so PYTHONUTF8 and PYTHONIOENCODING are ignored, and that the ANSI code page loses text it cannot encode. The change invokes a known…"
+fp: {"id":"python-isolated-mode-ignores-utf8-env","category":"encoding","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07"],"failure":"silent","context":["script","agent","ci"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-python","label":"python"},{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-python-isolated-ignores-env","label":"python isolated ignores env"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/88f1625225a303d850b5c8b27b0f765bf77f1092","label":"goat-si/goat@88f1625225"},{"url":"https://github.com/goat-si/goat/blob/88f1625225a303d850b5c8b27b0f765bf77f1092/packages/source-control-azure-devops/src/server/AzureDevOpsCli.ts#L385-L405","label":"goat-si/goat: packages/source-control-azure-devops/src/server/AzureDevOpsCli.ts"}],"summary":"OBSERVED: The cited source comment says the Azure CLI launcher's -I implies -E, so PYTHONUTF8 and PYTHONIOENCODING are ignored, and that the ANSI code page loses text it cannot encode. The change invokes a known…","fixAnchor":"workaround","src":"cases/cross-platform/encoding/python-isolated-mode-ignores-utf8-env.md","related":[]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#python-isolated-ignores-env">python-isolated-ignores-env</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">python, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">python isolated ignores env</span></div></div>
 
 ## Symptom
 
@@ -49,7 +42,7 @@ When you control the Python invocation, pass `-X utf8` explicitly alongside `-I`
 
 No Windows reproduction was run in this lane. The source comment and code change support the mechanism; the standalone commands and expected results are inferred and depend on the stated Python configuration.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/88f1625225a303d850b5c8b27b0f765bf77f1092>
-- <https://github.com/goat-si/goat/blob/88f1625225a303d850b5c8b27b0f765bf77f1092/packages/source-control-azure-devops/src/server/AzureDevOpsCli.ts#L385-L405>
+- [goat-si/goat@88f1625225](https://github.com/goat-si/goat/commit/88f1625225a303d850b5c8b27b0f765bf77f1092)
+- [goat-si/goat: packages/source-control-azure-devops/src/server/AzureDevOpsCli.ts](https://github.com/goat-si/goat/blob/88f1625225a303d850b5c8b27b0f765bf77f1092/packages/source-control-azure-devops/src/server/AzureDevOpsCli.ts#L385-L405)

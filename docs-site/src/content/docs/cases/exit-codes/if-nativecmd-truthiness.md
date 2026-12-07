@@ -1,15 +1,8 @@
 ---
 title: "if (nativecmd) branches on whether it PRINTED, so a silent success is falsy and a noisy failure is truthy"
-description: "exit-codes landmine — silent (both)"
-sidebar:
-  label: "if(native) truthiness"
+description: "You write the thing every other shell taught you:"
+fp: {"id":"if-nativecmd-truthiness","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-output-truthiness","label":"output truthiness"},{"id":"mechanism-collection-unrolling","label":"collection unrolling"}],"fixes":[{"id":"workaround-lastexitcode-gate","label":"lastexitcode gate"},{"id":"workaround-array-force","label":"array force"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/11","label":"lidge-jun/fuck-powershell#11"}],"summary":"You write the thing every other shell taught you:","fixAnchor":"workaround","src":"cases/windows/exit-codes/if-nativecmd-truthiness.md","related":[{"id":"get-content-scalar-collapse","category":"collections","title":"a one-line file makes Get-Content return a String, so [0] gives a character and .Length counts characters","os":["windows"]},{"id":"return-does-not-mean-return","category":"collections","title":"return does not mean return - a side-effect cmdlet silently makes your function hand back two values","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#output-truthiness">output-truthiness</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#collection-unrolling">collection-unrolling</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">output truthiness, collection unrolling</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">lastexitcode gate</span></span></div></div>
 
 ## Symptom
 
@@ -100,6 +93,6 @@ line-count behaviour is not recorded anywhere in the archive either.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/11>
+- [lidge-jun/fuck-powershell#11](https://github.com/lidge-jun/fuck-powershell/issues/11)

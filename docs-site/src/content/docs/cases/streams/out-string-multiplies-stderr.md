@@ -1,15 +1,8 @@
 ---
 title: "Out-String turns one stderr line into eight and injects your own script text into the log"
-description: "streams landmine — silent (5.1)"
-sidebar:
-  label: "out string multiplies stderr"
+description: "A tool writes one line to stderr. Your saved log has eight, and six of them are fragments of your own script — the command line, a row of ~~~~ squiggles pointing at it, and CategoryInfo / FullyQualifiedErrorId rows."
+fp: {"id":"out-string-multiplies-stderr","category":"streams","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["ci","agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"}],"invokes":[{"id":"command-out-string","label":"out string"},{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-stream-wrapping","label":"stream wrapping"},{"id":"mechanism-errorrecord-format","label":"errorrecord format"}],"fixes":[{"id":"workaround-stringify-errorrecord","label":"stringify errorrecord"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/8","label":"lidge-jun/fuck-powershell#8"}],"summary":"A tool writes one line to stderr. Your saved log has eight, and six of them are fragments of your own script — the command line, a row of ~~~~ squiggles pointing at it, and CategoryInfo / FullyQualifiedErrorId rows.","fixAnchor":"workaround","src":"cases/windows/streams/out-string-multiplies-stderr.md","related":[{"id":"native-stderr-errorrecord","category":"streams","title":"PS 5.1 turns native stderr into NativeCommandError","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#stream-wrapping">stream-wrapping</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#errorrecord-format">errorrecord-format</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">stream wrapping, errorrecord format</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">stringify errorrecord</span></span></div></div>
 
 ## Symptom
 
@@ -113,6 +106,6 @@ the archive today.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/8>
+- [lidge-jun/fuck-powershell#8](https://github.com/lidge-jun/fuck-powershell/issues/8)

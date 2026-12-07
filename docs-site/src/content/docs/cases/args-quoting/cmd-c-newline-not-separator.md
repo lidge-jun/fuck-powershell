@@ -1,15 +1,8 @@
 ---
 title: "a newline inside cmd /c does not start a second command, so the half of your script after it never runs"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "CMD c newline not separator"
+description: "You build a two-line script, hand it to cmd.exe /c, and the second line silently does not run. The exit code is 0, because the first line succeeded."
+fp: {"id":"cmd-c-newline-not-separator","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[],"mechanisms":[{"id":"mechanism-statement-terminator","label":"statement terminator"}],"fixes":[{"id":"workaround-ampersand-separator","label":"ampersand separator"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/45","label":"lidge-jun/fuck-powershell#45"},{"url":"https://github.com/openai/codex/commit/1f0fe5b8","label":"openai/codex@1f0fe5b8"}],"summary":"You build a two-line script, hand it to cmd.exe /c, and the second line silently does not run. The exit code is 0, because the first line succeeded.","fixAnchor":"workaround","src":"cases/windows/args-quoting/cmd-c-newline-not-separator.md","related":[{"id":"join-semicolon-splits-startprocess","category":"args-quoting","title":"Joining command fragments with '; ' splits Start-Process mid-call","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#statement-terminator">statement-terminator</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">statement terminator</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">ampersand separator</span></span></div></div>
 
 ## Symptom
 
@@ -80,7 +73,7 @@ behave the way you expected, and you get comments and labels as a bonus.
 in data splits a command you meant to keep whole. Here a newline that should have
 split one silently does not.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/45>
-- <https://github.com/openai/codex/commit/1f0fe5b8>
+- [lidge-jun/fuck-powershell#45](https://github.com/lidge-jun/fuck-powershell/issues/45)
+- [openai/codex@1f0fe5b8](https://github.com/openai/codex/commit/1f0fe5b8)

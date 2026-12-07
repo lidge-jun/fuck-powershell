@@ -1,15 +1,8 @@
 ---
 title: "npm install -g on Windows leaves only shims on PATH, so a program that starts CLIs without a shell cannot run the CLI it found"
-description: "aliases landmine — misleading-error (both)"
-sidebar:
-  label: "NPM global install is only shims"
+description: "A tool that drives coding-agent CLIs reports them missing right after they were installed. npm i -g @openai/codex succeeded and codex --version works in a terminal, yet the host says Codex is not installed, or \"is a…"
+fp: {"id":"npm-global-install-is-only-shims","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-rust","label":"rust"},{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-npm","label":"npm"}],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-npm-shim-only-install","label":"npm shim only install"},{"id":"mechanism-exe-only-bare-name-lookup","label":"exe only bare name lookup"}],"fixes":[{"id":"workaround-resolve-shim-to-package-exe","label":"resolve shim to package exe"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/pull/4150","label":"goat-si/goat#4150"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-codex/src/windows_program.rs#L147-L175","label":"goat-si/goat: crates/goat2-engine-codex/src/windows_program.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-codex/src/windows_program.rs#L215-L256","label":"goat-si/goat: crates/goat2-engine-codex/src/windows_program.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-claude/src/windows_program.rs#L1-L8","label":"goat-si/goat: crates/goat2-engine-claude/src/windows_program.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L1-L17","label":"goat-si/goat: crates/goat2-host-service/src/service/runtime_install_windows.rs"},{"url":"https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L42","label":"goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md"},{"url":"https://docs.npmjs.com/cli/v10/configuring-npm/folders","label":"docs.npmjs.com/cli/v10/configuring-npm/folders"},{"url":"https://github.com/npm/cmd-shim","label":"github.com/npm/cmd-shim"},{"url":"https://doc.rust-lang.org/std/process/struct.Command.html","label":"doc.rust-lang.org/std/process/struct.Command.html"}],"summary":"A tool that drives coding-agent CLIs reports them missing right after they were installed. npm i -g @openai/codex succeeded and codex --version works in a terminal, yet the host says Codex is not installed, or \"is a…","fixAnchor":"workaround","src":"cases/windows/aliases/npm-global-install-is-only-shims.md","related":[{"id":"spawn-npm-enoent-einval","category":"aliases","title":"bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies","os":["windows"]},{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#npm-shim-only-install">npm-shim-only-install</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exe-only-bare-name-lookup">exe-only-bare-name-lookup</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">rust, node, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">npm shim only install, exe only bare name lookup</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">resolve shim to package exe</span></span></div></div>
 
 ## Symptom
 
@@ -94,14 +87,14 @@ prove:
 GOAT 2 does all five (PR #4150). Look up the profile folder through `USERPROFILE`,
 since a scheduled-task host has no `HOME` (see `homedir-escapes-test-sandbox`).
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/pull/4150>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-codex/src/windows_program.rs#L147-L175>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-codex/src/windows_program.rs#L215-L256>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-claude/src/windows_program.rs#L1-L8>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L1-L17>
-- <https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L42>
-- <https://docs.npmjs.com/cli/v10/configuring-npm/folders>
-- <https://github.com/npm/cmd-shim>
-- <https://doc.rust-lang.org/std/process/struct.Command.html>
+- [goat-si/goat#4150](https://github.com/goat-si/goat/pull/4150)
+- [goat-si/goat: crates/goat2-engine-codex/src/windows_program.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-codex/src/windows_program.rs#L147-L175)
+- [goat-si/goat: crates/goat2-engine-codex/src/windows_program.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-codex/src/windows_program.rs#L215-L256)
+- [goat-si/goat: crates/goat2-engine-claude/src/windows_program.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-engine-claude/src/windows_program.rs#L1-L8)
+- [goat-si/goat: crates/goat2-host-service/src/service/runtime_install_windows.rs](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/crates/goat2-host-service/src/service/runtime_install_windows.rs#L1-L17)
+- [goat-si/goat: docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md](https://github.com/goat-si/goat/blob/3f4a5f0ed4fb2cd41ddba0afa567f61732ebddf4/docs/design/devlog/2026-12-07-windows-provider-runtime-detection.md#L42)
+- [docs.npmjs.com/cli/v10/configuring-npm/folders](https://docs.npmjs.com/cli/v10/configuring-npm/folders)
+- [github.com/npm/cmd-shim](https://github.com/npm/cmd-shim)
+- [doc.rust-lang.org/std/process/struct.Command.html](https://doc.rust-lang.org/std/process/struct.Command.html)

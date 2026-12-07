@@ -1,15 +1,8 @@
 ---
-title: "\ and \ are real variable names, so sed backreferences and price ranges are deleted en route to the child"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "dollar backslash vars"
+title: "\\ and \\ are real variable names, so sed backreferences and price ranges are deleted en route to the child"
+description: "You pass a sed, awk, jq or price string to an external program in double quotes. No error. The program just behaves as if you asked for something else, because parts of your argument were deleted before it was launched."
+fp: {"id":"dollar-backslash-vars","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-string-interpolation","label":"string interpolation"}],"fixes":[{"id":"workaround-single-quote-regex","label":"single quote regex"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/10","label":"lidge-jun/fuck-powershell#10"}],"summary":"You pass a sed, awk, jq or price string to an external program in double quotes. No error. The program just behaves as if you asked for something else, because parts of your argument were deleted before it was launched.","fixAnchor":"workaround","src":"cases/windows/args-quoting/dollar-backslash-vars.md","related":[{"id":"dq-regex-interpolates","category":"args-quoting","title":"Double-quoted regex interpolates $vars — and backslash won't save you","os":["windows"]},{"id":"prose-as-unknown-flags","category":"args-quoting","title":"when a CLI reports your prose as unknown flags, PowerShell shredded the argument - not the CLI","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#string-interpolation">string-interpolation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">string interpolation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">single quote regex</span></span></div></div>
 
 ## Symptom
 
@@ -107,6 +100,6 @@ get hit in practice.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/10>
+- [lidge-jun/fuck-powershell#10](https://github.com/lidge-jun/fuck-powershell/issues/10)

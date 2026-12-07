@@ -1,15 +1,8 @@
 ---
 title: "An unquoted OpenSSH host expansion can become extra ProxyCommand arguments"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "openssh proxycommand no shell"
+description: "A proxy program receives extra words as arguments when an SSH alias contains spaces. A word that looks like an option can change how the proxy operates. OBSERVED: GOAT's commit says a name with spaces could pass its…"
+fp: {"id":"openssh-proxycommand-no-shell","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-openssh-proxy-unquoted-expansion","label":"openssh proxy unquoted expansion"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/48309b1e919e53788f066de7fcfc45ddcae904da","label":"goat-si/goat@48309b1e91"},{"url":"https://github.com/goat-si/goat/blob/48309b1e919e53788f066de7fcfc45ddcae904da/apps/pen/internal/cli/pipe_test.go#L209-L224","label":"goat-si/goat: apps/pen/internal/cli/pipe_test.go"},{"url":"https://github.com/goat-si/goat/blob/48309b1e919e53788f066de7fcfc45ddcae904da/apps/pen/internal/cli/sshconfig_windows.go#L8-L20","label":"goat-si/goat: apps/pen/internal/cli/sshconfig_windows.go"}],"summary":"A proxy program receives extra words as arguments when an SSH alias contains spaces. A word that looks like an option can change how the proxy operates. OBSERVED: GOAT's commit says a name with spaces could pass its…","fixAnchor":"workaround","src":"cases/windows/args-quoting/openssh-proxycommand-no-shell.md","related":[]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#openssh-proxy-unquoted-expansion">openssh-proxy-unquoted-expansion</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">openssh proxy unquoted expansion</span></div></div>
 
 ## Symptom
 
@@ -45,8 +38,8 @@ Treat expanded names as untrusted input. Reject names outside a constrained alia
 
 No Windows reproduction was run in this round. The test simulates the already split vector, not the SSH expansion; accepted host syntax and behavior depend on the installed OpenSSH version. PowerShell version is not specified by the incident.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/48309b1e919e53788f066de7fcfc45ddcae904da>
-- <https://github.com/goat-si/goat/blob/48309b1e919e53788f066de7fcfc45ddcae904da/apps/pen/internal/cli/pipe_test.go#L209-L224>
-- <https://github.com/goat-si/goat/blob/48309b1e919e53788f066de7fcfc45ddcae904da/apps/pen/internal/cli/sshconfig_windows.go#L8-L20>
+- [goat-si/goat@48309b1e91](https://github.com/goat-si/goat/commit/48309b1e919e53788f066de7fcfc45ddcae904da)
+- [goat-si/goat: apps/pen/internal/cli/pipe_test.go](https://github.com/goat-si/goat/blob/48309b1e919e53788f066de7fcfc45ddcae904da/apps/pen/internal/cli/pipe_test.go#L209-L224)
+- [goat-si/goat: apps/pen/internal/cli/sshconfig_windows.go](https://github.com/goat-si/goat/blob/48309b1e919e53788f066de7fcfc45ddcae904da/apps/pen/internal/cli/sshconfig_windows.go#L8-L20)

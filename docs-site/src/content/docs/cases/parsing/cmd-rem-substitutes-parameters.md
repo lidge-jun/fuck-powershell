@@ -1,15 +1,8 @@
 ---
 title: "REM suppresses the command, not the substitution: & and | and quotes inside a comment are inert, and a %~ modifier in one kills the script"
-description: "parsing landmine — hard-error (both)"
-sidebar:
-  label: "CMD rem substitutes parameters"
+description: "You documented a working .bat and broke it. The only change was a comment. The script now dies immediately, exit 255, with an error about batch parameter substitution that suggests you read CALL /? or FOR /?:"
+fp: {"id":"cmd-rem-substitutes-parameters","category":"parsing","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script","ci"],"source":"third-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-invalid-batch-substitution","label":"invalid batch substitution"}],"mechanisms":[{"id":"mechanism-rem-parameter-substitution","label":"rem parameter substitution"}],"fixes":[{"id":"workaround-comment-outside-batch","label":"comment outside batch"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run-hook.cmd","label":"LilMGenius/win-hooks: hooks/run-hook.cmd"},{"url":"https://github.com/LilMGenius/win-hooks/commit/632c5a8b37703599fbe15dbe85d748352b833352","label":"LilMGenius/win-hooks@632c5a8b37"}],"summary":"You documented a working .bat and broke it. The only change was a comment. The script now dies immediately, exit 255, with an error about batch parameter substitution that suggests you read CALL /? or FOR /?:","fixAnchor":"workaround","src":"cases/windows/parsing/cmd-rem-substitutes-parameters.md","related":[]}
 ---
-
-<p class="case-eyebrow">parsing · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#rem-parameter-substitution">rem-parameter-substitution</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">INVALID BATCH SUBSTITUTION</span></div><div class="row"><span class="k">Mechanism</span><span class="v">rem parameter substitution</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">comment outside batch</span></span></div></div>
 
 ## Symptom
 
@@ -92,7 +85,7 @@ The rule is narrow and worth memorising exactly as narrow: a `%~` that cannot
 resolve is fatal wherever it appears, and a comment is not a place cmd.exe stops
 looking.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run-hook.cmd>
-- <https://github.com/LilMGenius/win-hooks/commit/632c5a8b37703599fbe15dbe85d748352b833352>
+- [LilMGenius/win-hooks: hooks/run-hook.cmd](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run-hook.cmd)
+- [LilMGenius/win-hooks@632c5a8b37](https://github.com/LilMGenius/win-hooks/commit/632c5a8b37703599fbe15dbe85d748352b833352)

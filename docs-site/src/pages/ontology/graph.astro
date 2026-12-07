@@ -1,0 +1,166 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { link } from "../../lib/site";
+const TYPES = [["Case", "Case"], ["Mechanism", "Cause"], ["ErrorSignature", "Error"], ["Workaround", "Fix"], ["Command", "Command"], ["Environment", "Environment"], ["Runtime", "Runtime"], ["Shell", "Shell"]];
+---
+<StarlightPage frontmatter={{ title: "Graph explorer", description: "Walk the landmine ontology: from a cause, an error or a command to every case it connects to.", template: "splash", tableOfContents: false, pagefind: false, prev: false, next: false }}>
+  <div class="fp-graph" id="fp-graph">
+    <p class="fp-lede">Each case links to the environment it affects, the commands it runs, its cause, how it fails and how to fix it. Pick a node to see everything one step away.</p>
+    <form class="fp-graph-find" role="search" aria-label="Find a node">
+      <label for="fp-gq">Find a cause, error, command or case</label>
+      <input id="fp-gq" list="fp-gnodes" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. pathext resolution" />
+      <datalist id="fp-gnodes"></datalist>
+    </form>
+    <ul class="fp-legend" aria-label="Node types">
+      {TYPES.map(([t, l]) => <li><span class="fp-dot" data-type={t} aria-hidden="true"></span>{l}</li>)}
+    </ul>
+    <p id="fp-gstatus" role="status" class="fp-muted">Loading the graph.</p>
+    <noscript><p>The explorer needs JavaScript. The same links are listed on the <a href={link("ontology/mechanisms/")}>Mechanisms</a> and <a href={link("ontology/errors/")}>Error signatures</a> pages.</p></noscript>
+    <div class="fp-stage" id="fp-stage" hidden>
+      <svg class="fp-edges" id="fp-edges" aria-hidden="true"></svg>
+      <section class="fp-col fp-col-in" aria-labelledby="fp-in-h"><h2 id="fp-in-h" class="fp-col-h">Points here</h2><div id="fp-in"></div></section>
+      <section class="fp-col fp-col-focus" aria-live="polite" id="fp-focus"></section>
+      <section class="fp-col fp-col-out" aria-labelledby="fp-out-h"><h2 id="fp-out-h" class="fp-col-h">Points to</h2><div id="fp-out"></div></section>
+    </div>
+  </div>
+</StarlightPage>
+
+<script>
+  type Node = { id: string; type: string; label: string; def?: string; category?: string; os?: string[]; failure?: string };
+  const BASE = import.meta.env.BASE_URL;
+  const TYPE_LABEL: Record<string, string> = { Case: "Case", Mechanism: "Cause", ErrorSignature: "Error", Workaround: "Fix", Command: "Command", Environment: "Environment", Runtime: "Runtime", Shell: "Shell" };
+  const OUT: Record<string, string> = { affects: "Affects", invokes: "Runs", caused_by: "Caused by", manifests_as: "Fails as", mitigated_by: "Fixed by", unsafe_fix: "Unsafe fix", related_to: "Related to" };
+  const IN: Record<string, string> = { affects: "Cases on it", invokes: "Cases that run it", caused_by: "Cases it causes", manifests_as: "Cases that fail this way", mitigated_by: "Cases it fixes", unsafe_fix: "Cases where it is an unsafe fix", related_to: "Related from" };
+  const OSL: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+  const CAP = 24;
+  const $ = (id: string) => document.getElementById(id)!;
+  const status = $("fp-gstatus"), stage = $("fp-stage"), svg = $("fp-edges") as unknown as SVGSVGElement;
+  const inBox = $("fp-in"), outBox = $("fp-out"), focusBox = $("fp-focus");
+  const input = $("fp-gq") as HTMLInputElement, list = $("fp-gnodes");
+
+  const el = (tag: string, cls?: string, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const caseUrl = (n: Node) => BASE + "cases/" + n.category + "/" + n.id.slice(5) + "/";
+
+  let nodes = new Map<string, Node>(), outE = new Map<string, [string, string][]>(), inE = new Map<string, [string, string][]>(), byValue = new Map<string, string>();
+  let current = "";
+
+  function nodeLink(n: Node) {
+    const a = el("a", "fp-gnode") as HTMLAnchorElement;
+    a.href = "?node=" + encodeURIComponent(n.id);
+    a.dataset.node = n.id;
+    const dot = el("span", "fp-dot"); dot.dataset.type = n.type; dot.setAttribute("aria-hidden", "true");
+    a.append(dot, document.createTextNode(n.label));
+    const sr = el("span", "sr-only", " (" + (TYPE_LABEL[n.type] ?? n.type) + ")");
+    a.append(sr);
+    return a;
+  }
+  function groups(box: HTMLElement, edges: [string, string][], names: Record<string, string>) {
+    box.replaceChildren();
+    const by = new Map<string, string[]>();
+    for (const [rel, id] of edges) (by.get(rel) ?? by.set(rel, []).get(rel)!).push(id);
+    if (!by.size) { box.append(el("p", "fp-muted", "Nothing.")); return; }
+    for (const [rel, ids] of by) {
+      const g = el("div", "fp-ggroup");
+      g.append(el("h3", "fp-ggroup-h", (names[rel] ?? rel) + " · " + ids.length));
+      const ul = el("ul", "fp-glist");
+      const sorted = ids.map((id) => nodes.get(id)!).filter(Boolean).sort((a, b) => a.label.localeCompare(b.label));
+      sorted.forEach((n, i) => { const li = el("li"); li.append(nodeLink(n)); if (i >= CAP) li.hidden = true; ul.append(li); });
+      g.append(ul);
+      if (sorted.length > CAP) {
+        const more = el("button", "fp-btn fp-more", "Show all " + sorted.length) as HTMLButtonElement;
+        more.type = "button";
+        more.addEventListener("click", () => { ul.querySelectorAll("li").forEach((li) => (li.hidden = false)); more.remove(); draw(); });
+        g.append(more);
+      }
+      box.append(g);
+    }
+  }
+  function render(id: string, push: boolean) {
+    const n = nodes.get(id);
+    if (!n) { status.textContent = "No node called " + id + ". Pick one from the list."; return; }
+    current = id;
+    focusBox.replaceChildren();
+    const card = el("div", "fp-focus-card");
+    const type = el("p", "fp-focus-type"); const dot = el("span", "fp-dot"); dot.dataset.type = n.type; dot.setAttribute("aria-hidden", "true");
+    type.append(dot, document.createTextNode(TYPE_LABEL[n.type] ?? n.type));
+    const h = el("h2", "fp-focus-h", n.label); h.id = "fp-focus-h"; h.tabIndex = -1;
+    card.append(type, h);
+    if (n.def) card.append(el("p", "fp-focus-def", n.def));
+    if (n.type === "Case") {
+      card.append(el("p", "fp-muted", (n.os ?? []).map((o) => OSL[o] ?? o).join(", ") + " · " + (n.category ?? "")));
+      const a = el("a", "fp-btn fp-btn-primary", "Read the case") as HTMLAnchorElement; a.href = caseUrl(n); card.append(a);
+    }
+    const o = outE.get(id) ?? [], i = inE.get(id) ?? [];
+    card.append(el("p", "fp-muted fp-focus-count", o.length + " outgoing, " + i.length + " incoming links"));
+    focusBox.append(card);
+    groups(inBox, i, IN); groups(outBox, o, OUT);
+    // A side with no links is dropped so the focus card sits next to the side that has them.
+    stage.classList.toggle("fp-no-in", i.length === 0);
+    stage.classList.toggle("fp-no-out", o.length === 0);
+    stage.hidden = false;
+    status.textContent = (TYPE_LABEL[n.type] ?? n.type) + ": " + n.label;
+    input.value = "";
+    document.title = n.label + " | Graph explorer | fuck-powershell";
+    if (push) history.pushState({ node: id }, "", "?node=" + encodeURIComponent(id));
+    requestAnimationFrame(draw);
+  }
+  function draw() {
+    svg.replaceChildren();
+    const wide = matchMedia("(min-width: 72rem)").matches;
+    if (!wide || stage.hidden) return;
+    const s = stage.getBoundingClientRect();
+    svg.setAttribute("width", String(s.width)); svg.setAttribute("height", String(s.height));
+    svg.setAttribute("viewBox", "0 0 " + s.width + " " + s.height);
+    const f = focusBox.querySelector(".fp-focus-card")!.getBoundingClientRect();
+    const fy = f.top - s.top + 28;
+    const path = (x1: number, y1: number, x2: number, y2: number) => {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const dx = (x2 - x1) / 2;
+      p.setAttribute("d", "M" + x1 + " " + y1 + " C" + (x1 + dx) + " " + y1 + " " + (x2 - dx) + " " + y2 + " " + x2 + " " + y2);
+      svg.append(p);
+    };
+    inBox.querySelectorAll<HTMLElement>("li:not([hidden]) .fp-gnode").forEach((a) => {
+      const r = a.getBoundingClientRect(); path(r.right - s.left + 6, r.top - s.top + r.height / 2, f.left - s.left, fy);
+    });
+    outBox.querySelectorAll<HTMLElement>("li:not([hidden]) .fp-gnode").forEach((a) => {
+      const r = a.getBoundingClientRect(); path(f.right - s.left, fy, r.left - s.left - 6, r.top - s.top + r.height / 2);
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a.fp-gnode");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); render(a.dataset.node!, true);
+    ($("fp-focus-h") as HTMLElement).focus({ preventScroll: true });
+    $("fp-graph").scrollIntoView({ block: "start" });
+  });
+  input.addEventListener("change", () => { const id = byValue.get(input.value); if (id) render(id, true); });
+  input.closest("form")!.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = input.value.trim().toLowerCase();
+    const id = byValue.get(input.value) ?? [...byValue].find(([k]) => k.toLowerCase().includes(v))?.[1];
+    if (id) render(id, true); else status.textContent = "No node matches " + input.value + ".";
+  });
+  addEventListener("popstate", () => { const id = new URLSearchParams(location.search).get("node"); if (id) render(id, false); });
+  addEventListener("resize", () => requestAnimationFrame(draw));
+
+  fetch(BASE + "ontology/graph.json").then((r) => r.json()).then((g: { nodes: Node[]; edges: [string, string, string][] }) => {
+    nodes = new Map(g.nodes.map((n) => [n.id, n]));
+    for (const [from, rel, to] of g.edges) {
+      (outE.get(from) ?? outE.set(from, []).get(from)!).push([rel, to]);
+      (inE.get(to) ?? inE.set(to, []).get(to)!).push([rel, from]);
+    }
+    const opts = g.nodes.slice().sort((a, b) => a.label.localeCompare(b.label)).map((n) => {
+      const v = n.label + " (" + (TYPE_LABEL[n.type] ?? n.type) + ")";
+      byValue.set(v, n.id);
+      const o = document.createElement("option"); o.value = v; return o;
+    });
+    list.replaceChildren(...opts);
+    // Default focus: the cause behind the most cases.
+    const top = g.nodes.filter((n) => n.type === "Mechanism")
+      .sort((a, b) => (inE.get(b.id)?.length ?? 0) - (inE.get(a.id)?.length ?? 0))[0];
+    const start = new URLSearchParams(location.search).get("node") ?? top?.id;
+    if (start) render(start, false);
+  }).catch(() => { status.textContent = "The graph data did not load. Reload the page, or use the Mechanisms and Error signatures pages."; });
+</script>
+

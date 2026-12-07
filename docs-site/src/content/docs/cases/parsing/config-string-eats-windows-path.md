@@ -1,15 +1,8 @@
 ---
 title: "the strict parser is the one that saves you: a Windows path in a loose config string loses every separator and fails much later under a filename nobody wrote"
-description: "parsing landmine — misleading-error (both)"
-sidebar:
-  label: "config string eats windows PATH"
+description: "The path in the error is not the path in the config file. The separators are gone and the words have run together. Nobody typed that string, so the natural conclusion is that the tool which wrote the config has a bug —…"
+fp: {"id":"config-string-eats-windows-path","category":"parsing","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-module-not-found","label":"module not found"}],"mechanisms":[{"id":"mechanism-loose-string-escape-layer","label":"loose string escape layer"}],"fixes":[{"id":"workaround-forward-slashes-in-config","label":"forward slashes in config"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9","label":"LilMGenius/win-hooks@30cdcb6dc2"}],"summary":"The path in the error is not the path in the config file. The separators are gone and the words have run together. Nobody typed that string, so the natural conclusion is that the tool which wrote the config has a bug —…","fixAnchor":"workaround","src":"cases/windows/parsing/config-string-eats-windows-path.md","related":[]}
 ---
-
-<p class="case-eyebrow">parsing · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#loose-string-escape-layer">loose-string-escape-layer</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">MODULE NOT FOUND</span></div><div class="row"><span class="k">Mechanism</span><span class="v">loose string escape layer</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">forward slashes in config</span></span></div></div>
 
 ## Symptom
 
@@ -88,7 +81,7 @@ converts a load-time failure into a runtime one.
 and the merge driver that never ran looks like a conflict. Same mechanism,
 different consumer, different error text.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9>
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@30cdcb6dc2](https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9)

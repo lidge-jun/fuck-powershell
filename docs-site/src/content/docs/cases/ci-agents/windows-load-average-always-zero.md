@@ -1,15 +1,8 @@
 ---
 title: "Node load averages on Windows are zero even when the host is busy"
-description: "ci-agents landmine — silent (both)"
-sidebar:
-  label: "windows load average always zero"
+description: "A cross-platform monitor reads Node's os.loadavg() and displays zero as if it were a measured idle load. On Windows Node returns [0, 0, 0] because Unix-style load averages are unavailable; the numbers do not establish…"
+fp: {"id":"windows-load-average-always-zero","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-windows-load-average-unavailable","label":"windows load average unavailable"}],"fixes":[{"id":"workaround-report-load-unavailable","label":"report load unavailable"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/d7bc3a2f49f0f8dd9d5441f2ee4f0377367bcd91","label":"goat-si/goat@d7bc3a2f49"},{"url":"https://github.com/goat-si/goat/blob/d7bc3a2f49f0f8dd9d5441f2ee4f0377367bcd91/apps/server/src/observability/EventLoopMonitor.ts#L99-L104","label":"goat-si/goat: apps/server/src/observability/EventLoopMonitor.ts"},{"url":"https://github.com/goat-si/goat/commit/d9db072c6ef85d5b6347396e83a8ce29e494caae","label":"goat-si/goat@d9db072c6e"},{"url":"https://github.com/goat-si/goat/blob/d9db072c6ef85d5b6347396e83a8ce29e494caae/crates/goat2-fleet/src/placement.rs#L368-L376","label":"goat-si/goat: crates/goat2-fleet/src/placement.rs"},{"url":"https://nodejs.org/api/os.html#osloadavg","label":"nodejs.org/api/os.html#osloadavg"}],"summary":"A cross-platform monitor reads Node's os.loadavg() and displays zero as if it were a measured idle load. On Windows Node returns [0, 0, 0] because Unix-style load averages are unavailable; the numbers do not establish…","fixAnchor":"workaround","src":"cases/windows/ci-agents/windows-load-average-always-zero.md","related":[]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-load-average-unavailable">windows-load-average-unavailable</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows load average unavailable</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">report load unavailable</span></span></div></div>
 
 ## Symptom
 
@@ -39,10 +32,10 @@ Mark the load average unavailable on Windows based on the platform, rather than 
 
 NOT RUN: Windows reproduction. The source comments and code are historical evidence; no fresh Windows run or quantitative busy-host measurement was performed.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/d7bc3a2f49f0f8dd9d5441f2ee4f0377367bcd91>
-- <https://github.com/goat-si/goat/blob/d7bc3a2f49f0f8dd9d5441f2ee4f0377367bcd91/apps/server/src/observability/EventLoopMonitor.ts#L99-L104>
-- <https://github.com/goat-si/goat/commit/d9db072c6ef85d5b6347396e83a8ce29e494caae>
-- <https://github.com/goat-si/goat/blob/d9db072c6ef85d5b6347396e83a8ce29e494caae/crates/goat2-fleet/src/placement.rs#L368-L376>
-- <https://nodejs.org/api/os.html#osloadavg>
+- [goat-si/goat@d7bc3a2f49](https://github.com/goat-si/goat/commit/d7bc3a2f49f0f8dd9d5441f2ee4f0377367bcd91)
+- [goat-si/goat: apps/server/src/observability/EventLoopMonitor.ts](https://github.com/goat-si/goat/blob/d7bc3a2f49f0f8dd9d5441f2ee4f0377367bcd91/apps/server/src/observability/EventLoopMonitor.ts#L99-L104)
+- [goat-si/goat@d9db072c6e](https://github.com/goat-si/goat/commit/d9db072c6ef85d5b6347396e83a8ce29e494caae)
+- [goat-si/goat: crates/goat2-fleet/src/placement.rs](https://github.com/goat-si/goat/blob/d9db072c6ef85d5b6347396e83a8ce29e494caae/crates/goat2-fleet/src/placement.rs#L368-L376)
+- [nodejs.org/api/os.html#osloadavg](https://nodejs.org/api/os.html#osloadavg)

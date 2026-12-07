@@ -1,15 +1,8 @@
 ---
 title: "A deleted Bun environment variable can still read as present on Windows"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "bun windows deleted env stale"
+description: "OBSERVED: OpenCodex's commit reports that Windows CI run 37229867142 using Bun 1.4.0 removed a proxy key from Object.keys(process.env) but direct property reads still returned its value. A proxy guard consequently…"
+fp: {"id":"bun-windows-deleted-env-stale","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-bun-env-delete-stale","label":"bun env delete stale"}],"fixes":[{"id":"workaround-empty-env-value","label":"empty env value"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/8ef6ad949e1c59127b408d7ff85692874b7325d7","label":"lidge-jun/opencodex@8ef6ad949e"},{"url":"https://github.com/lidge-jun/opencodex/blob/8ef6ad949e1c59127b408d7ff85692874b7325d7/tests/oauth/oauth-refresh.test.ts#L711-L721","label":"lidge-jun/opencodex: tests/oauth/oauth-refresh.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/actions/runs/37229867142","label":"github.com/lidge-jun/opencodex/actions/runs/37229867142"}],"summary":"OBSERVED: OpenCodex's commit reports that Windows CI run 37229867142 using Bun 1.4.0 removed a proxy key from Object.keys(process.env) but direct property reads still returned its value. A proxy guard consequently…","fixAnchor":"workaround","src":"cases/windows/env-paths/bun-windows-deleted-env-stale.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-env-delete-stale">bun-env-delete-stale</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun env delete stale</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">empty env value</span></span></div></div>
 
 ## Symptom
 
@@ -42,8 +35,8 @@ Where an empty string is semantically equivalent to absence, assign an empty val
 
 The behavior was observed in the cited Windows CI run with Bun 1.4.0 and is reported in the commit; the PowerShell sketch above has not been run independently, and other Bun versions are untested.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/8ef6ad949e1c59127b408d7ff85692874b7325d7>
-- <https://github.com/lidge-jun/opencodex/blob/8ef6ad949e1c59127b408d7ff85692874b7325d7/tests/oauth/oauth-refresh.test.ts#L711-L721>
-- <https://github.com/lidge-jun/opencodex/actions/runs/37229867142>
+- [lidge-jun/opencodex@8ef6ad949e](https://github.com/lidge-jun/opencodex/commit/8ef6ad949e1c59127b408d7ff85692874b7325d7)
+- [lidge-jun/opencodex: tests/oauth/oauth-refresh.test.ts](https://github.com/lidge-jun/opencodex/blob/8ef6ad949e1c59127b408d7ff85692874b7325d7/tests/oauth/oauth-refresh.test.ts#L711-L721)
+- [github.com/lidge-jun/opencodex/actions/runs/37229867142](https://github.com/lidge-jun/opencodex/actions/runs/37229867142)

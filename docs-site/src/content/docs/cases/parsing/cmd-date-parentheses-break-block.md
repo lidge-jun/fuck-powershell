@@ -1,15 +1,8 @@
 ---
 title: "a localized date containing a closing parenthesis can break a cmd batch block"
-description: "parsing landmine — hard-error (both)"
-sidebar:
-  label: "CMD date parentheses break block"
+description: "OBSERVED: OpenCodex's fix commit reports that its Windows service wrapper aborted before launching Bun on every start when the short date contained parentheses, including Korean and Japanese examples. It attributes the…"
+fp: {"id":"cmd-date-parentheses-break-block","category":"parsing","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script"],"source":"first-party","repro":"historical","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"}],"failsAs":[{"id":"error-unexpected-at-this-time","label":"unexpected at this time"}],"mechanisms":[{"id":"mechanism-cmd-percent-expansion-block-syntax","label":"cmd percent expansion block syntax"}],"fixes":[{"id":"workaround-batch-logging-outside-block","label":"batch logging outside block"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/8a3a7762fe84070df37aa8e876d793580db444b4","label":"lidge-jun/opencodex@8a3a7762fe"},{"url":"https://github.com/lidge-jun/opencodex/blob/09cd45daa57afdb965c5281d286bbdcd7350f04d/src/service/windows-taskxml.ts#L101-L115","label":"lidge-jun/opencodex: src/service/windows-taskxml.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/8a3a7762fe84070df37aa8e876d793580db444b4/src/service/windows-taskxml.ts#L101-L125","label":"lidge-jun/opencodex: src/service/windows-taskxml.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/8a3a7762fe84070df37aa8e876d793580db444b4/tests/windows/windows-service-wrappers.test.ts#L199-L243","label":"lidge-jun/opencodex: tests/windows/windows-service-wrappers.test.ts"}],"summary":"OBSERVED: OpenCodex's fix commit reports that its Windows service wrapper aborted before launching Bun on every start when the short date contained parentheses, including Korean and Japanese examples. It attributes the…","fixAnchor":"workaround","src":"cases/windows/parsing/cmd-date-parentheses-break-block.md","related":[{"id":"cmd-bom-displaces-label","category":"encoding","title":"a BOM is not whitespace, so it turns a batch label into a command and the next token is read as redirection","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">parsing · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cmd-percent-expansion-block-syntax">cmd-percent-expansion-block-syntax</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">UNEXPECTED AT THIS TIME</span></div><div class="row"><span class="k">Mechanism</span><span class="v">cmd percent expansion block syntax</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">batch logging outside block</span></span></div></div>
 
 ## Symptom
 
@@ -57,9 +50,9 @@ For the installed OpenCodex wrapper, the commit says to run `ocx service repair`
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/8a3a7762fe84070df37aa8e876d793580db444b4>
-- <https://github.com/lidge-jun/opencodex/blob/09cd45daa57afdb965c5281d286bbdcd7350f04d/src/service/windows-taskxml.ts#L101-L115>
-- <https://github.com/lidge-jun/opencodex/blob/8a3a7762fe84070df37aa8e876d793580db444b4/src/service/windows-taskxml.ts#L101-L125>
-- <https://github.com/lidge-jun/opencodex/blob/8a3a7762fe84070df37aa8e876d793580db444b4/tests/windows/windows-service-wrappers.test.ts#L199-L243>
+- [lidge-jun/opencodex@8a3a7762fe](https://github.com/lidge-jun/opencodex/commit/8a3a7762fe84070df37aa8e876d793580db444b4)
+- [lidge-jun/opencodex: src/service/windows-taskxml.ts](https://github.com/lidge-jun/opencodex/blob/09cd45daa57afdb965c5281d286bbdcd7350f04d/src/service/windows-taskxml.ts#L101-L115)
+- [lidge-jun/opencodex: src/service/windows-taskxml.ts](https://github.com/lidge-jun/opencodex/blob/8a3a7762fe84070df37aa8e876d793580db444b4/src/service/windows-taskxml.ts#L101-L125)
+- [lidge-jun/opencodex: tests/windows/windows-service-wrappers.test.ts](https://github.com/lidge-jun/opencodex/blob/8a3a7762fe84070df37aa8e876d793580db444b4/tests/windows/windows-service-wrappers.test.ts#L199-L243)

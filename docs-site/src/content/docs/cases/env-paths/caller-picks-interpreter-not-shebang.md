@@ -1,15 +1,8 @@
 ---
 title: "the caller picks the interpreter and never reads your shebang, so a bash script handed to node dies as a SyntaxError in a language it was never written in"
-description: "env-paths landmine — hard-error (windows · macos)"
-sidebar:
-  label: "caller picks interpreter not shebang"
+description: "A SyntaxError in a file whose first line is #!/bin/bash. The interpreter points into a shell script as though it were JavaScript or Python, and the caret lands on a perfectly ordinary shell statement."
+fp: {"id":"caller-picks-interpreter-not-shebang","category":"env-paths","os":["windows","macos"],"versions":"both","applies":{},"appliesSummary":"windows · macos","verifiedOn":["macos 26.6.2 arm64 · first-party probe 2026-12-07"],"failure":"hard-error","context":["agent","ci","script"],"source":"third-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-python","label":"python"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-syntaxerror","label":"syntaxerror"}],"mechanisms":[{"id":"mechanism-caller-chosen-interpreter","label":"caller chosen interpreter"}],"fixes":[{"id":"workaround-dispatch-by-declared-interpreter","label":"dispatch by declared interpreter"},{"id":"workaround-tri-parser-noop","label":"tri parser noop"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e","label":"LilMGenius/win-hooks@ed2d8e8332"},{"url":"https://github.com/lidge-jun/opencodex/commit/afb011f1cfa35c2d97f410e0f0dfc731b341533e","label":"lidge-jun/opencodex@afb011f1cf"},{"url":"https://github.com/lidge-jun/opencodex/blob/afb011f1cfa35c2d97f410e0f0dfc731b341533e/src/codex/catalog.ts#L572-L583","label":"lidge-jun/opencodex: src/codex/catalog.ts"}],"summary":"A SyntaxError in a file whose first line is #!/bin/bash. The interpreter points into a shell script as though it were JavaScript or Python, and the caret lands on a perfectly ordinary shell statement.","fixAnchor":"workaround","src":"cases/cross-platform/env-paths/caller-picks-interpreter-not-shebang.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-os">windows</span><span class="badge badge-os">macos</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#caller-chosen-interpreter">caller-chosen-interpreter</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">windows · macos</span></div><div class="row"><span class="k">Seen on</span><span class="v">macos 26.6.2 arm64 · first-party probe 2026-12-07</span></div><div class="row"><span class="k">Affects</span><span class="v">windows, node, python</span></div><div class="row"><span class="k">Fails as</span><span class="v">SYNTAXERROR</span></div><div class="row"><span class="k">Mechanism</span><span class="v">caller chosen interpreter</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">dispatch by declared interpreter</span></span></div></div>
 
 ## Symptom
 
@@ -113,9 +106,9 @@ OBSERVED: The explicit Node interpreter selects JavaScript despite the bash sheb
 node -e 'const fs=require("fs"),os=require("os"),p=require("path"),cp=require("child_process");const d=fs.mkdtempSync(p.join(os.tmpdir(),"fpm audit "));const f=p.join(d,"hook.py");fs.writeFileSync(f,"#!/bin/bash\nexit 0\n");const r=cp.spawnSync(process.execPath,[f],{encoding:"utf8"});console.log("exit:",r.status);console.log("syntax error:",r.stderr.includes("SyntaxError"));fs.rmSync(d,{recursive:true,force:true})'
 ```
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e>
-- <https://github.com/lidge-jun/opencodex/commit/afb011f1cfa35c2d97f410e0f0dfc731b341533e>
-- <https://github.com/lidge-jun/opencodex/blob/afb011f1cfa35c2d97f410e0f0dfc731b341533e/src/codex/catalog.ts#L572-L583>
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@ed2d8e8332](https://github.com/LilMGenius/win-hooks/commit/ed2d8e8332ce611ec29e6cc9a3aacd1132efb89e)
+- [lidge-jun/opencodex@afb011f1cf](https://github.com/lidge-jun/opencodex/commit/afb011f1cfa35c2d97f410e0f0dfc731b341533e)
+- [lidge-jun/opencodex: src/codex/catalog.ts](https://github.com/lidge-jun/opencodex/blob/afb011f1cfa35c2d97f410e0f0dfc731b341533e/src/codex/catalog.ts#L572-L583)

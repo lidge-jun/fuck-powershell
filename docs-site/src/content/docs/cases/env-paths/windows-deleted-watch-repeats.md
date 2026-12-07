@@ -1,15 +1,8 @@
 ---
 title: "A Windows directory watch can keep reporting removals after the directory disappears"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "windows deleted watch repeats"
+description: "OBSERVED: GOAT's commit says removing a worktree on Windows could spin its server until it hung. Its watch code says Windows can keep reporting removals after the watched directory is gone. The accompanying test uses a…"
+fp: {"id":"windows-deleted-watch-repeats","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-deleted-directory-watch-repeats","label":"deleted directory watch repeats"}],"fixes":[{"id":"workaround-close-deleted-directory-watch","label":"close deleted directory watch"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/20e59503b066e2cb1342235299cb971875042ced","label":"goat-si/goat@20e59503b0"},{"url":"https://github.com/goat-si/goat/blob/20e59503b066e2cb1342235299cb971875042ced/apps/server/src/vcs/headWatchers.ts#L37-L57","label":"goat-si/goat: apps/server/src/vcs/headWatchers.ts"},{"url":"https://github.com/goat-si/goat/blob/20e59503b066e2cb1342235299cb971875042ced/apps/server/src/vcs/VcsStatusBroadcaster.watch.test.ts#L271-L315","label":"goat-si/goat: apps/server/src/vcs/VcsStatusBroadcaster.watch.test.ts"},{"url":"https://nodejs.org/api/fs.html#fswatchfilename-options-listener","label":"nodejs.org/api/fs.html#fswatchfilename-options-listener"}],"summary":"OBSERVED: GOAT's commit says removing a worktree on Windows could spin its server until it hung. Its watch code says Windows can keep reporting removals after the watched directory is gone. The accompanying test uses a…","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-deleted-watch-repeats.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#deleted-directory-watch-repeats">deleted-directory-watch-repeats</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">deleted directory watch repeats</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">close deleted directory watch</span></span></div></div>
 
 ## Symptom
 
@@ -45,9 +38,9 @@ On a removal notification, check whether the watched directory itself still exis
 
 The commit and test supply the reported incident and simulated behavior. The standalone Node probe has not been run on Windows; repetition is not guaranteed for every filesystem or watcher.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/20e59503b066e2cb1342235299cb971875042ced>
-- <https://github.com/goat-si/goat/blob/20e59503b066e2cb1342235299cb971875042ced/apps/server/src/vcs/headWatchers.ts#L37-L57>
-- <https://github.com/goat-si/goat/blob/20e59503b066e2cb1342235299cb971875042ced/apps/server/src/vcs/VcsStatusBroadcaster.watch.test.ts#L271-L315>
-- <https://nodejs.org/api/fs.html#fswatchfilename-options-listener>
+- [goat-si/goat@20e59503b0](https://github.com/goat-si/goat/commit/20e59503b066e2cb1342235299cb971875042ced)
+- [goat-si/goat: apps/server/src/vcs/headWatchers.ts](https://github.com/goat-si/goat/blob/20e59503b066e2cb1342235299cb971875042ced/apps/server/src/vcs/headWatchers.ts#L37-L57)
+- [goat-si/goat: apps/server/src/vcs/VcsStatusBroadcaster.watch.test.ts](https://github.com/goat-si/goat/blob/20e59503b066e2cb1342235299cb971875042ced/apps/server/src/vcs/VcsStatusBroadcaster.watch.test.ts#L271-L315)
+- [nodejs.org/api/fs.html#fswatchfilename-options-listener](https://nodejs.org/api/fs.html#fswatchfilename-options-listener)

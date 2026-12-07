@@ -1,15 +1,8 @@
 ---
 title: "a one-line file makes Get-Content return a String, so [0] gives a character and .Length counts characters"
-description: "collections landmine — silent (both)"
-sidebar:
-  label: "get content scalar collapse"
+description: "Code that reads a file and inspects it works perfectly, ships, and then produces nonsense the day the file happens to contain one line. No error — the same expression simply means something different."
+fp: {"id":"get-content-scalar-collapse","category":"collections","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-get-content","label":"get content"}],"failsAs":[],"mechanisms":[{"id":"mechanism-collection-unrolling","label":"collection unrolling"}],"fixes":[{"id":"workaround-array-force","label":"array force"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/12","label":"lidge-jun/fuck-powershell#12"}],"summary":"Code that reads a file and inspects it works perfectly, ships, and then produces nonsense the day the file happens to contain one line. No error — the same expression simply means something different.","fixAnchor":"workaround","src":"cases/windows/collections/get-content-scalar-collapse.md","related":[{"id":"if-nativecmd-truthiness","category":"exit-codes","title":"if (nativecmd) branches on whether it PRINTED, so a silent success is falsy and a noisy failure is truthy","os":["windows"]},{"id":"return-does-not-mean-return","category":"collections","title":"return does not mean return - a side-effect cmdlet silently makes your function hand back two values","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">collections · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#collection-unrolling">collection-unrolling</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">collection unrolling</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">array force</span></span></div></div>
 
 ## Symptom
 
@@ -102,6 +95,6 @@ the rule itself and the `[0]`/`.Length` semantic collision that makes it silent.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/12>
+- [lidge-jun/fuck-powershell#12](https://github.com/lidge-jun/fuck-powershell/issues/12)

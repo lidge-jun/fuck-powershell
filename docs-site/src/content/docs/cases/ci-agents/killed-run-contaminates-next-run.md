@@ -1,15 +1,8 @@
 ---
 title: "kill -9 on a wedged Windows test run leaves a held fixture directory; the next run reports 22 failures in a file that is green on a clean tree"
-description: "ci-agents landmine — misleading-error (both)"
-sidebar:
-  label: "killed run contaminates next run"
+description: "A full-suite shard on a self-hosted Windows box wedges; you kill -9 it and move on. The NEXT run — different runtime, different branch, nothing in common with the killed one except the machine — fails 22 of 22 cases in…"
+fp: {"id":"killed-run-contaminates-next-run","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-mandatory-file-locking","label":"mandatory file locking"},{"id":"mechanism-no-process-group","label":"no process group"},{"id":"mechanism-unowned-child-lifetime","label":"unowned child lifetime"}],"fixes":[{"id":"workaround-clean-fixture-debris-before-measuring","label":"clean fixture debris before measuring"},{"id":"workaround-handle-owner-snapshot-before-delete","label":"handle owner snapshot before delete"}],"unsafe":[{"id":"workaround-diagnose-from-corpus-match","label":"diagnose from corpus match"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/8d04c8048","label":"lidge-jun/opencodex@8d04c8048"},{"url":"https://github.com/lidge-jun/opencodex/blob/codex/260905-windows-suite-stabilization/devlog/_plan/260905_windows_suite_stabilization/007_acl_defect_retracted.md","label":"lidge-jun/opencodex: 260905-windows-suite-stabilization/devlog/_plan/260905_windows_suite_stabilization/007_acl_defect_retracted.md"}],"summary":"A full-suite shard on a self-hosted Windows box wedges; you kill -9 it and move on. The NEXT run — different runtime, different branch, nothing in common with the killed one except the machine — fails 22 of 22 cases in…","fixAnchor":"workaround","src":"cases/windows/ci-agents/killed-run-contaminates-next-run.md","related":[{"id":"async-child-holds-dir-after-stop","category":"env-paths","title":"rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory","os":["windows"]},{"id":"unlink-while-open-ebusy","category":"env-paths","title":"npm update fails with EBUSY because your server exited hours ago but its child process still holds the file","os":["windows"]},{"id":"atomic-rename-loses-to-scanner","category":"env-paths","title":"your atomic write fails intermittently on Windows because antivirus opened the file you are replacing, milliseconds ago","os":["windows"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"read-sharing-violation-during-replace","category":"env-paths","title":"A reader can be denied while a Windows file is being replaced","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#mandatory-file-locking">mandatory-file-locking</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#no-process-group">no-process-group</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#unowned-child-lifetime">unowned-child-lifetime</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">mandatory file locking, no process group, unowned child lifetime</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">clean fixture debris before measuring</span></span></div></div>
 
 ## Symptom
 
@@ -81,7 +74,7 @@ plan before implementing, and run it first. Here that was "stub the runner and c
 invocations" — one two-minute probe against roughly three hours of planning built on the wrong
 answer. A corpus match is a hypothesis with a good prior, not a diagnosis.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/8d04c8048>
-- <https://github.com/lidge-jun/opencodex/blob/codex/260905-windows-suite-stabilization/devlog/_plan/260905_windows_suite_stabilization/007_acl_defect_retracted.md>
+- [lidge-jun/opencodex@8d04c8048](https://github.com/lidge-jun/opencodex/commit/8d04c8048)
+- [lidge-jun/opencodex: 260905-windows-suite-stabilization/devlog/_plan/260905_windows_suite_stabilization/007_acl_defect_retracted.md](https://github.com/lidge-jun/opencodex/blob/codex/260905-windows-suite-stabilization/devlog/_plan/260905_windows_suite_stabilization/007_acl_defect_retracted.md)

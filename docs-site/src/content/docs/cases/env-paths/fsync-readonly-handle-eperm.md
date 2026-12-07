@@ -1,15 +1,8 @@
 ---
 title: "fsyncSync on a handle opened with 'r' throws EPERM on Windows, so a durable write that reopens read-only to flush fails only there"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "fsync readonly handle EPERM"
+description: "A write-then-flush routine that is correct on Linux and macOS dies on Windows at the flush:"
+fp: {"id":"fsync-readonly-handle-eperm","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"},{"id":"runtime-rust","label":"rust"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-eperm","label":"eperm"}],"mechanisms":[{"id":"mechanism-flush-needs-write-access","label":"flush needs write access"}],"fixes":[{"id":"workaround-fsync-on-rdwr-handle","label":"fsync on rdwr handle"},{"id":"workaround-folder-sync-unix-only","label":"folder sync unix only"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33590540220","label":"github.com/lidge-jun/opencodex/actions/runs/33590540220"},{"url":"https://github.com/lidge-jun/opencodex/blob/dev/tests/codex-transition-state-adoption.test.ts","label":"lidge-jun/opencodex: tests/codex-transition-state-adoption.test.ts"},{"url":"https://github.com/goat-si/goat/pull/4163","label":"goat-si/goat#4163"},{"url":"https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-mesh/src/phones.rs#L1343-L1346","label":"goat-si/goat: crates/goat2-host-mesh/src/phones.rs"},{"url":"https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-core/src/mcp/remote_dispatch.rs#L1356-L1359","label":"goat-si/goat: crates/goat2-host-core/src/mcp/remote_dispatch.rs"},{"url":"https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L93","label":"goat-si/goat: docs/design/windows-landmine-audit.md"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers","label":"learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers"}],"summary":"A write-then-flush routine that is correct on Linux and macOS dies on Windows at the flush:","fixAnchor":"workaround","src":"cases/windows/env-paths/fsync-readonly-handle-eperm.md","related":[{"id":"tcc-orphan-becomes-responsible-process","category":"processes","title":"a macOS child whose parent exits loses the parent's privacy grants and prompts or is denied on its own","os":["macos"]},{"id":"tcc-grant-follows-binary-path","category":"permissions","title":"a macOS privacy grant belongs to the binary's path, so an update that renames the folder prompts again and blocks","os":["macos"]},{"id":"readonly-destination-blocks-atomic-replace","category":"env-paths","title":"A read-only destination can block an atomic replacement on Windows","os":["windows"]},{"id":"windowsapps-alias-eperm","category":"env-paths","title":"a WindowsApps alias on PATH spawns EPERM while passing every readability and reparse-point probe","os":["windows"]},{"id":"file-symlink-needs-privilege","category":"env-paths","title":"Creating a Windows file symlink can require a privilege or Developer Mode","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#flush-needs-write-access">flush-needs-write-access</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node, bun, rust, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">EPERM</span></div><div class="row"><span class="k">Mechanism</span><span class="v">flush needs write access</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">fsync on rdwr handle</span></span></div></div>
 
 ## Symptom
 
@@ -96,12 +89,12 @@ std::fs::File::open(dir)?.sync_all()?;      // POSIX: make the rename durable
 // Windows: skip it, or make it best-effort and ignore the result
 ```
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/33590540220>
-- <https://github.com/lidge-jun/opencodex/blob/dev/tests/codex-transition-state-adoption.test.ts>
-- <https://github.com/goat-si/goat/pull/4163>
-- <https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-mesh/src/phones.rs#L1343-L1346>
-- <https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-core/src/mcp/remote_dispatch.rs#L1356-L1359>
-- <https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L93>
-- <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>
+- [github.com/lidge-jun/opencodex/actions/runs/33590540220](https://github.com/lidge-jun/opencodex/actions/runs/33590540220)
+- [lidge-jun/opencodex: tests/codex-transition-state-adoption.test.ts](https://github.com/lidge-jun/opencodex/blob/dev/tests/codex-transition-state-adoption.test.ts)
+- [goat-si/goat#4163](https://github.com/goat-si/goat/pull/4163)
+- [goat-si/goat: crates/goat2-host-mesh/src/phones.rs](https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-mesh/src/phones.rs#L1343-L1346)
+- [goat-si/goat: crates/goat2-host-core/src/mcp/remote_dispatch.rs](https://github.com/goat-si/goat/blob/6910655fb7aa181379da62ec4eb57ee8fe1359a0/crates/goat2-host-core/src/mcp/remote_dispatch.rs#L1356-L1359)
+- [goat-si/goat: docs/design/windows-landmine-audit.md](https://github.com/goat-si/goat/blob/3f3cf2e6824cd13c7ad86d451720dd2c6bdd890c/docs/design/windows-landmine-audit.md#L93)
+- [learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers)

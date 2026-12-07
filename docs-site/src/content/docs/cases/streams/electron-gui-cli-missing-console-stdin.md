@@ -1,15 +1,8 @@
 ---
 title: "Electron GUI executable used as a CLI can have no console stdin"
-description: "streams landmine — silent (both)"
-sidebar:
-  label: "electron gui cli missing console stdin"
+description: "OBSERVED in the source comment for the desktop CLI launcher: Electron's Windows executable leaves stdin unset while stdout and stderr point to the parent console; \"prompts see no terminal\" and interactive children have…"
+fp: {"id":"electron-gui-cli-missing-console-stdin","category":"streams","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-electron-gui-console-stdin","label":"electron gui console stdin"}],"fixes":[{"id":"workaround-reopen-console-input","label":"reopen console input"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/c0de6bd1b14b2d4c25a777589335ec19bde78f99","label":"goat-si/goat@c0de6bd1b1"},{"url":"https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.ts#L7-L15","label":"goat-si/goat: apps/server/src/cli/consoleStdin.ts"},{"url":"https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.ts#L41-L77","label":"goat-si/goat: apps/server/src/cli/consoleStdin.ts"},{"url":"https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.test.ts#L5-L31","label":"goat-si/goat: apps/server/src/cli/consoleStdin.test.ts"}],"summary":"OBSERVED in the source comment for the desktop CLI launcher: Electron's Windows executable leaves stdin unset while stdout and stderr point to the parent console; \"prompts see no terminal\" and interactive children have…","fixAnchor":"workaround","src":"cases/windows/streams/electron-gui-cli-missing-console-stdin.md","related":[]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#electron-gui-console-stdin">electron-gui-console-stdin</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">electron gui console stdin</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">reopen console input</span></span></div></div>
 
 ## Symptom
 
@@ -41,9 +34,9 @@ For a known interactive desktop CLI launch, check that fd 0 is absent and stdout
 
 No Windows reproduction was run in this drafting round. The probe and Electron version sensitivity remain unverified; the quoted symptom is a source comment, not a captured failure transcript.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/c0de6bd1b14b2d4c25a777589335ec19bde78f99>
-- <https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.ts#L7-L15>
-- <https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.ts#L41-L77>
-- <https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.test.ts#L5-L31>
+- [goat-si/goat@c0de6bd1b1](https://github.com/goat-si/goat/commit/c0de6bd1b14b2d4c25a777589335ec19bde78f99)
+- [goat-si/goat: apps/server/src/cli/consoleStdin.ts](https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.ts#L7-L15)
+- [goat-si/goat: apps/server/src/cli/consoleStdin.ts](https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.ts#L41-L77)
+- [goat-si/goat: apps/server/src/cli/consoleStdin.test.ts](https://github.com/goat-si/goat/blob/c0de6bd1b14b2d4c25a777589335ec19bde78f99/apps/server/src/cli/consoleStdin.test.ts#L5-L31)

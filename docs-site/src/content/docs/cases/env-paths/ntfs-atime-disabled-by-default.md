@@ -1,15 +1,8 @@
 ---
 title: "A test that proves 'the file was read' by watching atime move cannot see the read on Windows: NTFS last-access updates are disabled by default"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "ntfs atime disabled by default"
+description: "A cache test wants to prove two things: a burst of calls inside the TTL does NOT read the backing file, and an explicit invalidation DOES read it on the next call. It observes the read through the filesystem — pin atime…"
+fp: {"id":"ntfs-atime-disabled-by-default","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"},{"id":"runtime-bun","label":"bun"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-vacuous-pass","label":"vacuous pass"},{"id":"error-assertion-mismatch","label":"assertion mismatch"}],"mechanisms":[{"id":"mechanism-ntfs-last-access-disabled","label":"ntfs last access disabled"}],"fixes":[{"id":"workaround-spy-the-syscall-not-the-metadata","label":"spy the syscall not the metadata"}],"unsafe":[{"id":"workaround-enable-last-access-on-runner","label":"enable last access on runner"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/33929916059","label":"github.com/lidge-jun/opencodex/actions/runs/33929916059"},{"url":"https://github.com/lidge-jun/opencodex/pull/3555","label":"lidge-jun/opencodex#3555"},{"url":"https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior","label":"learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior"}],"summary":"A cache test wants to prove two things: a burst of calls inside the TTL does NOT read the backing file, and an explicit invalidation DOES read it on the next call. It observes the read through the filesystem — pin atime…","fixAnchor":"workaround","src":"cases/windows/env-paths/ntfs-atime-disabled-by-default.md","related":[{"id":"killed-child-null-signal","category":"exit-codes","title":"a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails","os":["windows"]},{"id":"test-path-finds-distro-tool","category":"ci-agents","title":"a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux","os":["linux"]},{"id":"windows-fast-pid-reuse","category":"ci-agents","title":"an exited child's PID can be reused before a Windows recovery test probes it","os":["windows"]},{"id":"bigint-file-identity-on-windows","category":"env-paths","title":"Bun's numeric Windows file IDs can round together and pass a replacement check","os":["windows"]},{"id":"windows-socket-reset-discards-replies","category":"streams","title":"Closing a Windows Unix socket with unread input can discard replies","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#ntfs-last-access-disabled">ntfs-last-access-disabled</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, actions runner, bun, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">VACUOUS PASS, ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">ntfs last access disabled</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">spy the syscall not the metadata</span></span></div></div>
 
 ## Symptom
 
@@ -96,8 +89,8 @@ Turning last-access updates on for the runner (`fsutil behavior set DisableLastA
 the unsafe fix: it needs elevation, it does not survive a fresh runner image, and it still
 leaves the test asserting on a filesystem policy instead of on the read.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/33929916059>
-- <https://github.com/lidge-jun/opencodex/pull/3555>
-- <https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior>
+- [github.com/lidge-jun/opencodex/actions/runs/33929916059](https://github.com/lidge-jun/opencodex/actions/runs/33929916059)
+- [lidge-jun/opencodex#3555](https://github.com/lidge-jun/opencodex/pull/3555)
+- [learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior)

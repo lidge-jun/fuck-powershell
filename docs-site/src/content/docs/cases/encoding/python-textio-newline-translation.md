@@ -1,15 +1,8 @@
 ---
 title: "Python text mode injects carriage returns into a pipe, so the bytes that land on disk are not the string you sent"
-description: "encoding landmine — silent (both)"
-sidebar:
-  label: "python textio newline translation"
+description: "You write a string through a subprocess pipe, the child writes it to a file, and a verification read back does not match what you sent. Byte counts disagree by exactly the number of lines:"
+fp: {"id":"python-textio-newline-translation","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent","ci"],"source":"third-party","repro":"historical","affects":[{"id":"runtime-python","label":"python"},{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-universal-newline-write","label":"universal newline write"}],"fixes":[{"id":"workaround-write-through-buffer","label":"write through buffer"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/48","label":"lidge-jun/fuck-powershell#48"},{"url":"https://github.com/NousResearch/hermes-agent/commit/8f91d7bf","label":"NousResearch/hermes-agent@8f91d7bf"}],"summary":"You write a string through a subprocess pipe, the child writes it to a file, and a verification read back does not match what you sent. Byte counts disagree by exactly the number of lines:","fixAnchor":"workaround","src":"cases/windows/encoding/python-textio-newline-translation.md","related":[]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#universal-newline-write">universal-newline-write</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">python, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">universal newline write</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">write through buffer</span></span></div></div>
 
 ## Symptom
 
@@ -92,7 +85,7 @@ that tolerates line endings is cheaper than one more silent false negative.
 both: the CRs were not in the file and not in your string — a pipe added them in
 transit.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/48>
-- <https://github.com/NousResearch/hermes-agent/commit/8f91d7bf>
+- [lidge-jun/fuck-powershell#48](https://github.com/lidge-jun/fuck-powershell/issues/48)
+- [NousResearch/hermes-agent@8f91d7bf](https://github.com/NousResearch/hermes-agent/commit/8f91d7bf)

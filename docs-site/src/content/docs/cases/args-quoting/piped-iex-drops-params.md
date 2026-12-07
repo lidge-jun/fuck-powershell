@@ -1,15 +1,8 @@
 ---
 title: "irm | iex cannot pass parameters — your -Switch goes to iex, not the script"
-description: "args-quoting landmine — silent (both)"
-sidebar:
-  label: "piped IEX drops params"
+description: "Docs advertise irm https://x/install.ps1 | iex -SomeOption and users report the option does nothing — or iex errors about an unknown parameter. The streamed installer always runs with defaults."
+fp: {"id":"piped-iex-drops-params","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","script"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-iex","label":"iex"},{"id":"command-irm","label":"irm"}],"failsAs":[{"id":"error-parameterbinding","label":"parameterbinding"}],"mechanisms":[{"id":"mechanism-iex-session","label":"iex session"}],"fixes":[{"id":"workaround-download-then-file","label":"download then file"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/0851921ae0b3ab382c2546b24e5aa67b0d163b37","label":"lidge-jun/cli-jaw@0851921ae0"}],"summary":"Docs advertise irm https://x/install.ps1 | iex -SomeOption and users report the option does nothing — or iex errors about an unknown parameter. The streamed installer always runs with defaults.","fixAnchor":"workaround","src":"cases/windows/args-quoting/piped-iex-drops-params.md","related":[{"id":"irm-iex-kills-host","category":"exit-codes","title":"exit 1 inside irm | iex kills the user's terminal","os":["windows"]},{"id":"curl-alias","category":"aliases","title":"curl silently becomes Invoke-WebRequest","os":["windows"]},{"id":"ps51-vs-7-split","category":"versions","title":"powershell.exe and pwsh are different languages wearing one syntax","os":["windows"]},{"id":"english-and-not-separator","category":"args-quoting","title":"The English word 'and' is not a statement separator","os":["windows"]},{"id":"utf8-bom-still-breaks-grep","category":"encoding","title":"the recommended fix still breaks anchored grep - Out-File -Encoding utf8 writes a BOM, and utf8NoBOM does not exist on 5.1","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#iex-session">iex-session</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">PARAMETERBINDING</span></div><div class="row"><span class="k">Mechanism</span><span class="v">iex session</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">download then file</span></span></div></div>
 
 ## Symptom
 
@@ -40,6 +33,6 @@ itself. The pipe-to-iex distribution form structurally cannot accept options.
   survive the iex form. The referenced commit removed the misleading flagged
   one-liner and pinned a contract test that iex takes no installer parameters.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/0851921ae0b3ab382c2546b24e5aa67b0d163b37>
+- [lidge-jun/cli-jaw@0851921ae0](https://github.com/lidge-jun/cli-jaw/commit/0851921ae0b3ab382c2546b24e5aa67b0d163b37)

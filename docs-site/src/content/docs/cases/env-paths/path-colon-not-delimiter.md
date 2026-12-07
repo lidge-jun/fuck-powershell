@@ -1,15 +1,8 @@
 ---
 title: "Joining PATH with ':' silently no-ops on Windows"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "PATH colon not delimiter"
+description: "A test or script prepends a directory to PATH with a colon: PATH = binDir + \":\" + oldPath. On Windows the tool in binDir is never found — no error, the entry just does not participate in resolution."
+fp: {"id":"path-colon-not-delimiter","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-path-delimiter","label":"path delimiter"}],"fixes":[{"id":"workaround-path-win32-delimiter","label":"path win32 delimiter"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/codexclaw/commit/23e2fee29e735a06246846aa2a26605a0022514b","label":"lidge-jun/codexclaw@23e2fee29e"}],"summary":"A test or script prepends a directory to PATH with a colon: PATH = binDir + \":\" + oldPath. On Windows the tool in binDir is never found — no error, the entry just does not participate in resolution.","fixAnchor":"workaround","src":"cases/windows/env-paths/path-colon-not-delimiter.md","related":[{"id":"node-path-host-delimiter","category":"env-paths","title":"node:path delimiter follows the HOST, so win32 PATH logic resolves nothing when tested from Linux","os":["windows","macos","linux"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#path-delimiter">path-delimiter</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">path delimiter</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">path win32 delimiter</span></span></div></div>
 
 ## Symptom
 
@@ -40,6 +33,6 @@ PowerShell as \$env:Path = "\$bin:\$env:Path".
   delimiter) and duplicate Path/PATH casings fight each other
   (env-path-vs-PATH-casing).
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/codexclaw/commit/23e2fee29e735a06246846aa2a26605a0022514b>
+- [lidge-jun/codexclaw@23e2fee29e](https://github.com/lidge-jun/codexclaw/commit/23e2fee29e735a06246846aa2a26605a0022514b)

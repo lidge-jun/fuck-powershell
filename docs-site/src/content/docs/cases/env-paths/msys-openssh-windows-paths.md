@@ -1,15 +1,8 @@
 ---
 title: "Git for Windows OpenSSH can misinterpret Windows SSH paths"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "msys openssh windows paths"
+description: "OBSERVED: GOAT's source comment reports that Git for Windows' MSYS ssh, when first on PATH, refused the quoted Windows paths used for host-key pinning with \"invalid quotes\" and treated absolute drive-letter Include…"
+fp: {"id":"msys-openssh-windows-paths","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[{"id":"error-ssh-invalid-quotes","label":"ssh invalid quotes"}],"mechanisms":[{"id":"mechanism-msys-ssh-windows-config-path","label":"msys ssh windows config path"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/374cbf05c825a06309b1ef189a2529ad3f68c36f","label":"goat-si/goat@374cbf05c8"},{"url":"https://github.com/goat-si/goat/blob/374cbf05c825a06309b1ef189a2529ad3f68c36f/crates/goat2-host-service/src/ssh/host_key.rs#L24-L40","label":"goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs"},{"url":"https://github.com/goat-si/goat/commit/6401f7b82d8788ca62e0a31ccda7787a50f8843e","label":"goat-si/goat@6401f7b82d"},{"url":"https://github.com/goat-si/goat/blob/6401f7b82d8788ca62e0a31ccda7787a50f8843e/crates/goat2-host-service/src/ssh/host_key.rs#L47-L54","label":"goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs"},{"url":"https://github.com/goat-si/goat/commit/56f553c221093dacb2da904856973fd0a2d23cf2","label":"goat-si/goat@56f553c221"},{"url":"https://github.com/goat-si/goat/blob/56f553c221093dacb2da904856973fd0a2d23cf2/crates/goat2-host-service/src/ssh/host_key.rs#L47-L54","label":"goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs"}],"summary":"OBSERVED: GOAT's source comment reports that Git for Windows' MSYS ssh, when first on PATH, refused the quoted Windows paths used for host-key pinning with \"invalid quotes\" and treated absolute drive-letter Include…","fixAnchor":"workaround","src":"cases/windows/env-paths/msys-openssh-windows-paths.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#msys-ssh-windows-config-path">msys-ssh-windows-config-path</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">SSH INVALID QUOTES</span></div><div class="row"><span class="k">Mechanism</span><span class="v">msys ssh windows config path</span></div></div>
 
 ## Symptom
 
@@ -31,11 +24,11 @@ For configuration generated with Windows paths, explicitly select the installed 
 
 The source reports the behavior; this reproduction has not been run on Windows in this round.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/374cbf05c825a06309b1ef189a2529ad3f68c36f>
-- <https://github.com/goat-si/goat/blob/374cbf05c825a06309b1ef189a2529ad3f68c36f/crates/goat2-host-service/src/ssh/host_key.rs#L24-L40>
-- <https://github.com/goat-si/goat/commit/6401f7b82d8788ca62e0a31ccda7787a50f8843e>
-- <https://github.com/goat-si/goat/blob/6401f7b82d8788ca62e0a31ccda7787a50f8843e/crates/goat2-host-service/src/ssh/host_key.rs#L47-L54>
-- <https://github.com/goat-si/goat/commit/56f553c221093dacb2da904856973fd0a2d23cf2>
-- <https://github.com/goat-si/goat/blob/56f553c221093dacb2da904856973fd0a2d23cf2/crates/goat2-host-service/src/ssh/host_key.rs#L47-L54>
+- [goat-si/goat@374cbf05c8](https://github.com/goat-si/goat/commit/374cbf05c825a06309b1ef189a2529ad3f68c36f)
+- [goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs](https://github.com/goat-si/goat/blob/374cbf05c825a06309b1ef189a2529ad3f68c36f/crates/goat2-host-service/src/ssh/host_key.rs#L24-L40)
+- [goat-si/goat@6401f7b82d](https://github.com/goat-si/goat/commit/6401f7b82d8788ca62e0a31ccda7787a50f8843e)
+- [goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs](https://github.com/goat-si/goat/blob/6401f7b82d8788ca62e0a31ccda7787a50f8843e/crates/goat2-host-service/src/ssh/host_key.rs#L47-L54)
+- [goat-si/goat@56f553c221](https://github.com/goat-si/goat/commit/56f553c221093dacb2da904856973fd0a2d23cf2)
+- [goat-si/goat: crates/goat2-host-service/src/ssh/host_key.rs](https://github.com/goat-si/goat/blob/56f553c221093dacb2da904856973fd0a2d23cf2/crates/goat2-host-service/src/ssh/host_key.rs#L47-L54)

@@ -1,15 +1,8 @@
 ---
 title: "dynamic import of an absolute path works on POSIX and throws ERR_UNSUPPORTED_ESM_URL_SCHEME on Windows, because C: reads as a protocol"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "dynamic import needs file url"
+description: "Code that loads a module computed at runtime — a plugin, a generated file, a test fixture — runs everywhere and dies only on Windows:"
+fp: {"id":"dynamic-import-needs-file-url","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-node","label":"node"},{"id":"runtime-bun","label":"bun"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-invalid-url-scheme","label":"invalid url scheme"}],"mechanisms":[{"id":"mechanism-drive-letter-as-scheme","label":"drive letter as scheme"}],"fixes":[{"id":"workaround-pathtofileurl","label":"pathtofileurl"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/27","label":"lidge-jun/fuck-powershell#27"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/0a18d552a","label":"lidge-jun/ima2-gen@0a18d552a"}],"summary":"Code that loads a module computed at runtime — a plugin, a generated file, a test fixture — runs everywhere and dies only on Windows:","fixAnchor":"workaround","src":"cases/windows/env-paths/dynamic-import-needs-file-url.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#drive-letter-as-scheme">drive-letter-as-scheme</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, bun, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">INVALID URL SCHEME</span></div><div class="row"><span class="k">Mechanism</span><span class="v">drive letter as scheme</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">pathtofileurl</span></span></div></div>
 
 ## Symptom
 
@@ -84,7 +77,7 @@ a path by concatenation and the comparison silently fails. Here, code passes a
 path where a URL is required and the loader refuses loudly. Same underlying
 confusion, opposite failure mode.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/27>
-- <https://github.com/lidge-jun/ima2-gen/commit/0a18d552a>
+- [lidge-jun/fuck-powershell#27](https://github.com/lidge-jun/fuck-powershell/issues/27)
+- [lidge-jun/ima2-gen@0a18d552a](https://github.com/lidge-jun/ima2-gen/commit/0a18d552a)

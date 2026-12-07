@@ -1,15 +1,8 @@
 ---
 title: "A desktop launch can miss PATH changes made only in a login shell"
-description: "env-paths landmine — silent (linux · init systemd)"
-sidebar:
-  label: "service manager shell environment"
+description: "OBSERVED on Ubuntu 24.04: a login-shell PATH change made the terminal probe find the intended command while a desktop launch still missed it. The desktop probe passed after the user manager environment was configured."
+fp: {"id":"service-manager-shell-environment","category":"env-paths","os":["linux"],"versions":null,"applies":{"init":[{"name":"systemd","range":null}]},"appliesSummary":"linux · init systemd","verifiedOn":["linux Ubuntu 24.04 · LilMGenius/show-me-the-env@af97e42a7b"],"failure":"silent","context":["agent","script"],"source":"first-party","repro":"verified","affects":[{"id":"env-linux","label":"linux"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-service-environment-separate","label":"service environment separate"}],"fixes":[{"id":"workaround-configure-manager-environment","label":"configure manager environment"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/af97e42a7b61ea7c0c285ad41f52a43cb38c0902","label":"LilMGenius/show-me-the-env@af97e42a7b"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/af97e42a7b61ea7c0c285ad41f52a43cb38c0902/src/platform/posix-path.mjs#L36-L43","label":"LilMGenius/show-me-the-env: src/platform/posix-path.mjs"}],"summary":"OBSERVED on Ubuntu 24.04: a login-shell PATH change made the terminal probe find the intended command while a desktop launch still missed it. The desktop probe passed after the user manager environment was configured.","fixAnchor":"workaround","src":"cases/linux/env-paths/service-manager-shell-environment.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-os">linux</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#service-environment-separate">service-environment-separate</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">linux · init systemd</span></div><div class="row"><span class="k">Seen on</span><span class="v">linux Ubuntu 24.04 · LilMGenius/show-me-the-env@af97e42a7b</span></div><div class="row"><span class="k">Affects</span><span class="v">linux</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">service environment separate</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">configure manager environment</span></span></div></div>
 
 ## Symptom
 
@@ -27,7 +20,7 @@ INFERRED: In the tested launch path the desktop process inherits the user manage
 
 Configure the systemd user environment with an appropriate environment.d file and reload or restart the relevant user session as needed. File precedence matters: the source measured a later system file overriding an earlier filename.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/af97e42a7b61ea7c0c285ad41f52a43cb38c0902>
-- <https://github.com/LilMGenius/show-me-the-env/blob/af97e42a7b61ea7c0c285ad41f52a43cb38c0902/src/platform/posix-path.mjs#L36-L43>
+- [LilMGenius/show-me-the-env@af97e42a7b](https://github.com/LilMGenius/show-me-the-env/commit/af97e42a7b61ea7c0c285ad41f52a43cb38c0902)
+- [LilMGenius/show-me-the-env: src/platform/posix-path.mjs](https://github.com/LilMGenius/show-me-the-env/blob/af97e42a7b61ea7c0c285ad41f52a43cb38c0902/src/platform/posix-path.mjs#L36-L43)

@@ -1,15 +1,8 @@
 ---
 title: "A cold PowerShell module discovery can exhaust an ACL inspection timeout"
-description: "ci-agents landmine — hard-error (5.1)"
-sidebar:
-  label: "powershell cold module autoload timeout"
+description: "OBSERVED: the OpenCodex source comment reports that its pairing CLI timed out at 30 seconds on hosted Windows runners. It attributes the delay to Windows PowerShell 5.1 resolving Get-Acl with a fresh or redirected…"
+fp: {"id":"powershell-cold-module-autoload-timeout","category":"ci-agents","os":["windows"],"versions":"5.1","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["ci","agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-windows","label":"windows"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[{"id":"error-process-timeout","label":"process timeout"}],"mechanisms":[{"id":"mechanism-cold-module-autoload-discovery","label":"cold module autoload discovery"}],"fixes":[{"id":"workaround-dotnet-acl-read","label":"dotnet acl read"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/7a8a10713ae4dc0a23d8384e456f127ca712ea15","label":"lidge-jun/opencodex@7a8a10713a"},{"url":"https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/src/lib/windows-owner-acl.ts#L21-L26","label":"lidge-jun/opencodex: src/lib/windows-owner-acl.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/src/lib/windows-owner-acl.ts#L43-L48","label":"lidge-jun/opencodex: src/lib/windows-owner-acl.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/tests/gui/gui-pair-delivery.test.ts#L584-L596","label":"lidge-jun/opencodex: tests/gui/gui-pair-delivery.test.ts"}],"summary":"OBSERVED: the OpenCodex source comment reports that its pairing CLI timed out at 30 seconds on hosted Windows runners. It attributes the delay to Windows PowerShell 5.1 resolving Get-Acl with a fresh or redirected…","fixAnchor":"workaround","src":"cases/windows/ci-agents/powershell-cold-module-autoload-timeout.md","related":[{"id":"scheduled-task-default-below-normal-priority","category":"ci-agents","title":"A scheduled service can miss health deadlines at the default priority","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">5.1</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#cold-module-autoload-discovery">cold-module-autoload-discovery</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, windows, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">PROCESS TIMEOUT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">cold module autoload discovery</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">dotnet acl read</span></span></div></div>
 
 ## Symptom
 
@@ -84,9 +77,9 @@ timeout.
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/7a8a10713ae4dc0a23d8384e456f127ca712ea15>
-- <https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/src/lib/windows-owner-acl.ts#L21-L26>
-- <https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/src/lib/windows-owner-acl.ts#L43-L48>
-- <https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/tests/gui/gui-pair-delivery.test.ts#L584-L596>
+- [lidge-jun/opencodex@7a8a10713a](https://github.com/lidge-jun/opencodex/commit/7a8a10713ae4dc0a23d8384e456f127ca712ea15)
+- [lidge-jun/opencodex: src/lib/windows-owner-acl.ts](https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/src/lib/windows-owner-acl.ts#L21-L26)
+- [lidge-jun/opencodex: src/lib/windows-owner-acl.ts](https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/src/lib/windows-owner-acl.ts#L43-L48)
+- [lidge-jun/opencodex: tests/gui/gui-pair-delivery.test.ts](https://github.com/lidge-jun/opencodex/blob/7a8a10713ae4dc0a23d8384e456f127ca712ea15/tests/gui/gui-pair-delivery.test.ts#L584-L596)

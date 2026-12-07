@@ -1,15 +1,8 @@
 ---
 title: "A reader can be denied while a Windows file is being replaced"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "read sharing violation during replace"
+description: "A reader opening a state file can fail briefly even when the application uses replacement to publish updates. OBSERVED: the later GOAT Windows test source reports a hosted-runner probe in which a write-capable handle…"
+fp: {"id":"read-sharing-violation-during-replace","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"}],"invokes":[],"failsAs":[{"id":"error-access-denied","label":"access denied"}],"mechanisms":[{"id":"mechanism-mandatory-file-locking","label":"mandatory file locking"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/8aa49eb41521fb274aa8a80a00603e20325ac5bf","label":"goat-si/goat@8aa49eb415"},{"url":"https://github.com/goat-si/goat/blob/8aa49eb41521fb274aa8a80a00603e20325ac5bf/apps/pen/internal/state/readretry_windows_test.go#L62-L103","label":"goat-si/goat: apps/pen/internal/state/readretry_windows_test.go"},{"url":"https://github.com/goat-si/goat/commit/baf9e23893ef2ecf7673c60783a757500991994e","label":"goat-si/goat@baf9e23893"},{"url":"https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/readretry_windows_test.go#L64-L67","label":"goat-si/goat: apps/pen/internal/state/readretry_windows_test.go"},{"url":"https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/readretry_windows_test.go#L86-L152","label":"goat-si/goat: apps/pen/internal/state/readretry_windows_test.go"},{"url":"https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/retry.go#L14-L46","label":"goat-si/goat: apps/pen/internal/state/retry.go"},{"url":"https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew","label":"learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew"}],"summary":"A reader opening a state file can fail briefly even when the application uses replacement to publish updates. OBSERVED: the later GOAT Windows test source reports a hosted-runner probe in which a write-capable handle…","fixAnchor":"workaround","src":"cases/windows/env-paths/read-sharing-violation-during-replace.md","related":[{"id":"cwd-locked-cannot-unlink","category":"env-paths","title":"A test that chdir()s into a temp dir and deletes it cannot exist on Windows: the process's own cwd is locked","os":["windows"]},{"id":"killed-run-contaminates-next-run","category":"ci-agents","title":"kill -9 on a wedged Windows test run leaves a held fixture directory; the next run reports 22 failures in a file that is green on a clean tree","os":["windows"]},{"id":"unlink-while-open-ebusy","category":"env-paths","title":"npm update fails with EBUSY because your server exited hours ago but its child process still holds the file","os":["windows"]},{"id":"async-child-holds-dir-after-stop","category":"env-paths","title":"rmSync hits EPERM right after a clean server.stop() because a fire-and-forget icacls.exe still holds the directory","os":["windows"]},{"id":"atomic-rename-loses-to-scanner","category":"env-paths","title":"your atomic write fails intermittently on Windows because antivirus opened the file you are replacing, milliseconds ago","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#mandatory-file-locking">mandatory-file-locking</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api</span></div><div class="row"><span class="k">Fails as</span><span class="v">ACCESS DENIED</span></div><div class="row"><span class="k">Mechanism</span><span class="v">mandatory file locking</span></div></div>
 
 ## Symptom
 
@@ -48,12 +41,12 @@ Where concurrent updates are expected, retry known transient read-open failures 
 
 No Windows reproduction was run in this drafting lane. The standalone PowerShell sketch is inferred; the cited source reports a hosted Windows runner probe and includes tests that simulate the two handle states.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/8aa49eb41521fb274aa8a80a00603e20325ac5bf>
-- <https://github.com/goat-si/goat/blob/8aa49eb41521fb274aa8a80a00603e20325ac5bf/apps/pen/internal/state/readretry_windows_test.go#L62-L103>
-- <https://github.com/goat-si/goat/commit/baf9e23893ef2ecf7673c60783a757500991994e>
-- <https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/readretry_windows_test.go#L64-L67>
-- <https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/readretry_windows_test.go#L86-L152>
-- <https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/retry.go#L14-L46>
-- <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew>
+- [goat-si/goat@8aa49eb415](https://github.com/goat-si/goat/commit/8aa49eb41521fb274aa8a80a00603e20325ac5bf)
+- [goat-si/goat: apps/pen/internal/state/readretry_windows_test.go](https://github.com/goat-si/goat/blob/8aa49eb41521fb274aa8a80a00603e20325ac5bf/apps/pen/internal/state/readretry_windows_test.go#L62-L103)
+- [goat-si/goat@baf9e23893](https://github.com/goat-si/goat/commit/baf9e23893ef2ecf7673c60783a757500991994e)
+- [goat-si/goat: apps/pen/internal/state/readretry_windows_test.go](https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/readretry_windows_test.go#L64-L67)
+- [goat-si/goat: apps/pen/internal/state/readretry_windows_test.go](https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/readretry_windows_test.go#L86-L152)
+- [goat-si/goat: apps/pen/internal/state/retry.go](https://github.com/goat-si/goat/blob/baf9e23893ef2ecf7673c60783a757500991994e/apps/pen/internal/state/retry.go#L14-L46)
+- [learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)

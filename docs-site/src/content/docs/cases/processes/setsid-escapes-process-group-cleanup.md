@@ -1,15 +1,8 @@
 ---
 title: "A detached descendant can escape a process-group cleanup"
-description: "processes landmine — silent (linux)"
-sidebar:
-  label: "setsid escapes process group cleanup"
+description: "OBSERVED in a local CI replay: a detached grandchild outlived a deadline under load. A growing-tree test was red before the cleanup change and green in six WSL Ubuntu runs after it."
+fp: {"id":"setsid-escapes-process-group-cleanup","category":"processes","os":["linux"],"versions":null,"applies":{},"appliesSummary":"linux","verifiedOn":["linux ubuntu env=wsl version-unrecorded · LilMGenius/show-me-the-env@f1346a3313ed9e0d9d78c5bf7a0750766c18f40b"],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"env-linux","label":"linux"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-detached-descendant-group","label":"detached descendant group"}],"fixes":[{"id":"workaround-kill-process-tree","label":"kill process tree"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b","label":"LilMGenius/show-me-the-env@f1346a3313"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/test/runtime.test.mjs#L137-L167","label":"LilMGenius/show-me-the-env: test/runtime.test.mjs"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/src/runtime.mjs#L157-L190","label":"LilMGenius/show-me-the-env: src/runtime.mjs"}],"summary":"OBSERVED in a local CI replay: a detached grandchild outlived a deadline under load. A growing-tree test was red before the cleanup change and green in six WSL Ubuntu runs after it.","fixAnchor":"workaround","src":"cases/linux/processes/setsid-escapes-process-group-cleanup.md","related":[]}
 ---
-
-<p class="case-eyebrow">processes · case</p>
-
-<div class="case-badges"><span class="badge badge-os">linux</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#detached-descendant-group">detached-descendant-group</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">linux</span></div><div class="row"><span class="k">Seen on</span><span class="v">linux ubuntu env=wsl version-unrecorded · LilMGenius/show-me-the-env@f1346a3313ed9e0d9d78c5bf7a0750766c18f40b</span></div><div class="row"><span class="k">Affects</span><span class="v">linux</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">detached descendant group</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">kill process tree</span></span></div></div>
 
 ## Symptom
 
@@ -27,8 +20,8 @@ INFERRED: a detached child can enter a new session and process group, so signall
 
 Track owned descendants, discover new descendants while ending the tree, and wait for them to stop executing. The cited Linux implementation stops each member, reads its children, kills the discovered members and waits with a bounded limit; failures and permission limits can prevent complete cleanup. PID reuse also needs consideration.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b>
-- <https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/test/runtime.test.mjs#L137-L167>
-- <https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/src/runtime.mjs#L157-L190>
+- [LilMGenius/show-me-the-env@f1346a3313](https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b)
+- [LilMGenius/show-me-the-env: test/runtime.test.mjs](https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/test/runtime.test.mjs#L137-L167)
+- [LilMGenius/show-me-the-env: src/runtime.mjs](https://github.com/LilMGenius/show-me-the-env/blob/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b/src/runtime.mjs#L157-L190)

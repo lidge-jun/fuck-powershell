@@ -1,15 +1,8 @@
 ---
 title: "Git can check out a symbolic link as a plain file containing its target"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "git symlink checkout plain file"
+description: "OBSERVED: the audit source says Git with core.symlinks=false checks out a link as a plain file holding its target path. No incident or captured failure is recorded."
+fp: {"id":"git-symlink-checkout-plain-file","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-git-symlink-checkout-plain-file","label":"git symlink checkout plain file"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/paperthin/commit/db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd","label":"LilMGenius/paperthin@db1ffb038f"},{"url":"https://github.com/LilMGenius/paperthin/blob/db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd/skills/breadth/re0-readme/scripts/audit.mjs#L583-L590","label":"LilMGenius/paperthin: skills/breadth/re0-readme/scripts/audit.mjs"}],"summary":"OBSERVED: the audit source says Git with core.symlinks=false checks out a link as a plain file holding its target path. No incident or captured failure is recorded.","fixAnchor":"workaround","src":"cases/windows/env-paths/git-symlink-checkout-plain-file.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#git-symlink-checkout-plain-file">git-symlink-checkout-plain-file</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">git symlink checkout plain file</span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ Enable Git symlink support and re-check out only when platform capabilities and 
 
 The cited change records the behavior or a test design; this standalone reproduction has not been independently run on Windows in this drafting lane.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/paperthin/commit/db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd>
-- <https://github.com/LilMGenius/paperthin/blob/db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd/skills/breadth/re0-readme/scripts/audit.mjs#L583-L590>
+- [LilMGenius/paperthin@db1ffb038f](https://github.com/LilMGenius/paperthin/commit/db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd)
+- [LilMGenius/paperthin: skills/breadth/re0-readme/scripts/audit.mjs](https://github.com/LilMGenius/paperthin/blob/db1ffb038ff393dfd2b9bfea384ccf382c9ae1bd/skills/breadth/re0-readme/scripts/audit.mjs#L583-L590)

@@ -1,15 +1,8 @@
 ---
 title: "Explorer can open the wrong folder when a Windows path contains forward slashes"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "explorer forward slash switch"
+description: "A launcher passes a valid-looking drive path such as C:/repo to Explorer and a folder opens, but it is not the requested folder. A reveal operation using /select may likewise need a Windows-style path."
+fp: {"id":"explorer-forward-slash-switch","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-explorer","label":"explorer"}],"failsAs":[],"mechanisms":[{"id":"mechanism-explorer-slash-switch","label":"explorer slash switch"}],"fixes":[{"id":"workaround-explorer-windows-separators","label":"explorer windows separators"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/2e8d70b2323a4a971d025a783a13713269515281","label":"goat-si/goat@2e8d70b232"},{"url":"https://github.com/goat-si/goat/blob/2e8d70b2323a4a971d025a783a13713269515281/apps/server/src/process/externalLauncher.ts#L553-L560","label":"goat-si/goat: apps/server/src/process/externalLauncher.ts"},{"url":"https://github.com/goat-si/goat/blob/2e8d70b2323a4a971d025a783a13713269515281/apps/server/src/process/externalLauncher.ts#L591-L593","label":"goat-si/goat: apps/server/src/process/externalLauncher.ts"},{"url":"https://github.com/goat-si/goat/commit/617edab6539ee6573055dc9fc45fdeacdb12f673","label":"goat-si/goat@617edab653"},{"url":"https://github.com/goat-si/goat/blob/617edab6539ee6573055dc9fc45fdeacdb12f673/apps/server/src/process/externalLauncher.test.ts#L204-L223","label":"goat-si/goat: apps/server/src/process/externalLauncher.test.ts"}],"summary":"A launcher passes a valid-looking drive path such as C:/repo to Explorer and a folder opens, but it is not the requested folder. A reveal operation using /select may likewise need a Windows-style path.","fixAnchor":"workaround","src":"cases/windows/env-paths/explorer-forward-slash-switch.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#explorer-slash-switch">explorer-slash-switch</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">explorer slash switch</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">explorer windows separators</span></span></div></div>
 
 ## Symptom
 
@@ -59,10 +52,10 @@ No Windows reproduction was run in this round. The source comments describe the
 failure and intended fix; the argument tests mock the Explorer launch. Both the
 sample commands and the precise parser explanation remain to be verified on Windows.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/2e8d70b2323a4a971d025a783a13713269515281>
-- <https://github.com/goat-si/goat/blob/2e8d70b2323a4a971d025a783a13713269515281/apps/server/src/process/externalLauncher.ts#L553-L560>
-- <https://github.com/goat-si/goat/blob/2e8d70b2323a4a971d025a783a13713269515281/apps/server/src/process/externalLauncher.ts#L591-L593>
-- <https://github.com/goat-si/goat/commit/617edab6539ee6573055dc9fc45fdeacdb12f673>
-- <https://github.com/goat-si/goat/blob/617edab6539ee6573055dc9fc45fdeacdb12f673/apps/server/src/process/externalLauncher.test.ts#L204-L223>
+- [goat-si/goat@2e8d70b232](https://github.com/goat-si/goat/commit/2e8d70b2323a4a971d025a783a13713269515281)
+- [goat-si/goat: apps/server/src/process/externalLauncher.ts](https://github.com/goat-si/goat/blob/2e8d70b2323a4a971d025a783a13713269515281/apps/server/src/process/externalLauncher.ts#L553-L560)
+- [goat-si/goat: apps/server/src/process/externalLauncher.ts](https://github.com/goat-si/goat/blob/2e8d70b2323a4a971d025a783a13713269515281/apps/server/src/process/externalLauncher.ts#L591-L593)
+- [goat-si/goat@617edab653](https://github.com/goat-si/goat/commit/617edab6539ee6573055dc9fc45fdeacdb12f673)
+- [goat-si/goat: apps/server/src/process/externalLauncher.test.ts](https://github.com/goat-si/goat/blob/617edab6539ee6573055dc9fc45fdeacdb12f673/apps/server/src/process/externalLauncher.test.ts#L204-L223)

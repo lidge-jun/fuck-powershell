@@ -1,15 +1,8 @@
 ---
 title: "A Bun child keeps a Windows listener alive after the parent stops"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "bun windows child inherits listener"
+description: "A replacement server cannot bind the old listener port even after its Bun parent has exited. OBSERVED: issue #733 reports a Windows 11 incident where the tray remained alive, the dead proxy's port still showed…"
+fp: {"id":"bun-windows-child-inherits-listener","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-eaddrinuse","label":"eaddrinuse"}],"mechanisms":[{"id":"mechanism-bun-inherited-listener-handle","label":"bun inherited listener handle"}],"fixes":[{"id":"workaround-isolate-windows-child-launch","label":"isolate windows child launch"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/issues/733","label":"lidge-jun/opencodex#733"},{"url":"https://github.com/lidge-jun/opencodex/pull/752","label":"lidge-jun/opencodex#752"},{"url":"https://github.com/lidge-jun/opencodex/commit/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3","label":"lidge-jun/opencodex@256ed1a902"},{"url":"https://github.com/lidge-jun/opencodex/blob/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3/tests/windows-tray.test.ts#L217-L255","label":"lidge-jun/opencodex: tests/windows-tray.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3/src/tray/windows.ts#L417-L453","label":"lidge-jun/opencodex: src/tray/windows.ts"}],"summary":"A replacement server cannot bind the old listener port even after its Bun parent has exited. OBSERVED: issue #733 reports a Windows 11 incident where the tray remained alive, the dead proxy's port still showed…","fixAnchor":"workaround","src":"cases/windows/env-paths/bun-windows-child-inherits-listener.md","related":[{"id":"tcp-tcb-survives-listener","category":"env-paths","title":"the port is still busy after your server exited, because Windows keeps TCP state the dead socket left behind and SO_REUSEADDR does not clear it","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-inherited-listener-handle">bun-inherited-listener-handle</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">EADDRINUSE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun inherited listener handle</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">isolate windows child launch</span></span></div></div>
 
 ## Symptom
 
@@ -44,10 +37,10 @@ Prevent the unrelated long-lived child from inheriting the listener; check handl
 
 The issue and PR report Windows runs; this draft's standalone repro was not run on Windows. The PR remains a draft and its exact runtime scope requires independent verification.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/issues/733>
-- <https://github.com/lidge-jun/opencodex/pull/752>
-- <https://github.com/lidge-jun/opencodex/commit/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3>
-- <https://github.com/lidge-jun/opencodex/blob/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3/tests/windows-tray.test.ts#L217-L255>
-- <https://github.com/lidge-jun/opencodex/blob/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3/src/tray/windows.ts#L417-L453>
+- [lidge-jun/opencodex#733](https://github.com/lidge-jun/opencodex/issues/733)
+- [lidge-jun/opencodex#752](https://github.com/lidge-jun/opencodex/pull/752)
+- [lidge-jun/opencodex@256ed1a902](https://github.com/lidge-jun/opencodex/commit/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3)
+- [lidge-jun/opencodex: tests/windows-tray.test.ts](https://github.com/lidge-jun/opencodex/blob/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3/tests/windows-tray.test.ts#L217-L255)
+- [lidge-jun/opencodex: src/tray/windows.ts](https://github.com/lidge-jun/opencodex/blob/256ed1a90272e6ef060f0d5d6a37c7739ed77ef3/src/tray/windows.ts#L417-L453)

@@ -1,15 +1,8 @@
 ---
 title: "node-pty name does not set TERM for a Windows ConPTY child"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "node pty conpty term not set"
+description: "OBSERVED: GOAT's adapter comment says the Windows ConPTY path leaves the environment untouched and children inherit \"a missing or 16-color TERM\" unless explicitly set. Its adapter test uses a mocked node-pty spawn, so…"
+fp: {"id":"node-pty-conpty-term-not-set","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["interactive","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-node-pty-conpty-name-does-not-set-term","label":"node pty conpty name does not set term"}],"fixes":[{"id":"workaround-explicit-child-term","label":"explicit child term"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/c14bcca1035895edca5ebd8d65faea5fe788a825","label":"goat-si/goat@c14bcca103"},{"url":"https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.ts#L141-L158","label":"goat-si/goat: apps/server/src/terminal/NodePtyAdapter.ts"},{"url":"https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.test.ts#L13-L29","label":"goat-si/goat: apps/server/src/terminal/NodePtyAdapter.test.ts"},{"url":"https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.test.ts#L34-L86","label":"goat-si/goat: apps/server/src/terminal/NodePtyAdapter.test.ts"}],"summary":"OBSERVED: GOAT's adapter comment says the Windows ConPTY path leaves the environment untouched and children inherit \"a missing or 16-color TERM\" unless explicitly set. Its adapter test uses a mocked node-pty spawn, so…","fixAnchor":"workaround","src":"cases/windows/env-paths/node-pty-conpty-term-not-set.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">interactive</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#node-pty-conpty-name-does-not-set-term">node-pty-conpty-name-does-not-set-term</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">node pty conpty name does not set term</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">explicit child term</span></span></div></div>
 
 ## Symptom
 
@@ -47,9 +40,9 @@ When the terminal actually supports the advertised capabilities, pass an explici
 
 No Windows reproduction was run this round. The cited test mocks node-pty and does not establish the standalone probe's result or a Windows PowerShell version.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/c14bcca1035895edca5ebd8d65faea5fe788a825>
-- <https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.ts#L141-L158>
-- <https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.test.ts#L13-L29>
-- <https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.test.ts#L34-L86>
+- [goat-si/goat@c14bcca103](https://github.com/goat-si/goat/commit/c14bcca1035895edca5ebd8d65faea5fe788a825)
+- [goat-si/goat: apps/server/src/terminal/NodePtyAdapter.ts](https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.ts#L141-L158)
+- [goat-si/goat: apps/server/src/terminal/NodePtyAdapter.test.ts](https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.test.ts#L13-L29)
+- [goat-si/goat: apps/server/src/terminal/NodePtyAdapter.test.ts](https://github.com/goat-si/goat/blob/c14bcca1035895edca5ebd8d65faea5fe788a825/apps/server/src/terminal/NodePtyAdapter.test.ts#L34-L86)

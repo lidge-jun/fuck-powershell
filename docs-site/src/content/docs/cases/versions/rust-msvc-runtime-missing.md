@@ -1,15 +1,8 @@
 ---
 title: "a Rust MSVC binary can need a runtime missing on the target Windows machine"
-description: "versions landmine — misleading-error (both)"
-sidebar:
-  label: "rust msvc runtime missing"
+description: "OBSERVED as reported in the show-me-the-env commit: the native Rust floor \"printed nothing on agenv-win11-eval\". The commit says the default-built binaries imported VCRUNTIME140.dll and attributes the failure to that…"
+fp: {"id":"rust-msvc-runtime-missing","category":"versions","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["interactive","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[{"id":"error-native-runtime-unavailable","label":"native runtime unavailable"}],"mechanisms":[{"id":"mechanism-msvc-dynamic-runtime-dependency","label":"msvc dynamic runtime dependency"}],"fixes":[{"id":"workaround-msvc-runtime-provision-or-static","label":"msvc runtime provision or static"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/3929195cb3a89a03926e03e291382285b0069715","label":"LilMGenius/show-me-the-env@3929195cb3"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/3929195cb3a89a03926e03e291382285b0069715/bench/native-floor/.cargo/config.toml#L1-L2","label":"LilMGenius/show-me-the-env: bench/native-floor/.cargo/config.toml"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/3929195cb3a89a03926e03e291382285b0069715/bench/shell-tauri/.cargo/config.toml#L1-L2","label":"LilMGenius/show-me-the-env: bench/shell-tauri/.cargo/config.toml"}],"summary":"OBSERVED as reported in the show-me-the-env commit: the native Rust floor \"printed nothing on agenv-win11-eval\". The commit says the default-built binaries imported VCRUNTIME140.dll and attributes the failure to that…","fixAnchor":"workaround","src":"cases/windows/versions/rust-msvc-runtime-missing.md","related":[]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">interactive</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#msvc-dynamic-runtime-dependency">msvc-dynamic-runtime-dependency</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">NATIVE RUNTIME UNAVAILABLE</span></div><div class="row"><span class="k">Mechanism</span><span class="v">msvc dynamic runtime dependency</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">msvc runtime provision or static</span></span></div></div>
 
 ## Symptom
 
@@ -46,8 +39,8 @@ Provision the appropriate supported Visual C++ Redistributable for the target ar
 
 The commit reports the silent execution and its runtime diagnosis; it does not quote a loader error or show the diagnostic procedure. The reproduction and redistributable control have not been independently run for this draft.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/3929195cb3a89a03926e03e291382285b0069715>
-- <https://github.com/LilMGenius/show-me-the-env/blob/3929195cb3a89a03926e03e291382285b0069715/bench/native-floor/.cargo/config.toml#L1-L2>
-- <https://github.com/LilMGenius/show-me-the-env/blob/3929195cb3a89a03926e03e291382285b0069715/bench/shell-tauri/.cargo/config.toml#L1-L2>
+- [LilMGenius/show-me-the-env@3929195cb3](https://github.com/LilMGenius/show-me-the-env/commit/3929195cb3a89a03926e03e291382285b0069715)
+- [LilMGenius/show-me-the-env: bench/native-floor/.cargo/config.toml](https://github.com/LilMGenius/show-me-the-env/blob/3929195cb3a89a03926e03e291382285b0069715/bench/native-floor/.cargo/config.toml#L1-L2)
+- [LilMGenius/show-me-the-env: bench/shell-tauri/.cargo/config.toml](https://github.com/LilMGenius/show-me-the-env/blob/3929195cb3a89a03926e03e291382285b0069715/bench/shell-tauri/.cargo/config.toml#L1-L2)

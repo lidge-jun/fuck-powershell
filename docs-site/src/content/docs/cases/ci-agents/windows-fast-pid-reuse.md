@@ -1,15 +1,8 @@
 ---
 title: "an exited child's PID can be reused before a Windows recovery test probes it"
-description: "ci-agents landmine — misleading-error (both)"
-sidebar:
-  label: "windows fast pid reuse"
+description: "OBSERVED: OpenCodex commit b9fb2c7366 reports that a reused exited-child PID made a recovery parent appear alive, so recovery fenced before the publication stage targeted by its failure-fence tests. Its test comment…"
+fp: {"id":"windows-fast-pid-reuse","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["ci","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-assertion-mismatch","label":"assertion mismatch"}],"mechanisms":[{"id":"mechanism-reused-process-identifier","label":"reused process identifier"}],"fixes":[{"id":"workaround-verify-process-identity","label":"verify process identity"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/b9fb2c7366cf9606136d243bebe81a2ceff942db","label":"lidge-jun/opencodex@b9fb2c7366"},{"url":"https://github.com/lidge-jun/opencodex/blob/b9fb2c7366cf9606136d243bebe81a2ceff942db/tests/codex-integration/codex-cli-update-windows-pending.test.ts#L15-L30","label":"lidge-jun/opencodex: tests/codex-integration/codex-cli-update-windows-pending.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/b9fb2c7366cf9606136d243bebe81a2ceff942db/tests/codex-integration/codex-cli-update-windows-pending.test.ts#L39-L45","label":"lidge-jun/opencodex: tests/codex-integration/codex-cli-update-windows-pending.test.ts"},{"url":"https://learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers","label":"learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers"}],"summary":"OBSERVED: OpenCodex commit b9fb2c7366 reports that a reused exited-child PID made a recovery parent appear alive, so recovery fenced before the publication stage targeted by its failure-fence tests. Its test comment…","fixAnchor":"workaround","src":"cases/windows/ci-agents/windows-fast-pid-reuse.md","related":[{"id":"pid-reuse-stale-process-identity","category":"processes","title":"A recycled PID can make a stale owner record block startup","os":["linux"]},{"id":"killed-child-null-signal","category":"exit-codes","title":"a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails","os":["windows"]},{"id":"ntfs-atime-disabled-by-default","category":"env-paths","title":"A test that proves 'the file was read' by watching atime move cannot see the read on Windows: NTFS last-access updates are disabled by default","os":["windows"]},{"id":"test-path-finds-distro-tool","category":"ci-agents","title":"a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux","os":["linux"]},{"id":"bigint-file-identity-on-windows","category":"env-paths","title":"Bun's numeric Windows file IDs can round together and pass a replacement check","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#reused-process-identifier">reused-process-identifier</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">reused process identifier</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">verify process identity</span></span></div></div>
 
 ## Symptom
 
@@ -58,9 +51,9 @@ For a test, inject or mock the liveness check when possible, or use a controlled
 
 The incident is reported by the cited commit and test comment; the standalone Node experiment and its timing have not been verified on Windows. PowerShell versions are not specified in the incident; "both" denotes that the mechanism is independent of PowerShell version.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/b9fb2c7366cf9606136d243bebe81a2ceff942db>
-- <https://github.com/lidge-jun/opencodex/blob/b9fb2c7366cf9606136d243bebe81a2ceff942db/tests/codex-integration/codex-cli-update-windows-pending.test.ts#L15-L30>
-- <https://github.com/lidge-jun/opencodex/blob/b9fb2c7366cf9606136d243bebe81a2ceff942db/tests/codex-integration/codex-cli-update-windows-pending.test.ts#L39-L45>
-- <https://learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers>
+- [lidge-jun/opencodex@b9fb2c7366](https://github.com/lidge-jun/opencodex/commit/b9fb2c7366cf9606136d243bebe81a2ceff942db)
+- [lidge-jun/opencodex: tests/codex-integration/codex-cli-update-windows-pending.test.ts](https://github.com/lidge-jun/opencodex/blob/b9fb2c7366cf9606136d243bebe81a2ceff942db/tests/codex-integration/codex-cli-update-windows-pending.test.ts#L15-L30)
+- [lidge-jun/opencodex: tests/codex-integration/codex-cli-update-windows-pending.test.ts](https://github.com/lidge-jun/opencodex/blob/b9fb2c7366cf9606136d243bebe81a2ceff942db/tests/codex-integration/codex-cli-update-windows-pending.test.ts#L39-L45)
+- [learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers](https://learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers)

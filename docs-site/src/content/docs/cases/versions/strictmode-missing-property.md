@@ -1,15 +1,8 @@
 ---
 title: "Set-StrictMode turns missing JSON fields into crashes"
-description: "versions landmine — hard-error (both)"
-sidebar:
-  label: "strictmode missing property"
+description: "A script parses a JSON manifest and reads optional fields ($entry.tag, $entry.artifacts.$arch). It works for months — then dies with PropertyNotFoundException the first time a manifest omits an optional field, because…"
+fp: {"id":"strictmode-missing-property","category":"versions","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci"],"source":"first-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"}],"invokes":[{"id":"command-set-strictmode","label":"set strictmode"},{"id":"command-convertfrom-json","label":"convertfrom json"}],"failsAs":[{"id":"error-propertynotfound","label":"propertynotfound"}],"mechanisms":[{"id":"mechanism-strictmode-contract","label":"strictmode contract"}],"fixes":[{"id":"workaround-psobject-probe","label":"psobject probe"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/5fe703a73b78eab4a0e0bff1b9c0368d0d6018ad","label":"lidge-jun/cli-jaw@5fe703a73b"}],"summary":"A script parses a JSON manifest and reads optional fields ($entry.tag, $entry.artifacts.$arch). It works for months — then dies with PropertyNotFoundException the first time a manifest omits an optional field, because…","fixAnchor":"workaround","src":"cases/windows/versions/strictmode-missing-property.md","related":[]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#strictmode-contract">strictmode-contract</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7</span></div><div class="row"><span class="k">Fails as</span><span class="v">PROPERTYNOTFOUND</span></div><div class="row"><span class="k">Mechanism</span><span class="v">strictmode contract</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">psobject probe</span></span></div></div>
 
 ## Symptom
 
@@ -43,6 +36,6 @@ if ($entry.PSObject.Properties.Name -contains 'tag') { $entry.tag }
 Probe `PSObject.Properties.Name` before dereferencing optional fields; the
 referenced fix wraps every optional manifest access this way.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/5fe703a73b78eab4a0e0bff1b9c0368d0d6018ad>
+- [lidge-jun/cli-jaw@5fe703a73b](https://github.com/lidge-jun/cli-jaw/commit/5fe703a73b78eab4a0e0bff1b9c0368d0d6018ad)

@@ -1,15 +1,8 @@
 ---
 title: "an npm-installed Bun executable can exist before postinstall makes it runnable"
-description: "versions landmine — hard-error (both)"
-sidebar:
-  label: "bun NPM placeholder exit 216"
+description: "A Windows service finds its bundled bun.exe during an in-place npm update but cannot launch it yet. The OpenCodex commit reports exit 216 and an interactive modal \"Unsupported 16-Bit Application\" dialog when the…"
+fp: {"id":"bun-npm-placeholder-exit-216","category":"versions","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script","interactive"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-npm","label":"npm"}],"failsAs":[{"id":"error-bun-placeholder-exit-216","label":"bun placeholder exit 216"}],"mechanisms":[{"id":"mechanism-bun-npm-postinstall-placeholder","label":"bun npm postinstall placeholder"}],"fixes":[{"id":"workaround-wait-for-bun-postinstall","label":"wait for bun postinstall"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7","label":"lidge-jun/opencodex@21aed9fee9"},{"url":"https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/service/windows-taskxml.ts#L106-L119","label":"lidge-jun/opencodex: src/service/windows-taskxml.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/service/windows-taskxml.ts#L124-L140","label":"lidge-jun/opencodex: src/service/windows-taskxml.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/lib/bun-binary-validator.mjs#L1-L16","label":"lidge-jun/opencodex: src/lib/bun-binary-validator.mjs"},{"url":"https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/tests/windows/windows-service-wrappers.test.ts#L258-L279","label":"lidge-jun/opencodex: tests/windows/windows-service-wrappers.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/package.json#L80-L85","label":"lidge-jun/opencodex: package.json"}],"summary":"A Windows service finds its bundled bun.exe during an in-place npm update but cannot launch it yet. The OpenCodex commit reports exit 216 and an interactive modal \"Unsupported 16-Bit Application\" dialog when the…","fixAnchor":"workaround","src":"cases/windows/versions/bun-npm-placeholder-exit-216.md","related":[]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">interactive</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bun-npm-postinstall-placeholder">bun-npm-postinstall-placeholder</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">BUN PLACEHOLDER EXIT 216</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bun npm postinstall placeholder</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">wait for bun postinstall</span></span></div></div>
 
 ## Symptom
 
@@ -41,11 +34,11 @@ Wait for the installation and its lifecycle scripts to finish before starting co
 
 The source commit states the exit and dialog behavior, but the checked Windows test models the placeholder with a `.cmd` file and a simulated replacement. No independent Windows run or actual placeholder execution was checked for this draft.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7>
-- <https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/service/windows-taskxml.ts#L106-L119>
-- <https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/service/windows-taskxml.ts#L124-L140>
-- <https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/lib/bun-binary-validator.mjs#L1-L16>
-- <https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/tests/windows/windows-service-wrappers.test.ts#L258-L279>
-- <https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/package.json#L80-L85>
+- [lidge-jun/opencodex@21aed9fee9](https://github.com/lidge-jun/opencodex/commit/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7)
+- [lidge-jun/opencodex: src/service/windows-taskxml.ts](https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/service/windows-taskxml.ts#L106-L119)
+- [lidge-jun/opencodex: src/service/windows-taskxml.ts](https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/service/windows-taskxml.ts#L124-L140)
+- [lidge-jun/opencodex: src/lib/bun-binary-validator.mjs](https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/src/lib/bun-binary-validator.mjs#L1-L16)
+- [lidge-jun/opencodex: tests/windows/windows-service-wrappers.test.ts](https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/tests/windows/windows-service-wrappers.test.ts#L258-L279)
+- [lidge-jun/opencodex: package.json](https://github.com/lidge-jun/opencodex/blob/21aed9fee9e8df0ea6c47c411dadeb41bcec0ba7/package.json#L80-L85)

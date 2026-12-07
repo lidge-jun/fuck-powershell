@@ -1,15 +1,8 @@
 ---
 title: "a BOM is not whitespace, so it turns a batch label into a command and the next token is read as redirection"
-description: "encoding landmine — hard-error (both)"
-sidebar:
-  label: "CMD BOM displaces label"
+description: "A .cmd file that is deliberately both valid batch and valid bash — the : << 'BLOCK' polyglot that lets one file be dispatched either way — stops working after somebody edits it. cmd.exe reports:"
+fp: {"id":"cmd-bom-displaces-label","category":"encoding","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script","ci"],"source":"third-party","repro":"verified","affects":[{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-cmd","label":"cmd"},{"id":"command-out-file","label":"out file"}],"failsAs":[{"id":"error-unexpected-at-this-time","label":"unexpected at this time"}],"mechanisms":[{"id":"mechanism-bom-sniffing","label":"bom sniffing"},{"id":"mechanism-nonspace-prefix-kills-label","label":"nonspace prefix kills label"}],"fixes":[{"id":"workaround-set-content-utf8nobom","label":"set content utf8nobom"},{"id":"workaround-strip-bom-at-every-read","label":"strip bom at every read"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md","label":"LilMGenius/win-hooks: AGENTS.md"},{"url":"https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9","label":"LilMGenius/win-hooks@30cdcb6dc2"}],"summary":"A .cmd file that is deliberately both valid batch and valid bash — the : << 'BLOCK' polyglot that lets one file be dispatched either way — stops working after somebody edits it. cmd.exe reports:","fixAnchor":"workaround","src":"cases/windows/encoding/cmd-bom-displaces-label.md","related":[{"id":"bom-less-ps1-cp949","category":"encoding","title":"A BOM-less .ps1 is read as ANSI — non-ASCII corrupts before execution","os":["windows"]},{"id":"cmd-date-parentheses-break-block","category":"parsing","title":"a localized date containing a closing parenthesis can break a cmd batch block","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">encoding · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#bom-sniffing">bom-sniffing</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#nonspace-prefix-kills-label">nonspace-prefix-kills-label</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">UNEXPECTED AT THIS TIME</span></div><div class="row"><span class="k">Mechanism</span><span class="v">bom sniffing, nonspace prefix kills label</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">set content utf8nobom</span></span></div></div>
 
 ## Symptom
 
@@ -93,7 +86,7 @@ there the BOM fuses onto `@ECHO OFF` and the error is a mangled command name and
 exit 9009. Same cause, different grammar, completely different search terms. If you
 arrived here from `<<`, read that one too — and vice versa.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md>
-- <https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9>
+- [LilMGenius/win-hooks: AGENTS.md](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/AGENTS.md)
+- [LilMGenius/win-hooks@30cdcb6dc2](https://github.com/LilMGenius/win-hooks/commit/30cdcb6dc235a7f250f590f2fb6986bb0b2977b9)

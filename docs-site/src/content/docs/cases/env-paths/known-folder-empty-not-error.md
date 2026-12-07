@@ -1,15 +1,8 @@
 ---
 title: "the folder API you use to find AppData returns an empty string instead of failing, so a redirected profile silently gives you the filesystem root"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "known folder empty not error"
+description: "Code that asks Windows where the user's data directory is gets \"\" back. Not an exception, not a null — an empty string that flows straight into the next path.join, so the path you build points at the drive root or at…"
+fp: {"id":"known-folder-empty-not-error","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-powershell","label":"powershell"}],"failsAs":[],"mechanisms":[{"id":"mechanism-absent-folder-empty-result","label":"absent folder empty result"}],"fixes":[{"id":"workaround-known-folder-api","label":"known folder api"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/35","label":"lidge-jun/fuck-powershell#35"},{"url":"https://github.com/lidge-jun/opencodex/commit/9122d5ebee7e0d1521cdf8bbb86654fd14d7faa9","label":"lidge-jun/opencodex@9122d5ebee"},{"url":"https://github.com/LilMGenius/show-me-the-env/commit/5da6238a743448072cc646482e7684f194d9459b","label":"LilMGenius/show-me-the-env@5da6238a74"}],"summary":"Code that asks Windows where the user's data directory is gets \"\" back. Not an exception, not a null — an empty string that flows straight into the next path.join, so the path you build points at the drive root or at…","fixAnchor":"workaround","src":"cases/windows/env-paths/known-folder-empty-not-error.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#absent-folder-empty-result">absent-folder-empty-result</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, powershell 51, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">absent folder empty result</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">known folder api</span></span></div></div>
 
 ## Symptom
 
@@ -124,8 +117,8 @@ environment variables the default lookup consults internally is NOT documented,
 so this case does not claim a specific variable causes the empty result — only
 that the folder being absent does. `repro: historical`; no Windows host was used.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/35>
-- <https://github.com/lidge-jun/opencodex/commit/9122d5ebee7e0d1521cdf8bbb86654fd14d7faa9>
-- <https://github.com/LilMGenius/show-me-the-env/commit/5da6238a743448072cc646482e7684f194d9459b>
+- [lidge-jun/fuck-powershell#35](https://github.com/lidge-jun/fuck-powershell/issues/35)
+- [lidge-jun/opencodex@9122d5ebee](https://github.com/lidge-jun/opencodex/commit/9122d5ebee7e0d1521cdf8bbb86654fd14d7faa9)
+- [LilMGenius/show-me-the-env@5da6238a74](https://github.com/LilMGenius/show-me-the-env/commit/5da6238a743448072cc646482e7684f194d9459b)

@@ -1,15 +1,8 @@
 ---
 title: "a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails"
-description: "exit-codes landmine — hard-error (both)"
-sidebar:
-  label: "killed child null signal"
+description: "A crash-recovery test kills its Bun child at a selected point and expects child.signalCode to be SIGKILL. The Windows branch instead needs to check for null and a nonzero exit code. A portable test cannot use the POSIX…"
+fp: {"id":"killed-child-null-signal","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-bun","label":"bun"}],"invokes":[],"failsAs":[{"id":"error-assertion-mismatch","label":"assertion mismatch"}],"mechanisms":[{"id":"mechanism-windows-child-termination-metadata","label":"windows child termination metadata"}],"fixes":[{"id":"workaround-platform-termination-assertions","label":"platform termination assertions"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3","label":"lidge-jun/opencodex@3f5530ba86"},{"url":"https://github.com/lidge-jun/opencodex/blob/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3/tests/clients/link-ws-activity-holds.test.ts#L165-L181","label":"lidge-jun/opencodex: tests/clients/link-ws-activity-holds.test.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3/tests/fixtures/link-ws-holds-crash.ts#L9-L19","label":"lidge-jun/opencodex: tests/fixtures/link-ws-holds-crash.ts"}],"summary":"A crash-recovery test kills its Bun child at a selected point and expects child.signalCode to be SIGKILL. The Windows branch instead needs to check for null and a nonzero exit code. A portable test cannot use the POSIX…","fixAnchor":"workaround","src":"cases/windows/exit-codes/killed-child-null-signal.md","related":[{"id":"ntfs-atime-disabled-by-default","category":"env-paths","title":"A test that proves 'the file was read' by watching atime move cannot see the read on Windows: NTFS last-access updates are disabled by default","os":["windows"]},{"id":"test-path-finds-distro-tool","category":"ci-agents","title":"a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux","os":["linux"]},{"id":"windows-fast-pid-reuse","category":"ci-agents","title":"an exited child's PID can be reused before a Windows recovery test probes it","os":["windows"]},{"id":"bigint-file-identity-on-windows","category":"env-paths","title":"Bun's numeric Windows file IDs can round together and pass a replacement check","os":["windows"]},{"id":"windows-socket-reset-discards-replies","category":"streams","title":"Closing a Windows Unix socket with unread input can discard replies","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-child-termination-metadata">windows-child-termination-metadata</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, bun</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows child termination metadata</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">platform termination assertions</span></span></div></div>
 
 ## Symptom
 
@@ -78,8 +71,8 @@ itself record a Windows or CI execution result. The standalone reproduction abov
 is reconstructed from the fixture and has not been run on Windows in this lane;
 Bun and PowerShell versions are not specified by the evidence.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3>
-- <https://github.com/lidge-jun/opencodex/blob/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3/tests/clients/link-ws-activity-holds.test.ts#L165-L181>
-- <https://github.com/lidge-jun/opencodex/blob/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3/tests/fixtures/link-ws-holds-crash.ts#L9-L19>
+- [lidge-jun/opencodex@3f5530ba86](https://github.com/lidge-jun/opencodex/commit/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3)
+- [lidge-jun/opencodex: tests/clients/link-ws-activity-holds.test.ts](https://github.com/lidge-jun/opencodex/blob/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3/tests/clients/link-ws-activity-holds.test.ts#L165-L181)
+- [lidge-jun/opencodex: tests/fixtures/link-ws-holds-crash.ts](https://github.com/lidge-jun/opencodex/blob/3f5530ba86a14eb8f9ff6fde953ae6cf6d27ffa3/tests/fixtures/link-ws-holds-crash.ts#L9-L19)

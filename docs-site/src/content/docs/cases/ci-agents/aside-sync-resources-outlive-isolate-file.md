@@ -1,15 +1,8 @@
 ---
 title: "A stale Aside sync timer and socket outlive their test file in a shared Bun isolate"
-description: "ci-agents landmine — misleading-error (both)"
-sidebar:
-  label: "aside sync resources outlive isolate file"
+description: "A multi-file bun test --isolate batch on windows-latest intermittently stalls or crashes after tests/server/local-aside-sync-capability.test.ts starts its third listener. One attempt reached the 480-second process…"
+fp: {"id":"aside-sync-resources-outlive-isolate-file","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"runtime-bun","label":"bun"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[],"failsAs":[{"id":"error-test-timeout","label":"test timeout"}],"mechanisms":[{"id":"mechanism-test-resource-outlives-file","label":"test resource outlives file"}],"fixes":[{"id":"workaround-own-request-deadline-and-teardown","label":"own request deadline and teardown"}],"unsafe":[{"id":"workaround-mask-isolate-resource-leak","label":"mask isolate resource leak"}],"refs":[{"url":"https://github.com/lidge-jun/opencodex/actions/runs/35828289232","label":"github.com/lidge-jun/opencodex/actions/runs/35828289232"},{"url":"https://github.com/lidge-jun/opencodex/pull/5634","label":"lidge-jun/opencodex#5634"}],"summary":"A multi-file bun test --isolate batch on windows-latest intermittently stalls or crashes after tests/server/local-aside-sync-capability.test.ts starts its third listener. One attempt reached the 480-second process…","fixAnchor":"workaround","src":"cases/windows/ci-agents/aside-sync-resources-outlive-isolate-file.md","related":[{"id":"windows-af-unix-missed-close","category":"streams","title":"A pending Windows Unix socket read can miss a peer close","os":["windows"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"bun-windows-unref-drain-timer","category":"ci-agents","title":"An unreferenced Bun timer can leave a Windows drain waiting until the CI job times out","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#test-resource-outlives-file">test-resource-outlives-file</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">bun, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">TEST TIMEOUT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">test resource outlives file</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">own request deadline and teardown</span></span></div></div>
 
 ## Symptom
 
@@ -71,7 +64,7 @@ Unsafe workarounds:
   the leak; it does not close the resources on success.
 - Reordering files only changes when the leak is exposed.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/actions/runs/35828289232>
-- <https://github.com/lidge-jun/opencodex/pull/5634>
+- [github.com/lidge-jun/opencodex/actions/runs/35828289232](https://github.com/lidge-jun/opencodex/actions/runs/35828289232)
+- [lidge-jun/opencodex#5634](https://github.com/lidge-jun/opencodex/pull/5634)

@@ -1,15 +1,8 @@
 ---
 title: "Closing a Windows Unix socket with unread input can discard replies"
-description: "streams landmine — hard-error (both)"
-sidebar:
-  label: "windows socket reset discards replies"
+description: "OBSERVED: the commit reports that TestAnOpLineOf4096BytesIsReadAndALongerOneEndsTheRegistration lost its one answer on goat-test-pen-windows. The daemon closed the registration after writing while input remained unread.…"
+fp: {"id":"windows-socket-reset-discards-replies","category":"streams","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"}],"invokes":[],"failsAs":[{"id":"error-assertion-mismatch","label":"assertion mismatch"}],"mechanisms":[{"id":"mechanism-windows-unix-socket-unread-reset","label":"windows unix socket unread reset"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/f4b65935a9543eb9f1cb91b0175075d5931a4ef2","label":"goat-si/goat@f4b65935a9"},{"url":"https://github.com/goat-si/goat/blob/f4b65935a9543eb9f1cb91b0175075d5931a4ef2/apps/pen/internal/daemon/holder.go#L180-L205","label":"goat-si/goat: apps/pen/internal/daemon/holder.go"},{"url":"https://github.com/goat-si/goat/blob/f4b65935a9543eb9f1cb91b0175075d5931a4ef2/apps/pen/internal/daemon/clientops_test.go#L39-L45","label":"goat-si/goat: apps/pen/internal/daemon/clientops_test.go"}],"summary":"OBSERVED: the commit reports that TestAnOpLineOf4096BytesIsReadAndALongerOneEndsTheRegistration lost its one answer on goat-test-pen-windows. The daemon closed the registration after writing while input remained unread.…","fixAnchor":"workaround","src":"cases/windows/streams/windows-socket-reset-discards-replies.md","related":[{"id":"killed-child-null-signal","category":"exit-codes","title":"a killed Bun child reports no signal on Windows, so a SIGKILL assertion fails","os":["windows"]},{"id":"ntfs-atime-disabled-by-default","category":"env-paths","title":"A test that proves 'the file was read' by watching atime move cannot see the read on Windows: NTFS last-access updates are disabled by default","os":["windows"]},{"id":"test-path-finds-distro-tool","category":"ci-agents","title":"a test that sets a service-like PATH to hide a tool finds the real one in /usr/bin on Linux","os":["linux"]},{"id":"windows-fast-pid-reuse","category":"ci-agents","title":"an exited child's PID can be reused before a Windows recovery test probes it","os":["windows"]},{"id":"bigint-file-identity-on-windows","category":"env-paths","title":"Bun's numeric Windows file IDs can round together and pass a replacement check","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">streams · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#windows-unix-socket-unread-reset">windows-unix-socket-unread-reset</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">ASSERTION MISMATCH</span></div><div class="row"><span class="k">Mechanism</span><span class="v">windows unix socket unread reset</span></div></div>
 
 ## Symptom
 
@@ -31,8 +24,8 @@ When the protocol permits, send the final reply, half-close the write side, drai
 
 No Windows reproduction was run for this draft. The cited commit reports the observed test failure; the standalone sketch, precise trigger, and cross-transport behavior remain unverified.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/f4b65935a9543eb9f1cb91b0175075d5931a4ef2>
-- <https://github.com/goat-si/goat/blob/f4b65935a9543eb9f1cb91b0175075d5931a4ef2/apps/pen/internal/daemon/holder.go#L180-L205>
-- <https://github.com/goat-si/goat/blob/f4b65935a9543eb9f1cb91b0175075d5931a4ef2/apps/pen/internal/daemon/clientops_test.go#L39-L45>
+- [goat-si/goat@f4b65935a9](https://github.com/goat-si/goat/commit/f4b65935a9543eb9f1cb91b0175075d5931a4ef2)
+- [goat-si/goat: apps/pen/internal/daemon/holder.go](https://github.com/goat-si/goat/blob/f4b65935a9543eb9f1cb91b0175075d5931a4ef2/apps/pen/internal/daemon/holder.go#L180-L205)
+- [goat-si/goat: apps/pen/internal/daemon/clientops_test.go](https://github.com/goat-si/goat/blob/f4b65935a9543eb9f1cb91b0175075d5931a4ef2/apps/pen/internal/daemon/clientops_test.go#L39-L45)

@@ -1,15 +1,8 @@
 ---
 title: "A question mark in a generated directory name is rejected by Windows"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "windows filename forbidden characters"
+description: "A fixture or generated path containing ? can be created on POSIX but fails when the same ordinary path is created through Windows APIs. The OpenCodex fix changes its URI-character fixture from weird#name?with%percent to…"
+fp: {"id":"windows-filename-forbidden-characters","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["ci","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-windows-invalid-filename","label":"windows invalid filename"}],"mechanisms":[{"id":"mechanism-win32-forbidden-filename-characters","label":"win32 forbidden filename characters"}],"fixes":[{"id":"workaround-portable-filename-components","label":"portable filename components"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/e246b9d10b22f268fd0b45b0a9900d4519b2bd95","label":"lidge-jun/opencodex@e246b9d10b"},{"url":"https://github.com/lidge-jun/opencodex/blob/e246b9d10b22f268fd0b45b0a9900d4519b2bd95/tests/storage-scanner.test.ts#L169-L176","label":"lidge-jun/opencodex: tests/storage-scanner.test.ts"},{"url":"https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file","label":"learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file"}],"summary":"A fixture or generated path containing ? can be created on POSIX but fails when the same ordinary path is created through Windows APIs. The OpenCodex fix changes its URI-character fixture from weird#name?with%percent to…","fixAnchor":"workaround","src":"cases/windows/env-paths/windows-filename-forbidden-characters.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#win32-forbidden-filename-characters">win32-forbidden-filename-characters</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">WINDOWS INVALID FILENAME</span></div><div class="row"><span class="k">Mechanism</span><span class="v">win32 forbidden filename characters</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">portable filename components</span></span></div></div>
 
 ## Symptom
 
@@ -39,8 +32,8 @@ Choose portable fixture names, or encode arbitrary data into a reversible repres
 
 The cited diff and Microsoft's naming rules support the restriction. The reproduction was not run on Windows for this draft; the source records a fixture change, not an individual failure trace. `both` describes the corpus PowerShell-version field, not tested PowerShell versions.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/e246b9d10b22f268fd0b45b0a9900d4519b2bd95>
-- <https://github.com/lidge-jun/opencodex/blob/e246b9d10b22f268fd0b45b0a9900d4519b2bd95/tests/storage-scanner.test.ts#L169-L176>
-- <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>
+- [lidge-jun/opencodex@e246b9d10b](https://github.com/lidge-jun/opencodex/commit/e246b9d10b22f268fd0b45b0a9900d4519b2bd95)
+- [lidge-jun/opencodex: tests/storage-scanner.test.ts](https://github.com/lidge-jun/opencodex/blob/e246b9d10b22f268fd0b45b0a9900d4519b2bd95/tests/storage-scanner.test.ts#L169-L176)
+- [learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file)

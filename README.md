@@ -40,7 +40,7 @@ constraints:
 | fp engine | graph-walking lookup CLI: preflight / search / errors / case | `scripts/fp.mjs` |
 | MCP server | the same four lookups as read-only MCP tools, zero dependencies, updates itself from git | `scripts/mcp.mjs` |
 | Agent skill | query-first retrieval policy + fallback rules | [skills/powershell-landmines/](skills/powershell-landmines/) |
-| Docs site | Apple-clean live render with At-a-glance cards + symptom reverse index | [live site](https://lidge-jun.github.io/fuck-powershell/) |
+| Docs site | Search-first site: a fact block per case, browse by OS and category, error index, graph explorer | [live site](https://lidge-jun.github.io/fuck-powershell/) |
 
 ## Why
 

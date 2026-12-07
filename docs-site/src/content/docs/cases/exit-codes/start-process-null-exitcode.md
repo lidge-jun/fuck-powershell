@@ -1,15 +1,8 @@
 ---
 title: "a missing Start-Process exit code can turn a failed child into apparent success"
-description: "exit-codes landmine — silent (both)"
-sidebar:
-  label: "start process null exitcode"
+description: "OBSERVED in the OpenCodex source comment: Windows PowerShell 5.1's process ExitCode \"can otherwise stay $null after -Wait\" and exit $null \"becomes exit 0 (false success)\". The comment accompanies an elevated…"
+fp: {"id":"start-process-null-exitcode","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-start-process","label":"start process"}],"failsAs":[],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-reject-null-process-exitcode","label":"reject null process exitcode"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/d1ccd9f9f5c4a27bfca013dc4063a460286172e3","label":"lidge-jun/opencodex@d1ccd9f9f5"},{"url":"https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/src/lib/windows-elevation.ts#L192-L215","label":"lidge-jun/opencodex: src/lib/windows-elevation.ts"},{"url":"https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/tests/windows-elevation-spawn.test.ts#L60-L84","label":"lidge-jun/opencodex: tests/windows-elevation-spawn.test.ts"},{"url":"https://github.com/PowerShell/PowerShell/issues/5421","label":"PowerShell/PowerShell#5421"},{"url":"https://github.com/PowerShell/PowerShell/issues/20400","label":"PowerShell/PowerShell#20400"}],"summary":"OBSERVED in the OpenCodex source comment: Windows PowerShell 5.1's process ExitCode \"can otherwise stay $null after -Wait\" and exit $null \"becomes exit 0 (false success)\". The comment accompanies an elevated…","fixAnchor":"workaround","src":"cases/windows/exit-codes/start-process-null-exitcode.md","related":[{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]},{"id":"perl-alarm-raw-wait-status","category":"exit-codes","title":"perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">reject null process exitcode</span></span></div></div>
 
 ## Symptom
 
@@ -66,10 +59,10 @@ an observed Windows failure or a demonstrated reliable trigger. Neither the
 proposed handle explanation nor its effectiveness has been independently
 verified here.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/d1ccd9f9f5c4a27bfca013dc4063a460286172e3>
-- <https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/src/lib/windows-elevation.ts#L192-L215>
-- <https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/tests/windows-elevation-spawn.test.ts#L60-L84>
-- <https://github.com/PowerShell/PowerShell/issues/5421>
-- <https://github.com/PowerShell/PowerShell/issues/20400>
+- [lidge-jun/opencodex@d1ccd9f9f5](https://github.com/lidge-jun/opencodex/commit/d1ccd9f9f5c4a27bfca013dc4063a460286172e3)
+- [lidge-jun/opencodex: src/lib/windows-elevation.ts](https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/src/lib/windows-elevation.ts#L192-L215)
+- [lidge-jun/opencodex: tests/windows-elevation-spawn.test.ts](https://github.com/lidge-jun/opencodex/blob/d1ccd9f9f5c4a27bfca013dc4063a460286172e3/tests/windows-elevation-spawn.test.ts#L60-L84)
+- [PowerShell/PowerShell#5421](https://github.com/PowerShell/PowerShell/issues/5421)
+- [PowerShell/PowerShell#20400](https://github.com/PowerShell/PowerShell/issues/20400)

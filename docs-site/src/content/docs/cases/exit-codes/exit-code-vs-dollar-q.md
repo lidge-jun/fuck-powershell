@@ -1,15 +1,8 @@
 ---
 title: "$? lies about native commands; check $LASTEXITCODE"
-description: "exit-codes landmine — silent (both)"
-sidebar:
-  label: "exit code vs dollar q"
+description: "A pipeline keeps going after a native command failed. CI stays green while the build inside it broke. Nothing threw, nothing stopped — the failure was simply never observed."
+fp: {"id":"exit-code-vs-dollar-q","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"third-party","repro":"verified","affects":[{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-actions-runner","label":"actions runner"}],"invokes":[{"id":"command-git","label":"git"}],"failsAs":[],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"}],"fixes":[{"id":"workaround-lastexitcode-gate","label":"lastexitcode gate"}],"unsafe":[],"refs":[{"url":"https://github.com/PowerShell/PowerShell/pull/10461","label":"PowerShell/PowerShell#10461"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/1442bd1fa555ebda0db9b2a4a86f48ab504fd122","label":"lidge-jun/ima2-gen@1442bd1fa5"}],"summary":"A pipeline keeps going after a native command failed. CI stays green while the build inside it broke. Nothing threw, nothing stopped — the failure was simply never observed.","fixAnchor":"workaround","src":"cases/windows/exit-codes/exit-code-vs-dollar-q.md","related":[{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]},{"id":"perl-alarm-raw-wait-status","category":"exit-codes","title":"perl's alarm deadline reports the kill as 3584 under Cygwin perl, so a 128+signal check never matches","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">powershell 51, pwsh 7, actions runner</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">lastexitcode gate</span></span></div></div>
 
 ## Symptom
 
@@ -41,7 +34,7 @@ fixed it.
 - PowerShell 7.4+: set `$PSNativeCommandUseErrorActionPreference = $true`.
 - In CI steps, prefer explicit exit-code checks over trusting the step to fail.
 
-## Refs
+## Sources
 
-- <https://github.com/PowerShell/PowerShell/pull/10461>
-- <https://github.com/lidge-jun/ima2-gen/commit/1442bd1fa555ebda0db9b2a4a86f48ab504fd122>
+- [PowerShell/PowerShell#10461](https://github.com/PowerShell/PowerShell/pull/10461)
+- [lidge-jun/ima2-gen@1442bd1fa5](https://github.com/lidge-jun/ima2-gen/commit/1442bd1fa555ebda0db9b2a4a86f48ab504fd122)

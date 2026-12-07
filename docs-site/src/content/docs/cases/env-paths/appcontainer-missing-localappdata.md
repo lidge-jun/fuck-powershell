@@ -1,15 +1,8 @@
 ---
 title: "a minimal AppContainer environment can omit LOCALAPPDATA"
-description: "env-paths landmine — hard-error (both)"
-sidebar:
-  label: "appcontainer missing localappdata"
+description: "OBSERVED: the commit reports that after profile registration CreateProcessW failed with ERRORENVVARNOTFOUND (203) with a minimal environment. It attributes the failure to missing LOCALAPPDATA."
+fp: {"id":"appcontainer-missing-localappdata","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"env-win32-api","label":"win32 api"},{"id":"runtime-rust","label":"rust"}],"invokes":[],"failsAs":[{"id":"error-envvar-not-found","label":"envvar not found"}],"mechanisms":[{"id":"mechanism-appcontainer-missing-localappdata","label":"appcontainer missing localappdata"}],"fixes":[{"id":"workaround-forward-windows-bootstrap-env","label":"forward windows bootstrap env"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/8cb485e35f368b3a8b2f2ae6899a1640f467cfc4","label":"goat-si/goat@8cb485e35f"},{"url":"https://github.com/goat-si/goat/blob/8cb485e35f368b3a8b2f2ae6899a1640f467cfc4/crates/goat2-host-screen/src/screen/win_sandbox.rs#L35-L62","label":"goat-si/goat: crates/goat2-host-screen/src/screen/win_sandbox.rs"}],"summary":"OBSERVED: the commit reports that after profile registration CreateProcessW failed with ERRORENVVARNOTFOUND (203) with a minimal environment. It attributes the failure to missing LOCALAPPDATA.","fixAnchor":"workaround","src":"cases/windows/env-paths/appcontainer-missing-localappdata.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#appcontainer-missing-localappdata">appcontainer-missing-localappdata</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, win32 api, rust</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENVVAR NOT FOUND</span></div><div class="row"><span class="k">Mechanism</span><span class="v">appcontainer missing localappdata</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">forward windows bootstrap env</span></span></div></div>
 
 ## Symptom
 
@@ -31,7 +24,7 @@ Include LOCALAPPDATA in the replacement environment for this launch. The project
 
 No Windows reproduction was run. The commit reports the failure; the standalone comparison is unverified. Windows and PowerShell versions were not recorded.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/8cb485e35f368b3a8b2f2ae6899a1640f467cfc4>
-- <https://github.com/goat-si/goat/blob/8cb485e35f368b3a8b2f2ae6899a1640f467cfc4/crates/goat2-host-screen/src/screen/win_sandbox.rs#L35-L62>
+- [goat-si/goat@8cb485e35f](https://github.com/goat-si/goat/commit/8cb485e35f368b3a8b2f2ae6899a1640f467cfc4)
+- [goat-si/goat: crates/goat2-host-screen/src/screen/win_sandbox.rs](https://github.com/goat-si/goat/blob/8cb485e35f368b3a8b2f2ae6899a1640f467cfc4/crates/goat2-host-screen/src/screen/win_sandbox.rs#L35-L62)

@@ -1,15 +1,8 @@
 ---
 title: "when a CLI reports your prose as unknown flags, PowerShell shredded the argument - not the CLI"
-description: "args-quoting landmine — misleading-error (both)"
-sidebar:
-  label: "prose as unknown flags"
+description: "You pass a multi-line document to a CLI as one argument. The receiving tool reports a usage error naming fragments of your prose as if they were flags:"
+fp: {"id":"prose-as-unknown-flags","category":"args-quoting","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["agent","ci","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-gh","label":"gh"},{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-unknown-arguments","label":"unknown arguments"}],"mechanisms":[{"id":"mechanism-native-argv-rebuild","label":"native argv rebuild"},{"id":"mechanism-string-interpolation","label":"string interpolation"}],"fixes":[{"id":"workaround-file-payload","label":"file payload"},{"id":"workaround-ps-native-argument-passing","label":"ps native argument passing"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/4","label":"lidge-jun/fuck-powershell#4"}],"summary":"You pass a multi-line document to a CLI as one argument. The receiving tool reports a usage error naming fragments of your prose as if they were flags:","fixAnchor":"workaround","src":"cases/windows/args-quoting/prose-as-unknown-flags.md","related":[{"id":"dollar-backslash-vars","category":"args-quoting","title":"\\ and \\ are real variable names, so sed backreferences and price ranges are deleted en route to the child","os":["windows"]},{"id":"dq-regex-interpolates","category":"args-quoting","title":"Double-quoted regex interpolates $vars — and backslash won't save you","os":["windows"]},{"id":"oss-native-arg-quoting","category":"args-quoting","title":"Embedded quotes and empty args vanish before native commands see them","os":["windows"]},{"id":"backslash-quote-ends-span","category":"args-quoting","title":"escaping a quote ENDS the quoted span, so one JSON argument silently becomes several","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">args quoting · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">interactive</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#native-argv-rebuild">native-argv-rebuild</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#string-interpolation">string-interpolation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">UNKNOWN ARGUMENTS</span></div><div class="row"><span class="k">Mechanism</span><span class="v">native argv rebuild, string interpolation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">file payload</span></span></div></div>
 
 ## Symptom
 
@@ -75,6 +68,6 @@ Filing the first issue in this repository failed exactly this way — `gh issue
 create --body "$text"` shredded the markdown into flags. Switching to
 `--body-file` fixed it.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/4>
+- [lidge-jun/fuck-powershell#4](https://github.com/lidge-jun/fuck-powershell/issues/4)

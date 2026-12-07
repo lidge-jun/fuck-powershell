@@ -1,15 +1,8 @@
 ---
 title: "A shell drive path passed as data is not a native Windows path"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "msys PATH to native process"
+description: "OBSERVED: GOAT's Windows release workflow recorded spawn makensis ENOENT after an NSIS directory in /c/... form was added to GITHUBPATH: the workflow comment says Bash could use the entry but native Node spawn could…"
+fp: {"id":"msys-path-to-native-process","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["ci","script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-shell-drive-path-to-native","label":"shell drive path to native"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/9260c1e465817aa911e749a96e2e6dcc52d967fd","label":"goat-si/goat@9260c1e465"},{"url":"https://github.com/goat-si/goat/blob/9260c1e465817aa911e749a96e2e6dcc52d967fd/.github/workflows/goat2-release.yml#L659-L663","label":"goat-si/goat: .github/workflows/goat2-release.yml"},{"url":"https://github.com/goat-si/goat/commit/36ab02f53e39ef1d2b61ad8e2b5de776fb7a7a19","label":"goat-si/goat@36ab02f53e"},{"url":"https://github.com/goat-si/goat/blob/36ab02f53e39ef1d2b61ad8e2b5de776fb7a7a19/.github/workflows/goat2-release.yml#L648-L652","label":"goat-si/goat: .github/workflows/goat2-release.yml"},{"url":"https://github.com/goat-si/goat/commit/520855be0153e529cb0237f418af5a663737f523","label":"goat-si/goat@520855be01"},{"url":"https://github.com/goat-si/goat/blob/520855be0153e529cb0237f418af5a663737f523/apps/server/src/workspace/WorkspacePaths.ts#L111-L116","label":"goat-si/goat: apps/server/src/workspace/WorkspacePaths.ts"},{"url":"https://github.com/goat-si/goat/blob/520855be0153e529cb0237f418af5a663737f523/packages/shared/src/path.ts#L62-L73","label":"goat-si/goat: packages/shared/src/path.ts"}],"summary":"OBSERVED: GOAT's Windows release workflow recorded spawn makensis ENOENT after an NSIS directory in /c/... form was added to GITHUBPATH: the workflow comment says Bash could use the entry but native Node spawn could…","fixAnchor":"workaround","src":"cases/windows/env-paths/msys-path-to-native-process.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"pathext-bare-name-enoent","category":"env-paths","title":"An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#shell-drive-path-to-native">shell-drive-path-to-native</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">shell drive path to native</span></div></div>
 
 ## Symptom
 
@@ -31,12 +24,12 @@ Convert shell paths at the boundary using `cygpath -w` before storing them for n
 
 The release workflow and source comments report the behavior; these sketches have not been run on Windows in this round.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/9260c1e465817aa911e749a96e2e6dcc52d967fd>
-- <https://github.com/goat-si/goat/blob/9260c1e465817aa911e749a96e2e6dcc52d967fd/.github/workflows/goat2-release.yml#L659-L663>
-- <https://github.com/goat-si/goat/commit/36ab02f53e39ef1d2b61ad8e2b5de776fb7a7a19>
-- <https://github.com/goat-si/goat/blob/36ab02f53e39ef1d2b61ad8e2b5de776fb7a7a19/.github/workflows/goat2-release.yml#L648-L652>
-- <https://github.com/goat-si/goat/commit/520855be0153e529cb0237f418af5a663737f523>
-- <https://github.com/goat-si/goat/blob/520855be0153e529cb0237f418af5a663737f523/apps/server/src/workspace/WorkspacePaths.ts#L111-L116>
-- <https://github.com/goat-si/goat/blob/520855be0153e529cb0237f418af5a663737f523/packages/shared/src/path.ts#L62-L73>
+- [goat-si/goat@9260c1e465](https://github.com/goat-si/goat/commit/9260c1e465817aa911e749a96e2e6dcc52d967fd)
+- [goat-si/goat: .github/workflows/goat2-release.yml](https://github.com/goat-si/goat/blob/9260c1e465817aa911e749a96e2e6dcc52d967fd/.github/workflows/goat2-release.yml#L659-L663)
+- [goat-si/goat@36ab02f53e](https://github.com/goat-si/goat/commit/36ab02f53e39ef1d2b61ad8e2b5de776fb7a7a19)
+- [goat-si/goat: .github/workflows/goat2-release.yml](https://github.com/goat-si/goat/blob/36ab02f53e39ef1d2b61ad8e2b5de776fb7a7a19/.github/workflows/goat2-release.yml#L648-L652)
+- [goat-si/goat@520855be01](https://github.com/goat-si/goat/commit/520855be0153e529cb0237f418af5a663737f523)
+- [goat-si/goat: apps/server/src/workspace/WorkspacePaths.ts](https://github.com/goat-si/goat/blob/520855be0153e529cb0237f418af5a663737f523/apps/server/src/workspace/WorkspacePaths.ts#L111-L116)
+- [goat-si/goat: packages/shared/src/path.ts](https://github.com/goat-si/goat/blob/520855be0153e529cb0237f418af5a663737f523/packages/shared/src/path.ts#L62-L73)

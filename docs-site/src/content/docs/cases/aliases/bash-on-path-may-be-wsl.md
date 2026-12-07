@@ -1,15 +1,8 @@
 ---
 title: "with no Git for Windows installed, the only bash on PATH is the WSL launcher: it cannot open a Windows path, and it reports success anyway"
-description: "aliases landmine — silent (both)"
-sidebar:
-  label: "bash on PATH may be wsl"
+description: "Nothing. That is the entire problem."
+fp: {"id":"bash-on-path-may-be-wsl","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["agent","ci","script"],"source":"third-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"shell-cmd","label":"cmd"}],"invokes":[{"id":"command-where","label":"where"}],"failsAs":[],"mechanisms":[{"id":"mechanism-wsl-launcher-path-translation","label":"wsl launcher path translation"}],"fixes":[{"id":"workaround-functional-interpreter-probe","label":"functional interpreter probe"},{"id":"workaround-absolute-spawn","label":"absolute spawn"}],"unsafe":[{"id":"workaround-blacklist-bash-by-path","label":"blacklist bash by path"}],"refs":[{"url":"https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27","label":"LilMGenius/win-hooks@006716a3e1"},{"url":"https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run.mjs","label":"LilMGenius/win-hooks: hooks/run.mjs"},{"url":"https://github.com/goat-si/goat/commit/f4d94ea111e7e1969bcf010692ae52630806a9f8","label":"goat-si/goat@f4d94ea111"}],"summary":"Nothing. That is the entire problem.","fixAnchor":"workaround","src":"cases/windows/aliases/bash-on-path-may-be-wsl.md","related":[]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">agent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#wsl-launcher-path-translation">wsl-launcher-path-translation</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, cmd</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">wsl launcher path translation</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">functional interpreter probe</span></span></div></div>
 
 ## Symptom
 
@@ -110,8 +103,8 @@ Windows executable carrying a familiar POSIX name that is not that tool, failing
 a way that reads as success. If you are resolving POSIX-named commands on Windows
 by name, both cases are the same lesson — the name is not the identity.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27>
-- <https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run.mjs>
-- <https://github.com/goat-si/goat/commit/f4d94ea111e7e1969bcf010692ae52630806a9f8>
+- [LilMGenius/win-hooks@006716a3e1](https://github.com/LilMGenius/win-hooks/commit/006716a3e19e0ddcabf05efae0de151b2c3b1a27)
+- [LilMGenius/win-hooks: hooks/run.mjs](https://github.com/LilMGenius/win-hooks/blob/53584f9685bfe62051a5dd8130875698adceb6ce/hooks/run.mjs)
+- [goat-si/goat@f4d94ea111](https://github.com/goat-si/goat/commit/f4d94ea111e7e1969bcf010692ae52630806a9f8)

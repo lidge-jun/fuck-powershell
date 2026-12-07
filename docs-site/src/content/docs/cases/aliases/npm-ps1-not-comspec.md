@@ -1,15 +1,8 @@
 ---
 title: "npm's .ps1 shim wins the PATH race and nothing can run it"
-description: "aliases landmine — hard-error (both)"
-sidebar:
-  label: "NPM PS1 not comspec"
+description: "Tool detection finds \"npm\" but every attempt to execute it fails: cmd.exe says it can't run the file, spawn calls error out, or execution policy blocks it. Meanwhile npm.cmd sits right next to it, working fine."
+fp: {"id":"npm-ps1-not-comspec","category":"aliases","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"shell-cmd","label":"cmd"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-npm","label":"npm"},{"id":"command-get-command","label":"get command"}],"failsAs":[{"id":"error-pssecurityexception","label":"pssecurityexception"}],"mechanisms":[{"id":"mechanism-pathext-resolution","label":"pathext resolution"},{"id":"mechanism-execution-policy-gate","label":"execution policy gate"}],"fixes":[{"id":"workaround-get-command","label":"get command"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/cli-jaw/commit/380e26346e1b90824937ee409c4ddf40c1d57102","label":"lidge-jun/cli-jaw@380e26346e"}],"summary":"Tool detection finds \"npm\" but every attempt to execute it fails: cmd.exe says it can't run the file, spawn calls error out, or execution policy blocks it. Meanwhile npm.cmd sits right next to it, working fine.","fixAnchor":"workaround","src":"cases/windows/aliases/npm-ps1-not-comspec.md","related":[{"id":"execution-policy-file-block","category":"ci-agents","title":"Execution policy blocks your downloaded installer — irm | iex is the workaround, not a style choice","os":["windows"]},{"id":"path-dot-hijacks-bare-npm","category":"env-paths","title":"A '.' entry on PATH lets the repo you just opened execute its own npm","os":["windows","macos","linux"]},{"id":"pathext-exe-beats-cmd","category":"env-paths","title":"A sibling .exe silently beats your .cmd shim — PATHEXT rank order","os":["windows"]},{"id":"pathext-bare-name-enoent","category":"env-paths","title":"An extensionless shim on PATH is invisible to Windows spawn — ENOENT with the file right there","os":["windows"]},{"id":"spawn-npm-enoent-einval","category":"aliases","title":"bare npm is ENOENT and npm.cmd is EINVAL - the same tool, two different lies","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">aliases · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#pathext-resolution">pathext-resolution</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#execution-policy-gate">execution-policy-gate</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7, cmd, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">PSSECURITYEXCEPTION</span></div><div class="row"><span class="k">Mechanism</span><span class="v">pathext resolution, execution policy gate</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">get command</span></span></div></div>
 
 ## Symptom
 
@@ -41,6 +34,6 @@ The extensionless file is a POSIX sh script — equally unrunnable natively.
 - In spawn logic, treat `.ps1` as non-launchable (needs an interpreter);
   the referenced fix rejects it even when PATHEXT lists it.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/cli-jaw/commit/380e26346e1b90824937ee409c4ddf40c1d57102>
+- [lidge-jun/cli-jaw@380e26346e](https://github.com/lidge-jun/cli-jaw/commit/380e26346e1b90824937ee409c4ddf40c1d57102)

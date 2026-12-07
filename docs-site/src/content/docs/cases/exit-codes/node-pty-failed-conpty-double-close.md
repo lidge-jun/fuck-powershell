@@ -1,15 +1,8 @@
 ---
 title: "a failed node-pty ConPTY connection can corrupt the host heap during cleanup"
-description: "exit-codes landmine — hard-error (both)"
-sidebar:
-  label: "node pty failed conpty double close"
+description: "OBSERVED in GOAT's first commit message: after a ConPTY connection failed, the server child died with STATUSHEAPCORRUPTION (0xC0000374) and the desktop reported a transport error. The reported trigger was an attempted…"
+fp: {"id":"node-pty-failed-conpty-double-close","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-windows-heap-corruption","label":"windows heap corruption"}],"mechanisms":[{"id":"mechanism-node-pty-conpty-failed-connect-double-close","label":"node pty conpty failed connect double close"}],"fixes":[{"id":"workaround-upgrade-node-pty-conpty-cleanup","label":"upgrade node pty conpty cleanup"}],"unsafe":[{"id":"workaround-skip-failed-conpty-cleanup","label":"skip failed conpty cleanup"}],"refs":[{"url":"https://github.com/goat-si/goat/commit/de452bfe8a5266df6b43eb64c2b9fff91d8d991c","label":"goat-si/goat@de452bfe8a"},{"url":"https://github.com/goat-si/goat/blob/de452bfe8a5266df6b43eb64c2b9fff91d8d991c/patches/node-pty@1.2.0-beta.15.patch#L22-L60","label":"goat-si/goat: patches/node-pty@1.2.0-beta.15.patch"},{"url":"https://github.com/goat-si/goat/commit/de53d4bd85f337eb0e09fe2aa2b5270f375fa784","label":"goat-si/goat@de53d4bd85"},{"url":"https://github.com/goat-si/goat/blob/de53d4bd85f337eb0e09fe2aa2b5270f375fa784/apps/server/src/terminal/nodePtyNativeKill.test.ts#L33-L50","label":"goat-si/goat: apps/server/src/terminal/nodePtyNativeKill.test.ts"},{"url":"https://github.com/goat-si/goat/blob/de53d4bd85f337eb0e09fe2aa2b5270f375fa784/apps/server/src/terminal/nodePtyNativeKill.test.ts#L55-L103","label":"goat-si/goat: apps/server/src/terminal/nodePtyNativeKill.test.ts"}],"summary":"OBSERVED in GOAT's first commit message: after a ConPTY connection failed, the server child died with STATUSHEAPCORRUPTION (0xC0000374) and the desktop reported a transport error. The reported trigger was an attempted…","fixAnchor":"workaround","src":"cases/windows/exit-codes/node-pty-failed-conpty-double-close.md","related":[]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#node-pty-conpty-failed-connect-double-close">node-pty-conpty-failed-connect-double-close</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">WINDOWS HEAP CORRUPTION</span></div><div class="row"><span class="k">Mechanism</span><span class="v">node pty conpty failed connect double close</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">upgrade node pty conpty cleanup</span></span></div></div>
 
 ## Symptom
 
@@ -47,10 +40,10 @@ GOAT upgraded from node-pty `1.2.0-beta.15` to `1.2.0-beta.18`, citing idempoten
 
 No Windows reproduction or Windows CI was run this round. The follow-up commit also explicitly reports its native Windows reproduction and Windows CI as not run; the recorded crash is from the earlier commit's account.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/de452bfe8a5266df6b43eb64c2b9fff91d8d991c>
-- <https://github.com/goat-si/goat/blob/de452bfe8a5266df6b43eb64c2b9fff91d8d991c/patches/node-pty@1.2.0-beta.15.patch#L22-L60>
-- <https://github.com/goat-si/goat/commit/de53d4bd85f337eb0e09fe2aa2b5270f375fa784>
-- <https://github.com/goat-si/goat/blob/de53d4bd85f337eb0e09fe2aa2b5270f375fa784/apps/server/src/terminal/nodePtyNativeKill.test.ts#L33-L50>
-- <https://github.com/goat-si/goat/blob/de53d4bd85f337eb0e09fe2aa2b5270f375fa784/apps/server/src/terminal/nodePtyNativeKill.test.ts#L55-L103>
+- [goat-si/goat@de452bfe8a](https://github.com/goat-si/goat/commit/de452bfe8a5266df6b43eb64c2b9fff91d8d991c)
+- [goat-si/goat: patches/node-pty@1.2.0-beta.15.patch](https://github.com/goat-si/goat/blob/de452bfe8a5266df6b43eb64c2b9fff91d8d991c/patches/node-pty@1.2.0-beta.15.patch#L22-L60)
+- [goat-si/goat@de53d4bd85](https://github.com/goat-si/goat/commit/de53d4bd85f337eb0e09fe2aa2b5270f375fa784)
+- [goat-si/goat: apps/server/src/terminal/nodePtyNativeKill.test.ts](https://github.com/goat-si/goat/blob/de53d4bd85f337eb0e09fe2aa2b5270f375fa784/apps/server/src/terminal/nodePtyNativeKill.test.ts#L33-L50)
+- [goat-si/goat: apps/server/src/terminal/nodePtyNativeKill.test.ts](https://github.com/goat-si/goat/blob/de53d4bd85f337eb0e09fe2aa2b5270f375fa784/apps/server/src/terminal/nodePtyNativeKill.test.ts#L55-L103)

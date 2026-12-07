@@ -1,15 +1,8 @@
 ---
 title: "Start-Process never sets LASTEXITCODE, so a failed process inherits the previous command's success"
-description: "exit-codes landmine — silent (both)"
-sidebar:
-  label: "Start-Process exit codes"
+description: "A CI gate passes on a process that failed."
+fp: {"id":"start-process-no-lastexitcode","category":"exit-codes","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["ci","script","agent"],"source":"first-party","repro":"verified","affects":[{"id":"runtime-node","label":"node"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"shell-pwsh-7","label":"pwsh 7"}],"invokes":[{"id":"command-start-process","label":"start process"},{"id":"command-node","label":"node"}],"failsAs":[],"mechanisms":[{"id":"mechanism-exit-code-propagation","label":"exit code propagation"},{"id":"mechanism-host-vs-pipeline","label":"host vs pipeline"}],"fixes":[{"id":"workaround-passthru-exitcode","label":"passthru exitcode"}],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/fuck-powershell/issues/17","label":"lidge-jun/fuck-powershell#17"}],"summary":"A CI gate passes on a process that failed.","fixAnchor":"workaround","src":"cases/windows/exit-codes/start-process-no-lastexitcode.md","related":[{"id":"exit-code-vs-dollar-q","category":"exit-codes","title":"$? lies about native commands; check $LASTEXITCODE","os":["windows"]},{"id":"pwsh-leaks-lastexitcode","category":"exit-codes","title":"A handled $LASTEXITCODE still fails your CI step","os":["windows","macos","linux"]},{"id":"start-process-null-exitcode","category":"exit-codes","title":"a missing Start-Process exit code can turn a failed child into apparent success","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]},{"id":"explorer-exits-one","category":"exit-codes","title":"explorer.exe returns 1 on success — your spawn wrapper calls it failure","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">exit codes · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">ci</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#exit-code-propagation">exit-code-propagation</a><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#host-vs-pipeline">host-vs-pipeline</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">node, powershell 51, pwsh 7</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">exit code propagation, host vs pipeline</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">passthru exitcode</span></span></div></div>
 
 ## Symptom
 
@@ -111,6 +104,6 @@ and the *result* is invisible.
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/fuck-powershell/issues/17>
+- [lidge-jun/fuck-powershell#17](https://github.com/lidge-jun/fuck-powershell/issues/17)

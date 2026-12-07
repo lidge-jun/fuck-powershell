@@ -1,15 +1,8 @@
 ---
 title: "Node X OK does not test a POSIX execute bit on Windows"
-description: "env-paths landmine — silent (both)"
-sidebar:
-  label: "node access x ok windows"
+description: "OBSERVED: the commit says the Windows CI fixture expected a 0644 file to be non-executable, but accessSync(path, XOK) succeeds because Windows does not have the POSIX execute bit; the test is skipped on Windows."
+fp: {"id":"node-access-x-ok-windows","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"silent","context":["script","ci","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-node-access-x-ok-windows","label":"node access x ok windows"}],"fixes":[],"unsafe":[],"refs":[{"url":"https://github.com/lidge-jun/opencodex/commit/88c4f1561a9a97856d132439000632ded869715b","label":"lidge-jun/opencodex@88c4f1561a"},{"url":"https://github.com/lidge-jun/opencodex/blob/88c4f1561a9a97856d132439000632ded869715b/tests/claude-shell-hook.test.ts#L86-L98","label":"lidge-jun/opencodex: tests/claude-shell-hook.test.ts"}],"summary":"OBSERVED: the commit says the Windows CI fixture expected a 0644 file to be non-executable, but accessSync(path, XOK) succeeds because Windows does not have the POSIX execute bit; the test is skipped on Windows.","fixAnchor":"workaround","src":"cases/windows/env-paths/node-access-x-ok-windows.md","related":[]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-silent">silent</span><span class="badge badge-context">script</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#node-access-x-ok-windows">node-access-x-ok-windows</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">silent</span></div><div class="row"><span class="k">Mechanism</span><span class="v">node access x ok windows</span></div></div>
 
 ## Symptom
 
@@ -43,7 +36,7 @@ Use platform-appropriate executable discovery and handle process-launch failures
 
 The behavior is reported in the cited commit and its tests or comments; the Repro above has not been run on Windows for this case.
 
-## Refs
+## Sources
 
-- <https://github.com/lidge-jun/opencodex/commit/88c4f1561a9a97856d132439000632ded869715b>
-- <https://github.com/lidge-jun/opencodex/blob/88c4f1561a9a97856d132439000632ded869715b/tests/claude-shell-hook.test.ts#L86-L98>
+- [lidge-jun/opencodex@88c4f1561a](https://github.com/lidge-jun/opencodex/commit/88c4f1561a9a97856d132439000632ded869715b)
+- [lidge-jun/opencodex: tests/claude-shell-hook.test.ts](https://github.com/lidge-jun/opencodex/blob/88c4f1561a9a97856d132439000632ded869715b/tests/claude-shell-hook.test.ts#L86-L98)

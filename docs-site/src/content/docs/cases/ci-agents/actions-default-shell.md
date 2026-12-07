@@ -1,15 +1,8 @@
 ---
 title: "GitHub Actions on Windows defaults to PowerShell — your bash-ism dies quietly"
-description: "ci-agents landmine — hard-error (both)"
-sidebar:
-  label: "actions default shell"
+description: "A workflow step that works on ubuntu-latest fails on windows-latest with baffling errors: && chains behave oddly, export FOO=bar does nothing, 2>/dev/null throws path errors, heredocs are syntax errors. Nothing in the…"
+fp: {"id":"actions-default-shell","category":"ci-agents","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"hard-error","context":["ci","agent"],"source":"third-party","repro":"verified","affects":[{"id":"shell-pwsh-7","label":"pwsh 7"},{"id":"shell-powershell-51","label":"powershell 51"},{"id":"env-actions-runner","label":"actions runner"},{"id":"env-windows","label":"windows"}],"invokes":[{"id":"command-export","label":"export"}],"failsAs":[{"id":"error-command-not-recognized","label":"command not recognized"},{"id":"error-parsererror","label":"parsererror"}],"mechanisms":[{"id":"mechanism-default-shell-selection","label":"default shell selection"}],"fixes":[{"id":"workaround-explicit-shell","label":"explicit shell"}],"unsafe":[],"refs":[{"url":"https://github.com/parsaesmaili038/ticketing-v1/commit/d5a4d513e34d557f345b41d9e1b9fdd2806d4a04","label":"parsaesmaili038/ticketing-v1@d5a4d513e3"},{"url":"https://github.com/lidge-jun/ima2-gen/commit/43a935f9bc9b785dcde31390eaf27b6990e0d8cd","label":"lidge-jun/ima2-gen@43a935f9bc"},{"url":"https://github.com/adourish/robodog/commit/ecdc052ffbb3cede9526ae7001d21acf8f8f7f8b","label":"adourish/robodog@ecdc052ffb"}],"summary":"A workflow step that works on ubuntu-latest fails on windows-latest with baffling errors: && chains behave oddly, export FOO=bar does nothing, 2>/dev/null throws path errors, heredocs are syntax errors. Nothing in the…","fixAnchor":"workaround","src":"cases/windows/ci-agents/actions-default-shell.md","related":[{"id":"npm-script-runs-under-cmd","category":"ci-agents","title":"your npm script is a bash one-liner everywhere and a literal filename on Windows, so the release silently ships without its Windows artifact","os":["windows"]},{"id":"cmd-lf-drops-first-byte","category":"encoding","title":"a batch file saved with Unix line endings makes cmd.exe eat the first byte of lines, so npm becomes pm and powershell becomes hell","os":["windows"]},{"id":"bomless-bat-oem-codepage","category":"encoding","title":"a batch file with a non-ASCII path dies with 9009, and adding a BOM to fix it fuses onto the first line and kills it differently","os":["windows"]},{"id":"ps-quoted-path-is-expression","category":"args-quoting","title":"a quoted path at the start of a line is an expression, not a command, so the line your tool emits runs under cmd.exe and dies under both PowerShells","os":["windows"]},{"id":"cmd-command-not-found-exit-9009","category":"exit-codes","title":"cmd reports a missing command as exit 9009 instead of a spawn error","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">ci agents · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">ci</span><span class="badge badge-context">agent</span><span class="badge badge-meta">third-party</span><span class="badge badge-meta">repro: verified</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#default-shell-selection">default-shell-selection</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">pwsh 7, powershell 51, actions runner, windows</span></div><div class="row"><span class="k">Fails as</span><span class="v">COMMAND NOT RECOGNIZED, PARSERERROR</span></div><div class="row"><span class="k">Mechanism</span><span class="v">default shell selection</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">explicit shell</span></span></div></div>
 
 ## Symptom
 
@@ -49,8 +42,8 @@ redirects that agents kept emitting.
 - For agents: detect the target shell before generating commands, and load the
   powershell-landmines skill rules (rules 1-2, 7).
 
-## Refs
+## Sources
 
-- <https://github.com/parsaesmaili038/ticketing-v1/commit/d5a4d513e34d557f345b41d9e1b9fdd2806d4a04>
-- <https://github.com/lidge-jun/ima2-gen/commit/43a935f9bc9b785dcde31390eaf27b6990e0d8cd>
-- <https://github.com/adourish/robodog/commit/ecdc052ffbb3cede9526ae7001d21acf8f8f7f8b>
+- [parsaesmaili038/ticketing-v1@d5a4d513e3](https://github.com/parsaesmaili038/ticketing-v1/commit/d5a4d513e34d557f345b41d9e1b9fdd2806d4a04)
+- [lidge-jun/ima2-gen@43a935f9bc](https://github.com/lidge-jun/ima2-gen/commit/43a935f9bc9b785dcde31390eaf27b6990e0d8cd)
+- [adourish/robodog@ecdc052ffb](https://github.com/adourish/robodog/commit/ecdc052ffbb3cede9526ae7001d21acf8f8f7f8b)

@@ -1,15 +1,8 @@
 ---
 title: "Native realpath can report a readable removable drive file as missing"
-description: "env-paths landmine — misleading-error (both)"
-sidebar:
-  label: "native realpath removable drive ENOENT"
+description: "OBSERVED: a GOAT test comment reports that Windows native realpath returns ENOENT on some removable drives, including an exFAT USB drive, while Node can stat, open and resolve the file with JavaScript realpath. The test…"
+fp: {"id":"native-realpath-removable-drive-enoent","category":"env-paths","os":["windows"],"versions":"both","applies":{},"appliesSummary":"","verifiedOn":[],"failure":"misleading-error","context":["script","agent"],"source":"first-party","repro":"historical","affects":[{"id":"env-windows","label":"windows"},{"id":"runtime-node","label":"node"}],"invokes":[],"failsAs":[{"id":"error-enoent","label":"enoent"}],"mechanisms":[{"id":"mechanism-native-realpath-removable-enoent","label":"native realpath removable enoent"}],"fixes":[{"id":"workaround-realpath-js-fallback","label":"realpath js fallback"}],"unsafe":[],"refs":[{"url":"https://github.com/goat-si/goat/commit/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4","label":"goat-si/goat@916b5ccc1b"},{"url":"https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/AssetAccess.realpath.test.ts#L10-L42","label":"goat-si/goat: apps/server/src/assets/AssetAccess.realpath.test.ts"},{"url":"https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/resolveCanonicalFile.ts#L8-L21","label":"goat-si/goat: apps/server/src/assets/resolveCanonicalFile.ts"},{"url":"https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/MediaFile.ts#L44-L50","label":"goat-si/goat: apps/server/src/assets/MediaFile.ts"}],"summary":"OBSERVED: a GOAT test comment reports that Windows native realpath returns ENOENT on some removable drives, including an exFAT USB drive, while Node can stat, open and resolve the file with JavaScript realpath. The test…","fixAnchor":"workaround","src":"cases/windows/env-paths/native-realpath-removable-drive-enoent.md","related":[{"id":"dev-null-redirect","category":"streams","title":"> /dev/null creates a literal file (or kills CI) on Windows","os":["windows"]},{"id":"appcontainer-derived-sid-unregistered","category":"ci-agents","title":"a derived AppContainer SID alone can fail process creation","os":["windows"]},{"id":"xdg-open-missing-headless","category":"env-paths","title":"A missing xdg-open emits an asynchronous spawn error","os":["linux"]},{"id":"test-budget-sized-from-local-timing","category":"ci-agents","title":"A per-test timeout sized from a 450 ms local run kills a three-child test that takes 8-19 s on windows-latest, then the leftover children obscure the message","os":["windows"]},{"id":"msys-path-to-native-process","category":"env-paths","title":"A shell drive path passed as data is not a native Windows path","os":["windows"]}]}
 ---
-
-<p class="case-eyebrow">env paths · case</p>
-
-<div class="case-badges"><span class="badge badge-version">both</span><span class="badge badge-failure-misleading-error">misleading-error</span><span class="badge badge-context">script</span><span class="badge badge-context">agent</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#native-realpath-removable-enoent">native-realpath-removable-enoent</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Affects</span><span class="v">windows, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">ENOENT</span></div><div class="row"><span class="k">Mechanism</span><span class="v">native realpath removable enoent</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">realpath js fallback</span></span></div></div>
 
 ## Symptom
 
@@ -49,9 +42,9 @@ For a native NotFound result, attempt Node's non-native `fs.realpath` and treat 
 
 The cited test injects the NotFound condition and verifies the application fallback; it does not demonstrate a physical exFAT drive failure. No Windows reproduction was run in this drafting lane. PowerShell version is not established as relevant.
 
-## Refs
+## Sources
 
-- <https://github.com/goat-si/goat/commit/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4>
-- <https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/AssetAccess.realpath.test.ts#L10-L42>
-- <https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/resolveCanonicalFile.ts#L8-L21>
-- <https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/MediaFile.ts#L44-L50>
+- [goat-si/goat@916b5ccc1b](https://github.com/goat-si/goat/commit/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4)
+- [goat-si/goat: apps/server/src/assets/AssetAccess.realpath.test.ts](https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/AssetAccess.realpath.test.ts#L10-L42)
+- [goat-si/goat: apps/server/src/assets/resolveCanonicalFile.ts](https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/resolveCanonicalFile.ts#L8-L21)
+- [goat-si/goat: apps/server/src/assets/MediaFile.ts](https://github.com/goat-si/goat/blob/916b5ccc1b2b6d4ecd991ab1573172bab8fb1cc4/apps/server/src/assets/MediaFile.ts#L44-L50)

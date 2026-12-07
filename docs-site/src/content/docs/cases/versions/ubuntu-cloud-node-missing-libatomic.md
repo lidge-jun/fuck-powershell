@@ -1,15 +1,8 @@
 ---
 title: "A Node single executable cannot start on a clean Ubuntu guest without libatomic"
-description: "versions landmine — hard-error (linux · distro ubuntu · arch x64)"
-sidebar:
-  label: "ubuntu cloud node missing libatomic"
+description: "OBSERVED: the commit reports that the show-me-the-env native binary could not start on a clean Ubuntu guest, and also describes a separate Windows-path packaging issue. It declares libatomic.so.1 as a prerequisite of…"
+fp: {"id":"ubuntu-cloud-node-missing-libatomic","category":"versions","os":["linux"],"versions":null,"applies":{"distro":[{"name":"ubuntu","range":null}],"arch":["x64"]},"appliesSummary":"linux · distro ubuntu · arch x64","verifiedOn":["linux not-observed · commit reports a clean Ubuntu guest launch failure but does not identify the failed launch as a missing-library failure"],"failure":"hard-error","context":["agent","script"],"source":"first-party","repro":"historical","affects":[{"id":"env-linux","label":"linux"},{"id":"runtime-node","label":"node"}],"invokes":[{"id":"command-node","label":"node"}],"failsAs":[{"id":"error-missing-shared-library","label":"missing shared library"}],"mechanisms":[{"id":"mechanism-linux-dynamic-library-prerequisite","label":"linux dynamic library prerequisite"}],"fixes":[{"id":"workaround-install-declared-shared-library","label":"install declared shared library"}],"unsafe":[],"refs":[{"url":"https://github.com/LilMGenius/show-me-the-env/commit/cdd7cffaed02d808822adf9c5a36e533b936b786","label":"LilMGenius/show-me-the-env@cdd7cffaed"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/packaging/sea.json#L13-L28","label":"LilMGenius/show-me-the-env: packaging/sea.json"},{"url":"https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/test/cases/native-probe.mjs#L126-L138","label":"LilMGenius/show-me-the-env: test/cases/native-probe.mjs"}],"summary":"OBSERVED: the commit reports that the show-me-the-env native binary could not start on a clean Ubuntu guest, and also describes a separate Windows-path packaging issue. It declares libatomic.so.1 as a prerequisite of…","fixAnchor":"workaround","src":"cases/linux/versions/ubuntu-cloud-node-missing-libatomic.md","related":[]}
 ---
-
-<p class="case-eyebrow">versions · case</p>
-
-<div class="case-badges"><span class="badge badge-os">linux</span><span class="badge badge-failure-hard-error">hard-error</span><span class="badge badge-context">agent</span><span class="badge badge-context">script</span><span class="badge badge-meta">first-party</span><span class="badge badge-meta">repro: historical</span><a class="badge badge-mech" href="/fuck-powershell/ontology/mechanisms/#linux-dynamic-library-prerequisite">linux-dynamic-library-prerequisite</a></div>
-
-<div class="case-glance"><div class="row"><span class="k">Applies</span><span class="v">linux · distro ubuntu · arch x64</span></div><div class="row"><span class="k">Seen on</span><span class="v">linux not-observed · commit reports a clean Ubuntu guest launch failure but does not identify the failed launch as a missing-library failure</span></div><div class="row"><span class="k">Affects</span><span class="v">linux, node</span></div><div class="row"><span class="k">Fails as</span><span class="v">MISSING SHARED LIBRARY</span></div><div class="row"><span class="k">Mechanism</span><span class="v">linux dynamic library prerequisite</span></div><div class="row"><span class="k">Safe fix</span><span class="v"><span class="fix">install declared shared library</span></span></div></div>
 
 ## Symptom
 
@@ -27,8 +20,8 @@ INFERRED from the declared runtime prerequisite and probe: a Node single executa
 
 Declare `libatomic1` as an Ubuntu prerequisite and install it with the system package manager before launching, then retry. The cited guest probe checks missing libraries against the declared list and installs the matching package; unexpected missing libraries should remain visible as failures. Other Node builds and images may have different requirements.
 
-## Refs
+## Sources
 
-- <https://github.com/LilMGenius/show-me-the-env/commit/cdd7cffaed02d808822adf9c5a36e533b936b786>
-- <https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/packaging/sea.json#L13-L28>
-- <https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/test/cases/native-probe.mjs#L126-L138>
+- [LilMGenius/show-me-the-env@cdd7cffaed](https://github.com/LilMGenius/show-me-the-env/commit/cdd7cffaed02d808822adf9c5a36e533b936b786)
+- [LilMGenius/show-me-the-env: packaging/sea.json](https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/packaging/sea.json#L13-L28)
+- [LilMGenius/show-me-the-env: test/cases/native-probe.mjs](https://github.com/LilMGenius/show-me-the-env/blob/cdd7cffaed02d808822adf9c5a36e533b936b786/test/cases/native-probe.mjs#L126-L138)
