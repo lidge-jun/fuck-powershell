@@ -27,7 +27,7 @@ An unquoted command line admits multiple possible executable paths, risking a fa
 
 expect(received).toBe(expected) with Expected/Received differing — the test ran to its assertion and the observed value was wrong, as opposed to a crash, timeout, or setup error.
 
-[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/)
+[test-path-finds-distro-tool](/fuck-powershell/cases/ci-agents/test-path-finds-distro-tool/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/) · [bigint-file-identity-on-windows](/fuck-powershell/cases/env-paths/bigint-file-identity-on-windows/) · [homedir-escapes-test-sandbox](/fuck-powershell/cases/env-paths/homedir-escapes-test-sandbox/) · [ntfs-atime-disabled-by-default](/fuck-powershell/cases/env-paths/ntfs-atime-disabled-by-default/) · [killed-child-null-signal](/fuck-powershell/cases/exit-codes/killed-child-null-signal/) · [windows-socket-reset-discards-replies](/fuck-powershell/cases/streams/windows-socket-reset-discards-replies/) · [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux)
 
 ## bad-interpreter
 
@@ -179,6 +179,12 @@ HRESULT 0x80070578, corresponding to Win32 error 1400 (invalid window handle), s
 
 [powershell-direct-no-interactive-desktop](/fuck-powershell/cases/ci-agents/powershell-direct-no-interactive-desktop/)
 
+## launchctl-bootstrap-failed
+
+launchctl bootstrap reports an error, including Bootstrap failed: 5: Input/output error.
+
+[launchctl-bootout-bootstrap-race](/fuck-powershell/cases/services/launchctl-bootout-bootstrap-race/) (macos)
+
 ## loopback-connect-inconclusive
 
 A local TCP connect times out or fails with connect EACCES instead of producing a usable refusal or connection, leaving the listener's presence undetermined.
@@ -190,6 +196,12 @@ A local TCP connect times out or fails with connect EACCES instead of producing 
 The process is killed at start; syspolicyd logs "Terminating process due to Malware rejection".
 
 [syspolicyd-kills-binary-replaced-after-exec](/fuck-powershell/cases/permissions/syspolicyd-kills-binary-replaced-after-exec/) (macos)
+
+## missing-shared-library
+
+A dynamic loader cannot find a shared library required by an executable, preventing it from starting.
+
+[ubuntu-cloud-node-missing-libatomic](/fuck-powershell/cases/versions/ubuntu-cloud-node-missing-libatomic/) (linux)
 
 ## module-not-found
 

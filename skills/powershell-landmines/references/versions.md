@@ -225,3 +225,53 @@ if ($entry.PSObject.Properties.Name -contains 'tag') { $entry.tag }
 
 Probe `PSObject.Properties.Name` before dereferencing optional fields; the
 referenced fix wraps every optional manifest access this way.
+
+
+---
+
+
+# A Node single executable cannot start on a clean Ubuntu guest without libatomic
+
+Applies: linux · distro ubuntu · arch x64
+Seen on: linux not-observed · commit reports a clean Ubuntu guest launch failure but does not identify the failed launch as a missing-library failure
+
+## Symptom
+
+OBSERVED: the commit reports that the show-me-the-env native binary could not start on a clean Ubuntu guest, and also describes a separate Windows-path packaging issue. It declares `libatomic.so.1` as a prerequisite of the official Node 26 linux-x64 binary. INFERRED: a guest missing that library can fail before application startup; the cited evidence does not record a specific missing-library failure or loader output. The guest Ubuntu version is not recorded.
+
+## Repro
+
+Not run in this lane. On a clean Ubuntu x64 guest lacking `libatomic.so.1`, launch a single executable built using the affected Node 26.13.0 linux-x64 runtime. The original guest probe runs the executable with `--native-info`. A missing shared-library error can occur before the application starts.
+
+## Cause
+
+INFERRED from the declared runtime prerequisite and probe: a Node single executable still depends on the shared libraries required by its Node binary. If the dynamic loader cannot resolve `libatomic.so.1`, it cannot start Node; packaging the JavaScript does not include that OS library.
+
+## Workaround
+
+Declare `libatomic1` as an Ubuntu prerequisite and install it with the system package manager before launching, then retry. The cited guest probe checks missing libraries against the declared list and installs the matching package; unexpected missing libraries should remain visible as failures. Other Node builds and images may have different requirements.
+
+
+---
+
+
+# Ubuntu interactive Bash startup output breaks a probe expecting only command output
+
+Applies: linux · distro ubuntu · shell bash
+Seen on: linux Ubuntu 24.04 · lidge-jun/opencodex#6851
+
+## Symptom
+
+OBSERVED: an OpenCodex release-QA test expecting exactly two stdout lines from `bash -l -i` failed on Ubuntu before checking its PATH and CLI results. The commit attributes the extra line to the sudo hint from `/etc/bash.bashrc` for a sudo-group user without `~/.hushlogin`. The PR records Ubuntu 24.04; the Bash version was not recorded.
+
+## Repro
+
+Not run in this lane. On an affected Ubuntu account, capture stdout from `bash -l -i -c 'command -v ocx; ocx hello'` and assert it contains exactly the two command-result lines. The system startup hint adds output before them; availability depends on account and startup configuration.
+
+## Cause
+
+Interactive Bash reads system startup configuration, which may itself write to stdout. INFERRED: a caller that treats the entire stream as a machine protocol cannot distinguish such startup output from the requested command's output.
+
+## Workaround
+
+Give result lines distinct markers and parse those lines while checking the shell and command exit statuses. The cited fix also adds an end marker and requires one marked result of each kind, so additional non-empty CLI output lines fail the comparison; command substitution drops trailing blank lines. Keep markers unique to the protocol; use a noninteractive shell if interactive startup behavior is not required.

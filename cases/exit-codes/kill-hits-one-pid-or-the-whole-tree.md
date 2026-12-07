@@ -29,6 +29,8 @@ refs:
   - https://github.com/LilMGenius/show-me-the-env/commit/09f69dd8ec58c5de3b8085eb2574eb716db25cb7
   - https://github.com/LilMGenius/show-me-the-env/commit/f1346a3313ed9e0d9d78c5bf7a0750766c18f40b
   - https://github.com/lidge-jun/opencodex/commit/3a5658952bcf77e1d8236695ae01b17e5d197a79
+  - https://github.com/lidge-ai/ima2-gen/commit/84f871f29f173b241264702576830a93af0c40ca
+  - https://github.com/lidge-ai/ima2-gen/commit/e62fd89d3f5c511055dc73b0ee14d3d98b9360dd
 ontology:
   affects: [env-windows, runtime-node, runtime-rust]
   invokes: [command-taskkill]
