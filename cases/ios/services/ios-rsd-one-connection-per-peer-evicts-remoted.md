@@ -19,7 +19,7 @@ ontology:
   affects: [env-ios]
   manifests_as: [error-econnreset]
   caused_by: [mechanism-rsd-single-connection-per-peer]
-  mitigated_by: [workaround-single-rsd-client]
+  mitigated_by: [workaround-separate-userspace-rsd-tunnel]
 ---
 
 # a second RemoteServiceDiscovery connection over macOS remoted's own device tunnel evicts remoted, leaving Xcode and devicectl blind
@@ -62,7 +62,8 @@ does not help there: any second connection on that tunnel evicts `remoted`.
 
 Do not open RSD connections over `remoted`'s native tunnel. Give your tool its own userspace
 tunnel (pymobiledevice3 made that the default on macOS in this PR; the native tunnel remains its
-no-root fallback for iOS 17.0-17.3, which the userspace tunnel cannot serve) and identify with a stable UUID
-of your own. Where a tool must share `remoted`'s tunnel, route every consumer (viewer, test
-runner, control script) through one process instead of starting a second client. If `devicectl`
-shows a half-known device after such a run, restart `remoted` rather than retrying the client.
+no-root fallback for iOS 17.0-17.3, which the userspace tunnel cannot serve) and identify with a
+stable UUID of your own. Funnelling your consumers through one process does not avoid the
+conflict if that process still uses the native tunnel: it opens its own RSD connection, and the
+PR's author found no way to use that tunnel without one. If `devicectl` shows a half-known device
+after such a run, restart `remoted` rather than retrying the client.

@@ -77,3 +77,16 @@ six Node test files under Node and under Bun (FP_MCP_RUNTIME=bun), docs-site bui
 | 5 | `device` needs concrete edges | `OPERATION_MAP.device` lists 14 mechanism ids that the seed cases' `caused_by` edges use; CLI and MCP tests assert android/ios scopes reach the cases and windows/macos/linux scopes return none. |
 | 6 | site version rendering | `RANGE_KEY`/facet skip list in site.ts and the label maps in index, graph and CaseHeader; checked in a browser on the built site (iOS OS page, iOS case fact block, cases filter os=android). |
 | 7 | skill diff gate needs committed outputs | generated references, docs case pages and ontology pages are regenerated and committed with the cases; C re-runs the generators and requires an empty diff. |
+
+## Code and case review (terra xhigh)
+
+Round 1 (FAIL, P1 1 + P2 2) and round 2 (FAIL, P2 3, no P0/P1) were both fixed:
+
+| round | finding | fix |
+|---|---|---|
+| 1 P1 | adb shell exit-status case filtered out of modern Android lookups | android <7 range dropped; `-x` repro added; CLI test for `android 14` failed before, passes after |
+| 1 P2 | adb shell re-parse case presented a stand-in-adb test as a device run | primary source is AOSP commandline.cpp:810 (unescaped Join); libretto#130 labelled as a stand-in test |
+| 1 P2 | RSD case missed the native vs userspace tunnel distinction | PR #1995's transport/UUID table; workaround is a separate userspace tunnel |
+| 2 P2 | RSD workaround still suggested funnelling through one process | removed; the case says it does not help on the native tunnel; workaround renamed workaround-separate-userspace-rsd-tunnel |
+| 2 P2 | CRLF case generalized a Windows tar-pipe report | symptom scoped to fastlane#29548's setup; repro is a conditional diagnostic |
+| 2 P2 | iOS 17.4 Cryptex install stated as a platform rule | attributed to pymobiledevice3's auto-mount policy |

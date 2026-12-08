@@ -737,7 +737,7 @@ Cases: [ios-developer-mode-required-for-dev-builds](/fuck-powershell/cases/permi
 
 ## iOS 17 personalized developer disk image
 
-From iOS 17 developer services come from one personalized image signed per device through TSS (and from 17.4 installed as a Cryptex over RSD), not a per-version image with a static signature.
+From iOS 17 developer services come from one personalized image signed per device through TSS, not a per-version image with a static signature; tools mount it over CoreDevice or, in some tools, install it as a Cryptex over RSD.
 
 Cases: [ios17-legacy-developer-disk-image-gone](/fuck-powershell/cases/versions/ios17-legacy-developer-disk-image-gone/) (ios)
 

@@ -1,7 +1,7 @@
 ---
 title: "a second RemoteServiceDiscovery connection over macOS remoted's own device tunnel evicts remoted, leaving Xcode and devicectl blind"
 description: "On macOS, a host-side tool that opens its own RemoteServiceDiscovery (RSD) connection to a USB-attached iOS device through remoted's tunnel fails intermittently with ConnectionResetError (ConnectionRefusedError on iOS…"
-fp: {"id":"ios-rsd-one-connection-per-peer-evicts-remoted","category":"services","os":["ios"],"versions":null,"applies":{"ios":">=26.2","env":["physical"]},"appliesSummary":"ios >=26.2 · env physical","verifiedOn":["ios 27.2 physical · doronz88/pymobiledevice3#1995"],"failure":"misleading-error","context":["agent","script"],"source":"third-party","repro":"historical","affects":[{"id":"env-ios","label":"ios"}],"invokes":[],"failsAs":[{"id":"error-econnreset","label":"econnreset"}],"mechanisms":[{"id":"mechanism-rsd-single-connection-per-peer","label":"rsd single connection per peer"}],"fixes":[{"id":"workaround-single-rsd-client","label":"single rsd client"}],"unsafe":[],"refs":[{"url":"https://github.com/doronz88/pymobiledevice3/pull/1995","label":"doronz88/pymobiledevice3#1995"},{"url":"https://github.com/doronz88/pymobiledevice3/commit/7f2e767142892b62d39d4ee35d25f87a8e2245b8","label":"doronz88/pymobiledevice3@7f2e767142"}],"summary":"On macOS, a host-side tool that opens its own RemoteServiceDiscovery (RSD) connection to a USB-attached iOS device through remoted's tunnel fails intermittently with ConnectionResetError (ConnectionRefusedError on iOS…","fixAnchor":"workaround","src":"cases/ios/services/ios-rsd-one-connection-per-peer-evicts-remoted.md","related":[]}
+fp: {"id":"ios-rsd-one-connection-per-peer-evicts-remoted","category":"services","os":["ios"],"versions":null,"applies":{"ios":">=26.2","env":["physical"]},"appliesSummary":"ios >=26.2 · env physical","verifiedOn":["ios 27.2 physical · doronz88/pymobiledevice3#1995"],"failure":"misleading-error","context":["agent","script"],"source":"third-party","repro":"historical","affects":[{"id":"env-ios","label":"ios"}],"invokes":[],"failsAs":[{"id":"error-econnreset","label":"econnreset"}],"mechanisms":[{"id":"mechanism-rsd-single-connection-per-peer","label":"rsd single connection per peer"}],"fixes":[{"id":"workaround-separate-userspace-rsd-tunnel","label":"separate userspace rsd tunnel"}],"unsafe":[],"refs":[{"url":"https://github.com/doronz88/pymobiledevice3/pull/1995","label":"doronz88/pymobiledevice3#1995"},{"url":"https://github.com/doronz88/pymobiledevice3/commit/7f2e767142892b62d39d4ee35d25f87a8e2245b8","label":"doronz88/pymobiledevice3@7f2e767142"}],"summary":"On macOS, a host-side tool that opens its own RemoteServiceDiscovery (RSD) connection to a USB-attached iOS device through remoted's tunnel fails intermittently with ConnectionResetError (ConnectionRefusedError on iOS…","fixAnchor":"workaround","src":"cases/ios/services/ios-rsd-one-connection-per-peer-evicts-remoted.md","related":[]}
 ---
 
 ## Symptom
@@ -42,10 +42,11 @@ does not help there: any second connection on that tunnel evicts `remoted`.
 
 Do not open RSD connections over `remoted`'s native tunnel. Give your tool its own userspace
 tunnel (pymobiledevice3 made that the default on macOS in this PR; the native tunnel remains its
-no-root fallback for iOS 17.0-17.3, which the userspace tunnel cannot serve) and identify with a stable UUID
-of your own. Where a tool must share `remoted`'s tunnel, route every consumer (viewer, test
-runner, control script) through one process instead of starting a second client. If `devicectl`
-shows a half-known device after such a run, restart `remoted` rather than retrying the client.
+no-root fallback for iOS 17.0-17.3, which the userspace tunnel cannot serve) and identify with a
+stable UUID of your own. Funnelling your consumers through one process does not avoid the
+conflict if that process still uses the native tunnel: it opens its own RSD connection, and the
+PR's author found no way to use that tunnel without one. If `devicectl` shows a half-known device
+after such a run, restart `remoted` rather than retrying the client.
 
 ## Sources
 

@@ -53,9 +53,10 @@ Historical, from the cited reports (no physical device was available for this ca
 
 From iOS 17 the developer services come from one personalized image (`iOS_DDI.dmg` under
 Xcode's `CoreDeviceDDIs`), signed for the specific device through Apple's TSS server, instead
-of a per-version image plus a static `.dmg.signature` (#1452, #1547). pymobiledevice3#1986
-adds that from iOS 17.4 the image is installed as a Cryptex through `cryptexd` over an RSD
-tunnel, so the plain lockdown path is not enough there either.
+of a per-version image plus a static `.dmg.signature` (#1452, #1547). How a tool gets that image
+onto the device is its own choice: pymobiledevice3#1986 makes its `auto-mount` install a Cryptex
+through `cryptexd` over an RSD tunnel from iOS 17.4, and still mounts the personalized image
+elsewhere, so the plain lockdown image-mounter path of iOS 16 tools is not the whole story.
 
 ## Workaround
 
