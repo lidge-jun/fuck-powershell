@@ -260,8 +260,10 @@ line.
   (`;` on Windows). The probe's wrapper path (no `%s`, no registered browser
   name, no registered controller matching its basename) became a
   `GenericBrowser`, which runs `subprocess.Popen([value, url])` with no shell
-  and no cmd escaping. A value that names a registered browser, or whose
-  executable basename matches one, gets that browser's controller instead.
+  and no cmd escaping. A value that names a registered browser can select that
+  browser's controller instead, and one whose executable basename matches a
+  registered browser can get a cloned controller when `_synthesize` finds the
+  executable and that browser has a controller instance.
 - Node refuses to spawn a `.cmd` without a shell (EINVAL), and with
   `shell: true` it joins argv for cmd.exe without escaping `&`.
 
