@@ -103,3 +103,26 @@ test("permission, service and process operations reach the macOS and Linux cases
   assert.ok(ids("--runtime", "electron", "--operation", "permission", "--os", "macos").includes("electron-notification-permission-not-os"));
   assert.ok(ids("--operation", "service", "--os", "windows").length > 0, "Windows task cases stay reachable");
 });
+
+test("device preflight reaches the iOS and Android cases and desktop scopes never do", t => {
+  const root = fixture(t);
+  const cases = (...args) => {
+    const r = run(root, "preflight", ...args, "--json");
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout).cases;
+  };
+  const android = cases("--operation", "device", "--os", "android", "--target", "adb");
+  assert.ok(android.length > 0 && android.every(c => c.os.includes("android")));
+  assert.ok(android.some(c => c.id === "android-adb-more-than-one-device"));
+  assert.ok(cases("--operation", "device", "--os", "ios").some(c => c.id === "ios-simctl-booted-picks-one-of-several"));
+  for (const os of ["windows", "macos", "linux"]) {
+    const ids = cases("--operation", "device", "--target", "adb", "--os", os).map(c => c.id);
+    assert.ok(!ids.some(id => id.startsWith("android-") || id.startsWith("ios")), os + ": " + ids.join(", "));
+    const search = run(root, "search", "adb", "shell", "simctl", "--os", os);
+    assert.doesNotMatch(search.stdout, /cases\/(ios|android)\//, os);
+  }
+  const ios = run(root, "search", "simctl", "booted", "--os", "ios", "--platform", "26.0 simulator");
+  assert.match(ios.stdout, /ios-simctl-booted-picks-one-of-several/);
+  const conflict = run(root, "search", "adb", "--os", "android", "--platform", "ios");
+  assert.equal(conflict.status, 2);
+});

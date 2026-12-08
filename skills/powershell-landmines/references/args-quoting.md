@@ -1,4 +1,84 @@
 
+# adb shell joins its arguments with spaces and the device's sh parses the line again, so a path with a space or quote splits
+
+Applies: android
+Seen on: android version-unrecorded emulator · andrepaim/libretto#130
+
+## Symptom
+
+`adb push "part one.mp3" /data/local/tmp/` works, and the next
+`adb shell chmod 644 "/data/local/tmp/part one.mp3"` fails on two files that do not exist
+(libretto#130). Host-side quoting looked correct, and a spawn with an argv array looked
+safer still.
+
+## Repro
+
+Reported in libretto#130 (not run here: no Android SDK on this machine):
+
+```
+adb push "part one.mp3" /data/local/tmp/       # remote path taken literally: ok
+adb shell chmod 644 "/data/local/tmp/part one.mp3"
+# the device runs: chmod 644 /data/local/tmp/part one.mp3
+# chmod gets two names that do not exist, and the step fails
+```
+
+## Cause
+
+`adb shell` does not pass an argv to the device. It joins its arguments with spaces into one
+command line, and the device's `/system/bin/sh` parses that line again. Host quotes are
+consumed by the host shell (or never existed, with an argv array), so spaces split words and
+`;`, `$(...)` or `*` are interpreted on the device. appium-adb#905 fixed the same class for
+activity-start arguments by quoting every value for the remote shell.
+
+## Workaround
+
+Quote each argument for a POSIX shell before handing it to `adb shell` (single quotes, with
+`'` written as `'\''`), even when you spawn adb with an argv array. Better, avoid the second
+parse: `adb push`/`adb pull` take paths literally, and fixed scripts on the device can read
+values from a file instead of the command line.
+
+
+---
+
+
+# adb shell input text turns every %s into a space and has no escape, and a raw space ends the argument
+
+Applies: android
+Seen on: android 4.4.2 physical · appium/appium#8306; android version-unrecorded · google/artemis#160
+
+## Symptom
+
+An agent types text with `adb shell input text ...` and the field shows something else:
+`Hello %s` arrives as `Hello  `, `50%sale` as `50 ale` (artemis#160), and text with
+several spaces loses words after a naive escape replaced only the first space (appium#8306).
+
+## Repro
+
+Reported in artemis#160 and appium#8306 (not run here: no Android SDK on this machine):
+
+```
+adb shell input text 'Hello%sworld'   # types: Hello world
+adb shell input text '50%sale'        # types: 50 ale
+```
+
+## Cause
+
+Two layers. The device shell re-parses the `adb shell` line, so a raw space splits the text
+into separate arguments (see android-adb-shell-args-reparsed-by-device-shell); the convention
+is therefore to send spaces as `%s`. Then `input text` itself (`InputShellCommand`) replaces
+every `%s` with a space and offers no escape: `%%s` still yields `% ` (artemis#160).
+
+## Workaround
+
+Encode spaces as `%s`, shell-escape the rest for the device shell, and replace every
+occurrence (a global replace, not the first). To type a literal `%s`, split the text at it so
+one `input text` call ends with `%` and the next starts with `s` (artemis#161). For arbitrary
+or non-ASCII text, prefer the clipboard or an input-method based path over `input text`.
+
+
+---
+
+
 # escaping a quote ENDS the quoted span, so one JSON argument silently becomes several
 
 ## Symptom

@@ -1,15 +1,15 @@
 # fuck-powershell
 
-**A local failure-intelligence engine for coding agents on Windows, macOS and Linux.**
+**A local failure-intelligence engine for coding agents on Windows, macOS and Linux, and for the iOS and Android devices they drive.**
 
-336 reproducible cases of shell & process landmines (192 Windows, 68 macOS, 48 Linux, 28 cross-platform) — alias traps, spawn
+353 reproducible cases of shell & process landmines (192 Windows, 68 macOS, 48 Linux, 7 iOS, 10 Android, 28 cross-platform) — alias traps, spawn
 semantics, PATH/PATHEXT resolution, encodings, exit codes, cmd.exe re-parsing,
 mandatory file locking, CRLF residue, localized tool output, process-tree
 termination, PowerShell 5.1 legacy behavior — bound into a typed ontology
-(1071 nodes, 1891 edges) that an agent can QUERY BEFORE PATCHING instead of
+(1137 nodes, 1971 edges) that an agent can QUERY BEFORE PATCHING instead of
 debugging after the explosion. PowerShell is the brand; the corpus is the
 cross-platform shell and process minefield. It started with Windows and now takes
-macOS and Linux cases too: privacy prompts that follow a binary's path, services
+macOS, Linux, iOS and Android cases too: privacy prompts that follow a binary's path, services
 that start with a minimal PATH, children that outlive or lose their parent. Every
 case says which OS it belongs to and, for macOS and Linux, which versions it applies
 to and where it was actually seen ([Platforms](#platforms)).
@@ -67,7 +67,8 @@ Keep it as a working checkout, not a hidden cache — you will be adding to it.
 Agents resolve `$FP_HOME` -> `~/Developers/fuck-powershell` -> `~/.fuck-powershell`.
 
 Operations: `spawn · env-path · encoding · redirect · exit-code · quoting ·
-install · ci`. Every lookup also takes `--os windows|macos|linux` and
+install · ci · service · permission · process · device`. Every lookup also takes
+`--os windows|macos|linux|ios|android` and
 `--platform "<facts>"` ([Platforms](#platforms)). `preflight` walks the graph and returns ranked cases +
 constraints (`--json` for machine use — wire it into your agent's pre-patch
 hook). `errors` is the symptom-first reverse index: saw EINVAL? Get the cases.
@@ -131,12 +132,12 @@ last update attempt is recorded).
 ## Platforms
 
 A case without an `os` key is a Windows case. Files sit in an OS folder that lint keeps in
-step with `os`: `cases/windows/`, `cases/macos/`, `cases/linux/`, and `cases/cross-platform/` for
+step with `os`: `cases/windows/`, `cases/macos/`, `cases/linux/`, `cases/ios/`, `cases/android/`, and `cases/cross-platform/` for
 a case that names more than one OS. A macOS or Linux case names its OS, narrows where it applies, and
 records where it was seen:
 
 ```yaml
-os: [macos]                      # windows | macos | linux, one or more
+os: [macos]                      # windows | macos | linux | ios | android, one or more
 applies:                         # every key optional; a missing key is no constraint
   macos: ">=15 <26"              # macOS product version (sw_vers)
   arch: [arm64]
@@ -148,7 +149,15 @@ verified_on:                     # one entry per non-Windows OS: facts · proven
 Linux keys are `kernel` (range), `distro` (`[ubuntu >=22.04, debian]`; Mint and Pop
 count as Ubuntu, Rocky and Alma as RHEL), `init` (`systemd >=230`), `libc` (`glibc`,
 `musl`) and `lsm` (`apparmor`, `selinux`). `shell`, `session` (`gui`, `wayland`, `x11`,
-`headless`), `arch` and `env` (`wsl`, `container`, `vm`, `ci`, `ssh`) work on any OS.
+`headless`), `arch` and `env` (`wsl`, `container`, `vm`, `ci`, `ssh`, `simulator`, `emulator`,
+`physical`) work on any OS.
+
+`ios` and `android` are the device platforms an agent drives: simulators, emulators and phones,
+and the host tools that exist only to drive them (`simctl`, `devicectl`, `adb`, the Android SDK).
+Such a case names that one platform and says in its body which host it ran on, so a lookup scoped
+to `macos`, `linux` or `windows` never returns it; scope to `ios` or `android` (or use
+`--operation device`) when the code drives a device. Their version keys are `ios` (iOS/iPadOS
+release; `ipados` is an alias) and `android` (Android release, not the API level).
 Ranges are comparators over dotted versions (`>=15 <26`, `<12 || >=13`).
 
 Queries describe the machine in one string:
@@ -164,7 +173,8 @@ and names it, e.g. `[unknown: macos]`, and the answer ends with how many cases t
 left out. Ambiguous input is reported back, never guessed: on Linux a bare `24.04` could
 be a release or a kernel, so write `ubuntu 24.04` or `kernel 6.8` (`kernel=6.8`,
 `distro=ubuntu-24.04` also work). Contradictory input (`--os linux --platform macos`,
-`zsh bash`) is an error.
+`zsh bash`, `ios 26 27`) is an error. `ios`, `ipados` and `android` are OS words: `ios 26.0`
+and `android 14` bind the version, as does a bare version with `--os ios` or `--os android`.
 
 ## Install the agent skill
 
@@ -186,7 +196,7 @@ rerun the install after any corpus change. `--check` is what tells you it is sta
 ## Browse
 
 - **Cases**: [cases/](cases/) — one markdown file per landmine, organized as
-  `cases/<os>/<category>/<id>.md` (`windows`, `macos`, `linux`, or `cross-platform` when
+  `cases/<os>/<category>/<id>.md` (`windows`, `macos`, `linux`, `ios`, `android`, or `cross-platform` when
   a case names several OSes), YAML frontmatter (category, OS and applicability,
   failure mode, context, ontology edges). 13 categories, from `aliases` to
   `services`.

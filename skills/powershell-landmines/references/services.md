@@ -1,4 +1,81 @@
 
+# sys.boot_completed=1 can come before the package manager answers, so the first install or pm query right after boot times out
+
+Applies: android · env emulator
+Seen on: android 14 x64 emulator · desquerteur/cellhasher-scripts#11
+
+## Symptom
+
+A CI job boots an emulator, waits for `getprop sys.boot_completed` to print 1, and its first
+package query or install fails. cellhasher-scripts#11 (API 34 x86_64 emulator, swiftshader):
+
+```
+FAILED: Command '[..., 'shell', 'pm list packages com.termux']' timed out after 30 seconds
+```
+
+## Repro
+
+Reported in cellhasher-scripts#11 (not run here: no Android SDK on this machine). On a slow or
+software-rendered emulator, poll `sys.boot_completed` until 1, then immediately run
+`adb shell pm list packages` with a short timeout. It is a race: fast hosts usually pass.
+
+## Cause
+
+`sys.boot_completed` reports that boot reached its completion point, not that every system
+service is responsive. On a loaded or just-booted device the package manager can still be
+slow to answer the first requests. A boot wait that checks only the property, a common
+pattern (android-emulator-runner's `emulator-manager.ts` polls exactly that property), leaves
+this window open for the steps that follow.
+
+## Workaround
+
+After `sys.boot_completed` is 1, wait for the service you need to answer: poll
+`adb shell pm path android` until it prints a `package:` line (the fix in a9479f1 waits up to
+300 s, 60 s per probe), then install. Give the first package operation a longer timeout or one
+retry on a timeout only, and log which wait expired.
+
+
+---
+
+
+# a second RemoteServiceDiscovery client on the same device evicts macOS remoted's connection, leaving Xcode and devicectl blind
+
+Applies: ios >=26.2 · env physical
+Seen on: ios 27.2 physical · doronz88/pymobiledevice3#1995
+
+## Symptom
+
+A host-side tool that opens its own RemoteServiceDiscovery (RSD) connection to a USB-attached
+iOS device on macOS fails intermittently with `ConnectionResetError` (or
+`ConnectionRefusedError` on iOS 27.2). Afterwards Xcode and `devicectl` may show the device
+with incomplete information until `remoted` restarts (pymobiledevice3#1995).
+
+## Repro
+
+Historical, from pymobiledevice3#1995 (merged 2026-09-30); no physical device was used here.
+On macOS with an iOS 26.2+ device attached, run a client that performs its own RSD handshake
+while Xcode's `remoted` is connected; watch `remoted`'s log for "Device connection
+interrupted" and the client for connection resets roughly every redial.
+
+## Cause
+
+Per the PR's investigation: from iOS 26.2 the device keeps one RSD connection per peer UUID,
+so a client that reuses `remoted`'s UUID evicts `remoted`, which redials and evicts the client.
+On `remoted`'s own tunnel the device keeps a single RSD connection whatever the UUID, so any
+second client evicts `remoted`; after a few rounds `remoted` stops redialing.
+
+## Workaround
+
+Let one process own the device's RSD connection and route every consumer (viewer, test
+runner, control script) through it, instead of starting a second daemon or client per task.
+If you write the client, identify with a stable UUID of your own (the PR uses a
+deterministic host id) and do not reuse `remoted`'s. If `devicectl` shows a half-known
+device after such a run, restart `remoted` rather than retrying the client.
+
+
+---
+
+
 # launchctl bootout can race a subsequent bootstrap
 
 Applies: macos
