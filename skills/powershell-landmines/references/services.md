@@ -1,4 +1,96 @@
 
+# sys.boot_completed=1 can come before the package manager answers, so the first install or pm query right after boot times out
+
+Applies: android · env emulator
+Seen on: android 14 x64 emulator · desquerteur/cellhasher-scripts#11
+
+## Symptom
+
+A CI job boots an emulator, waits for `getprop sys.boot_completed` to print 1, and its first
+package query or install fails. cellhasher-scripts#11 (API 34 x86_64 emulator, swiftshader):
+
+```
+FAILED: Command '[..., 'shell', 'pm list packages com.termux']' timed out after 30 seconds
+```
+
+## Repro
+
+Reported in cellhasher-scripts#11 (not run here: no Android SDK on this machine). On a slow or
+software-rendered emulator, poll `sys.boot_completed` until 1, then immediately run
+`adb shell pm list packages` with a short timeout. It is a race: fast hosts usually pass.
+
+## Cause
+
+`sys.boot_completed` reports that boot reached its completion point, not that every system
+service is responsive. On a loaded or just-booted device the package manager can still be
+slow to answer the first requests. A boot wait that checks only the property, a common
+pattern (android-emulator-runner's `emulator-manager.ts` polls exactly that property), leaves
+this window open for the steps that follow.
+
+## Workaround
+
+After `sys.boot_completed` is 1, wait for the service you need to answer: poll
+`adb shell pm path android` until it prints a `package:` line (the fix in a9479f1 waits up to
+300 s, 60 s per probe), then install. Give the first package operation a longer timeout or one
+retry on a timeout only, and log which wait expired.
+
+
+---
+
+
+# a second RemoteServiceDiscovery connection over macOS remoted's own device tunnel evicts remoted, leaving Xcode and devicectl blind
+
+Applies: ios >=26.2 · env physical
+Seen on: ios 27.2 physical · doronz88/pymobiledevice3#1995
+
+## Symptom
+
+On macOS, a host-side tool that opens its own RemoteServiceDiscovery (RSD) connection to a
+USB-attached iOS device through `remoted`'s tunnel fails intermittently with
+`ConnectionResetError` (`ConnectionRefusedError` on iOS 27.2), and `remoted`'s log shows
+"Device connection interrupted". After a few rounds `remoted` stops redialing and Xcode and
+`devicectl` show the device with incomplete information until `remoted` restarts
+(pymobiledevice3#1995).
+
+## Repro
+
+Historical, from pymobiledevice3#1995 (merged 2026-09-30); no physical device was used here.
+The PR's author tested an iPhone 11 on iOS 27.2 with macOS 27 while `remoted` held a CoreDevice
+tunnel, making a lockdown call every second for 6 s:
+
+| transport / handshake UUID | sessions | remoted interruptions |
+|---|---|---|
+| separate userspace tunnel, host id | 6/6 OK | 0 |
+| separate userspace tunnel, remoted's UUID | 3/3 OK | 0 |
+| remoted's native tunnel, remoted's UUID | resets; remoted stopped redialing | repeated |
+| remoted's native tunnel, host id | 2/3 OK | repeated |
+
+The PR also reproduced the original report: `remote start-tunnel` (as root, which chose the
+native tunnel) followed by `remote rsd-info` failed with `ConnectionResetError` on the first run.
+iOS 26.2 as the first affected version comes from the reporter's matrix; 26.2-27.0 were not
+tested in the PR.
+
+## Cause
+
+Per the PR: from iOS 26.2 the device keeps one RSD connection per peer UUID, so a handshake with
+`remoted`'s UUID evicts `remoted`, which redials and evicts the client. On `remoted`'s own
+(native) tunnel the device keeps a single RSD connection whatever the UUID, so changing the UUID
+does not help there: any second connection on that tunnel evicts `remoted`.
+
+## Workaround
+
+Do not open RSD connections over `remoted`'s native tunnel. Give your tool its own userspace
+tunnel (pymobiledevice3 made that the default on macOS in this PR; the native tunnel remains its
+no-root fallback for iOS 17.0-17.3, which the userspace tunnel cannot serve) and identify with a
+stable UUID of your own. Funnelling your consumers through one process does not avoid the
+conflict if that process still uses the native tunnel: it opens its own RSD connection, and the
+PR's author found no way to use that tunnel without one. If `devicectl` shows a half-known device
+after such a run, restart `remoted` rather than retrying the client.
+
+
+---
+
+
 # launchctl bootout can race a subsequent bootstrap
 
 Applies: macos

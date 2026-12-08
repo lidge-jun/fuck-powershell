@@ -185,10 +185,10 @@ test("advertised text makes the tools mandatory for Windows work", async () => w
   assert.match(byName.fp_search.description, /filesystem and process-lifecycle/);
   const discover = (await s.request("server/discover")).result;
   assert.match(discover.instructions, /^MANDATORY /);
-  assert.equal(discover._meta["io.modelcontextprotocol/serverInfo"].version, "0.3.0");
+  assert.equal(discover._meta["io.modelcontextprotocol/serverInfo"].version, "0.4.0");
   const init = (await s.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } }, { modern: false })).result;
   assert.match(init.instructions, /^MANDATORY /);
-  assert.equal(init.serverInfo.version, "0.3.0");
+  assert.equal(init.serverInfo.version, "0.4.0");
 }));
 
 test("os and platform scope all four tools without adding tools", async () => {
@@ -199,11 +199,11 @@ test("os and platform scope all four tools without adding tools", async () => {
     const list = (await s.request("tools/list")).result.tools;
     assert.deepEqual(list.map((item) => item.name), ["fp_preflight", "fp_search", "fp_errors", "fp_case"]);
     const pf = list.find((item) => item.name === "fp_preflight").inputSchema.properties;
-    for (const op of ["service", "permission", "process"]) assert.ok(pf.operation.enum.includes(op), op);
+    for (const op of ["service", "permission", "process", "device"]) assert.ok(pf.operation.enum.includes(op), op);
     assert.ok(pf.runtime.enum.includes("electron"));
     for (const item of list) {
       assert.match(item.description, /macOS/, item.name + " description names macOS");
-      assert.deepEqual(item.inputSchema.properties.os.enum, ["windows", "macos", "linux"], item.name);
+      assert.deepEqual(item.inputSchema.properties.os.enum, ["windows", "macos", "linux", "ios", "android"], item.name);
       assert.equal(item.inputSchema.properties.platform.type, "string", item.name);
     }
     const unscoped = (await call(s, "fp_search", { query: "spawn" })).result;
@@ -242,5 +242,30 @@ test("os and platform scope all four tools without adding tools", async () => {
     const conflict = (await call(s, "fp_search", { query: "spawn", os: "linux", platform: "macos" })).result;
     assert.equal(conflict.isError, true);
     assert.match(conflict.content[0].text, /conflict/);
+  }, { root });
+});
+
+test("ios and android scopes reach the device cases and desktop scopes leave them out", async () => {
+  const root = tempCorpus();
+  await withServer(async (s) => {
+    const mobile = (c) => c.os.includes("ios") || c.os.includes("android");
+    const android = (await call(s, "fp_preflight", { operation: "device", os: "android" })).result.structuredContent;
+    assert.ok(android.cases.length > 0);
+    assert.ok(android.cases.every((c) => c.os.includes("android")), JSON.stringify(android.cases.map((c) => c.id)));
+    assert.ok(android.cases.some((c) => c.id === "android-adb-more-than-one-device"));
+    const ios = (await call(s, "fp_preflight", { operation: "device", os: "ios", platform: "26.0 simulator" })).result.structuredContent;
+    assert.ok(ios.cases.some((c) => c.id === "ios-simctl-booted-picks-one-of-several"));
+    assert.ok(ios.cases.every((c) => c.os.includes("ios")));
+    for (const os of ["windows", "macos", "linux"]) {
+      const pf = (await call(s, "fp_preflight", { operation: "device", os })).result.structuredContent;
+      assert.ok(!pf.cases.some(mobile), os + " preflight: " + JSON.stringify(pf.cases.map((c) => c.id)));
+      const found = (await call(s, "fp_search", { query: "adb shell simctl", os })).result.structuredContent;
+      assert.ok(!found.cases.some(mobile), os + " search: " + JSON.stringify(found.cases.map((c) => c.id)));
+    }
+    const kase = (await call(s, "fp_case", { id: "ios17-legacy-developer-disk-image-gone", platform: "ios 16.7" })).result;
+    assert.equal(kase.structuredContent.case.applicability.verdict, "mismatch");
+    assert.deepEqual(kase.structuredContent.case.applicability.mismatch, ["ios"]);
+    const conflict = (await call(s, "fp_search", { query: "adb", platform: "ios 26 27" })).result;
+    assert.equal(conflict.isError, true);
   }, { root });
 });

@@ -3,12 +3,15 @@
 // against it. One grammar for lint (case side) and the lookups (query side).
 // Design: devlog/261207_macos_linux/000_design.md.
 
-export const OSES = ["windows", "macos", "linux"];
+// ios and android are target platforms: a case names the platform whose behavior it documents,
+// including host tools that only exist to drive it (simctl, devicectl, adb). Design:
+// devlog/261208_ios_android/000_design.md.
+export const OSES = ["windows", "macos", "linux", "ios", "android"];
 // cases/<folder>/<category>/<id>.md: one OS folder per OS, cross-platform when a case names several.
 export const OS_FOLDERS = [...OSES, "cross-platform"];
 export const DEFAULT_OS = ["windows"];
 
-const RANGE_FACETS = { macos: "macos", windows: "windows", kernel: "linux" };
+const RANGE_FACETS = { macos: "macos", windows: "windows", kernel: "linux", ios: "ios", android: "android" };
 const NAMED_FACETS = {
   distro: ["ubuntu", "debian", "fedora", "rhel", "centos", "rocky", "almalinux", "arch", "alpine", "opensuse", "nixos", "amzn", "mint", "pop", "raspbian"],
   init: ["systemd", "openrc", "runit", "sysvinit", "s6"],
@@ -19,13 +22,15 @@ const EXCLUSIVE_FACETS = {
   shell: ["bash", "zsh", "fish", "sh", "dash", "ksh", "pwsh", "powershell", "cmd"],
   session: ["gui", "wayland", "x11", "headless"],
 };
-const POSITIVE_FACETS = { lsm: ["apparmor", "selinux"], env: ["wsl", "container", "vm", "ci", "ssh"], features: null };
+const POSITIVE_FACETS = { lsm: ["apparmor", "selinux"], env: ["wsl", "container", "vm", "ci", "ssh", "simulator", "emulator", "physical"], features: null };
 export const FACETS = [...Object.keys(RANGE_FACETS), ...Object.keys(NAMED_FACETS), ...Object.keys(EXCLUSIVE_FACETS), ...Object.keys(POSITIVE_FACETS)];
 // Facets that only exist on one OS. distro, init, libc and lsm are Linux-only.
 const FACET_OS = { ...RANGE_FACETS, distro: "linux", init: "linux", libc: "linux", lsm: "linux" };
 const DISTRO_PARENT = { mint: "ubuntu", pop: "ubuntu", ubuntu: "debian", raspbian: "debian", centos: "rhel", rocky: "rhel", almalinux: "rhel" };
-const ALIASES = { aarch64: "arm64", x86_64: "x64", amd64: "x64", xorg: "x11", osx: "macos", mac: "macos", win: "windows", alma: "almalinux" };
-const OS_WORDS = new Set(["macos", "windows", "linux", "darwin"]);
+const ALIASES = { aarch64: "arm64", x86_64: "x64", amd64: "x64", xorg: "x11", osx: "macos", mac: "macos", win: "windows", alma: "almalinux", ipados: "ios" };
+const OS_WORDS = new Set(["macos", "windows", "linux", "darwin", "ios", "android"]);
+// The OS whose own version a bare number after the OS word (or with that os) names.
+const OS_VERSION_FACET = { macos: "macos", windows: "windows", ios: "ios", android: "android" };
 const VERSION = /^v?(\d+(?:\.\d+)*)$/;
 
 export class PlatformConflict extends Error {
@@ -144,7 +149,13 @@ export function checkCaseSchema(fm, refs = []) {
     const facts = entry.slice(0, cut).trim(), provenance = entry.slice(cut + 3).trim();
     const [first, second] = facts.split(/\s+/);
     if (!os.includes(first)) { errs.push("verified_on '" + entry + "' must start with one of the case's os"); continue; }
-    if (second === "not-observed") { covered.set(first, covered.get(first) ?? "not-observed"); continue; }
+    // not-observed carries a free-text reason (a doc, a source file) instead of a checked provenance,
+    // but the reason must be there.
+    if (second === "not-observed") {
+      if (!provenance) errs.push("verified_on '" + entry + "': not-observed needs a reason after ' · '");
+      covered.set(first, covered.get(first) ?? "not-observed");
+      continue;
+    }
     // version-unrecorded is an evidence sentinel (the source saw it but did not record the
     // version), never a query fact: it is removed before the facts are parsed.
     const tokens = facts.split(/\s+/);
@@ -155,7 +166,7 @@ export function checkCaseSchema(fm, refs = []) {
     const junk = [...q.ignored, ...q.features];
     if (junk.length) errs.push("verified_on '" + entry + "': unrecognized fact " + junk.join(", "));
     // A Linux entry's version may be the distro release, the kernel, or a component (systemd 255, glibc 2.39).
-    const hasVersion = first === "macos" ? q.macos : first === "windows" ? q.windows
+    const hasVersion = OS_VERSION_FACET[first] ? q[OS_VERSION_FACET[first]]
       : (q.distro?.version || q.kernel || q.init?.version || q.libc?.version);
     if (unrecorded && hasVersion) errs.push("verified_on '" + entry + "': version-unrecorded with a version");
     else if (!unrecorded && !hasVersion) errs.push("verified_on '" + entry + "' needs a " + first + " version" + (first === "linux" ? " (distro release, kernel=, or an init/libc version), or version-unrecorded" : " or version-unrecorded"));
@@ -191,7 +202,7 @@ function checkProvenance(p, refs) {
 
 // ---- query side -------------------------------------------------------------
 export function parsePlatform(text, os = null) {
-  const q = { os: os || null, macos: null, windows: null, kernel: null, distro: null, init: null, libc: null,
+  const q = { os: os || null, macos: null, windows: null, ios: null, android: null, kernel: null, distro: null, init: null, libc: null,
     arch: null, shell: null, session: null, lsm: [], env: [], features: [], ignored: [] };
   if (os && !OSES.includes(os)) throw new PlatformConflict("unknown os " + os);
   const setOs = (o, why) => {
@@ -236,8 +247,7 @@ export function parsePlatform(text, os = null) {
       const v = versionAt(i + 1);
       if (v) {
         i++;
-        if (t === "macos") setOne("macos", v, t + " " + v);
-        else if (t === "windows") setOne("windows", v, t + " " + v);
+        if (OS_VERSION_FACET[t]) setOne(OS_VERSION_FACET[t], v, t + " " + v); // darwin is not in the map
         else q.ignored.push(tokens[i]); // linux <n> is a distro release or a kernel; darwin <n> is not the macOS version
       }
       continue;
@@ -263,11 +273,12 @@ export function parsePlatform(text, os = null) {
     if (v) { bare.push(tokens[i]); continue; }
     q.features.push(t);
   }
-  // A bare version is the macOS version or Windows build, never a guessed Linux fact.
+  // A bare version is the version of the stated OS (macOS, Windows build, iOS, Android),
+  // never a guessed Linux fact.
   for (const raw of bare) {
     const v = raw.match(VERSION)[1];
-    if (q.os === "macos" && q.macos === null) q.macos = v;
-    else if (q.os === "windows" && q.windows === null) q.windows = v;
+    const key = OS_VERSION_FACET[q.os];
+    if (key) setOne(key, v, raw); // a second, different version is a conflict, never a silent drop
     else q.ignored.push(raw);
   }
   return q;

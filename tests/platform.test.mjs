@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePlatform, satisfies, parseRange, evaluate, normalizeCase, summarizeApplicability, PlatformConflict } from "../scripts/lib/platform.mjs";
+import { parsePlatform, satisfies, parseRange, evaluate, normalizeCase, summarizeApplicability, checkCaseSchema, PlatformConflict } from "../scripts/lib/platform.mjs";
 
 const kase = (os, applies = {}) => normalizeCase({ os, applies });
 const verdict = (c, text, os) => evaluate(c, parsePlatform(text, os));
@@ -99,3 +99,45 @@ test("applicability summary is empty for default Windows cases", () => {
     "macos · linux · distro ubuntu >=22.04, debian · libc musl");
 });
 
+test("ios and android are OS words with their own version facets", () => {
+  const ios = parsePlatform("ios 26.0 arm64 simulator");
+  assert.deepEqual([ios.os, ios.ios, ios.arch, ios.env], ["ios", "26.0", "arm64", ["simulator"]]);
+  assert.equal(parsePlatform("ipados 18").ios, "18");
+  assert.equal(parsePlatform("ipados 18").os, "ios");
+  const android = parsePlatform("android 14 emulator");
+  assert.deepEqual([android.os, android.android, android.env], ["android", "14", ["emulator"]]);
+  assert.equal(parsePlatform("17.4", "ios").ios, "17.4");
+  assert.equal(parsePlatform("14", "android").android, "14");
+  assert.equal(parsePlatform("ios=17.4").os, "ios");
+  assert.equal(parsePlatform("ios 26 26").ios, "26");
+  assert.equal(parsePlatform("darwin 24.1").ios, null);
+  for (const [text, os] of [["ios android"], ["android", "macos"], ["ios", "linux"], ["ios 26 27"], ["ios=26 27"], ["android 13 14"], ["macos 15 16"], ["26 27", "ios"]]) {
+    assert.throws(() => parsePlatform(text, os), PlatformConflict, text + " / " + os);
+  }
+});
+
+test("ios and android cases match only their own platform", () => {
+  const ddi = kase(["ios"], { ios: ">=17", env: ["physical"] });
+  assert.equal(verdict(ddi, "ios 17.4 physical").verdict, "match");
+  assert.deepEqual(verdict(ddi, "ios 16.7").mismatch, ["ios"]);
+  assert.deepEqual(verdict(ddi, "", "ios").unknown, ["ios", "env"]);
+  for (const os of ["windows", "macos", "linux", "android"]) assert.deepEqual(verdict(ddi, "", os).mismatch, ["os"], os);
+  const adb = kase(["android"], { android: "<7" });
+  assert.deepEqual(verdict(adb, "android 14").mismatch, ["android"]);
+  assert.equal(verdict(adb, "android 6.0.1").verdict, "match");
+  assert.equal(summarizeApplicability(ddi), "ios >=17 · env physical");
+  assert.equal(summarizeApplicability(adb), "android <7");
+});
+
+test("ios and android evidence needs a version, and not-observed needs a reason", () => {
+  const schema = (os, entry, repro = "verified") => checkCaseSchema({ os: [os], verified_on: [entry], repro }, ["https://github.com/goat-si/goat/pull/4135"]);
+  assert.deepEqual(schema("ios", "ios 26.0 simulator · first-party probe 2026-12-08"), []);
+  assert.deepEqual(schema("android", "android 14 emulator · goat-si/goat#4135"), []);
+  assert.deepEqual(schema("android", "android version-unrecorded · goat-si/goat#4135"), []);
+  assert.match(schema("ios", "ios simulator · first-party probe 2026-12-08").join(";"), /needs a ios version/);
+  assert.match(schema("android", "android emulator · first-party probe 2026-12-08").join(";"), /needs a android version/);
+  assert.deepEqual(schema("ios", "ios not-observed · documented in the vendor article", "historical"), []);
+  assert.match(schema("ios", "ios not-observed · ", "historical").join(";"), /not-observed needs a reason/);
+  assert.match(schema("ios", "ios not-observed · documented", "verified").join(";"), /not-observed needs repro: historical/);
+  assert.match(checkCaseSchema({ os: ["android"], applies: { macos: ">=15" }, verified_on: ["android 14 · goat-si/goat#4135"] }, ["https://github.com/goat-si/goat/pull/4135"]).join(";"), /applies\.macos needs macos in os/);
+});

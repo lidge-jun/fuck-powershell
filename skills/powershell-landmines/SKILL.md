@@ -52,13 +52,17 @@ bun $FP_HOME/scripts/fp.mjs preflight --runtime node --operation spawn --target 
 bun $FP_HOME/scripts/fp.mjs preflight --runtime powershell --operation encoding
 ```
 
-operations: spawn | env-path | encoding | redirect | exit-code | quoting | install | ci.
-The corpus also holds macOS and Linux cases. Scope any lookup to the machine with
-`--os windows|macos|linux` and `--platform "<facts>"` (e.g. `"15.4 arm64 zsh"`,
+operations: spawn | env-path | encoding | redirect | exit-code | quoting | install | ci |
+service | permission | process | device.
+The corpus also holds macOS, Linux, iOS and Android cases. Scope any lookup to the machine with
+`--os windows|macos|linux|ios|android` and `--platform "<facts>"` (e.g. `"15.4 arm64 zsh"`,
 `"ubuntu 24.04 systemd 255 wayland"`); the MCP tools take the same `os` and
 `platform`. Cases the machine contradicts are left out; a case marked
 `[unknown: <facet>]` depends on a fact you did not state, so check it before relying
-on the case.
+on the case. When the code drives a phone, simulator or emulator (adb, simctl, devicectl,
+uiautomator, the Android SDK), scope to `--os ios` or `--os android` and preflight with
+`--operation device` (`--platform "android 14 emulator"`, `"ios 26.0 simulator"`); desktop scopes
+leave those cases out.
 Read the top cases it returns (`fp case <id>`) and apply their constraints.
 After generating a diff, postflight risky tokens: `fp search "<tokens from diff>"`
 and `fp errors <enoent|einval|eperm|...>` when an error signature appears.

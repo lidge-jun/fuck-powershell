@@ -23,6 +23,18 @@ Win32 ERROR_ACCESS_DENIED (5), HRESULT 0x80070005 or the text 'Access is denied'
 
 [env-domain-principal](/fuck-powershell/cases/env-paths/env-domain-principal/)
 
+## adb-more-than-one-device
+
+adb: more than one device/emulator
+
+[android-adb-more-than-one-device](/fuck-powershell/cases/ci-agents/android-adb-more-than-one-device/) (android)
+
+## adb-server-version-mismatch
+
+adb server version (N) doesn't match this client (M); killing...
+
+[android-adb-server-client-version-mismatch](/fuck-powershell/cases/versions/android-adb-server-client-version-mismatch/) (android)
+
 ## address-in-use
 
 A socket bind fails because the requested address and port conflict with an existing binding.
@@ -125,6 +137,18 @@ A shell cannot locate the requested executable on its command search path.
 
 [macos-system-bash-and-gnu-timeout](/fuck-powershell/cases/versions/macos-system-bash-and-gnu-timeout/) (macos) · [msys-rewrites-slash-args](/fuck-powershell/cases/args-quoting/msys-rewrites-slash-args/) · [actions-default-shell](/fuck-powershell/cases/ci-agents/actions-default-shell/) · [cmd-posix-env-prefix](/fuck-powershell/cases/ci-agents/cmd-posix-env-prefix/) · [npm-script-runs-under-cmd](/fuck-powershell/cases/ci-agents/npm-script-runs-under-cmd/) · [bomless-bat-oem-codepage](/fuck-powershell/cases/encoding/bomless-bat-oem-codepage/) · [cmd-lf-drops-first-byte](/fuck-powershell/cases/encoding/cmd-lf-drops-first-byte/) · [path-unmatched-quote-swallows](/fuck-powershell/cases/env-paths/path-unmatched-quote-swallows/) · [session-path-stale](/fuck-powershell/cases/env-paths/session-path-stale/) · [cmd-command-not-found-exit-9009](/fuck-powershell/cases/exit-codes/cmd-command-not-found-exit-9009/)
 
+## developer-mode-disabled
+
+The device refuses to run or install development-signed software because Developer Mode is off.
+
+[ios-developer-mode-required-for-dev-builds](/fuck-powershell/cases/permissions/ios-developer-mode-required-for-dev-builds/) (ios)
+
+## developer-service-unavailable
+
+A developer service such as screenshotr cannot start (Invalid service) because no developer disk image is mounted.
+
+[ios17-legacy-developer-disk-image-gone](/fuck-powershell/cases/versions/ios17-legacy-developer-disk-image-gone/) (ios)
+
 ## dll-init-failed
 
 Windows process initialization failed with status 0xC0000142.
@@ -142,6 +166,12 @@ A bind is refused because the endpoint is occupied, and on Windows the occupant 
 Node reports EBUSY when Windows refuses a rename or delete because another handle holds the file without FILE_SHARE_DELETE; the error names neither the holder nor the reason.
 
 [async-child-holds-dir-after-stop](/fuck-powershell/cases/env-paths/async-child-holds-dir-after-stop/) · [atomic-rename-loses-to-scanner](/fuck-powershell/cases/env-paths/atomic-rename-loses-to-scanner/) · [cwd-locked-cannot-unlink](/fuck-powershell/cases/env-paths/cwd-locked-cannot-unlink/) · [unlink-while-open-ebusy](/fuck-powershell/cases/env-paths/unlink-while-open-ebusy/)
+
+## econnreset
+
+Connection reset by peer (ECONNRESET, ConnectionResetError).
+
+[ios-rsd-one-connection-per-peer-evicts-remoted](/fuck-powershell/cases/services/ios-rsd-one-connection-per-peer-evicts-remoted/) (ios)
 
 ## eftype
 
@@ -201,7 +231,7 @@ Win32 reports a path over the API ceiling as ERROR_FILENAME_EXCED_RANGE or ERROR
 
 File or command not found — on Windows often a PATHEXT/extension resolution miss, not a missing file.
 
-[spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux) · [debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [linux-proc-self-exe-survives-unlink](/fuck-powershell/cases/processes/linux-proc-self-exe-survives-unlink/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
+[android-adb-shell-args-reparsed-by-device-shell](/fuck-powershell/cases/args-quoting/android-adb-shell-args-reparsed-by-device-shell/) (android) · [spawn-inaccessible-cwd](/fuck-powershell/cases/processes/spawn-inaccessible-cwd/) (macos, linux) · [debian-gdbus-separate-from-atspi](/fuck-powershell/cases/env-paths/debian-gdbus-separate-from-atspi/) (linux) · [xdg-open-missing-headless](/fuck-powershell/cases/env-paths/xdg-open-missing-headless/) (linux) · [linux-proc-self-exe-survives-unlink](/fuck-powershell/cases/processes/linux-proc-self-exe-survives-unlink/) (linux) · [systemd-user-unit-directory-manager-environment](/fuck-powershell/cases/services/systemd-user-unit-directory-manager-environment/) (linux) · [macos-no-bin-true](/fuck-powershell/cases/env-paths/macos-no-bin-true/) (macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [npm-global-install-is-only-shims](/fuck-powershell/cases/aliases/npm-global-install-is-only-shims/) · [spawn-npm-enoent-einval](/fuck-powershell/cases/aliases/spawn-npm-enoent-einval/) · [appcontainer-derived-sid-unregistered](/fuck-powershell/cases/ci-agents/appcontainer-derived-sid-unregistered/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [bun-windows-numeric-exclusive-open-enoent](/fuck-powershell/cases/env-paths/bun-windows-numeric-exclusive-open-enoent/) · [cmd-unc-cwd-not-supported](/fuck-powershell/cases/env-paths/cmd-unc-cwd-not-supported/) · [file-url-encodes-backslash](/fuck-powershell/cases/env-paths/file-url-encodes-backslash/) · [file-url-pathname-drive-slash](/fuck-powershell/cases/env-paths/file-url-pathname-drive-slash/) · [msys-path-to-native-process](/fuck-powershell/cases/env-paths/msys-path-to-native-process/) · [native-realpath-removable-drive-enoent](/fuck-powershell/cases/env-paths/native-realpath-removable-drive-enoent/) · [pathext-bare-name-enoent](/fuck-powershell/cases/env-paths/pathext-bare-name-enoent/) · [test-path-trailing-whitespace](/fuck-powershell/cases/env-paths/test-path-trailing-whitespace/) · [dev-null-redirect](/fuck-powershell/cases/streams/dev-null-redirect/)
 
 ## envvar-not-found
 
@@ -275,6 +305,12 @@ macOS shows "<app> would like to receive keystrokes from any application" (Input
 
 [listen-only-event-tap-prompts-input-monitoring](/fuck-powershell/cases/permissions/listen-only-event-tap-prompts-input-monitoring/) (macos)
 
+## install-failed-test-only
+
+Failure [INSTALL_FAILED_TEST_ONLY: Failed to install test-only apk. Did you forget to add -t?]
+
+[android-install-failed-test-only](/fuck-powershell/cases/permissions/android-install-failed-test-only/) (android)
+
 ## invalid-batch-substitution
 
 cmd.exe rejects a %~ batch-parameter substitution it cannot resolve, reports the usage as invalid and points the reader at CALL /? or FOR /?, then aborts the script with exit 255.
@@ -285,7 +321,7 @@ cmd.exe rejects a %~ batch-parameter substitution it cannot resolve, reports the
 
 Downstream JSON parse failure after the shell shredded quoted arguments.
 
-[windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/) (windows, macos) · [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/)
+[windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf8-bom-json-parse/) (windows, macos) · [ios-simctl-errors-print-usage-on-stdout](/fuck-powershell/cases/exit-codes/ios-simctl-errors-print-usage-on-stdout/) (ios) · [backslash-quote-ends-span](/fuck-powershell/cases/args-quoting/backslash-quote-ends-span/)
 
 ## invalid-url-scheme
 
@@ -489,7 +525,7 @@ pnpm reports that a dependency patch is invalid or cannot be applied.
 
 A caller reports that a subprocess or CLI operation exceeded its deadline.
 
-[bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux) · [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos) · [electron-execpath-child-launches-gui-app](/fuck-powershell/cases/processes/electron-execpath-child-launches-gui-app/) (macos) · [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
+[android-boot-completed-before-package-manager](/fuck-powershell/cases/services/android-boot-completed-before-package-manager/) (android) · [bun-spawnsync-timeout-hang](/fuck-powershell/cases/processes/bun-spawnsync-timeout-hang/) (macos, linux) · [macos-lsof-removable-volume-stall](/fuck-powershell/cases/env-paths/macos-lsof-removable-volume-stall/) (macos) · [electron-execpath-child-launches-gui-app](/fuck-powershell/cases/processes/electron-execpath-child-launches-gui-app/) (macos) · [orphan-child-inherited-pipe-holds-eof](/fuck-powershell/cases/streams/orphan-child-inherited-pipe-holds-eof/) (macos) · [powershell-cold-module-autoload-timeout](/fuck-powershell/cases/ci-agents/powershell-cold-module-autoload-timeout/) · [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
 
 ## propertynotfound
 
@@ -514,6 +550,12 @@ The Microsoft Store alias exits 9009 printing 'Python was not found; run without
 An operation is refused because a file or process scan is classified as incomplete.
 
 [linux-lsof-fuse-portal-warning](/fuck-powershell/cases/exit-codes/linux-lsof-fuse-portal-warning/) (linux)
+
+## sdk-location-conflict
+
+Several environment variables and/or system properties contain different paths to the SDK.
+
+[android-sdk-root-and-home-disagree](/fuck-powershell/cases/env-paths/android-sdk-root-and-home-disagree/) (android)
 
 ## seatbelt-object-too-large
 
@@ -635,6 +677,12 @@ The user's interactive session terminates because script text ran in-session (ie
 
 [aside-sync-resources-outlive-isolate-file](/fuck-powershell/cases/ci-agents/aside-sync-resources-outlive-isolate-file/) · [bun-windows-unref-drain-timer](/fuck-powershell/cases/ci-agents/bun-windows-unref-drain-timer/) · [test-budget-sized-from-local-timing](/fuck-powershell/cases/ci-agents/test-budget-sized-from-local-timing/) · [windows-af-unix-missed-close](/fuck-powershell/cases/streams/windows-af-unix-missed-close/)
 
+## uiautomation-already-registered
+
+IllegalStateException: UiAutomationService ... already registered!
+
+[android-single-uiautomation-connection](/fuck-powershell/cases/processes/android-single-uiautomation-connection/) (android)
+
 ## unexpected-at-this-time
 
 cmd.exe reports a token it cannot place as '<token> was unexpected at this time', naming the token rather than whatever displaced the line that produced it.
@@ -706,4 +754,10 @@ A file or directory operation fails because a path component contains a characte
 A Windows Script Host script cannot execute because its required scripting engine is unavailable; the exact error depends on the host configuration.
 
 [optional-vbscript-wsh-launcher](/fuck-powershell/cases/versions/optional-vbscript-wsh-launcher/)
+
+## xcrun-unable-to-find-utility
+
+xcrun: error: unable to find utility "<tool>", not a developer tool or in PATH (exit 72).
+
+[ios-simctl-needs-xcode-developer-dir](/fuck-powershell/cases/env-paths/ios-simctl-needs-xcode-developer-dir/) (ios)
 

@@ -23,7 +23,7 @@ export default defineConfig({
     starlight({
       title: "fuck-powershell",
       description:
-        "Reproducible Windows, macOS and Linux landmines for developers and coding agents: symptom, cause, fix and public evidence for each.",
+        "Reproducible Windows, macOS, Linux, iOS and Android landmines for developers and coding agents: symptom, cause, fix and public evidence for each.",
       customCss: ["./src/styles/theme.css"],
       // Plain code frames: the terminal frame's window dots are decoration.
       expressiveCode: { defaultProps: { frame: "code" } },
@@ -49,6 +49,8 @@ export default defineConfig({
           { label: "Windows", link: "/os/windows/" },
           { label: "macOS", link: "/os/macos/" },
           { label: "Linux", link: "/os/linux/" },
+          { label: "iOS", link: "/os/ios/" },
+          { label: "Android", link: "/os/android/" },
         ]},
         { label: "By category", items: categories.map((c) => ({ label: categoryLabel(c), link: "/cases/" + c + "/" })) },
         { label: "Reference", items: [

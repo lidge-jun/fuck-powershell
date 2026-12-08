@@ -12,7 +12,7 @@ const repro = fp.repro === "verified" ? "Reproduced" : fp.repro === "historical"
 const source = fp.source === "first-party" ? "first-party" : fp.source === "third-party" ? "third-party" : fp.source;
 const repo = "https://github.com/lidge-jun/fuck-powershell/blob/main/";
 // verified_on entries read "<os> <facts> · <provenance>" (scripts/lib/platform.mjs).
-const OSN: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+const OSN: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux", ios: "iOS", android: "Android" };
 const seen = fp.verifiedOn.map((v) => {
   const cut = v.indexOf(" · ");
   const facts = (cut < 0 ? v : v.slice(0, cut)).trim().split(/\s+/);

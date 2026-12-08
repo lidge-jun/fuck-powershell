@@ -166,3 +166,23 @@ test("a verified Windows case may carry a documented, not-observed macOS or Linu
   assert.equal(run(historical, "lint-cases.mjs").status, 0);
 });
 
+test("lint places iOS and Android cases in their own folders and accepts Android vendor docs", t => {
+  const IOS_OK = 'os: [ios]\napplies:\n  ios: ">=17"\n  env: [physical]\nverified_on:\n  - "ios 17 physical · goat-si/goat#4135"\n';
+  const ANDROID_DOC = 'os: [android]\nverified_on:\n  - "android not-observed · documented in the adb guide"\nrepro: historical\nrefs:\n  - https://developer.android.com/tools/adb\n';
+  const third = (text) => text.replace("source: first-party", "source: third-party");
+  const ok = corpus(t, {
+    "cases/ios/versions/good-ios.md": caseText("good-ios", "versions", IOS_OK),
+    "cases/android/ci-agents/good-android.md": third(caseText("good-android", "ci-agents", ANDROID_DOC)),
+    "cases/android/ci-agents/aosp-android.md": third(caseText("aosp-android", "ci-agents", ANDROID_DOC.replace("https://developer.android.com/tools/adb", "https://android.googlesource.com/platform/system/core/+/android-cts-7.0_r18/adb/commandline.cpp"))),
+  });
+  const r = run(ok, "lint-cases.mjs");
+  assert.equal(r.status, 0, r.stderr);
+  const bad = corpus(t, {
+    "cases/macos/versions/misplaced-ios.md": caseText("misplaced-ios", "versions", IOS_OK),
+    "cases/android/ci-agents/blog-only.md": third(caseText("blog-only", "ci-agents", ANDROID_DOC.replace("https://developer.android.com/tools/adb", "https://example.com/adb-tips"))),
+  });
+  const b = run(bad, "lint-cases.mjs");
+  assert.equal(b.status, 1);
+  assert.match(b.stderr, /misplaced-ios\.md: OS folder 'macos' does not match os \[ios\] \(expected cases\/ios\/\)/);
+  assert.match(b.stderr, /blog-only\.md: third-party case requires/);
+});

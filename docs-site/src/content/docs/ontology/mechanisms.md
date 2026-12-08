@@ -21,6 +21,36 @@ Windows permissions are changed by a sequence of separate mutations with no atom
 
 Cases: [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/)
 
+## adb client and server must share a version
+
+An adb client that finds a per-host adb server of a different version kills it and starts its own, dropping the connections other tools held through it.
+
+Cases: [android-adb-server-client-version-mismatch](/fuck-powershell/cases/versions/android-adb-server-client-version-mismatch/) (android)
+
+## adb shell exit status needs the shell protocol
+
+adb shell returns the remote exit code only when the client and the device's adbd both use the shell protocol (Android 7.0+); otherwise, or with -x, it returns 0 after a successful connection.
+
+Cases: [android-adb-shell-exit-status-zero-without-shell-protocol](/fuck-powershell/cases/exit-codes/android-adb-shell-exit-status-zero-without-shell-protocol/) (android)
+
+## adb shell translates line endings
+
+adb shell is a terminal path that can translate LF to CRLF, corrupting binary data; adb exec-out carries raw bytes.
+
+Cases: [android-adb-shell-binary-output-crlf](/fuck-powershell/cases/streams/android-adb-shell-binary-output-crlf/) (android)
+
+## adb shell re-parses arguments on the device
+
+adb shell joins its arguments with spaces into one command line that the device's /system/bin/sh parses again, so host quoting or an argv array does not protect spaces or shell syntax.
+
+Cases: [android-adb-shell-args-reparsed-by-device-shell](/fuck-powershell/cases/args-quoting/android-adb-shell-args-reparsed-by-device-shell/) (android) · [android-input-text-percent-s-becomes-space](/fuck-powershell/cases/args-quoting/android-input-text-percent-s-becomes-space/) (android)
+
+## adb needs exactly one target device
+
+With several devices or emulators attached and no -s, -d, -e, -t or ANDROID_SERIAL, adb refuses a device command instead of choosing one.
+
+Cases: [android-adb-more-than-one-device](/fuck-powershell/cases/ci-agents/android-adb-more-than-one-device/) (android)
+
 ## alias shadowing
 
 Built-in aliases (curl, wget) and PATH shims shadow the binaries users intend to run.
@@ -38,6 +68,18 @@ Cases: [altgr-reports-as-ctrl-alt](/fuck-powershell/cases/parsing/altgr-reports-
 On Windows a watched parent can report a change to a child directory when entries inside that child are added or removed. Treating the notification as ancestor replacement can trigger a reconciliation that changes the child list again.
 
 Cases: [ancestor-watch-child-churn](/fuck-powershell/cases/env-paths/ancestor-watch-child-churn/)
+
+## SDK location variables must agree
+
+ANDROID_SDK_ROOT is deprecated; when it is set, Android Studio and the Android Gradle plugin check that it matches ANDROID_HOME and fail on a mismatch.
+
+Cases: [android-sdk-root-and-home-disagree](/fuck-powershell/cases/env-paths/android-sdk-root-and-home-disagree/) (android)
+
+## testOnly apps need an installer that allows test packages
+
+An APK with android:testOnly=true installs only through adb when the install allows test packages (adb install -t).
+
+Cases: [android-install-failed-test-only](/fuck-powershell/cases/permissions/android-install-failed-test-only/) (android)
 
 ## APFS rejects invalid UTF-8 names
 
@@ -110,6 +152,12 @@ Cases: [prepended-text-displaces-utf8-bom](/fuck-powershell/cases/encoding/prepe
 Windows PowerShell 5.1 decides a script file's encoding by BOM presence; no BOM means the legacy ANSI code page.
 
 Cases: [bom-less-ps1-cp949](/fuck-powershell/cases/encoding/bom-less-ps1-cp949/) · [cmd-bom-displaces-label](/fuck-powershell/cases/encoding/cmd-bom-displaces-label/)
+
+## boot_completed precedes service readiness
+
+sys.boot_completed=1 marks the end of boot, not that system services such as the package manager already answer promptly.
+
+Cases: [android-boot-completed-before-package-manager](/fuck-powershell/cases/services/android-boot-completed-before-package-manager/) (android)
 
 ## Bun asynchronous pull cancellation crash
 
@@ -350,6 +398,12 @@ Cases: [detached-child-console-windows](/fuck-powershell/cases/ci-agents/detache
 A filesystem device number used for current stat identity can change across reboots even when the file and inode remain unchanged.
 
 Cases: [apfs-device-number-changes-after-reboot](/fuck-powershell/cases/env-paths/apfs-device-number-changes-after-reboot/) (macos)
+
+## devicectl human output is unversioned
+
+devicectl's help says the JSON written by --json-output is versioned and stable across releases, while standard output is for people and may change in any release.
+
+Cases: [ios-devicectl-human-output-unstable](/fuck-powershell/cases/parsing/ios-devicectl-human-output-unstable/) (ios)
 
 ## display discovery cross session
 
@@ -663,11 +717,29 @@ A filesystem may assign the inode number of an unlinked file to a newly created 
 
 Cases: [ext4-inode-reuse](/fuck-powershell/cases/env-paths/ext4-inode-reuse/) (linux)
 
+## input text replaces %s with a space
+
+Android's input text command replaces every %s in its argument with a space and has no escape for a literal %s.
+
+Cases: [android-input-text-percent-s-becomes-space](/fuck-powershell/cases/args-quoting/android-input-text-percent-s-becomes-space/) (android)
+
 ## interactive shell startup output
 
 Interactive shell startup files can write to stdout before the requested command, contaminating a caller’s captured output.
 
 Cases: [ubuntu-interactive-bash-rc-stdout](/fuck-powershell/cases/versions/ubuntu-interactive-bash-rc-stdout/) (linux)
+
+## Developer Mode gates development-signed software
+
+iOS, iPadOS, watchOS and visionOS run development-signed apps only with Developer Mode on; enabling it is a paired, on-device step with a restart and passcode confirmation.
+
+Cases: [ios-developer-mode-required-for-dev-builds](/fuck-powershell/cases/permissions/ios-developer-mode-required-for-dev-builds/) (ios)
+
+## iOS 17 personalized developer disk image
+
+From iOS 17 developer services come from one personalized image signed per device through TSS, not a per-version image with a static signature; tools mount it over CoreDevice or, in some tools, install it as a Cryptex over RSD.
+
+Cases: [ios17-legacy-developer-disk-image-gone](/fuck-powershell/cases/versions/ios17-legacy-developer-disk-image-gone/) (ios)
 
 ## json depth default
 
@@ -1239,6 +1311,12 @@ After a process exits, the operating system may assign its PID to another proces
 
 Cases: [pid-reuse-stale-process-identity](/fuck-powershell/cases/processes/pid-reuse-stale-process-identity/) (linux) · [windows-fast-pid-reuse](/fuck-powershell/cases/ci-agents/windows-fast-pid-reuse/)
 
+## device keeps one RSD connection per peer
+
+From iOS 26.2 a device keeps one RemoteServiceDiscovery connection per peer UUID, and on remoted's own tunnel a single one, so a second client evicts macOS remoted's connection.
+
+Cases: [ios-rsd-one-connection-per-peer-evicts-remoted](/fuck-powershell/cases/services/ios-rsd-one-connection-per-peer-evicts-remoted/) (ios)
+
 ## Run registry command line length limit
 
 Windows Run and RunOnce registry entries limit the startup command line to 260 characters, independently of the length limits for individual filesystem paths or CreateProcess command lines.
@@ -1334,6 +1412,24 @@ Cases: [kill-zero-eperm-not-dead](/fuck-powershell/cases/processes/kill-zero-epe
 A process may catch or ignore SIGTERM, so delivery does not guarantee its exit.
 
 Cases: [sigterm-ignored-needs-kill-escalation](/fuck-powershell/cases/processes/sigterm-ignored-needs-kill-escalation/) (linux)
+
+## simctl booted alias picks any booted device
+
+simctl resolves the special device name booted to one of the currently booted simulators; with several booted, which one is unspecified.
+
+Cases: [ios-simctl-booted-picks-one-of-several](/fuck-powershell/cases/ci-agents/ios-simctl-booted-picks-one-of-several/) (ios)
+
+## simctl prints usage to stdout and uses per-subcommand exit codes
+
+On an unrecognised subcommand simctl writes its usage to stdout and exits 1; other failures use subcommand-specific codes such as 148, which are not a documented interface.
+
+Cases: [ios-simctl-errors-print-usage-on-stdout](/fuck-powershell/cases/exit-codes/ios-simctl-errors-print-usage-on-stdout/) (ios)
+
+## one UiAutomation connection per device
+
+Android's accessibility manager registers a single UI test automation service; a second registration throws IllegalStateException already registered.
+
+Cases: [android-single-uiautomation-connection](/fuck-powershell/cases/processes/android-single-uiautomation-connection/) (android)
 
 ## spawn inaccessible cwd
 
@@ -1742,6 +1838,12 @@ Cases: [wslenv-cross-boundary-env](/fuck-powershell/cases/env-paths/wslenv-cross
 An X Composite backing pixmap can contain pixels copied from a parent drawable in regions the redirected window has not painted.
 
 Cases: [x11-composite-unpainted-pixmap-foreign-pixels](/fuck-powershell/cases/permissions/x11-composite-unpainted-pixmap-foreign-pixels/) (linux)
+
+## xcrun searches only the active developer directory
+
+xcrun finds tools in DEVELOPER_DIR or the xcode-select choice; the Command Line Tools package has no simctl or devicectl, which ship only inside Xcode.
+
+Cases: [ios-simctl-needs-xcode-developer-dir](/fuck-powershell/cases/env-paths/ios-simctl-needs-xcode-developer-dir/) (ios)
 
 ## XDG config override
 

@@ -84,6 +84,47 @@ repro is a hypothesis to verify on the intended Windows filesystem and runtime.
 ---
 
 
+# the Android Gradle plugin refuses to build when ANDROID_HOME and the deprecated ANDROID_SDK_ROOT point at different SDKs
+
+Applies: android · env ci
+Seen on: android version-unrecorded ci · gluonhq/substrate#1237
+
+## Symptom
+
+A build that sets `ANDROID_HOME` to its own SDK fails on a hosted runner:
+
+```
+> Several environment variables and/or system properties contain different paths to the SDK.
+  Please correct and use only one way to inject the SDK location.
+  ANDROID_HOME: /home/runner/.gluon/substrate/Android
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  It is recommended to use ANDROID_HOME as other methods are deprecated
+```
+
+(gluonhq/substrate#1237, GitHub Actions ubuntu-22.04.)
+
+## Repro
+
+Reported in substrate#1237 (not run here: no Android SDK on this machine). Set `ANDROID_HOME`
+and `ANDROID_SDK_ROOT` to two different directories and run any Gradle task that resolves the
+SDK.
+
+## Cause
+
+Android's environment-variable reference: `ANDROID_SDK_ROOT` "is deprecated. If you continue to
+use it, Android Studio and the Android Gradle plugin will check that the old and new variables
+are consistent." The hosted runner in substrate#1237 presets `ANDROID_SDK_ROOT` to its bundled
+SDK, so a job that points only `ANDROID_HOME` elsewhere creates the mismatch.
+
+## Workaround
+
+Set `ANDROID_HOME` and either unset `ANDROID_SDK_ROOT` or set it to the same path in the same
+step. Avoid a third source (`sdk.dir` in `local.properties`) that disagrees with them.
+
+
+---
+
+
 # A persisted APFS device number can change after reboot
 
 Applies: macos
@@ -2333,6 +2374,54 @@ protected DACL, one entry for the token's SID) in a single `SetSecurityInfo` cal
 reads it back. An atomic descriptor write is the other way out besides
 grant-before-restrict when you can call the Win32 API directly. NOT RUN: the PR's PC1
 check is still listed as pending in its public record.
+
+
+---
+
+
+# xcrun cannot find simctl (exit 72) when the developer directory is the Command Line Tools instead of Xcode
+
+Applies: ios · env simulator
+Seen on: ios version-unrecorded · first-party probe 2026-12-08; ios version-unrecorded · flutter/flutter#94722
+
+## Symptom
+
+`xcrun simctl ...` fails with:
+
+```
+xcrun: error: unable to find utility "simctl", not a developer tool or in PATH
+```
+
+and exit status 72, on a Mac where Xcode is installed and the simulators work from Xcode.
+Tools that wrap simctl report their own error instead (flutter#94722 shows
+`Error executing simctl: 72`), which points away from the cause.
+
+## Repro
+
+OBSERVED on macOS 27.0 with Xcode 27.0 and the Command Line Tools both installed
+(2026-12-08). The iOS version does not matter: no device is involved.
+
+```
+xcrun simctl list >/dev/null; echo $?                                                  # 0
+DEVELOPER_DIR=/Library/Developer/CommandLineTools xcrun simctl list >/dev/null; echo $?  # 72
+```
+
+The same happens without the variable when `xcode-select -p` prints
+`/Library/Developer/CommandLineTools`, for example after installing the Command Line
+Tools on their own or after `xcode-select --install` on a fresh machine.
+
+## Cause
+
+`xcrun` looks tools up in the active developer directory: `DEVELOPER_DIR` if set, else the
+`xcode-select` choice. The Command Line Tools package contains compilers and SDKs but no
+`simctl`, `devicectl` or simulator runtimes; those ship only inside Xcode.app.
+
+## Workaround
+
+Point the developer directory at Xcode for the commands that need it: `sudo xcode-select -s
+/Applications/Xcode.app/Contents/Developer`, or set `DEVELOPER_DIR` per command so a CI job
+does not change the machine-wide choice. Check `xcode-select -p` (and `DEVELOPER_DIR`) first
+when simctl or devicectl is "not a developer tool".
 
 
 ---

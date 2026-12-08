@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // fp — failure-intelligence lookup over the Landmine Ontology.
 // Usage:
-//   bun scripts/fp.mjs search <text...> [--os windows|macos|linux] [--platform "<facts>"]
+//   bun scripts/fp.mjs search <text...> [--os windows|macos|linux|ios|android] [--platform "<facts>"]
 //   bun scripts/fp.mjs preflight --runtime node --operation spawn [--target npm] [--shell 5.1|7] [--os ...] [--platform ...] [--json]
 //   bun scripts/fp.mjs case <id> [--os ...] [--platform ...]
 //   bun scripts/fp.mjs errors <signature> [--os ...] [--platform ...]

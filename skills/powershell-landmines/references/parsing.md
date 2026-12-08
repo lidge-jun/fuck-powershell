@@ -670,6 +670,49 @@ Parse the GVariant representation with its type information, or allow the option
 ---
 
 
+# devicectl documents its standard output as human-only; scripts must read the versioned --json-output file
+
+Applies: ios
+Seen on: ios version-unrecorded · first-party probe 2026-12-08
+
+## Symptom
+
+A script scrapes the table printed by `xcrun devicectl list devices` (names, states,
+identifiers) and works until an Xcode update changes a column, a header or the wording;
+then it silently finds no device or the wrong field.
+
+## Repro
+
+OBSERVED on macOS 27.0 with Xcode 27.0 (2026-12-08). The tool states the contract itself:
+
+```
+$ xcrun devicectl help
+... tools is supported via JSON output captured to a file, which is versioned and
+will remain stable across releases. Standard output is meant for human
+consumption and is not guaranteed to be stable across releases.
+```
+
+The same help documents `-j, --json-output <path>`, `-` for stdout (human output then
+moves to stderr), and that a few commands that write binary or remote stdout reject the
+stdout forms. This case records the documented contract; a column change between two
+Xcode releases was not captured here.
+
+## Cause
+
+Only the JSON document is a versioned interface. The human table is free to change in any
+Xcode release.
+
+## Workaround
+
+Always pass `--json-output <file>` (or `-` where the command allows it) and read fields from
+the JSON; keep stdout for logs. Pass `--omit-deprecated-fields-in-json` in tests to find
+fields you still depend on that are scheduled to go. Flutter's tool drives devicectl this
+way (core_devices.dart).
+
+
+---
+
+
 # parsing schtasks or sc output works until the machine is not English, because Windows tools translate their column headings and status words
 
 ## Symptom

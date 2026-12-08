@@ -1,4 +1,42 @@
 
+# adb shell returns 0 even when the remote command fails on pre-7 devices, with an old adb, or with -x
+
+Applies: android
+Seen on: android not-observed · AOSP adb/commandline.cpp at android-cts-7.0_r18
+
+## Symptom
+
+`adb shell false; echo $?` prints 0. A CI step that runs `adb shell some-check` and trusts the
+exit status passes while the check failed on the device.
+
+## Repro
+
+From AOSP source (not run here: no Android SDK or device on this machine). Any of the three
+conditions in Cause is enough:
+
+```
+adb shell false; echo $?      # 0 against Android 6 or older, or from an adb client without the shell protocol
+adb shell -x false; echo $?   # 0 on any device: -x turns the shell protocol off
+```
+
+## Cause
+
+`RemoteShell()` in adb's commandline.cpp: "On success returns the remote exit code if
+|use_shell_protocol| is true, 0 otherwise." The shell protocol (separate stdout/stderr and the
+remote exit code) is used only when both the adb client and the device's adbd support it,
+which on the device side means Android 7.0 or later; `-x` turns it off on purpose ("disable
+remote exit codes and stdout/stderr separation").
+
+## Workaround
+
+Do not trust `adb shell`'s status when the device or the adb binary might be old. Print the
+remote status yourself and parse it: `adb shell 'cmd; echo "__rc=$?"'`, then read the last
+line. Keep platform-tools current and do not pass `-x` where you need the status.
+
+
+---
+
+
 # Bun on Windows can report a truncated sc.exe exit status
 
 ## Symptom
@@ -295,6 +333,50 @@ line-count behaviour is not recorded anywhere in the archive either.
 ## Environment
 
 `$PSVersionTable`: `5.1.26100.7705`, Edition `Desktop`, Windows 11, Node 22.14.
+
+
+---
+
+
+# simctl writes its usage text to stdout on a bad subcommand, and its exit codes are not a stable vocabulary
+
+Applies: ios · env simulator
+Seen on: ios 26.0 simulator · first-party probe 2026-12-08
+
+## Symptom
+
+A wrapper runs `xcrun simctl <something> ... -j` (or any subcommand whose stdout it parses)
+and gets a JSON parse error or a "device list" made of help lines. The real problem was a
+misspelled or unsupported subcommand, which simctl reported on stdout.
+
+## Repro
+
+OBSERVED on Xcode 27.0 with the iOS 26.0 simulator runtime (2026-12-08):
+
+```
+xcrun simctl nosuchcmd >out.txt 2>err.txt; echo $?   # 1
+wc -c out.txt err.txt                                # 2969 bytes of usage on stdout, 35 on stderr
+xcrun simctl getenv booted HOME; echo $?             # "No devices are booted."  148
+xcrun simctl launch 00000000-0000-0000-0000-000000000000 com.apple.Preferences; echo $?
+                                                     # "Invalid device: ..."     148
+```
+
+rover#214 measured the same spread on macOS 26.6.2 / Xcode 26.4.1: 148 for an invalid
+device, 1 with usage on stdout for an unrecognised subcommand, 3 for a terminate that found
+nothing.
+
+## Cause
+
+simctl prints its full usage to stdout when it cannot resolve the subcommand, and returns
+numeric codes that differ per subcommand and failure; they are not documented as an
+interface. A caller that decides success by "stdout parsed" or by one specific code misreads
+the failure.
+
+## Workaround
+
+Check the exit status before reading stdout, treat any non-zero status as a failure, and
+keep both streams for the error message. Do not branch on particular simctl exit numbers.
+Prefer `-j`/`--json` output where a subcommand offers it, and parse it only after a zero exit.
 
 
 ---
