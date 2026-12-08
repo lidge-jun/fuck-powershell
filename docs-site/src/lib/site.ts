@@ -17,8 +17,8 @@ export type Fp = {
 };
 export type Case = Fp & { title: string; url: string };
 
-export const OS_ORDER = ["windows", "macos", "linux"];
-export const OS_LABEL: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+export const OS_ORDER = ["windows", "macos", "linux", "ios", "android"];
+export const OS_LABEL: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux", ios: "iOS", android: "Android" };
 export const osLabel = (os: string) => OS_LABEL[os] ?? os;
 
 export const FAILURE_LABEL: Record<string, string> = {
@@ -44,7 +44,7 @@ export function powershellNote(versions: string | null) {
 }
 
 // One line per OS: the OS and its version range when the case names one.
-const RANGE_KEY: Record<string, string> = { macos: "macos", windows: "windows", linux: "kernel" };
+const RANGE_KEY: Record<string, string> = { macos: "macos", windows: "windows", linux: "kernel", ios: "ios", android: "android" };
 export function appliesRows(fp: Fp) {
   return OS_ORDER.filter((o) => fp.os.includes(o)).concat(fp.os.filter((o) => !OS_ORDER.includes(o))).map((os) => {
     const parts: string[] = [];
@@ -58,7 +58,7 @@ export function appliesRows(fp: Fp) {
 export function appliesFacets(fp: Fp) {
   const out: string[] = [];
   for (const [key, value] of Object.entries(fp.applies ?? {})) {
-    if (["macos", "windows", "kernel"].includes(key)) continue;
+    if (["macos", "windows", "kernel", "ios", "android"].includes(key)) continue;
     const vals = (Array.isArray(value) ? value : [value]).map((v: any) =>
       v && typeof v === "object" ? (v.range ? v.name + " " + v.range : v.name) : String(v));
     if (vals.length) out.push(key + ": " + vals.join(", "));

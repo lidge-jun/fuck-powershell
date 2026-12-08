@@ -31,7 +31,7 @@ const TYPES = [["Case", "Case"], ["Mechanism", "Cause"], ["ErrorSignature", "Err
   const TYPE_LABEL: Record<string, string> = { Case: "Case", Mechanism: "Cause", ErrorSignature: "Error", Workaround: "Fix", Command: "Command", Environment: "Environment", Runtime: "Runtime", Shell: "Shell" };
   const OUT: Record<string, string> = { affects: "Affects", invokes: "Runs", caused_by: "Caused by", manifests_as: "Fails as", mitigated_by: "Fixed by", unsafe_fix: "Unsafe fix", related_to: "Related to" };
   const IN: Record<string, string> = { affects: "Cases on it", invokes: "Cases that run it", caused_by: "Cases it causes", manifests_as: "Cases that fail this way", mitigated_by: "Cases it fixes", unsafe_fix: "Cases where it is an unsafe fix", related_to: "Related from" };
-  const OSL: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+  const OSL: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux", ios: "iOS", android: "Android" };
   const CAP = 24;
   const $ = (id: string) => document.getElementById(id)!;
   const status = $("fp-gstatus"), stage = $("fp-stage"), svg = $("fp-edges") as unknown as SVGSVGElement;

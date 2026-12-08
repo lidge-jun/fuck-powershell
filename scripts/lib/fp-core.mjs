@@ -22,6 +22,12 @@ export const OPERATION_MAP = {
     "mechanism-listen-event-tap-tcc", "mechanism-electron-session-permission", "mechanism-execution-policy-gate"],
   process: ["mechanism-tcc-responsible-process", "mechanism-launchservices-open-activates", "mechanism-detached-process-no-console",
     "mechanism-console-allocation", "mechanism-windows-forced-signal-termination", "mechanism-windows-stale-parent-pid"],
+  // Driving an iOS or Android device, simulator or emulator from a host.
+  device: ["mechanism-adb-target-selection", "mechanism-simctl-booted-alias-picks-any", "mechanism-boot-completed-before-services-ready",
+    "mechanism-adb-shell-remote-reparse", "mechanism-adb-shell-pty-newline-translation", "mechanism-adb-shell-protocol-exit-status",
+    "mechanism-adb-server-client-version-lock", "mechanism-single-uiautomation-connection", "mechanism-rsd-single-connection-per-peer",
+    "mechanism-ios17-personalized-ddi", "mechanism-xcrun-developer-dir-selects-toolchain", "mechanism-simctl-usage-to-stdout",
+    "mechanism-devicectl-human-output-unversioned", "mechanism-input-text-percent-s-substitution"],
 };
 export const RUNTIME_MAP = { node: "runtime-node", bun: "runtime-bun", rust: "runtime-rust", electron: "runtime-electron", powershell: "shell-powershell-51", cmd: "shell-cmd" };
 export const WEIGHT = { invokes: 3, caused_by: 2, manifests_as: 2, affects: 1 };

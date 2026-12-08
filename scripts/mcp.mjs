@@ -3,7 +3,7 @@ import { resolveRoot, loadSnapshot, search, preflight, errors, getCase, parseCas
 import { createUpdater } from "./lib/auto-update.mjs";
 import { createScope, excludedLine, summarizeApplicability, PlatformConflict } from "./lib/platform.mjs";
 
-const SERVER_INFO = { name: "fuck-powershell", version: "0.3.0" };
+const SERVER_INFO = { name: "fuck-powershell", version: "0.4.0" };
 const MODERN = ["2026-07-28"];
 const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SUPPORTED = [...MODERN, ...LEGACY];
@@ -11,7 +11,7 @@ const META_VERSION = "io.modelcontextprotocol/protocolVersion";
 const META_CAPS = "io.modelcontextprotocol/clientCapabilities";
 const META_SERVER = "io.modelcontextprotocol/serverInfo";
 const LIST_TTL_MS = 3_600_000;
-const INSTRUCTIONS = "MANDATORY for any task whose code, script or command will run on Windows or in Windows CI: consult this corpus of reproduced Windows failures BEFORE writing, editing or running that code, and again before you finalize. It also holds reproduced macOS and Linux failures: privacy (TCC) prompts, code signing and Gatekeeper, launchd and systemd services, a process outliving or losing its parent, focus on relaunch, test PATH isolation; for that kind of work on macOS or Linux, consult it the same way and pass os (and platform, e.g. \"15.4 arm64\" or \"ubuntu 24.04 systemd 255\") so other platforms' cases stay out. Use fp_preflight for process spawning, PowerShell/cmd, PATH/env, encodings, redirects, exit codes, argument quoting and installers; for filesystem and process-lifecycle work (fsync, rename/replace, locked or held files, deleting directories, a process's cwd, stopping child processes or process trees, ports) use fp_search with the API and error names; the moment a Windows error appears, call fp_errors with its code before debugging. Read the top cases with fp_case and apply their workarounds. Skipping this has cost past agents long trial-and-error runs on failures already documented here.";
+const INSTRUCTIONS = "MANDATORY for any task whose code, script or command will run on Windows or in Windows CI: consult this corpus of reproduced Windows failures BEFORE writing, editing or running that code, and again before you finalize. It also holds reproduced macOS and Linux failures: privacy (TCC) prompts, code signing and Gatekeeper, launchd and systemd services, a process outliving or losing its parent, focus on relaunch, test PATH isolation; for that kind of work on macOS or Linux, consult it the same way and pass os (and platform, e.g. \"15.4 arm64\" or \"ubuntu 24.04 systemd 255\") so other platforms' cases stay out. For code that drives an iOS or Android device, simulator or emulator (simctl, devicectl, adb, uiautomator, the Android SDK), pass os ios or android. Use fp_preflight for process spawning, PowerShell/cmd, PATH/env, encodings, redirects, exit codes, argument quoting and installers; for filesystem and process-lifecycle work (fsync, rename/replace, locked or held files, deleting directories, a process's cwd, stopping child processes or process trees, ports) use fp_search with the API and error names; the moment a Windows error appears, call fp_errors with its code before debugging. Read the top cases with fp_case and apply their workarounds. Skipping this has cost past agents long trial-and-error runs on failures already documented here.";
 const ROOT = resolveRoot(import.meta.url);
 const updater = createUpdater({ root: ROOT, log: (message) => process.stderr.write(`${message}\n`) });
 let state = null;
@@ -25,24 +25,25 @@ const tool = (name, title, description, inputSchema) => Object.freeze({
   name, title, description, inputSchema,
   annotations: { readOnlyHint: true, openWorldHint: false },
 });
-// Optional scope shared by all four tools: the corpus also holds macOS and Linux cases.
+// Optional scope shared by all four tools: the corpus also holds macOS, Linux, iOS and Android cases.
+// ios and android name the device platform being driven; the desktop values name the host.
 const SCOPE = {
-  os: { type: "string", enum: ["windows", "macos", "linux"], description: "OS the code will run on; cases for other OSes are left out." },
-  platform: str(1, 120, "Optional facts about that machine, e.g. \"15.4 arm64 zsh\" or \"ubuntu 24.04 systemd 255 musl wayland\"; cases that contradict them are left out."),
+  os: { type: "string", enum: ["windows", "macos", "linux", "ios", "android"], description: "OS the code will run on, or ios/android for code that drives a device, simulator or emulator; cases for other OSes are left out." },
+  platform: str(1, 120, "Optional facts about that machine or device, e.g. \"15.4 arm64 zsh\", \"ubuntu 24.04 systemd 255 musl wayland\" or \"android 14 emulator\"; cases that contradict them are left out."),
 };
 const TOOLS = Object.freeze([
   tool("fp_preflight", "Windows, macOS and Linux preflight (call first)",
-    "REQUIRED before writing, editing or running any code, script or command that will run on Windows or in Windows CI and spawns processes, uses PowerShell or cmd, touches PATH/env, encodings, redirects, exit codes or argument quoting, or installs tools. On macOS or Linux, use it with os for permission prompts (TCC, signing), services (launchd, systemd) and process lifecycle. Returns the reproduced failures for that combination, ranked, with the constraints to follow. Then read the top results with fp_case. Filesystem work is not in the operation list: use fp_search for it.",
+    "REQUIRED before writing, editing or running any code, script or command that will run on Windows or in Windows CI and spawns processes, uses PowerShell or cmd, touches PATH/env, encodings, redirects, exit codes or argument quoting, or installs tools. On macOS or Linux, use it with os for permission prompts (TCC, signing), services (launchd, systemd) and process lifecycle; for iOS or Android device automation use operation device with os ios or android. Returns the reproduced failures for that combination, ranked, with the constraints to follow. Then read the top results with fp_case. Filesystem work is not in the operation list: use fp_search for it.",
     schema({
       runtime: { type: "string", enum: ["node", "bun", "rust", "electron", "powershell", "cmd"], description: "Runtime that will run the code." },
-      operation: { type: "string", enum: ["spawn", "env-path", "encoding", "redirect", "exit-code", "quoting", "install", "ci", "service", "permission", "process"],
-        description: "Kind of work: service = launchd, systemd, scheduled tasks; permission = OS privacy prompts, signing, execution policy; process = parent/child lifetime, consoles, signals, focus. Filesystem work is not listed: use fp_search." },
+      operation: { type: "string", enum: ["spawn", "env-path", "encoding", "redirect", "exit-code", "quoting", "install", "ci", "service", "permission", "process", "device"],
+        description: "Kind of work: service = launchd, systemd, scheduled tasks; permission = OS privacy prompts, signing, execution policy; process = parent/child lifetime, consoles, signals, focus; device = driving an iOS or Android device, simulator or emulator (adb, simctl, devicectl). Filesystem work is not listed: use fp_search." },
       target: str(1, 64, "Command or tool being invoked, e.g. npm, git, curl, python."),
       shell: { type: "string", enum: ["5.1", "7"], description: "Windows PowerShell 5.1 or PowerShell 7, if a PowerShell is involved." },
       ...SCOPE,
     })),
   tool("fp_search", "Search Windows, macOS and Linux failures",
-    "REQUIRED for Windows filesystem and process-lifecycle work, and for any Windows-specific API or command in your plan or diff: search by API, command and error names, e.g. \"fsync EPERM\", \"rename EPERM\", \"cwd delete EBUSY\", \"npm spawn\". The same for macOS and Linux OS-integration APIs (\"tcc prompt\", \"launchctl\", \"systemctl --user\"), with os set. Call it before coding, not after the failure.",
+    "REQUIRED for Windows filesystem and process-lifecycle work, and for any Windows-specific API or command in your plan or diff: search by API, command and error names, e.g. \"fsync EPERM\", \"rename EPERM\", \"cwd delete EBUSY\", \"npm spawn\". The same for macOS and Linux OS-integration APIs (\"tcc prompt\", \"launchctl\", \"systemctl --user\") and iOS or Android device tools (\"adb shell\", \"simctl booted\"), with os set. Call it before coding, not after the failure.",
     schema({ query: str(1, 200, "API, command, error or symptom words, e.g. fsync EPERM."), ...SCOPE }, ["query"])),
   tool("fp_errors", "Explain a Windows, macOS or Linux error",
     "Call this FIRST whenever an error appears on Windows, before debugging it, and for macOS or Linux OS errors (pass os): pass the error code (eperm, ebusy, enoent, einval, eaddrinuse...) and get the reproduced cases that produce it; then read the relevant ones with fp_case for the workaround.",

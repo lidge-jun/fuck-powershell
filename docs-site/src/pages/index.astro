@@ -6,10 +6,10 @@ const osCount = countBy(cases, (c) => c.os);
 const cats = categoriesIn(cases);
 const perCatOs = (cat: string, os: string) => cases.filter((c) => c.category === cat && c.os.includes(os)).length;
 ---
-<StarlightPage frontmatter={{ title: "Find the landmine behind a broken command", description: cases.length + " reproducible Windows, macOS and Linux landmines for developers and coding agents. Each case gives the symptom, the cause, a fix and public evidence.", template: "splash", tableOfContents: false, pagefind: false, prev: false, next: false }}>
+<StarlightPage frontmatter={{ title: "Find the landmine behind a broken command", description: cases.length + " reproducible Windows, macOS, Linux, iOS and Android landmines for developers and coding agents. Each case gives the symptom, the cause, a fix and public evidence.", template: "splash", tableOfContents: false, pagefind: false, prev: false, next: false }}>
   <div class="fp-home">
     <p class="fp-home-sub">
-      {cases.length} reproducible cases from Windows, macOS and Linux. Each one gives the symptom,
+      {cases.length} reproducible cases from Windows, macOS, Linux, iOS and Android. Each one gives the symptom,
       the cause, a fix and the public commit or issue it came from.
     </p>
     <form class="fp-home-search" role="search" action={link("cases/")} method="get">
@@ -73,7 +73,7 @@ bun ~/.fuck-powershell/scripts/fp.mjs search "spawn npm enoent"</code></pre>
   const out = document.getElementById("fp-home-results")!;
   const status = document.getElementById("fp-home-status")!;
   const idle = status.textContent;
-  const OS: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+  const OS: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux", ios: "iOS", android: "Android" };
   let index: Promise<Rec[]> | null = null;
   const load = () => (index ??= fetch(import.meta.env.BASE_URL + "search-index.json").then((r) => r.json()));
   input.addEventListener("focus", load, { once: true });

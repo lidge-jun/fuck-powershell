@@ -107,7 +107,9 @@ for (const f of files) {
                                    || /^https:\/\/(developer|support|opensource)\.apple\.com\//.test(r)
                                    || /^https:\/\/man7\.org\//.test(r)
                                    || /^https:\/\/www\.freedesktop\.org\//.test(r)
-                                   || /^https:\/\/(docs|www)\.kernel\.org\//.test(r));
+                                   || /^https:\/\/(docs|www)\.kernel\.org\//.test(r)
+                                   || /^https:\/\/(developer|source)\.android\.com\//.test(r)
+                                   || /^https:\/\/android\.googlesource\.com\//.test(r));
   if (fm.source === "third-party" && !hasCommitOrPr && !hasIssue && !hasVendorDoc)
     err("third-party case requires a commit, PR, issue, or authoritative vendor doc URL");
   // An OPEN ISSUE is a report, not a verified mechanism. When it is the only

@@ -185,10 +185,10 @@ test("advertised text makes the tools mandatory for Windows work", async () => w
   assert.match(byName.fp_search.description, /filesystem and process-lifecycle/);
   const discover = (await s.request("server/discover")).result;
   assert.match(discover.instructions, /^MANDATORY /);
-  assert.equal(discover._meta["io.modelcontextprotocol/serverInfo"].version, "0.3.0");
+  assert.equal(discover._meta["io.modelcontextprotocol/serverInfo"].version, "0.4.0");
   const init = (await s.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } }, { modern: false })).result;
   assert.match(init.instructions, /^MANDATORY /);
-  assert.equal(init.serverInfo.version, "0.3.0");
+  assert.equal(init.serverInfo.version, "0.4.0");
 }));
 
 test("os and platform scope all four tools without adding tools", async () => {
@@ -199,11 +199,11 @@ test("os and platform scope all four tools without adding tools", async () => {
     const list = (await s.request("tools/list")).result.tools;
     assert.deepEqual(list.map((item) => item.name), ["fp_preflight", "fp_search", "fp_errors", "fp_case"]);
     const pf = list.find((item) => item.name === "fp_preflight").inputSchema.properties;
-    for (const op of ["service", "permission", "process"]) assert.ok(pf.operation.enum.includes(op), op);
+    for (const op of ["service", "permission", "process", "device"]) assert.ok(pf.operation.enum.includes(op), op);
     assert.ok(pf.runtime.enum.includes("electron"));
     for (const item of list) {
       assert.match(item.description, /macOS/, item.name + " description names macOS");
-      assert.deepEqual(item.inputSchema.properties.os.enum, ["windows", "macos", "linux"], item.name);
+      assert.deepEqual(item.inputSchema.properties.os.enum, ["windows", "macos", "linux", "ios", "android"], item.name);
       assert.equal(item.inputSchema.properties.platform.type, "string", item.name);
     }
     const unscoped = (await call(s, "fp_search", { query: "spawn" })).result;
