@@ -831,6 +831,12 @@ open (LaunchServices) activates the app it launches unless asked not to (-g), an
 
 Cases: [open-n-relaunch-takes-focus](/fuck-powershell/cases/processes/open-n-relaunch-takes-focus/) (macos)
 
+## LaunchServices registers a helper under its app ancestor
+
+On macOS 27.2 (observed), an unbundled executable that checks in with LaunchServices is registered under the nearest registered app on its live parent chain, with that app's name, bundle ID and a brief Foreground stage that shows the Dock icon. Coalition, responsibility and environment do not change it.
+
+Cases: [macos-unbundled-helper-registers-as-ancestor-app](/fuck-powershell/cases/processes/macos-unbundled-helper-registers-as-ancestor-app/) (macos)
+
 ## libuv process title checks in with LaunchServices
 
 On macOS libuv sets process.title by checking the process in with LaunchServices using the main bundle's Info.plist; inside an app bundle without LSUIElement the process becomes a Foreground app with a Dock tile.
@@ -1401,6 +1407,12 @@ Services and desktop processes inherit a manager environment that is separate fr
 
 Cases: [service-manager-shell-environment](/fuck-powershell/cases/env-paths/service-manager-shell-environment/) (linux)
 
+## Service job pins a binary outside the app
+
+A launchd job or systemd unit stores the absolute program path chosen at install. An app update that replaces its bundle neither rewrites nor restarts a job whose path points outside the bundle, so the old daemon keeps running.
+
+Cases: [service-job-outside-app-runs-stale-daemon](/fuck-powershell/cases/services/service-job-outside-app-runs-stale-daemon/) (macos, linux)
+
 ## service executable path goes stale
 
 A persistent service definition points into a versioned installation directory that an upgrade removes.
@@ -1706,6 +1718,12 @@ Cases: [unquoted-run-executable-path](/fuck-powershell/cases/args-quoting/unquot
 A Task Scheduler logon trigger without a UserId applies to any user's logon; registering it can be denied to a non-elevated user even when the task's principal uses the interactive token with least privilege.
 
 Cases: [schtasks-unscoped-logon-trigger](/fuck-powershell/cases/ci-agents/schtasks-unscoped-logon-trigger/)
+
+## Daemon status reply carries no version
+
+A daemon whose status reply has no version or feature list leaves its client to infer age from unknown-operation errors, so a stale daemon becomes a silent fallback instead of a diagnosable mismatch.
+
+Cases: [service-job-outside-app-runs-stale-daemon](/fuck-powershell/cases/services/service-job-outside-app-runs-stale-daemon/) (macos, linux)
 
 ## Unmapped file owner appears as overflow UID
 

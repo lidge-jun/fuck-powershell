@@ -15,12 +15,12 @@ error to the cases behind it.
 | Command | 48 |
 | Environment | 8 |
 | ErrorSignature | 130 |
-| Mechanism | 316 |
+| Mechanism | 319 |
 | Runtime | 5 |
 | Shell | 3 |
-| Workaround | 292 |
-| Case | 360 |
+| Workaround | 295 |
+| Case | 362 |
 
-Total: 1162 nodes, 2008 edges. Generated from case
+Total: 1170 nodes, 2023 edges. Generated from case
 frontmatter — see [Mechanisms](/fuck-powershell/ontology/mechanisms/) and
 [Error signatures](/fuck-powershell/ontology/errors/).
