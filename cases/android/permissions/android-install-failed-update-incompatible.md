@@ -28,23 +28,25 @@ ontology:
 ## Symptom
 
 Reinstalling a build over the one already on the device fails (android_debug_tool#57, Android
-15):
+15; file and package names replaced with placeholders):
 
 ```
-adb: failed to install crypto_fixture.apk:
-Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.apkdbg.cryptofixture
+adb: failed to install app-debug.apk:
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.example.app
 signatures do not match newer version; ignoring!]
 ```
 
-The source is the same; only the machine or checkout that built it changed. A script that
-reads only the last line of adb's output (`| tail -1`) misses the failure, the old build stays
-installed, and later steps test the stale app; android_debug_tool#57 lost two validation runs
-to empty results this way.
+In android_debug_tool#57 each branch shipped its own build of a test APK, signed with
+different keys because the build did not pin a keystore; switching branches and reinstalling
+hit this error. The issue expects the same with the same source built on two machines or
+checkouts, for the same reason. A script that reads only the last line of adb's output
+(`| tail -1`) misses the failure, the old build stays installed, and later steps test the
+stale app; the issue lost two validation runs to empty results this way.
 
 ## Repro
 
 Reported in android_debug_tool#57 and nookdevs#181 (not run here: no Android SDK on this
-machine). Build the same app on two machines, each with its own debug keystore:
+machine). The general shape, two builds of one package signed with different debug keystores:
 
 ```
 adb install app-from-machine-a.apk

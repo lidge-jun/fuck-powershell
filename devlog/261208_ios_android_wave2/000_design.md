@@ -68,3 +68,13 @@ lint-cases; build-graph + validate-graph; build-skill and sync-cases/sync-ontolo
 commit; curl HTTP 200 on every new ref; a hygiene grep over the diff for hex addresses, binary
 inspection tools, private names, user paths and UDIDs (no hits).
 
+## Code and case review (terra xhigh, round 1 FAIL: P2 3, P3 2, no P0/P1)
+
+| # | finding | fix |
+|---|---|---|
+| P2 | exec-out "always exits 0" ignores the failed-connection path (-1) | title, cause and concept say it exits 0 after a successful connection whatever the device command returned |
+| P2 | recordVideo cause generalized to every non-SIGINT signal | scoped to SIGTERM and SIGKILL as probed; other signals stated as untested |
+| P2 | install case copied a third-party fixture APK and package name | replaced with placeholders, issue kept as the source |
+| P3 | install case mixed the issue's observation with its same-source hypothesis | observed branch-to-branch conflict and the issue's general expectation separated; repro labelled as the general shape |
+| P3 | keyguard skip omitted the SIM and force-show conditions | cause cites `!lockedOrMissing && !forceShow` (lines 2193-2208) in case and concept |
+| - | devlog ended with a blank line (`git diff --check`) | trimmed |

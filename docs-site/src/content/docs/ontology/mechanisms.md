@@ -23,7 +23,7 @@ Cases: [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls
 
 ## adb exec-out runs raw without the shell protocol
 
-adb exec-out runs the device command as a raw subprocess without the shell protocol: the client always exits 0 and the command's stderr shares the stdout socket, so warnings and usage text are mixed into binary output.
+adb exec-out runs the device command as a raw subprocess without the shell protocol: after a successful connection the client exits 0 whatever the command returned, and the command's stderr shares the stdout socket, so warnings and usage text are mixed into binary output.
 
 Cases: [android-exec-out-merges-stderr-and-exits-zero](/fuck-powershell/cases/streams/android-exec-out-merges-stderr-and-exits-zero/) (android)
 
@@ -779,7 +779,7 @@ Cases: [keychain-locked-headless](/fuck-powershell/cases/permissions/keychain-lo
 
 ## no keyguard is shown when the lock screen is None
 
-With the screen lock set to None, SystemUI never shows the keyguard, so keyguard state stays 'unlocked' while the screen is off; interactivity is the separate power wakefulness state.
+With the screen lock set to None, SystemUI skips the keyguard (unless the SIM is locked or missing, or the keyguard is forced), so keyguard state stays 'unlocked' while the screen is off; interactivity is the separate power wakefulness state.
 
 Cases: [android-keyguard-check-misses-screen-off](/fuck-powershell/cases/services/android-keyguard-check-misses-screen-off/) (android)
 

@@ -59,10 +59,11 @@ xcrun simctl io $UDID recordVideo c.mov & P=$!; sleep 4; kill -INT $P; wait $P; 
 
 simctl's help for `io recordVideo` defines one way to stop: "Send SIGINT (Control + C) to stop
 recording. simctl exits once the in-flight frames are processed and the video file is
-finalized." Any other signal ends the simctl process before the movie is finalized, and the
-recording it set up on the simulator side is not released, so the simulator keeps refusing a
-new host recording until it is shut down. Many process APIs default to SIGTERM (Node's
-`subprocess.kill()`, `kill`, `pkill`), and timeouts often escalate to SIGKILL.
+finalized." In the probe above, SIGTERM and SIGKILL both ended the simctl process before the
+movie was finalized, and the recording it had set up on the simulator side was not released,
+so the simulator kept refusing a new host recording until it was shut down (other signals
+were not tested). Many process APIs default to SIGTERM (Node's `subprocess.kill()`, `kill`,
+`pkill`), and timeouts often escalate to SIGKILL.
 
 ## Workaround
 

@@ -67,8 +67,10 @@ reads from dumpsys) reports no lock screen.
 The keyguard and the screen are separate states. `isKeyguardLocked` describes "a logical state
 of the UI, regardless of whether the screen happens to be on"; on a device with a lock screen,
 it starts showing as the screen turns off, which is why a keyguard check usually also catches
-screen-off. With the lock screen disabled, SystemUI never shows it: `doKeyguard` returns early
-with "not showing because lockscreen is off" (KeyguardViewMediator.java, lines 2205-2208 at
+screen-off. With the lock screen disabled, SystemUI does not show it: `doKeyguardLocked`
+returns early with "not showing because lockscreen is off" unless the SIM is PIN-locked or
+missing (when the device requires a SIM) or the caller forces the keyguard
+(`!lockedOrMissing && !forceShow`, KeyguardViewMediator.java, lines 2193-2208 at
 android-14.0.0_r1). Whether the device can take input is the power state:
 `PowerManager.isInteractive` is false "when it is dozing or asleep", and `dumpsys power`
 prints it as `mWakefulness=` (PowerManagerService.java, lines 4540-4541) with the values

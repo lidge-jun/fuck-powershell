@@ -41,7 +41,7 @@ data, so it repairs some images and corrupts others; it hides the bug instead of
 ---
 
 
-# adb exec-out mixes the device command's stderr into the bytes on stdout and always exits 0, so a warning or usage text becomes part of the "image"
+# adb exec-out mixes the device command's stderr into the bytes on stdout and exits 0 whatever the device command returned, so a warning or usage text becomes part of the "image"
 
 Applies: android
 Seen on: android version-unrecorded · MaaAssistantArknights/MaaAssistantArknights#16927; android not-observed · AOSP adb client/commandline.cpp and daemon/shell_service.cpp at android-15.0.0_r1
@@ -73,10 +73,11 @@ adb exec-out screencap -j > shot.jpg; echo $?   # Android 15 and older: 0, shot.
 
 Two properties of the `exec:` service, both in adb's source at android-15.0.0_r1:
 
-- The client's `exec-out` branch copies the socket to stdout and then `return 0;`
-  unconditionally (client/commandline.cpp, lines 1784-1809). The daemon starts `exec:` as a raw
-  subprocess with `SubprocessProtocol::kNone` (daemon/services.cpp, lines 351-353), so there is
-  no exit status to forward.
+- Once the connection is made, the client's `exec-out` branch copies the socket to stdout and
+  then `return 0;` (client/commandline.cpp, lines 1784-1809); only a failed connection to the
+  device returns non-zero. The daemon starts `exec:` as a raw subprocess with
+  `SubprocessProtocol::kNone` (daemon/services.cpp, lines 351-353), so there is no remote exit
+  status to forward.
 - Only the shell protocol gets a separate stderr socket ("Raw subprocess + shell protocol allows
   for splitting stderr", daemon/shell_service.cpp, lines 322-328). Without it the child's stderr
   is the same socket as its stdout, so whatever the device command writes to stderr is
