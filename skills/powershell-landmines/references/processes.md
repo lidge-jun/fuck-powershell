@@ -626,10 +626,11 @@ older), and the probe above, on libuv 1.52.1, still registered `Foreground` with
 
 - Run Node-mode children on `process.helperExecPath` (the `LSUIElement` Helper), as Electron's own
   `child_process.fork()` does on macOS, or through `utilityProcess.fork()`, or with a bundled real
-  `node` binary. All three keep the child out of the Dock whatever title it sets.
+  `node` binary. On macOS 27.0 all three kept the child out of the Dock whatever title it set.
   On macOS 27.2 an unbundled program below the app that checks in with LaunchServices registered
   under the app's identity and flashed its icon (`macos-unbundled-helper-registers-as-ancestor-app`).
-  A bundled real `node` that sets a title is such a program; INFERRED, not tested on 27.2.
+  A bundled real `node` that sets a title is such a program, so that variant is INFERRED to
+  flash there too; it was not tested on 27.2, so verify it with the probe before relying on it.
 - Avoid relying on "do not set process.title": third-party CLIs set it themselves.
 - Once the app's Node ships a libuv that includes PR #5370, `UV_PROCESS_TITLE_USE_LAUNCH_SERVICES=0`
   in the child's environment also stops the check-in. Verify with the probe above before relying on
@@ -766,7 +767,7 @@ Use an independently obtained executable path or a process API that retains argu
 
 # On macOS 27.2, an unbundled helper started under a GUI app registers in LaunchServices as that app and flashes its Dock icon
 
-Applies: macos >27.0 · session gui
+Applies: macos >=27.2 · session gui
 Seen on: macos 27.2 · first-party probe 2026-12-08
 
 ## Symptom
@@ -782,7 +783,8 @@ same program started from a plain terminal registered as itself, with `bundleID`
 
 These versions are what was observed, not a documented Apple change. On macOS 26.6.2 every
 variant below registered as the bare binary, and so did a local run of the probe below on
-macOS 27.0 (arm64) under a host app that had checked in. macOS 27.1 was not tested.
+macOS 27.0 (arm64) under a host app that had checked in. macOS 27.1 was not tested, so the
+case's applicability starts at 27.2, the only version seen to do this.
 
 ## Repro
 

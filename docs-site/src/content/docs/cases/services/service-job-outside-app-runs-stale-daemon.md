@@ -30,8 +30,8 @@ version only, never the job's arguments or environment:
 ```sh
 # macOS: the program launchd runs for the agent
 launchctl print "gui/$(id -u)/<label>" | awk '/^\tprogram = /{ sub(/^\tprogram = /, ""); print }'
-# Linux: the path the user unit executes (path= only; argv[] is dropped)
-systemctl --user show -p ExecStart <unit> | grep -o 'path=[^ ;]*'
+# Linux: the path the user unit executes: only the leading path= field; prints nothing on any other format
+systemctl --user show -p ExecStart <unit> | sed -nE 's/^ExecStart=\{ path=([^ ;]+) ;.*/\1/p'
 # compare versions, if the daemon reports one
 "<program from above>" --version
 "<the app's bundled daemon>" --version
