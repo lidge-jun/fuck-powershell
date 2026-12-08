@@ -257,11 +257,11 @@ line.
   re-parses the whole line, and `&` is its command separator, so everything
   after the first `&` becomes a second and third command.
 - Python's `webbrowser` reads `BROWSER` as an `os.pathsep`-separated list
-  (`;` on Windows). A value without `%s` that names no registered browser,
-  such as the wrapper path in the probe, becomes a `GenericBrowser`, which runs
-  `subprocess.Popen([value, url])` with no shell and no cmd escaping. (A value
-  that matches a registered browser name selects that browser's controller
-  instead.)
+  (`;` on Windows). The probe's wrapper path (no `%s`, no registered browser
+  name, no registered controller matching its basename) became a
+  `GenericBrowser`, which runs `subprocess.Popen([value, url])` with no shell
+  and no cmd escaping. A value that names a registered browser, or whose
+  executable basename matches one, gets that browser's controller instead.
 - Node refuses to spawn a `.cmd` without a shell (EINVAL), and with
   `shell: true` it joins argv for cmd.exe without escaping `&`.
 
