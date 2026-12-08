@@ -62,19 +62,25 @@ line.
   re-parses the whole line, and `&` is its command separator, so everything
   after the first `&` becomes a second and third command.
 - Python's `webbrowser` reads `BROWSER` as an `os.pathsep`-separated list
-  (`;` on Windows). A value without `%s` becomes a `GenericBrowser`, which
-  runs `subprocess.Popen([value, url])` with no shell and no cmd escaping.
+  (`;` on Windows). A value without `%s` that names no registered browser,
+  such as the wrapper path in the probe, becomes a `GenericBrowser`, which runs
+  `subprocess.Popen([value, url])` with no shell and no cmd escaping. (A value
+  that matches a registered browser name selects that browser's controller
+  instead.)
 - Node refuses to spawn a `.cmd` without a shell (EINVAL), and with
   `shell: true` it joins argv for cmd.exe without escaping `&`.
 
-OAuth authorize URLs always carry several `&`-separated parameters, so login
+OAuth authorize URLs often carry several `&`-separated parameters, so login
 flows are where this shows first.
 
 ## Workaround
 
 - Point `BROWSER` at a real executable. A tiny compiled forwarder that passes
   its arguments on (or your browser's own `.exe`) received the full URL from
-  both Python and Node in the probe above.
+  Python's `webbrowser` and from Node's shell-less spawn in the probe above.
+  This removes the implicit cmd.exe hop only: a consumer that adds a shell of
+  its own (Node `shell: true`, a `cmd /c` wrapper) still splits the URL at `&`
+  unless it escapes the line.
 - For Python consumers only, a `BROWSER` value containing `%s` is split with
   `shlex` and run without a shell, so a PowerShell script works when written
   with forward slashes:

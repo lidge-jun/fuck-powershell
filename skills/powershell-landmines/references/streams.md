@@ -709,13 +709,18 @@ REPL with its own echo) that redraw differently.
 - When it must be typed, prefer prompts that do not echo:
   `Read-Host -AsSecureString` on Windows, `stty -echo` or a getpass-style
   prompt on Unix. Both suppressed the secret in the probe.
-- Pause transcript recording from the moment you write the secret until the
-  child's echo of Enter, and record a placeholder instead. That works whatever
-  the echo looks like.
-- If you must redact after the fact, do it on the reassembled stream (hold back
-  the last `len(secret) - 1` characters of each read until the next one
-  arrives), match the final value, and on Unix apply backspace erasure before
-  matching.
+- Treat the whole sensitive interaction as unrecorded: stop recording before
+  you write the secret and resume only at a completion point the protocol
+  defines (the child's next known prompt, an explicit marker, or its exit), and
+  record a placeholder for everything in between. Do not resume on the echo of
+  Enter: a non-echoing prompt may never print one, and output can arrive late.
+- Pattern redaction after the fact is a last resort, and none of the simple
+  forms is safe. Matching each read misses split echoes; matching the bytes you
+  wrote misses ConPTY's repaint; matching the final value misses Unix's echoed
+  erases, whose raw form can be arbitrarily longer than the secret. A redactor
+  that has to work must model the terminal (apply erases and repaints), map
+  every match back to the raw bytes it removes, and fail closed by withholding
+  any segment it cannot account for.
 
 
 ---
