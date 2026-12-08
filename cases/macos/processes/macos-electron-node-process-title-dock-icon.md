@@ -22,7 +22,7 @@ ontology:
   affects: [env-macos, runtime-electron, runtime-node]
   caused_by: [mechanism-libuv-process-title-launchservices]
   mitigated_by: [workaround-electron-helper-or-utility-process]
-  related_to: [case:electron-execpath-child-launches-gui-app]
+  related_to: [case:electron-execpath-child-launches-gui-app, case:macos-unbundled-helper-registers-as-ancestor-app]
 ---
 
 # On macOS, setting process.title in a Node-mode child of an Electron app's main binary registers it as a Foreground app with its own Dock tile
@@ -105,7 +105,11 @@ older), and the probe above, on libuv 1.52.1, still registered `Foreground` with
 
 - Run Node-mode children on `process.helperExecPath` (the `LSUIElement` Helper), as Electron's own
   `child_process.fork()` does on macOS, or through `utilityProcess.fork()`, or with a bundled real
-  `node` binary. All three keep the child out of the Dock whatever title it sets.
+  `node` binary. On macOS 27.0 all three kept the child out of the Dock whatever title it set.
+  On macOS 27.2 an unbundled program below the app that checks in with LaunchServices registered
+  under the app's identity and flashed its icon (`macos-unbundled-helper-registers-as-ancestor-app`).
+  A bundled real `node` that sets a title is such a program, so that variant is INFERRED to
+  flash there too; it was not tested on 27.2, so verify it with the probe before relying on it.
 - Avoid relying on "do not set process.title": third-party CLIs set it themselves.
 - Once the app's Node ships a libuv that includes PR #5370, `UV_PROCESS_TITLE_USE_LAUNCH_SERVICES=0`
   in the child's environment also stops the check-in. Verify with the probe above before relying on
