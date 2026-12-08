@@ -497,6 +497,38 @@ Whatever you choose, verify termination rather than trusting the call: check tha
 the PIDs are gone and that the port is free before reporting success. Both
 failures above reported success.
 
+## ConPTY: closing the pseudoconsole is not a tree kill either
+
+A terminal host has a third primitive that looks like a group kill:
+`ClosePseudoConsole`. Its documentation says it sends `CTRL_CLOSE_EVENT` to each
+client "still connected", and only those. A child that got its own console or none
+is not connected, so it keeps running after the terminal tab is gone.
+
+Verified on Windows 11 build 26200 (2026-12-08): a pseudoconsole ran
+`cmd.exe /d /c probe2.cmd`, which started four `ping` children, then
+`ClosePseudoConsole` was called while the output pipe was still being drained.
+
+| child | after `ClosePseudoConsole` | after closing a kill-on-close job |
+|---|---|---|
+| `ping` run directly, attached to the pseudoconsole | ended | (already ended) |
+| `start "" /min ping ...` (new console) | still running | ended |
+| `Start-Process ping -WindowStyle Hidden` from PowerShell | still running | ended |
+| Node `spawn("ping", ..., { detached: true })` | still running | ended |
+
+The job column is a second run in which the root `cmd.exe` was created with
+`CREATE_SUSPENDED` inside the pseudoconsole, assigned to a job whose
+`JOBOBJECT_EXTENDED_LIMIT_INFORMATION` sets `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`,
+then resumed. Closing the pseudoconsole again ended only the attached `ping`;
+closing the job handle ended the other three, including Node's detached child.
+So the fix is the same Job Object as above, applied to the pseudoconsole's root
+process before it runs, and `ClosePseudoConsole` is only the console half of
+the teardown.
+
+On Windows 11 24H2 (build 26100) and later, `ClosePseudoConsole` returns
+immediately. The same page says earlier versions wait for the pseudoconsole to
+exit, and can wait forever if the output pipe is neither closed nor drained, so
+call it from a thread other than the one reading output.
+
 ---
 
 `unlink-while-open-ebusy` is what the orphan does to you afterwards — a surviving
