@@ -21,6 +21,12 @@ Windows permissions are changed by a sequence of separate mutations with no atom
 
 Cases: [icacls-inheritance-r-empty-dacl](/fuck-powershell/cases/env-paths/icacls-inheritance-r-empty-dacl/)
 
+## adb exec-out runs raw without the shell protocol
+
+adb exec-out runs the device command as a raw subprocess without the shell protocol: after a successful connection the client exits 0 whatever the command returned, and the command's stderr shares the stdout socket, so warnings and usage text are mixed into binary output.
+
+Cases: [android-exec-out-merges-stderr-and-exits-zero](/fuck-powershell/cases/streams/android-exec-out-merges-stderr-and-exits-zero/) (android)
+
 ## adb client and server must share a version
 
 An adb client that finds a per-host adb server of a different version kills it and starts its own, dropping the connections other tools held through it.
@@ -471,6 +477,12 @@ A mount-point reparse point stores a substitute name in the NT object namespace 
 
 Cases: [junction-empty-print-name](/fuck-powershell/cases/env-paths/junction-empty-print-name/)
 
+## emulator adb serial is derived from the console port
+
+An emulator's adb serial is emulator-<console port>; the AVD name is not part of it, so a serial coming online does not identify which AVD answers, and a freed port can be taken by another emulator.
+
+Cases: [android-avd-name-is-not-adb-serial](/fuck-powershell/cases/ci-agents/android-avd-name-is-not-adb-serial/) (android)
+
 ## env casing
 
 Windows env names are case-insensitive but JS objects are not; Path and PATH can coexist and fight.
@@ -723,6 +735,12 @@ Android's input text command replaces every %s in its argument with a space and 
 
 Cases: [android-input-text-percent-s-becomes-space](/fuck-powershell/cases/args-quoting/android-input-text-percent-s-becomes-space/) (android)
 
+## input text types only what the virtual key map can produce
+
+adb shell input text converts the string to key events through the virtual keyboard's KeyCharacterMap; getEvents returns null for characters the map cannot produce (CJK, emoji), and the command throws a NullPointerException.
+
+Cases: [android-input-text-unmappable-chars-npe](/fuck-powershell/cases/encoding/android-input-text-unmappable-chars-npe/) (android)
+
 ## interactive shell startup output
 
 Interactive shell startup files can write to stdout before the requested command, contaminating a caller’s captured output.
@@ -758,6 +776,12 @@ Cases: [windows-utf8-bom-json-parse](/fuck-powershell/cases/encoding/windows-utf
 a locked login keychain can stall a headless credential lookup
 
 Cases: [keychain-locked-headless](/fuck-powershell/cases/permissions/keychain-locked-headless/) (macos)
+
+## no keyguard is shown when the lock screen is None
+
+With the screen lock set to None, SystemUI skips the keyguard (unless the SIM is PIN-locked, absent or permanently disabled while required, or the keyguard is forced), so keyguard state stays 'unlocked' while the screen is off; interactivity is the separate power wakefulness state.
+
+Cases: [android-keyguard-check-misses-screen-off](/fuck-powershell/cases/services/android-keyguard-check-misses-screen-off/) (android)
 
 ## large async future stack
 
@@ -1143,6 +1167,12 @@ A package can install resources in a directory separate from its executable, so 
 
 Cases: [tauri-package-resource-path](/fuck-powershell/cases/env-paths/tauri-package-resource-path/) (linux)
 
+## package updates must match the installed signature
+
+The package manager rejects an update whose signing certificate differs from the installed package's with INSTALL_FAILED_UPDATE_INCOMPATIBLE; -r does not relax it, and per-machine debug keystores make builds differ.
+
+Cases: [android-install-failed-update-incompatible](/fuck-powershell/cases/permissions/android-install-failed-update-incompatible/) (android)
+
 ## path delimiter
 
 PATH list separator is host-dependent (';' Windows, ':' POSIX); colon-joined lists corrupt drive-letter entries.
@@ -1418,6 +1448,18 @@ Cases: [sigterm-ignored-needs-kill-escalation](/fuck-powershell/cases/processes/
 simctl resolves the special device name booted to one of the currently booted simulators; with several booted, which one is unspecified.
 
 Cases: [ios-simctl-booted-picks-one-of-several](/fuck-powershell/cases/ci-agents/ios-simctl-booted-picks-one-of-several/) (ios)
+
+## simctl launch reuses a running app process
+
+simctl launch on an app that is already running foregrounds the existing process and reports its pid, ignoring new argv and SIMCTL_CHILD_ environment unless --terminate-running-process is passed.
+
+Cases: [ios-simctl-launch-running-app-drops-args](/fuck-powershell/cases/processes/ios-simctl-launch-running-app-drops-args/) (ios)
+
+## simctl recordVideo finalizes only on SIGINT
+
+simctl io recordVideo finalizes the movie only when it receives SIGINT; SIGTERM or SIGKILL leaves a 0-byte file and the simulator keeps refusing new recordings until it is rebooted.
+
+Cases: [ios-simctl-recordvideo-sigterm-wedges-recorder](/fuck-powershell/cases/processes/ios-simctl-recordvideo-sigterm-wedges-recorder/) (ios)
 
 ## simctl prints usage to stdout and uses per-subcommand exit codes
 

@@ -293,11 +293,23 @@ Git exits unsuccessfully while starting a subprocess.
 
 [git-bash-msystem-path-mismatch](/fuck-powershell/cases/env-paths/git-bash-msystem-path-mismatch/)
 
+## host-recording-in-progress
+
+simctl io recordVideo exits 16 with NSPOSIXErrorDomain Code=16 "Resource busy" and "Host recording is already in progress".
+
+[ios-simctl-recordvideo-sigterm-wedges-recorder](/fuck-powershell/cases/processes/ios-simctl-recordvideo-sigterm-wedges-recorder/) (ios)
+
 ## identity-check-refusal
 
 A process identity check rejects an otherwise live process.
 
 [ps-lstart-locale-timezone-mismatch](/fuck-powershell/cases/processes/ps-lstart-locale-timezone-mismatch/) (macos)
+
+## image-bad-magic
+
+A decoder rejects a captured image because the bytes do not begin with the PNG (89 50 4E 47) or JPEG (FF D8 FF) signature, typically because text was written into the same stream.
+
+[android-exec-out-merges-stderr-and-exits-zero](/fuck-powershell/cases/streams/android-exec-out-merges-stderr-and-exits-zero/) (android)
 
 ## input-monitoring-prompt
 
@@ -305,11 +317,23 @@ macOS shows "<app> would like to receive keystrokes from any application" (Input
 
 [listen-only-event-tap-prompts-input-monitoring](/fuck-powershell/cases/permissions/listen-only-event-tap-prompts-input-monitoring/) (macos)
 
+## input-text-npe
+
+Exception occurred while executing 'text': java.lang.NullPointerException: Attempt to get length of null array at InputShellCommand.sendText.
+
+[android-input-text-unmappable-chars-npe](/fuck-powershell/cases/encoding/android-input-text-unmappable-chars-npe/) (android)
+
 ## install-failed-test-only
 
 Failure [INSTALL_FAILED_TEST_ONLY: Failed to install test-only apk. Did you forget to add -t?]
 
 [android-install-failed-test-only](/fuck-powershell/cases/permissions/android-install-failed-test-only/) (android)
+
+## install-failed-update-incompatible
+
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package <name> signatures do not match newer version; ignoring!] from adb install.
+
+[android-install-failed-update-incompatible](/fuck-powershell/cases/permissions/android-install-failed-update-incompatible/) (android)
 
 ## invalid-batch-substitution
 

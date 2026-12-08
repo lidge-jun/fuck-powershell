@@ -129,3 +129,29 @@ test("device preflight reaches the iOS and Android cases and desktop scopes neve
   const conflict = run(root, "search", "adb", "--os", "android", "--platform", "ios");
   assert.equal(conflict.status, 2);
 });
+
+test("device preflight reaches the wave 2 device mechanisms", t => {
+  const root = fixture(t);
+  // Preflight returns the top 6, so each lookup names a target; the mechanism edge must be the
+  // reason, which holds only while OPERATION_MAP.device lists the case's mechanism.
+  const expect = [
+    ["ios", "recordvideo", "ios-simctl-recordvideo-sigterm-wedges-recorder", "mechanism-simctl-recorder-finalizes-on-sigint"],
+    ["ios", "launch", "ios-simctl-launch-running-app-drops-args", "mechanism-simctl-launch-reuses-running-process"],
+    ["android", "exec", "android-exec-out-merges-stderr-and-exits-zero", "mechanism-adb-exec-raw-no-status"],
+    ["android", "unmappable", "android-input-text-unmappable-chars-npe", "mechanism-input-text-virtual-keymap-only"],
+    ["android", "avd", "android-avd-name-is-not-adb-serial", "mechanism-emulator-serial-from-console-port"],
+    ["android", "keyguard", "android-keyguard-check-misses-screen-off", "mechanism-keyguard-skipped-without-lockscreen"],
+    ["android", "incompatible", "android-install-failed-update-incompatible", "mechanism-package-signature-update-check"],
+  ];
+  for (const [os, target, id, mechanism] of expect) {
+    const r = run(root, "preflight", "--operation", "device", "--os", os, "--target", target, "--json");
+    assert.equal(r.status, 0, r.stderr);
+    const hit = JSON.parse(r.stdout).cases.find(c => c.id === id);
+    assert.ok(hit, id + " missing for --target " + target);
+    assert.ok(hit.reason.includes("caused_by:" + mechanism), id + ": " + hit.reason.join(", "));
+  }
+  for (const os of ["windows", "macos", "linux"]) {
+    const r = run(root, "preflight", "--operation", "device", "--os", os, "--json");
+    assert.ok(!JSON.parse(r.stdout).cases.some(c => c.id.startsWith("android-") || c.id.startsWith("ios")), os);
+  }
+});
