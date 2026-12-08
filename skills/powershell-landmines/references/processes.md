@@ -255,6 +255,110 @@ For a stale-socket test, bind a socket and close it without ever calling `listen
 ---
 
 
+# simctl launch on an app that is already running exits 0 with the old pid and drops the new arguments and SIMCTL_CHILD_ environment
+
+Applies: ios · env simulator
+Seen on: ios 26.0 arm64 simulator · first-party probe 2026-12-08
+
+## Symptom
+
+A test passes a launch argument or environment variable to switch the app into a mode
+(`xcrun simctl launch booted com.example.app -UITestMode YES`, or
+`SIMCTL_CHILD_API_URL=...`). simctl prints `com.example.app: <pid>` and exits 0, but the app
+behaves as before: it was already running, and it kept the arguments it started with.
+agent-device#5259 hit this with a Debug app that reads a flag at startup.
+
+## Repro
+
+OBSERVED on Xcode 27.0 with the iOS 26.0 simulator runtime (2026-12-08), using the built-in
+Settings app; simulator apps are host processes, so `ps` reads their argv and environment:
+
+```
+SIMCTL_CHILD_FPPROBE=first  xcrun simctl launch $UDID com.apple.Preferences -FPArg first
+                                    # com.apple.Preferences: 22051
+SIMCTL_CHILD_FPPROBE=second xcrun simctl launch $UDID com.apple.Preferences -FPArg second
+                                    # com.apple.Preferences: 22051, exit 0
+ps -o command= -p 22051             # ... Preferences -FPArg first
+ps -E -o command= -p 22051          # ... FPPROBE=first
+SIMCTL_CHILD_FPPROBE=third  xcrun simctl launch --terminate-running-process $UDID com.apple.Preferences -FPArg third
+                                    # com.apple.Preferences: 22107; argv -FPArg third, FPPROBE=third
+```
+
+## Cause
+
+`simctl launch` on an app that is already running brings the existing process forward and
+reports its pid instead of starting a new one, so argv and `SIMCTL_CHILD_` variables, which only
+apply when a process is created, are ignored without a warning. Replacing the process is
+opt-in: `--terminate-running-process` ("Terminate any running copy of the application").
+agent-device#5324 fixed its launcher by passing that flag whenever launch arguments are given.
+
+## Workaround
+
+Pass `--terminate-running-process` whenever the launch carries arguments or environment, or
+`simctl terminate` the app first. Compare the printed pid with the previous one if you need to
+know whether a new process started.
+
+
+---
+
+
+# stopping simctl io recordVideo with SIGTERM or SIGKILL leaves a 0-byte movie and blocks every later recording on that simulator until it reboots
+
+Applies: ios · env simulator
+Seen on: ios 26.0 arm64 simulator · first-party probe 2026-12-08
+
+## Symptom
+
+A test harness records the simulator with `xcrun simctl io <udid> recordVideo run.mov` and
+stops it with `child.kill()` (Node's default signal is SIGTERM), `pkill`, or a timeout that
+sends SIGKILL. `run.mov` is 0 bytes and does not open. The next recording on the same
+simulator fails at once:
+
+```
+Error starting video recorder: Error Domain=NSPOSIXErrorDomain Code=16 "Resource busy"
+UserInfo={NSLocalizedFailureReason=Host recording is already in progress}.
+```
+
+and keeps failing for later runs, so one bad stop breaks recording for every following test
+on that simulator. octant#1383 and auto-mobile#12294 hit the same pair of symptoms.
+
+## Repro
+
+OBSERVED on Xcode 27.0 with the iOS 26.0 simulator runtime (2026-12-08), one booted simulator:
+
+```
+xcrun simctl io $UDID recordVideo a.mov & P=$!; sleep 4; kill -TERM $P; wait $P; echo $?
+                                       # 143; a.mov is 0 bytes, ffprobe: "moov atom not found"
+                                       # (kill -9: 137, same file)
+xcrun simctl io $UDID recordVideo b.mov; echo $?
+                                       # 16, "Host recording is already in progress"; still 16 after 20 s
+xcrun simctl shutdown $UDID; xcrun simctl boot $UDID
+xcrun simctl io $UDID recordVideo c.mov & P=$!; sleep 4; kill -INT $P; wait $P; echo $?
+                                       # 0, "Wrote video to: ...c.mov", a playable movie
+```
+
+## Cause
+
+simctl's help for `io recordVideo` defines one way to stop: "Send SIGINT (Control + C) to stop
+recording. simctl exits once the in-flight frames are processed and the video file is
+finalized." Any other signal ends the simctl process before the movie is finalized, and the
+recording it set up on the simulator side is not released, so the simulator keeps refusing a
+new host recording until it is shut down. Many process APIs default to SIGTERM (Node's
+`subprocess.kill()`, `kill`, `pkill`), and timeouts often escalate to SIGKILL.
+
+## Workaround
+
+Stop the recorder with SIGINT to the pid you started (not a `pkill` pattern that can hit
+another recording) and wait for it to exit; do not sleep a fixed time and read the file. Wait
+for "Recording started" on stderr before relying on the recording. Escalate to SIGTERM or
+SIGKILL only after a bounded wait, and then treat the movie as lost and the simulator as
+needing `simctl shutdown` + `simctl boot` before the next recording. If a new recording exits
+16 with "Host recording is already in progress", reboot that simulator.
+
+
+---
+
+
 # A signal-zero permission error does not mean a process has exited
 
 Applies: linux

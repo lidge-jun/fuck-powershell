@@ -2,7 +2,7 @@
 
 **A local failure-intelligence engine for coding agents on Windows, macOS and Linux, and for the iOS and Android devices they drive.**
 
-353 reproducible cases of shell & process landmines (192 Windows, 68 macOS, 48 Linux, 7 iOS, 10 Android, 28 cross-platform) — alias traps, spawn
+360 reproducible cases of shell & process landmines (192 Windows, 68 macOS, 48 Linux, 9 iOS, 15 Android, 28 cross-platform) — alias traps, spawn
 semantics, PATH/PATHEXT resolution, encodings, exit codes, cmd.exe re-parsing,
 mandatory file locking, CRLF residue, localized tool output, process-tree
 termination, PowerShell 5.1 legacy behavior — bound into a typed ontology

@@ -27,7 +27,10 @@ export const OPERATION_MAP = {
     "mechanism-adb-shell-remote-reparse", "mechanism-adb-shell-pty-newline-translation", "mechanism-adb-shell-protocol-exit-status",
     "mechanism-adb-server-client-version-lock", "mechanism-single-uiautomation-connection", "mechanism-rsd-single-connection-per-peer",
     "mechanism-ios17-personalized-ddi", "mechanism-xcrun-developer-dir-selects-toolchain", "mechanism-simctl-usage-to-stdout",
-    "mechanism-devicectl-human-output-unversioned", "mechanism-input-text-percent-s-substitution"],
+    "mechanism-devicectl-human-output-unversioned", "mechanism-input-text-percent-s-substitution",
+    "mechanism-adb-exec-raw-no-status", "mechanism-input-text-virtual-keymap-only", "mechanism-emulator-serial-from-console-port",
+    "mechanism-keyguard-skipped-without-lockscreen", "mechanism-package-signature-update-check",
+    "mechanism-simctl-recorder-finalizes-on-sigint", "mechanism-simctl-launch-reuses-running-process"],
 };
 export const RUNTIME_MAP = { node: "runtime-node", bun: "runtime-bun", rust: "runtime-rust", electron: "runtime-electron", powershell: "shell-powershell-51", cmd: "shell-cmd" };
 export const WEIGHT = { invokes: 3, caused_by: 2, manifests_as: 2, affects: 1 };
