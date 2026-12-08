@@ -165,6 +165,12 @@ sys.boot_completed=1 marks the end of boot, not that system services such as the
 
 Cases: [android-boot-completed-before-package-manager](/fuck-powershell/cases/services/android-boot-completed-before-package-manager/) (android)
 
+## BROWSER is run by the program that reads it
+
+The program that reads BROWSER decides how to run it, usually with the URL as one argument and no escaping. On Windows a .cmd or .bat value then runs through cmd.exe, which splits the URL at &; the user who set the variable cannot add escaping.
+
+Cases: [browser-env-cmd-wrapper-splits-url](/fuck-powershell/cases/args-quoting/browser-env-cmd-wrapper-splits-url/)
+
 ## Bun asynchronous pull cancellation crash
 
 Canceling a stream while an asynchronous pull is active can coincide with a Bun runtime crash.
@@ -285,6 +291,12 @@ A descriptor created before close-on-exec is set may be inherited across a concu
 
 Cases: [macos-nonatomic-cloexec-spawn-race](/fuck-powershell/cases/processes/macos-nonatomic-cloexec-spawn-race/) (macos)
 
+## ClosePseudoConsole signals only attached clients
+
+ClosePseudoConsole sends CTRL_CLOSE_EVENT only to processes still attached to the pseudoconsole. Children that got their own console (start, Start-Process) or none (detached) keep running after the terminal closes; only a kill-on-close Job Object around the root ends them.
+
+Cases: [kill-hits-one-pid-or-the-whole-tree](/fuck-powershell/cases/exit-codes/kill-hits-one-pid-or-the-whole-tree/)
+
 ## cmd bat spawn hardening
 
 Node CVE-2024-27980 hardening: spawning .bat/.cmd without shell errors EINVAL (18.20.2/20.12.2/21.7.3+).
@@ -301,7 +313,7 @@ Cases: [cmd-date-parentheses-break-block](/fuck-powershell/cases/parsing/cmd-dat
 
 Any command line routed through cmd.exe is re-tokenized; metacharacters and newlines inside arguments become command syntax.
 
-Cases: [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/) (windows, macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/)
+Cases: [shell-true-fallback-injects](/fuck-powershell/cases/args-quoting/shell-true-fallback-injects/) (windows, macos) · [get-command-where-disagree](/fuck-powershell/cases/aliases/get-command-where-disagree/) · [browser-env-cmd-wrapper-splits-url](/fuck-powershell/cases/args-quoting/browser-env-cmd-wrapper-splits-url/) · [cmd-shim-reparses-argv](/fuck-powershell/cases/args-quoting/cmd-shim-reparses-argv/) · [cmd-start-ampersand-splits](/fuck-powershell/cases/args-quoting/cmd-start-ampersand-splits/)
 
 ## cold module autoload discovery
 
@@ -1292,6 +1304,12 @@ Cases: [proxyserver-per-scheme](/fuck-powershell/cases/env-paths/proxyserver-per
 ps renders process start times as text affected by locale and time zone, so readers using different settings may obtain different strings for the same process.
 
 Cases: [ps-lstart-locale-timezone-mismatch](/fuck-powershell/cases/processes/ps-lstart-locale-timezone-mismatch/) (macos)
+
+## PTY echoes typed input on its output
+
+A pseudoterminal echoes input back on its output: the Unix line discipline echoes keystrokes (and erases as backspace-space-backspace), and a Windows pseudoconsole renders its screen, including a cooked-mode read's echo. A secret written to the input returns on the output stream, split across reads.
+
+Cases: [pty-echo-leaks-injected-secret](/fuck-powershell/cases/streams/pty-echo-leaks-injected-secret/) (windows, macos)
 
 ## Python isolated mode ignores Python environment settings
 
