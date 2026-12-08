@@ -353,8 +353,11 @@ Stop the recorder with SIGINT to the pid you started (not a `pkill` pattern that
 another recording) and wait for it to exit; do not sleep a fixed time and read the file. Wait
 for "Recording started" on stderr before relying on the recording. Escalate to SIGTERM or
 SIGKILL only after a bounded wait, and then treat the movie as lost and the simulator as
-needing `simctl shutdown` + `simctl boot` before the next recording. If a new recording exits
-16 with "Host recording is already in progress", reboot that simulator.
+needing `simctl shutdown` + `simctl boot` before the next recording. A new recording that
+exits 16 with "Host recording is already in progress" can also mean another recorder is still
+running legitimately, so first look for a live `simctl io ... recordVideo` process for that
+simulator and coordinate with its owner; reboot only when no recorder process is left (an
+orphaned recording) and you own the simulator, because a reboot ends everything running on it.
 
 
 ---

@@ -78,3 +78,10 @@ inspection tools, private names, user paths and UDIDs (no hits).
 | P3 | install case mixed the issue's observation with its same-source hypothesis | observed branch-to-branch conflict and the issue's general expectation separated; repro labelled as the general shape |
 | P3 | keyguard skip omitted the SIM and force-show conditions | cause cites `!lockedOrMissing && !forceShow` (lines 2193-2208) in case and concept |
 | - | devlog ended with a blank line (`git diff --check`) | trimmed |
+
+Round 2 (FAIL, P2 1 + P3 1, no P0/P1):
+
+| # | finding | fix |
+|---|---|---|
+| P2 | recordVideo workaround rebooted on every exit 16, which also happens while another recorder is legitimately running | look for a live recorder and coordinate first; reboot only for an orphaned recording on a simulator you own (case and concept) |
+| P3 | keyguard condition omitted a permanently disabled SIM | case and concept list PIN-locked, absent or permanently disabled (when required) SIM; lines 2188-2208 |
