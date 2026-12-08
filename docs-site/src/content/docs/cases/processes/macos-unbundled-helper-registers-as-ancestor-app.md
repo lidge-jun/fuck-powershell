@@ -1,7 +1,7 @@
 ---
 title: "On macOS 27.2, an unbundled helper started under a GUI app registers in LaunchServices as that app and flashes its Dock icon"
 description: "A desktop app's icon flashes in the Dock each time a short-lived helper starts somewhere below it in the process tree. Nothing fails and nothing is logged."
-fp: {"id":"macos-unbundled-helper-registers-as-ancestor-app","category":"processes","os":["macos"],"versions":null,"applies":{"macos":">=27.2","session":["gui"]},"appliesSummary":"macos >=27.2 · session gui","verifiedOn":["macos 27.2 · first-party probe 2026-12-08"],"failure":"silent","context":["agent","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-launchservices-parent-chain-identity","label":"launchservices parent chain identity"}],"fixes":[{"id":"workaround-checked-in-helper-bundle","label":"checked in helper bundle"},{"id":"workaround-reparent-to-launchd","label":"reparent to launchd"}],"unsafe":[],"refs":[{"url":"https://developer.apple.com/documentation/bundleresources/information-property-list/lsuielement","label":"developer.apple.com/documentation/bundleresources/information-property-list/lsuielement"},{"url":"https://developer.apple.com/documentation/bundleresources/information-property-list/lsbackgroundonly","label":"developer.apple.com/documentation/bundleresources/information-property-list/lsbackgroundonly"},{"url":"https://developer.apple.com/documentation/appkit/nsapplication/setactivationpolicy%28_%3A%29","label":"developer.apple.com/documentation/appkit/nsapplication/setactivationpolicy%28_%3A%29"},{"url":"https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html","label":"developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html"},{"url":"https://developer.apple.com/documentation/xpc","label":"developer.apple.com/documentation/xpc"},{"url":"https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L63-L68","label":"apple-oss-distributions/xnu: bsd/sys/proc_info_private.h"},{"url":"https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L155","label":"apple-oss-distributions/xnu: bsd/sys/proc_info_private.h"},{"url":"https://playwright.dev/docs/browsers#chromium-headless-shell","label":"playwright.dev/docs/browsers#chromium-headless-shell"}],"summary":"A desktop app's icon flashes in the Dock each time a short-lived helper starts somewhere below it in the process tree. Nothing fails and nothing is logged.","fixAnchor":"workaround","src":"cases/macos/processes/macos-unbundled-helper-registers-as-ancestor-app.md","related":[]}
+fp: {"id":"macos-unbundled-helper-registers-as-ancestor-app","category":"processes","os":["macos"],"versions":null,"applies":{"macos":">=27.2","session":["gui"]},"appliesSummary":"macos >=27.2 · session gui","verifiedOn":["macos 27.2 · first-party probe 2026-12-08"],"failure":"silent","context":["agent","interactive"],"source":"first-party","repro":"verified","affects":[{"id":"env-macos","label":"macos"}],"invokes":[],"failsAs":[],"mechanisms":[{"id":"mechanism-launchservices-parent-chain-identity","label":"launchservices parent chain identity"}],"fixes":[{"id":"workaround-checked-in-helper-bundle","label":"checked in helper bundle"},{"id":"workaround-reparent-to-launchd","label":"reparent to launchd"}],"unsafe":[],"refs":[{"url":"https://developer.apple.com/documentation/bundleresources/information-property-list/lsuielement","label":"developer.apple.com/documentation/bundleresources/information-property-list/lsuielement"},{"url":"https://developer.apple.com/documentation/bundleresources/information-property-list/lsbackgroundonly","label":"developer.apple.com/documentation/bundleresources/information-property-list/lsbackgroundonly"},{"url":"https://developer.apple.com/documentation/appkit/nsapplication/setactivationpolicy%28_%3A%29","label":"developer.apple.com/documentation/appkit/nsapplication/setactivationpolicy%28_%3A%29"},{"url":"https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html","label":"developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html"},{"url":"https://developer.apple.com/documentation/xpc","label":"developer.apple.com/documentation/xpc"},{"url":"https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L63-L68","label":"apple-oss-distributions/xnu: bsd/sys/proc_info_private.h"},{"url":"https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L155","label":"apple-oss-distributions/xnu: bsd/sys/proc_info_private.h"},{"url":"https://playwright.dev/docs/browsers#chromium-headless-shell","label":"playwright.dev/docs/browsers#chromium-headless-shell"},{"url":"https://github.com/goat-si/goat/pull/4444","label":"goat-si/goat#4444"}],"summary":"A desktop app's icon flashes in the Dock each time a short-lived helper starts somewhere below it in the process tree. Nothing fails and nothing is logged.","fixAnchor":"workaround","src":"cases/macos/processes/macos-unbundled-helper-registers-as-ancestor-app.md","related":[]}
 ---
 
 ## Symptom
@@ -36,6 +36,7 @@ checks in with LaunchServices, started below a running GUI app:
 | double fork, so launchd is the parent | itself, bundleID NULL, `BackgroundOnly` > `UIElement` | inherited | same |
 | `launchctl submit` (launchd job) | itself, bundleID NULL | self | other |
 | child of a bundled LSUIElement or LSBackgroundOnly helper that checked itself in | the helper, `UIElement` or `BackgroundOnly` > `UIElement`, no `Foreground` stage | inherited (the app) | same |
+| started later by a program that such a helper (LSBackgroundOnly) `execv`ed in place after checking in, also through `sh` or the main binary run as Node | the helper, `BackgroundOnly`, no `Foreground` stage | inherited (the app) | same |
 | child of such a helper started with `open` | the helper | the helper | other |
 
 The responsible column of the `launchctl asuser`, double fork and `launchctl submit` rows was read
@@ -227,6 +228,10 @@ that lives for a second leaves only a flash.
   a plain child of the app, so the app can still wait on it and the program's responsible process
   (its privacy grants) stays the app. The program registers under the helper's identity, without a
   `Foreground` stage.
+- The helper can also check itself in and then `execv` the long-lived program that starts the
+  unbundled ones (a server, an agent supervisor) in place. On 27.2 the registration stays on the pid
+  after the exec, so the app keeps waiting on the same process and gets its exit code, and every
+  program started below it later registers under the helper.
 - Cheap alternative: double fork, so the program's parent is launchd. It registers as itself and
   (on 27.0) its responsible process stayed the app, but the app can no longer `waitpid` it; supervise it
   through a pipe that reaches EOF at exit, or a kqueue `EVFILT_PROC` watch.
@@ -238,7 +243,13 @@ that lives for a second leaves only a flash.
   `POSIX_SPAWN_SETSID` with responsibility disclaim, `launchctl asuser`, an LSUIElement bundle's
   executable started as a plain child without checking in, and the app's Electron Helper or main
   binary run as Node.
-- The app-side fix that prompted this case has not landed yet; its link will be added here.
+- The app-side fix that prompted this case: GOAT 2 starts its host through a nested LSBackgroundOnly
+  helper bundle whose executable checks in and then `execv`s the host in place
+  ([goat-si/goat#4444](https://github.com/goat-si/goat/pull/4444), squash `902441e8ab`). On macOS
+  27.2, three Playwright `chromium.launch({headless:true})` runs started directly gave 4
+  registrations as the app, each with a `Foreground` stage. Started below the helper they gave 3
+  registrations as the helper (`BackgroundOnly` > `UIElement`), with no `Foreground` stage. The
+  responsible process stayed the app in both.
 - `macos-electron-node-process-title-dock-icon` is a different path to a Dock tile: a Node-mode
   child of the app's own binary that sets `process.title`.
 
@@ -252,3 +263,4 @@ that lives for a second leaves only a flash.
 - [apple-oss-distributions/xnu: bsd/sys/proc_info_private.h](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L63-L68)
 - [apple-oss-distributions/xnu: bsd/sys/proc_info_private.h](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L155)
 - [playwright.dev/docs/browsers#chromium-headless-shell](https://playwright.dev/docs/browsers#chromium-headless-shell)
+- [goat-si/goat#4444](https://github.com/goat-si/goat/pull/4444)

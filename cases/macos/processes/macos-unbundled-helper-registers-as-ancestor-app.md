@@ -21,6 +21,7 @@ refs:
   - https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L63-L68
   - https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/sys/proc_info_private.h#L155
   - https://playwright.dev/docs/browsers#chromium-headless-shell
+  - https://github.com/goat-si/goat/pull/4444
 ontology:
   affects: [env-macos]
   caused_by: [mechanism-launchservices-parent-chain-identity]
@@ -62,6 +63,7 @@ checks in with LaunchServices, started below a running GUI app:
 | double fork, so launchd is the parent | itself, bundleID NULL, `BackgroundOnly` > `UIElement` | inherited | same |
 | `launchctl submit` (launchd job) | itself, bundleID NULL | self | other |
 | child of a bundled LSUIElement or LSBackgroundOnly helper that checked itself in | the helper, `UIElement` or `BackgroundOnly` > `UIElement`, no `Foreground` stage | inherited (the app) | same |
+| started later by a program that such a helper (LSBackgroundOnly) `execv`ed in place after checking in, also through `sh` or the main binary run as Node | the helper, `BackgroundOnly`, no `Foreground` stage | inherited (the app) | same |
 | child of such a helper started with `open` | the helper | the helper | other |
 
 The responsible column of the `launchctl asuser`, double fork and `launchctl submit` rows was read
@@ -253,6 +255,10 @@ that lives for a second leaves only a flash.
   a plain child of the app, so the app can still wait on it and the program's responsible process
   (its privacy grants) stays the app. The program registers under the helper's identity, without a
   `Foreground` stage.
+- The helper can also check itself in and then `execv` the long-lived program that starts the
+  unbundled ones (a server, an agent supervisor) in place. On 27.2 the registration stays on the pid
+  after the exec, so the app keeps waiting on the same process and gets its exit code, and every
+  program started below it later registers under the helper.
 - Cheap alternative: double fork, so the program's parent is launchd. It registers as itself and
   (on 27.0) its responsible process stayed the app, but the app can no longer `waitpid` it; supervise it
   through a pipe that reaches EOF at exit, or a kqueue `EVFILT_PROC` watch.
@@ -264,6 +270,12 @@ that lives for a second leaves only a flash.
   `POSIX_SPAWN_SETSID` with responsibility disclaim, `launchctl asuser`, an LSUIElement bundle's
   executable started as a plain child without checking in, and the app's Electron Helper or main
   binary run as Node.
-- The app-side fix that prompted this case has not landed yet; its link will be added here.
+- The app-side fix that prompted this case: GOAT 2 starts its host through a nested LSBackgroundOnly
+  helper bundle whose executable checks in and then `execv`s the host in place
+  ([goat-si/goat#4444](https://github.com/goat-si/goat/pull/4444), squash `902441e8ab`). On macOS
+  27.2, three Playwright `chromium.launch({headless:true})` runs started directly gave 4
+  registrations as the app, each with a `Foreground` stage. Started below the helper they gave 3
+  registrations as the helper (`BackgroundOnly` > `UIElement`), with no `Foreground` stage. The
+  responsible process stayed the app in both.
 - `macos-electron-node-process-title-dock-icon` is a different path to a Dock tile: a Node-mode
   child of the app's own binary that sets `process.title`.
