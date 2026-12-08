@@ -1,10 +1,8 @@
 ---
 id: android-adb-shell-exit-status-zero-without-shell-protocol
-title: "adb shell returns 0 even when the remote command fails, unless both adb and the device speak the shell protocol"
+title: "adb shell returns 0 even when the remote command fails on pre-7 devices, with an old adb, or with -x"
 category: exit-codes
 os: [android]
-applies:
-  android: "<7"
 failure: silent
 context: [agent, ci, script]
 source: third-party
@@ -21,7 +19,7 @@ ontology:
   mitigated_by: [workaround-adb-exit-sentinel]
 ---
 
-# adb shell returns 0 even when the remote command fails, unless both adb and the device speak the shell protocol
+# adb shell returns 0 even when the remote command fails on pre-7 devices, with an old adb, or with -x
 
 ## Symptom
 
@@ -30,11 +28,12 @@ exit status passes while the check failed on the device.
 
 ## Repro
 
-From AOSP source (not run here: no Android SDK or pre-7 device on this machine). Against a
-device whose adbd predates the shell protocol (Android 6 and older), or with `adb shell -x`:
+From AOSP source (not run here: no Android SDK or device on this machine). Any of the three
+conditions in Cause is enough:
 
 ```
-adb shell false; echo $?     # 0
+adb shell false; echo $?      # 0 against Android 6 or older, or from an adb client without the shell protocol
+adb shell -x false; echo $?   # 0 on any device: -x turns the shell protocol off
 ```
 
 ## Cause

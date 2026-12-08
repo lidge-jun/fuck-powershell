@@ -123,6 +123,9 @@ test("device preflight reaches the iOS and Android cases and desktop scopes neve
   }
   const ios = run(root, "search", "simctl", "booted", "--os", "ios", "--platform", "26.0 simulator");
   assert.match(ios.stdout, /ios-simctl-booted-picks-one-of-several/);
+  // -x and old adb clients lose the exit status on any Android release, so a modern device keeps the case.
+  const modern = run(root, "search", "adb", "shell", "exit", "--os", "android", "--platform", "android 14");
+  assert.match(modern.stdout, /android-adb-shell-exit-status-zero-without-shell-protocol/);
   const conflict = run(root, "search", "adb", "--os", "android", "--platform", "ios");
   assert.equal(conflict.status, 2);
 });
