@@ -771,6 +771,12 @@ From iOS 17 developer services come from one personalized image signed per devic
 
 Cases: [ios17-legacy-developer-disk-image-gone](/fuck-powershell/cases/versions/ios17-legacy-developer-disk-image-gone/) (ios)
 
+## breakaway not permitted by the enclosing job
+
+CreateProcess with CREATE_BREAKAWAY_FROM_JOB from a process inside a job fails with ERROR_ACCESS_DENIED (5) unless that job sets JOB_OBJECT_LIMIT_BREAKAWAY_OK; no child is created. Task Scheduler task jobs, OpenSSH sessions and some terminals do not set it.
+
+Cases: [scheduled-task-breakaway-access-denied](/fuck-powershell/cases/ci-agents/scheduled-task-breakaway-access-denied/)
+
 ## json depth default
 
 ConvertTo-Json defaults to -Depth 2, replacing deeper data with type names; 5.1/7.0 truncate silently, 7.1+ warn.
@@ -1394,6 +1400,12 @@ Cases: [sc-exe-error-on-stdout](/fuck-powershell/cases/streams/sc-exe-error-on-s
 Task Scheduler defaults an omitted task priority to 7, corresponding to BelowNormal; under CPU contention a latency-sensitive task may miss deadlines.
 
 Cases: [scheduled-task-default-below-normal-priority](/fuck-powershell/cases/ci-agents/scheduled-task-default-below-normal-priority/)
+
+## a scheduled task's job owns its descendants
+
+Task Scheduler runs a task instance in a job. A descendant that stays in that job keeps the instance reported as Running after the first process exits, so the descendant cannot start the same task again under IgnoreNew, and stopping the task ends it.
+
+Cases: [scheduled-task-breakaway-access-denied](/fuck-powershell/cases/ci-agents/scheduled-task-breakaway-access-denied/)
 
 ## scheduler registration visibility delay
 
